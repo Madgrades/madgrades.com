@@ -40,11 +40,10 @@ other visitors no page weight.
 - **Routes behind a flag are 404** when it is off, and never go in the
   sitemap (`v2/src/site/machine-readable/sitemap-xml.ts` lists fixed
   pages only).
-- **The pill.** While any of their own flags are on, the header row shows
-  a "Labs 2" pill (read as "Labs 2: 2 experiments on") that links to `/flags`
-  (the owner) or `/labs` (everyone else). It sits in the header's one row,
-  beside the menu button on phones, so turning a flag on moves nothing on
-  the page (#742).
+- **The footer's Labs link.** While any of their own flags are on, the
+  footer's Labs link reads "Labs · 2 on" and goes to `/flags` (the owner)
+  or `/labs` (everyone else). The header shows nothing, so it looks the
+  same with Labs on or off (owner, 2026-12-13).
 - **GA4.** Every event carries `flags`, such as `demo-flag,gpa-trends`
   (docs/ANALYTICS.md).
 
@@ -76,9 +75,9 @@ the browser into the new variant first (below).
 3. Open the link in the browser you want the features in. It lands on
    `/flags`, now without the token, which lists every unfinished feature.
    Press **Turn on** beside one.
-4. Browse the site as usual; the header's pill says "Labs 1". The browser
-   keeps access for 30 days. **Forget this browser** on `/flags` turns
-   everything off and removes the access.
+4. Browse the site as usual; the footer's Labs link says "Labs · 1 on".
+   The browser keeps access for 30 days. **Forget this browser** on
+   `/flags` turns everything off and removes the access.
 
 Anyone without the cookie gets a 404 at `/flags`, whatever they put in
 the URL. A used or expired link is a 404 too; make a new one.

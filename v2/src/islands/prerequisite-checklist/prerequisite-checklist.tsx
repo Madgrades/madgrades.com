@@ -1,5 +1,5 @@
 import { Fragment, type ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import {
   readTicks,
   subscribeTicks,
@@ -17,6 +17,7 @@ import {
 import { toggleTick } from "../../domain/prerequisites/ticks.ts";
 import { laterStatus, needsWords, type NeedsWords } from "./later-status.ts";
 import type {
+  CardData,
   ChecklistProps,
   LaterData,
   LaterGroupData,
@@ -60,17 +61,67 @@ function neededLabel(
   }
 }
 
+/** What a warning about checked courses needs to offer their undoing. */
+interface Uncheck {
+  /** The excluded courses the student checked, in the Guide's order. */
+  readonly cards: readonly CardData[];
+  /** "Uncheck {course}". */
+  readonly label: string;
+  readonly onUncheck: (card: CardData) => void;
+}
+
+/**
+ * One button per checked course the warning names, right under it, so the
+ * student can undo the check where they read about it; it unchecks the
+ * course everywhere, as its own checkbox does.
+ */
+function UncheckButtons({
+  uncheck,
+  fallback,
+}: {
+  readonly uncheck: Uncheck;
+  /** Where focus goes once the last button here is gone. */
+  readonly fallback: { readonly current: HTMLElement | null };
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <div className="pq-uncheck" data-prereq-uncheck ref={box}>
+      {uncheck.cards.map((card) => (
+        <button
+          key={card.key}
+          type="button"
+          className="button"
+          onClick={() => {
+            uncheck.onUncheck(card);
+            // The tapped button goes once the page redraws; focus moves to
+            // the next one here, or to the block they sat in.
+            setTimeout(() => {
+              const next = box.current?.querySelector("button");
+              (next ?? fallback.current)?.focus();
+            }, 0);
+          }}
+        >
+          {fillTemplate(uncheck.label, { course: card.listing })}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Result({
   tree,
   context,
   notice,
   warning,
+  onSeeAbove,
 }: {
   readonly tree: Requirement;
   readonly context: TreeContext & { ticks: ReadonlySet<string> };
   readonly notice: ComponentChildren;
   /** Set when a checked course keeps the student out of this one. */
   readonly warning: string | undefined;
+  /** Takes the student to the exclusions box, where the warning is. */
+  readonly onSeeAbove: () => void;
 }) {
   const { labels, ticks } = context;
   const { groups: needed, otherWays } = stillNeeded(tree, ticks);
@@ -82,8 +133,23 @@ function Result({
   }
   const status = (() => {
     // Credit for an excluded course outweighs any requisites met.
+    // The warning and its Uncheck buttons are said once, in the box above;
+    // here a short line points there.
     if (warning !== undefined) {
-      return <p className="pq-result-line is-warning">{warning}</p>;
+      return (
+        <p className="pq-result-line is-excluded">
+          {labels.excludedAbove}{" "}
+          <a
+            href="#exclusions"
+            onClick={(event) => {
+              event.preventDefault();
+              onSeeAbove();
+            }}
+          >
+            {labels.excludedAboveLink}
+          </a>
+        </p>
+      );
     }
     if (met) {
       return <p className="pq-result-line">{labels.met}</p>;
@@ -288,16 +354,27 @@ function Exclusions({
   label,
   gloss,
   warning,
+  uncheck,
+  undone,
+  box,
 }: {
   readonly exclusions: ChecklistProps["exclusions"];
   readonly label: string;
   readonly gloss: string;
   readonly warning: string | undefined;
+  readonly uncheck: Uncheck;
+  /** Said to screen readers once a course is unchecked with a button. */
+  readonly undone: string;
+  /** Takes focus after the last uncheck, and from the result's link. */
+  readonly box: { current: HTMLDivElement | null };
 }) {
   return (
     <div
       className={`pq-exclusions${warning === undefined ? "" : " is-warning"}`}
+      id="exclusions"
       data-prereq-exclusions
+      ref={box}
+      tabIndex={-1}
     >
       <p className="pq-exclusions-line">
         <span>{label}</span>{" "}
@@ -314,10 +391,16 @@ function Exclusions({
       </p>
       <p className="pq-hint">{gloss}</p>
       {warning === undefined ? null : (
-        <p className="pq-exclusions-warning" role="status">
-          {warning}
-        </p>
+        <>
+          {/* Shown on arrival, not announced: the result's line says it as
+              the checks change, and the region below says each uncheck. */}
+          <p className="pq-exclusions-warning">{warning}</p>
+          <UncheckButtons uncheck={uncheck} fallback={box} />
+        </>
       )}
+      <p className="visually-hidden" role="status" data-prereq-undone>
+        {undone}
+      </p>
     </div>
   );
 }
@@ -429,9 +512,37 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
       writeTicks(toggleTick(readTicks(), key));
     },
   };
-  const excluded = props.exclusions
-    .filter((card) => current.has(card.key))
-    .map((card) => card.listing);
+  const excludedCards = props.exclusions.filter((card) =>
+    current.has(card.key),
+  );
+  const excluded = excludedCards.map((card) => card.listing);
+  // The courses unchecked with a button, the last said to screen readers;
+  // one checked again leaves the list, so unchecking it again is said again.
+  const exclusionsBox = useRef<HTMLDivElement>(null);
+  const [undone, setUndone] = useState<readonly CardData[]>([]);
+  const undoneNow = undone.filter((card) => !current.has(card.key));
+  const uncheck: Uncheck = {
+    cards: excludedCards,
+    label: labels.uncheckExcluded,
+    onUncheck: (card) => {
+      const next = new Set(readTicks());
+      next.delete(card.key);
+      writeTicks(next);
+      setUndone([...undoneNow.filter((other) => other.key !== card.key), card]);
+    },
+  };
+  // Forget a course checked again, so a later Clear or another tab's
+  // uncheck isn't said as if this button did it.
+  useEffect(() => {
+    if (undoneNow.length < undone.length) {
+      setUndone(undoneNow);
+    }
+  }, [undone, undoneNow]);
+  const lastUndone = undoneNow.at(-1);
+  const undoneLine =
+    lastUndone === undefined
+      ? ""
+      : fillTemplate(labels.uncheckedExcluded, { course: lastUndone.listing });
   // Ticks are shared by every page; Clear counts and removes only the
   // checkboxes this page draws (the requirement's courses and conditions,
   // and the exclusions), so its number matches what the student sees.
@@ -456,6 +567,9 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
           label={props.exclusionsLabel}
           gloss={labels.exclusionGloss}
           warning={warning}
+          uncheck={uncheck}
+          undone={undoneLine}
+          box={exclusionsBox}
         />
       ) : null}
       {props.later.length === 0 ? null : (
@@ -503,6 +617,10 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                 context={{ ...context, ticks: current }}
                 notice={props.notice}
                 warning={warning}
+                onSeeAbove={() => {
+                  exclusionsBox.current?.scrollIntoView({ block: "center" });
+                  exclusionsBox.current?.focus({ preventScroll: true });
+                }}
               />
             </>
           ) : requirement.kind === "unclear" ? (

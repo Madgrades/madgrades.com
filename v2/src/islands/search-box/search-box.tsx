@@ -26,7 +26,11 @@ import {
   majorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import { roughly, type Offering } from "../../domain/course/course-cues.ts";
+import {
+  offeringLabel,
+  roughly,
+  type OfferingLabels,
+} from "../../domain/course/course-cues.ts";
 import {
   DesignationOptions,
   type DesignationLabels,
@@ -91,7 +95,8 @@ if (typeof document !== "undefined") {
 }
 
 /** The box's text, translated on the server so the island ships no catalog. */
-export interface SearchBoxLabels extends DesignationLabels, MajorLabels {
+export interface SearchBoxLabels
+  extends DesignationLabels, MajorLabels, OfferingLabels {
   readonly label: string;
   readonly placeholder: string;
   readonly submit: string;
@@ -110,11 +115,6 @@ export interface SearchBoxLabels extends DesignationLabels, MajorLabels {
   readonly tryLabel: string;
   readonly quickPicks: string;
   readonly gradesCount: string;
-  readonly everyTerm: string;
-  readonly fallOnly: string;
-  readonly springOnly: string;
-  readonly summerOnly: string;
-  readonly occasionally: string;
   readonly perYear: string;
   readonly previewChart: string;
   readonly oneResult: string;
@@ -161,21 +161,6 @@ const debounceMs = 80;
  * hears one count when they pause instead of one per letter.
  */
 const announceDelayMs = 500;
-
-function offeringLabel(offering: Offering, labels: SearchBoxLabels): string {
-  switch (offering) {
-    case "every-term":
-      return labels.everyTerm;
-    case "fall":
-      return labels.fallOnly;
-    case "spring":
-      return labels.springOnly;
-    case "summer":
-      return labels.summerOnly;
-    case "occasionally":
-      return labels.occasionally;
-  }
-}
 
 function timeframeLabel(
   preset: TimeframePreset | undefined,

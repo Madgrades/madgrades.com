@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 // Each shortlist column head shows its codes, its Save chip and its remove
 // button in full, inside its own column. Seven shared courses at about
 // 1840 px once left about 220 px a column: the remove button ran into the
-// next column and "PSYCH 202" wrapped under its subject (#634).
+// next column (#634). On a phone the buttons sit on the first code's row,
+// with no empty row of their own.
 const sevenCourses = [
   "ngri", // PSYCH 202 Introduction to Psychology
   "ixjw", // COMP SCI/E C E 252, cross-listed
@@ -23,9 +24,12 @@ const widths = [
 
 const locales = ["en-US", "es", "zh-CN"] as const;
 
-/** Every column head whose parts leave the column, overlap or wrap. */
-function headProblems(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+/**
+ * Every column head whose parts leave the column or overlap, and with
+ * `onCodesRow`, whose buttons are not on the first code's row.
+ */
+function headProblems(page: Page, onCodesRow: boolean): Promise<string[]> {
+  return page.evaluate((onCodesRow) => {
     const problems: string[] = [];
     const inside = (inner: DOMRect, outer: DOMRect) =>
       inner.left >= outer.left - 0.5 &&
@@ -45,17 +49,38 @@ function headProblems(page: Page): Promise<string[]> {
       if (buttons.length < 2) {
         problems.push(`${name}: expected Save and remove buttons`);
       }
-      for (const code of codes) {
-        if (code.getClientRects().length > 1) {
+      // The first code may break at a space to stay beside the buttons, so
+      // each of its lines is checked on its own. A cross-listing's other
+      // codes stay whole.
+      // Measured on the text: an inline-block span has one box however
+      // its text wraps.
+      codes.slice(1).forEach((code) => {
+        const text = document.createRange();
+        text.selectNodeContents(code);
+        if (text.getClientRects().length > 1) {
           problems.push(`${name}: "${code.textContent.trim()}" wraps`);
         }
-        const box = code.getBoundingClientRect();
-        if (!inside(box, column)) {
-          problems.push(`${name}: code leaves its column`);
+      });
+      // The buttons never come between one course's codes.
+      const lines = codes.flatMap((code) => [...code.getClientRects()]);
+      for (const button of buttons) {
+        const box = button.getBoundingClientRect();
+        if (
+          lines.some((line) => line.bottom <= box.top) &&
+          lines.some((line) => line.top >= box.bottom)
+        ) {
+          problems.push(`${name}: ${button.className} between its codes`);
         }
-        for (const button of buttons) {
-          if (overlap(box, button.getBoundingClientRect())) {
-            problems.push(`${name}: code under ${button.className}`);
+      }
+      for (const code of codes) {
+        for (const box of code.getClientRects()) {
+          if (!inside(box, column)) {
+            problems.push(`${name}: code leaves its column`);
+          }
+          for (const button of buttons) {
+            if (overlap(box, button.getBoundingClientRect())) {
+              problems.push(`${name}: code under ${button.className}`);
+            }
           }
         }
       }
@@ -81,6 +106,18 @@ function headProblems(page: Page): Promise<string[]> {
           problems.push(`${name}: buttons overlap`);
         }
       });
+      // The chip itself, inside the 48px target's transparent border.
+      const firstLine = codes[0]?.getClientRects()[0];
+      const firstChip = buttons[0]?.getBoundingClientRect();
+      if (
+        onCodesRow &&
+        firstLine !== undefined &&
+        firstChip !== undefined &&
+        (firstLine.bottom <= firstChip.top + 8 ||
+          firstLine.top >= firstChip.bottom - 8)
+      ) {
+        problems.push(`${name}: buttons not on the codes' row`);
+      }
       const title = head.querySelector(".shortlist-col-title");
       for (const button of buttons) {
         if (
@@ -92,7 +129,7 @@ function headProblems(page: Page): Promise<string[]> {
       }
     }
     return problems;
-  });
+  }, onCodesRow);
 }
 
 test.describe("shortlist column heads", { tag: "@journey:course" }, () => {
@@ -117,7 +154,7 @@ test.describe("shortlist column heads", { tag: "@journey:course" }, () => {
           await expect(
             page.locator(".shortlist-col-head [data-shortlist-bookmark]"),
           ).toHaveCount(7);
-          expect(await headProblems(page)).toEqual([]);
+          expect(await headProblems(page, size.name === "phone")).toEqual([]);
         });
       }
     });

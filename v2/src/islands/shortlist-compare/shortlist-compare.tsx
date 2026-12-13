@@ -50,15 +50,15 @@ import {
   shortlistFootnoteRefs,
   type ShortlistFootnoteLabels,
 } from "./shortlist-footnotes.tsx";
+import { fillCount, fillCourse } from "./shortlist-format.ts";
 import {
-  fillCount,
-  fillCourse,
-  formatCompact,
-  formatGpa,
-  formatNumber,
-  formatPct,
-  formatWholePct,
-} from "./shortlist-format.ts";
+  formatCompactCount,
+  formatCount,
+  formatPercent,
+  formatShortGpa,
+  formatWholePercent,
+} from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 import "../../ui/primitives/segmented/segmented.css";
 import "./shortlist-compare.css";
 
@@ -119,7 +119,7 @@ export interface ShortlistCompareLabels
 
 export interface ShortlistCompareProps {
   readonly labels: ShortlistCompareLabels;
-  readonly locale: string;
+  readonly locale: Locale;
   readonly sharedCourses?: readonly ShortlistCourse[] | undefined;
   readonly isSharedView?: boolean;
   readonly initialView?: ShortlistView | undefined;
@@ -179,7 +179,7 @@ function SmallGradeChart({
   readonly course: ShortlistCourse;
   readonly sharedMax: number;
   readonly ticks: readonly number[];
-  readonly locale: string;
+  readonly locale: Locale;
   readonly labels: ShortlistCompareLabels;
 }) {
   if (course.grades.kind !== "graded") {
@@ -221,7 +221,7 @@ function SmallGradeChart({
                         }
                         style={{ bottom: `${String(heightPct)}%` }}
                       >
-                        {formatWholePct(locale, entry.share)}
+                        {formatWholePercent(entry.share, locale)}
                       </span>
                       <div
                         className={
@@ -258,8 +258,8 @@ function SmallGradeChart({
             {shares.map((entry) => (
               <tr key={entry.grade}>
                 <th scope="row">{entry.grade}</th>
-                <td>{formatPct(locale, entry.share)}</td>
-                <td>{formatNumber(locale, entry.count)}</td>
+                <td>{formatPercent(entry.share, locale)}</td>
+                <td>{formatCount(entry.count, locale)}</td>
               </tr>
             ))}
           </tbody>
@@ -738,7 +738,7 @@ export function ShortlistCompare({
                 <div className="shortlist-gpa-block">
                   <div className="shortlist-gpa-row">
                     <span className="numeral shortlist-gpa-num">
-                      {formatGpa(locale, course.gpa)}
+                      {formatShortGpa(course.gpa, locale)}
                     </span>
                     <span className="shortlist-gpa-text">
                       <span className="shortlist-gpa-label">
@@ -766,7 +766,7 @@ export function ShortlistCompare({
                     <span>
                       {fillCount(
                         labels.gradesCompact,
-                        formatCompact(locale, course.totalGraded),
+                        formatCompactCount(course.totalGraded, locale),
                       )}
                     </span>
                     {course.range !== undefined && <span>{course.range}</span>}
@@ -835,7 +835,7 @@ export function ShortlistCompare({
                         <span>
                           {fillCount(
                             labels.perYear,
-                            formatNumber(locale, course.gradedPerYear),
+                            formatCount(course.gradedPerYear, locale),
                           )}
                         </span>
                       </span>

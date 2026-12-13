@@ -30,14 +30,14 @@ describe("WhereToStart", () => {
   it("says how the rows are ranked, above them", async () => {
     const html = await render(source);
     expect(html).toContain(
-      "ranked by how many other courses list them as a requisite",
+      "ranked by how many other courses list them as a requisite or as one option",
     );
     expect(html.indexOf("ranked by")).toBeLessThan(html.indexOf("MATH 340"));
   });
 
-  it("cites the Guide edition and its archived copy, with Report a data issue", async () => {
+  it("cites the catalog edition and its archived copy, with Report a data issue", async () => {
     const html = await render(source);
-    expect(html).toContain("2026-27 Guide");
+    expect(html).toContain("UW&#39;s 2026-27 course catalog");
     expect(html).toContain("Archived copy (PDF)");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");

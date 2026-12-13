@@ -1,9 +1,9 @@
 ---
 // The sponsor's banner under the header, dismissible and remembered, as v1.
 // Nothing renders while there is no sponsor.
+import CloseButton from "../close-button/close-button.astro";
 import type { Sponsor } from "../../site/sponsorship.ts";
 import { t } from "../../i18n/i18n.ts";
-import Icon from "../icon/icon.astro";
 import { sponsorMessages as m } from "./sponsor-banner.messages.ts";
 
 interface Props {
@@ -22,9 +22,7 @@ const tagline =
         <strong>{sponsor.callToAction}</strong>
       </a>
     </span>
-    <button type="button" class="dismiss" aria-label={t(m.dismiss)}>
-      <Icon name="close" size={16} />
-    </button>
+    <CloseButton size="sheet" label={t(m.dismiss)} class="dismiss" />
   </div>
 )}
 
@@ -82,16 +80,10 @@ const tagline =
     white-space: nowrap;
   }
 
-  .dismiss {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-1);
-    line-height: 1;
+  /* The 48px target overlaps the banner's padding instead of making the
+     banner taller. */
+  .sponsor-banner .dismiss {
+    margin-block: calc(-1 * var(--space-2));
     color: inherit;
-    background: none;
-    border: 0;
-    opacity: 0.6;
-    cursor: pointer;
   }
 </style>

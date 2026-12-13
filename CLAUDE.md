@@ -145,8 +145,9 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
       fork than its listed count: a hand-drawn 24x24 icon outside
       `ui/icon`, a close or remove "x" outside the components that own it,
       chip or pill styles outside `ui/` and the theme, or a colour literal
-      outside the theme. Where no shared component exists yet (islands
-      can't import `ui/icon`; there is no shared close button yet), a file
+      outside the theme. Islands draw their "x" with
+      `islands/close-button`, the Preact twin of `ui/close-button`. Where
+      no shared component exists yet (islands can't import `ui/icon`), a file
       may hold one more per `fork-allowance: #<issue>` comment naming the
       issue that removes it. Counts are lowered in sweeps; never raise one
       to make a check pass.

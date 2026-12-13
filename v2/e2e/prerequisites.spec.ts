@@ -53,7 +53,7 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(psych403);
     await page.goBack();
     await expect(page.locator("[data-prereq-notice]")).toHaveText(
-      "Not official. Check the Guide and your Degree Audit (DARS) before you enroll.",
+      "Not official. Check UW-Madison's course catalog (the Guide) and your Degree Audit (DARS) before you enroll.",
     );
     await expect(
       page.getByRole("link", { name: "academic advisor" }),
@@ -219,6 +219,14 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(later).toBeVisible();
     await expect(later.locator("[data-prereq-card]")).toHaveCount(3);
     await expect(later).toContainText("CHEM 361");
+    // Each row says in words what else it needs, never a bare chip.
+    const statuses = later.locator("[data-prereq-status]");
+    await expect(statuses).toHaveCount(3);
+    for (const status of await statuses.all()) {
+      await expect(status).toHaveText(
+        /^(Also requires .+|No other requisites)$/,
+      );
+    }
     await expect(later).toContainText(
       "3 courses in 3 subjects list MATH 340 as a requisite.",
     );
@@ -262,10 +270,10 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     await expect(chip).toHaveAttribute("aria-current", "true");
     const view = page.locator("[data-where-to-start]");
     await expect(view).toContainText(
-      "ranked by how many other courses list them as a requisite",
+      "ranked by how many other courses list them as a requisite or as one option",
     );
     await expect(view).toContainText("MATH 340");
-    await expect(view).toContainText("Requisite for 3 courses in 3 subjects");
+    await expect(view).toContainText("Comes before 3 courses in 3 subjects");
     // MATH 758 needs graduate/professional standing: never a place to start.
     await expect(view).not.toContainText("MATH 758");
     await expect(view).toContainText("Report a data issue");

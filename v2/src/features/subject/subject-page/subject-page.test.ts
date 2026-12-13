@@ -164,7 +164,7 @@ describe("SubjectPage's Where to start chip", () => {
     expect(html.indexOf("Courses to take next")).toBeLessThan(
       html.indexOf("COMP SCI 577"),
     );
-    expect(html).toContain("Requisite for 12 courses in 2 subjects");
+    expect(html).toContain("Comes before 12 courses in 2 subjects");
     // Tapping it again, or another chip, leaves it.
     expect(html).toContain('href="/subjects/266/computer-sciences#courses"');
     expect(html).not.toContain("start=1&amp;");
@@ -509,7 +509,7 @@ describe("SubjectPage", () => {
     expect(active).toContain("All time vs. Last 5 yrs");
     expect(active).toContain("All time · ");
     expect(active).toContain("Last 5 yrs · ");
-    expect(active).toContain('class="baseline-toggle active');
+    expect(active).toContain('aria-current="true"');
     expect(active).toContain('aria-label="Hide last 5 years comparison"');
     expect(active).toContain('href="/subjects/266/computer-sciences"');
   });
@@ -542,7 +542,7 @@ describe("SubjectPage", () => {
     });
     expect(scopedActive).toContain("vs. All time");
     expect(scopedActive).toContain("All time vs. Last 5 yrs");
-    expect(scopedActive).toContain('class="baseline-toggle active');
+    expect(scopedActive).toContain('aria-current="true"');
   });
 });
 

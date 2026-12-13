@@ -43,7 +43,7 @@ export const instructorsPageMessages = {
     id: "instructorsDir.searchButton",
     message: "Search",
   },
-  clear: /*i18n*/ { id: "instructorsDir.clear", message: "Clear" },
+  clear: /*i18n*/ { id: "instructorsDir.clear", message: "Clear search" },
   all: /*i18n*/ { id: "instructorsDir.all", message: "All" },
   letterNav: /*i18n*/ {
     id: "instructorsDir.letterNav",

@@ -14,7 +14,11 @@ interface Row {
   readonly phoneOnly?: boolean;
   readonly open: (page: Page) => Promise<void>;
   readonly surface: (page: Page) => Locator;
+  /** A menu, closed with Escape: its close button shows only on phones. */
+  readonly menu?: boolean;
   readonly pending?: string;
+  /** Opens with a combobox's list open, which the first Escape closes. */
+  readonly listOpen?: boolean;
 }
 
 const rows: readonly Row[] = [
@@ -28,6 +32,7 @@ const rows: readonly Row[] = [
         .first()
         .click(),
     surface: (page) => page.locator("dialog#course-filters"),
+    listOpen: true,
   },
   {
     popup: "search filters sheet",
@@ -101,8 +106,7 @@ const rows: readonly Row[] = [
     url: "/courses/gxsj",
     phoneOnly: true,
     open: (page) => page.locator("[data-open-search]").first().click(),
-    surface: (page) => page.locator("dialog[data-search-view]"),
-    pending: "#809, header search",
+    surface: (page) => page.locator("dialog#header-search"),
   },
   {
     popup: "header menu",
@@ -110,7 +114,7 @@ const rows: readonly Row[] = [
     phoneOnly: true,
     open: (page) => page.locator("header summary.menu-button").click(),
     surface: (page) => page.locator("header .collapsible"),
-    pending: "#809, header menu",
+    menu: true,
   },
   {
     popup: "timeframe menu",
@@ -119,7 +123,7 @@ const rows: readonly Row[] = [
       page.locator("details[data-timeframe-popover] summary").first().click(),
     surface: (page) =>
       page.locator("details[data-timeframe-popover] .popover-panel").first(),
-    pending: "#809, anchored menus",
+    menu: true,
   },
   {
     popup: "report a data issue menu",
@@ -131,7 +135,7 @@ const rows: readonly Row[] = [
     },
     surface: (page) =>
       page.locator("details.report[open] .report-panel").first(),
-    pending: "#809, anchored menus",
+    menu: true,
   },
 ];
 
@@ -177,7 +181,44 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await row.open(page);
       await expect(row.surface(page)).toBeVisible();
 
-      await row.surface(page).locator("[data-closes-sheet]").dblclick();
+      if (row.menu === true) {
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+      } else {
+        await row.surface(page).locator("[data-closes-sheet]").dblclick();
+      }
+      await expect(row.surface(page)).toBeHidden();
+      expect(page.url()).toBe(url);
+
+      await page.goBack();
+      await expect(page).toHaveURL(/\/about$/);
+    });
+
+    // Escape closes the popup and gives back its entry, wherever focus is
+    // inside it (a combobox keeps Escape only while its list is open).
+    test(`Escape closes the ${row.popup} and gives back its entry`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(
+        row.phoneOnly === true && testInfo.project.name !== "phone",
+        "inline on wide screens",
+      );
+      test.fixme(row.pending !== undefined, row.pending);
+      await page.goto("/about");
+      await page.goto(row.url);
+      const url = page.url();
+
+      await row.open(page);
+      await expect(row.surface(page)).toBeVisible();
+
+      if (row.listOpen === true) {
+        const list = row.surface(page).locator("[role=combobox]:focus");
+        await expect(list).toHaveAttribute("aria-expanded", "true");
+        await page.keyboard.press("Escape");
+        await expect(list).toHaveAttribute("aria-expanded", "false");
+        await expect(row.surface(page)).toBeVisible();
+      }
+      await page.keyboard.press("Escape");
       await expect(row.surface(page)).toBeHidden();
       expect(page.url()).toBe(url);
 
@@ -185,6 +226,39 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await expect(page).toHaveURL(/\/about$/);
     });
   }
+
+  // A subject picker with typed text: Escape closes its list, then clears
+  // the text, then closes the sheet and gives back its entry.
+  test("Escape steps out of the search filters' subject picker", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/search?query=calculus");
+    const url = page.url();
+    await page
+      .locator("[data-opens-sheet='search-filters']:visible")
+      .first()
+      .click();
+    const sheet = page.locator("dialog#search-filters");
+    await expect(sheet).toBeVisible();
+    const box = sheet.getByRole("combobox", { name: /subjects/i });
+    await box.click();
+    await box.pressSequentially("comp");
+    await expect(sheet.getByRole("option").first()).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveValue("");
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
 
   // Its Cancel button closes the dialog itself (<form method="dialog">),
   // which must give back the entry too.
@@ -203,6 +277,240 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
     await dialog.locator("button[value='cancel']").click();
     await expect(dialog).toBeHidden();
     expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // A choice made in a menu loads its page in place of the menu's entry.
+  // A timeframe is saved and the same page comes back, so one Back goes to
+  // the page before it, not to the menu or to the page a second time.
+  test("a timeframe chosen in its menu takes the menu's entry", async ({
+    page,
+  }) => {
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    const url = page.url();
+    await page
+      .locator("details[data-timeframe-popover] summary")
+      .first()
+      .click();
+    const choice = page
+      .locator(
+        "details[data-timeframe-popover][open] a[data-timeframe-choice]:not([aria-current])",
+      )
+      .first();
+    const preset = await choice.getAttribute("data-timeframe-choice");
+    await choice.click();
+    await expect(
+      page
+        .locator(
+          `details[data-timeframe-popover] [data-timeframe-option="${preset ?? ""}"]`,
+        )
+        .first(),
+    ).toHaveAttribute("aria-current", "true");
+    expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // A menu's phone sheet closes from its close button or a tap on its
+  // backdrop, each giving back the menu's one entry.
+  for (const way of ["close button", "backdrop"] as const) {
+    test(`the timeframe sheet's ${way} gives back its entry`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(testInfo.project.name !== "phone", "a sheet on phones only");
+      await page.goto("/about");
+      await page.goto("/courses/gxsj");
+      const url = page.url();
+      await page
+        .locator("details[data-timeframe-popover] summary")
+        .first()
+        .click();
+      const panel = page
+        .locator("details[data-timeframe-popover][open] .popover-panel")
+        .first();
+      await expect(panel).toBeVisible();
+      if (way === "close button") {
+        await panel.locator("[data-closes-sheet]").dblclick();
+      } else {
+        await page.mouse.click(10, 10);
+      }
+      await expect(panel).toBeHidden();
+      expect(page.url()).toBe(url);
+
+      await page.goBack();
+      await expect(page).toHaveURL(/\/about$/);
+    });
+  }
+
+  // A popup opened over an open menu takes the menu's entry: the menu
+  // closes and one Back closes the new popup, then one leaves the page.
+  test("a menu opened over a menu takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === "phone", "the sheet covers the page");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    const url = page.url();
+    await page
+      .locator("details[data-timeframe-popover] summary")
+      .first()
+      .click();
+    const report = page.locator("details.report summary:visible").first();
+    await report.scrollIntoViewIfNeeded();
+    await report.click();
+    const panel = page.locator("details.report[open] .report-panel").first();
+    await expect(panel).toBeVisible();
+    await expect(
+      page.locator("details[data-timeframe-popover][open]"),
+    ).toHaveCount(0);
+
+    await page.goBack();
+    await expect(panel).toBeHidden();
+    expect(page.url()).toBe(url);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("a sheet opened over a menu takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === "phone", "the sheet covers the page");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    const url = page.url();
+    await expect(
+      page.locator("dialog#compare-picker[data-ready]"),
+    ).toBeAttached();
+    await page
+      .locator("details[data-timeframe-popover] summary")
+      .first()
+      .click();
+    await page.locator("[data-compare-picker]:visible").first().click();
+    const sheet = page.locator("dialog#compare-picker");
+    await expect(sheet).toBeVisible();
+    await expect(
+      page.locator("details[data-timeframe-popover][open]"),
+    ).toHaveCount(0);
+
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    expect(page.url()).toBe(url);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // A page chosen in the header search or menu takes its entry, so Back
+  // from that page goes to the page before, not to the popup.
+  test("a result chosen in the header search takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    await page.locator("[data-open-search]").first().click();
+    const view = page.locator("dialog#header-search");
+    await expect(view).toBeVisible();
+    await view.locator('input[name="query"]').fill("calculus");
+    const option = view.getByRole("option").first();
+    await expect(option).toBeVisible();
+    await option.click();
+    await expect(page).not.toHaveURL(/\/courses\/gxsj$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/courses\/gxsj$/);
+    await expect(view).toBeHidden();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("a link chosen in the header menu takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    await page.locator("header summary.menu-button").click();
+    await page.locator("header .collapsible a[href='/subjects']").click();
+    await expect(page).toHaveURL(/\/subjects$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/courses\/gxsj$/);
+    await expect(page.locator("header .collapsible")).toBeHidden();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("a result picked with Enter in the header search takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    await page.locator("[data-open-search]").first().click();
+    const view = page.locator("dialog#header-search");
+    const input = view.locator('input[name="query"]');
+    await input.fill("calculus");
+    await expect(view.getByRole("option").first()).toBeVisible();
+    await input.press("ArrowDown");
+    await input.press("Enter");
+    await expect(page).not.toHaveURL(/\/courses\/gxsj$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/courses\/gxsj$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // The search view is all sheet: a tap on its empty space (to put the
+  // keyboard away) keeps it open.
+  test("a tap on the header search's empty space keeps it open", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/courses/gxsj");
+    await page.locator("[data-open-search]").first().click();
+    const view = page.locator("dialog#header-search");
+    await expect(view).toBeVisible();
+    const size = page.viewportSize();
+    await page.mouse.click(20, (size?.height ?? 800) - 40);
+    await expect(view).toBeVisible();
+  });
+
+  test("the logo tapped with the header menu open takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    await page.locator("header summary.menu-button").click();
+    await expect(page.locator("header .collapsible")).toBeVisible();
+    await page.locator("header a.home").click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/courses\/gxsj$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // A language saves a cookie and comes back to this page, so it takes
+  // the page's own entry: one Back goes to the page before.
+  test("a language chosen in the header menu takes the page's entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    await page.locator("header summary.menu-button").click();
+    await page
+      .locator("header .collapsible .language-switcher a[hreflang='es']")
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("lang", /^es/);
+    await expect(page).toHaveURL(/\/courses\/gxsj$/);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/about$/);

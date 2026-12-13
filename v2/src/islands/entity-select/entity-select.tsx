@@ -1,5 +1,8 @@
 import type { TargetedKeyboardEvent } from "preact";
+import { CloseButton } from "../close-button/close-button.tsx";
+import "../../ui/primitives/close-button/close-button.css";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { closeOverlayAround } from "../../ui/primitives/overlay/overlay-history.ts";
 import {
   createBrowserApi,
   type BrowserApi,
@@ -171,6 +174,12 @@ export function EntitySelect(props: EntitySelectProps) {
   }
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
+    // Keys typed into an input method (such as pinyin) pick its candidates;
+    // Safari sends the key that ends one as keyCode 229.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive(Math.min(active + 1, list.length - 1));
@@ -184,7 +193,21 @@ export function EntitySelect(props: EntitySelectProps) {
         choose(option);
       }
     } else if (event.key === "Escape") {
-      setOptions({ kind: "closed" });
+      // As in the search box: the first Escape closes the list, the next
+      // clears the text, and then it closes the popup around the field.
+      if (open) {
+        event.preventDefault();
+        clearTimeout(timerRef.current);
+        requestRef.current?.abort();
+        setOptions({ kind: "closed" });
+      } else if (text !== "") {
+        event.preventDefault();
+        setText("");
+        search("");
+        setOptions({ kind: "closed" });
+      } else if (closeOverlayAround(event.currentTarget)) {
+        event.preventDefault();
+      }
     } else if (
       event.key === "Backspace" &&
       text === "" &&
@@ -215,15 +238,13 @@ export function EntitySelect(props: EntitySelectProps) {
         {selected.map((option) => (
           <span className="entity-select-chip" key={option.id}>
             {option.label}
-            <button
-              type="button"
-              aria-label={labels.remove.replace("{name}", option.label)}
+            <CloseButton
+              size="chip"
+              label={labels.remove.replace("{name}", option.label)}
               onClick={() => {
                 change(selected.filter((s) => s.id !== option.id));
               }}
-            >
-              ×
-            </button>
+            />
           </span>
         ))}
         <input

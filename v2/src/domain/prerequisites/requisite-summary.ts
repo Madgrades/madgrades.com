@@ -83,15 +83,15 @@ function clauses(node: Requirement): readonly SummaryClause[] {
 
 /**
  * A requirement's summary. A top-level choice between ways reads as its
- * first way, then "or instead" the others, as the Guide lists them; any
- * other requirement is one way.
+ * first way through courses, then "or instead" the others in the Guide's
+ * order, as the page's boxes show them; any other requirement is one way.
  */
 export function requisiteSummary(tree: Requirement): RequisiteSummary {
   if (tree.kind === "any" && !tree.parts.every(isLeaf)) {
-    const [first, ...rest] = tree.parts;
+    const main = tree.parts.find((part) => !isLeaf(part));
     return {
-      first: first === undefined ? [] : clauses(first),
-      otherWays: rest.map(clauses),
+      first: main === undefined ? [] : clauses(main),
+      otherWays: tree.parts.filter((part) => part !== main).map(clauses),
     };
   }
   return { first: clauses(tree), otherWays: [] };

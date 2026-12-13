@@ -368,7 +368,8 @@ Statistical Practice*.
     apart in greyscale.
 11. **A fitted line only when the fit rules pass.** A trend line is drawn
     only under `gpaTrendRule` (docs/DECISIONS.md, "Course GPA trend
-    lines"): 8 or more graded terms over 6 or more years, weighted R² of
+    lines"): 8 or more terms of 30 or more A to F grades over 6 or more
+    years, 100 or more grades at each end of the caption, weighted R² of
     0.65 or more, a change of 0.15 or more, ends on the 0 to 4 scale, and
     no one-break step fitting clearly better (BIC gap above 6, #717). A
     line must describe the data at both ends; a step change is not a

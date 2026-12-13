@@ -97,39 +97,33 @@ const baselineSubjectCode =
   selection.termCode === undefined
     ? listings.main.subject
     : undefined;
-// Only browsers with the prerequisites experiment on pay for its call,
-// started here so it runs alongside the calls below.
-const requisitesLoad =
-  second?.kind !== "ready" &&
-  data.view.hasPrerequisitesPage &&
-  isFlagOn(Astro.locals.flags, "prerequisites")
-    ? api.coursePrerequisites(data.course.code)
-    : Promise.resolve(undefined);
-const subjectBaseline =
-  baselineSubjectCode === undefined
-    ? undefined
-    : await api.subjectPage(baselineSubjectCode, {
-        orderBy: "",
-        offset: 0,
-        pageSize: 1,
-      });
-// Only browsers with the enrollment history on pay for its call.
+// The page's other calls, made at once. Only browsers with the
+// prerequisites experiment on pay for its call. A comparison shows no
+// enrollment history and no trend, and the trend describes the whole
+// course, so it's left off a page about one instructor's GPA too.
+const [subjectBaseline, enrollmentOfferings, trend, requisites] =
+  await Promise.all([
+    baselineSubjectCode === undefined
+      ? undefined
+      : api.subjectPage(baselineSubjectCode, {
+          orderBy: "",
+          offset: 0,
+          pageSize: 1,
+        }),
+    second?.kind !== "ready" ? api.courseEnrollment(data.course.id) : undefined,
+    second?.kind !== "ready" && selection.instructorId === undefined
+      ? loadCourseTrend(api, data.view.gpaSeries)
+      : undefined,
+    second?.kind !== "ready" &&
+    data.view.hasPrerequisitesPage &&
+    isFlagOn(Astro.locals.flags, "prerequisites")
+      ? api.coursePrerequisites(data.course.code)
+      : undefined,
+  ]);
 const enrollment =
-  second?.kind !== "ready" && isFlagOn(Astro.locals.flags, "enrollment-history")
-    ? enrollmentByTerm(
-        await api.courseEnrollment(data.course.id),
-        chrome.updatedTermCode,
-      )
-    : undefined;
-// The trend describes the whole course, so it's left off a page about one
-// instructor's or a comparison's GPA.
-const trend =
-  isFlagOn(Astro.locals.flags, "gpa-trends") &&
-  second?.kind !== "ready" &&
-  selection.instructorId === undefined
-    ? await loadCourseTrend(api, data.view.gpaSeries)
-    : undefined;
-const requisites = await requisitesLoad;
+  enrollmentOfferings === undefined
+    ? undefined
+    : enrollmentByTerm(enrollmentOfferings, chrome.updatedTermCode);
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");
@@ -184,11 +178,7 @@ const classicCourse = {
       enrollment={enrollment}
       trend={trend}
       requisites={requisites}
-      enrollmentRank={
-        isFlagOn(Astro.locals.flags, "enrollment-rank")
-          ? data.view.enrollmentRank
-          : undefined
-      }
+      enrollmentRank={data.view.enrollmentRank}
       designations={
         isFlagOn(Astro.locals.flags, "catalog-tags")
           ? data.view.designations

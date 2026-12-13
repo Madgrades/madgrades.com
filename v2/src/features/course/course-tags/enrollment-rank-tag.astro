@@ -1,7 +1,8 @@
 ---
-// Labs (`enrollment-rank`): the "Size" row's value in a course's details
-// (course-tags.astro), plain text, for UW's 100 largest courses. Its source,
-// UW's enrollment report, is on the section's source line.
+// The "Size" row's value in a course's details (course-tags.astro), plain
+// text, for UW's 100 largest courses: its rank, "Tied for" when another
+// course shares it, and a note on what is counted. Its source, UW's
+// enrollment report, is on the section's source line.
 import { formatAcademicYear } from "../../../i18n/format.ts";
 import { type EnrollmentRank } from "../../../domain/course/course-tags.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -13,7 +14,9 @@ interface Props {
 }
 const { rank } = Astro.props;
 const year = formatAcademicYear(rank.academicYear);
-const label = richParts(t(m.rank, { rank: rank.rank, year }));
+const label = richParts(
+  t(m.rank, { rank: rank.rank, year, tied: rank.tied ? "yes" : "no" }),
+);
 ---
 
 <p class="course-tag-rank" data-enrollment-rank>
@@ -21,3 +24,4 @@ const label = richParts(t(m.rank, { rank: rank.rank, year }));
     part.kind === "text" ? part.text : <strong>{part.text}</strong>,
   )}
 </p>
+<span class="course-tag-gloss">{t(m.rankCounted)}</span>

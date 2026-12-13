@@ -994,6 +994,19 @@ a new entry, not an edit.
   instructors, so tests overstate certainty (#683). Spring 2020 to Spring
   2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
   `v2/src/domain/course/gpa-trend.ts`.
+- **GPA trend lines need full terms and 100-grade ends, with no hedge**
+  (2026-12-13, at launch to everyone; statistics review). A course with
+  only small terms got a line (LCA 311: 8 terms, each under 30 grades),
+  and a "may be partly chance" hedge would have shown on half the lines,
+  so the rule is tightened instead: only terms with 30 or more A to F
+  grades count toward `minTerms` (8), and each caption end must hold at
+  least 100 grades (`minEndGrades`; the end widens a year at a time, up
+  to a third of the terms, to reach it). Grade points spread about 0.9
+  within a course, so two 100-grade ends differ by chance by about 0.13
+  if grades were independent, a lower bound since terms vary more
+  (#683). With that, no course that shows a line needs a hedge, and the
+  caption has none. On a course-db copy from December 2026 lines go from
+  176 courses to 114.
 - **Prerequisites pages check only what they read in full, in the
   browser** (2026-12-11, #690, #649). Labs (`prerequisites`) gives a
   course with course links a page at `/courses/<code>/prerequisites`.

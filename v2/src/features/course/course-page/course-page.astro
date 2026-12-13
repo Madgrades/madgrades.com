@@ -107,7 +107,7 @@ import type {
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
 import GpaTrendFootnote from "../../../ui/gpa-trend/gpa-trend-footnote.astro";
-// Last, so the Labs tags' imports leave the page's bundled CSS in the order
+// Last, so the course tags' imports leave the page's bundled CSS in the order
 // it has without them.
 import CourseTagsStyle from "../course-tags/course-tags-style.astro";
 import CourseTags from "../course-tags/course-tags.astro";
@@ -124,12 +124,9 @@ interface Props {
   timeframe?: Timeframe | undefined;
   timeframeSource?: TimeframeSource | undefined;
   hasNonDefaultCookie?: boolean | undefined;
-  /**
-   * Students enrolled each fall and spring, when the enrollment-history flag
-   * is on; undefined renders nothing.
-   */
+  /** Students enrolled each fall and spring; undefined renders nothing. */
   enrollment?: readonly EnrollmentPoint[] | undefined;
-  /** The whole course's GPA trend (Labs, `gpa-trends`), when it qualifies. */
+  /** The whole course's GPA trend, when it qualifies. */
   trend?: CourseTrend | undefined;
   /**
    * The course's prerequisites page, when the prerequisites flag is on and
@@ -137,7 +134,7 @@ interface Props {
    */
   /** The course's requisites both ways, with the prerequisites flag on. */
   requisites?: PrerequisitesView | undefined;
-  /** The course's enrollment rank tag (Labs, `enrollment-rank`), if shown. */
+  /** The course's place on UW's list of its largest courses, if on it. */
   enrollmentRank?: EnrollmentRank | undefined;
   /** The course's catalog tags (Labs, `catalog-tags`), if shown. */
   designations?: CatalogDesignations | undefined;

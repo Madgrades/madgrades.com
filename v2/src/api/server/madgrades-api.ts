@@ -353,6 +353,17 @@ export class MadgradesApi {
     );
   }
 
+  /**
+   * The release api-v2 serves now, asked afresh rather than the cached
+   * one pages use, or undefined when it doesn't answer within `timeoutMs`.
+   */
+  currentVersion(timeoutMs: number): Promise<string | undefined> {
+    return this.#version.getVersion({ name: "version" }, { timeoutMs }).then(
+      (v) => v.dataVersion,
+      () => undefined,
+    );
+  }
+
   /** @internal */
   cached<T>(
     version: string | undefined,

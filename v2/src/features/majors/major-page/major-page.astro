@@ -8,6 +8,7 @@ import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import type { MajorView } from "../../../domain/program/major.ts";
 import { formatAndList, formatOrList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import Breadcrumb from "../../../ui/breadcrumb/breadcrumb.astro";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
@@ -16,6 +17,7 @@ import SourceAttribution from "../../../ui/source-attribution/source-attribution
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import { groupSummary } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
+import { majorsPageMessages } from "../majors-page/majors-page.messages.ts";
 import {
   majorSections,
   shownChoices,
@@ -140,10 +142,12 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
 
 <div class="container major-page">
   <header class="major-head">
-    <a class="back" href="/majors">
-      <Icon name="chevron-left" size={14} />
-      <span>{t(m.allMajors)}</span>
-    </a>
+    <Breadcrumb
+      trail={{
+        above: [{ label: t(majorsPageMessages.heading), href: "/majors" }],
+        page: { label: major.name, href: `/majors/${major.slug}` },
+      }}
+    />
     <h1>{major.name}</h1>
     {major.school !== "" && <p class="school">{major.school}</p>}
     {citation !== undefined && (
@@ -383,16 +387,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    padding-top: var(--space-5);
     padding-bottom: var(--space-8);
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
   }
 
   h1 {
@@ -639,10 +634,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   }
 
   @media (max-width: 767px) {
-    .major-page {
-      padding-top: var(--space-4);
-    }
-
     .unlisted {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;

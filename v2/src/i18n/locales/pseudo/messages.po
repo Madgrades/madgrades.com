@@ -1176,12 +1176,6 @@ msgstr ""
 msgid "courseFilters.allInstructorsIn"
 msgstr ""
 
-#. Link from a major's page to the list of majors
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.allMajors"
-msgstr ""
-
 #. Label of a box of requisites that are all needed
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts

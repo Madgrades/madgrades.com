@@ -1,16 +1,10 @@
-import { miniGradeChart } from "../../domain/grades/mini-grade-chart.ts";
+import { sparkShape } from "../../ui/primitives/grade-spark/grade-spark-shape.ts";
 import type { CardData } from "./checklist-props.ts";
-import { MiniGradeChart } from "./mini-grade-chart.tsx";
+import { GradeSpark } from "./grade-spark.tsx";
 
-/** The card's code: the subject in red, the number in ink. */
+/** The card's code, all in the site's code red, as every course list. */
 function Code({ listing }: { readonly listing: string }) {
-  const space = listing.lastIndexOf(" ");
-  return (
-    <span className="pq-code">
-      <span className="pq-subject">{listing.slice(0, space)}</span>{" "}
-      {listing.slice(space + 1)}
-    </span>
-  );
+  return <span className="pq-code">{listing}</span>;
 }
 
 export interface PrerequisiteCardProps {
@@ -25,11 +19,15 @@ export interface PrerequisiteCardProps {
         readonly checkLabel: string;
       }
     | undefined;
-  /** A chip beside the code, such as "Can be taken at the same time". */
-  readonly chip?: string | undefined;
   /**
-   * A line at the card's foot saying where the course stands, in words and
-   * colour: met, partly met, or what it still needs.
+   * A plain muted line by the status, such as "Can be taken at the same
+   * time".
+   */
+  readonly aside?: string | undefined;
+  /**
+   * A plain line at the card's foot saying where the course stands: met
+   * (with a check), partly met (with a half circle), or what it still
+   * needs.
    */
   readonly status?:
     | { readonly state: "met" | "partial" | "open"; readonly text: string }
@@ -46,7 +44,7 @@ export interface PrerequisiteCardProps {
 export function PrerequisiteCard({
   card,
   tick,
-  chip,
+  aside,
   status,
   note,
 }: PrerequisiteCardProps) {
@@ -76,9 +74,7 @@ export function PrerequisiteCard({
           {code}
           {checked ? (
             <span className="card-badge">{tick.takenLabel}</span>
-          ) : chip === undefined ? null : (
-            <span className="card-badge is-quiet">{chip}</span>
-          )}
+          ) : null}
         </span>
         {card.title === undefined ? null : (
           <span className="pq-title">{card.title}</span>
@@ -102,11 +98,16 @@ export function PrerequisiteCard({
             {status.text}
           </span>
         )}
+        {aside === undefined ? null : (
+          <span className="pq-status" data-prereq-aside>
+            {aside}
+          </span>
+        )}
       </span>
-      {miniGradeChart(card.grades) === undefined ? (
+      {sparkShape(card.grades) === undefined ? (
         <span className="pq-no-grades">{card.barsLabel}</span>
       ) : (
-        <MiniGradeChart grades={card.grades} label={card.barsLabel} />
+        <GradeSpark grades={card.grades} label={card.barsLabel} />
       )}
     </>
   );

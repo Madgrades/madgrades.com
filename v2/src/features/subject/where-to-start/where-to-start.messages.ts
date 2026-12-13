@@ -1,9 +1,9 @@
 export const whereToStartMessages = {
   chip: /*i18n*/ {
-    id: "whereToStart.heading",
-    message: "Where to start",
+    id: "whereToStart.chipNoRequisites",
+    message: "No requisites needed",
     comment:
-      "Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on",
+      "Filter chip on a subject page's course list: narrows it to courses that need no other course first, ranked by how many later courses build on them",
   },
   line: /*i18n*/ {
     id: "whereToStart.lineOption",

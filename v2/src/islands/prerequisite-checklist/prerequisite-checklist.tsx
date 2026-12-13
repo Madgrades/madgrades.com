@@ -164,7 +164,7 @@ function LaterGroup({
             key={item.card.listing}
             card={item.card}
             tick={undefined}
-            chip={item.sameTime ? labels.laterStatus.sameTime : undefined}
+            aside={item.sameTime ? labels.laterStatus.sameTime : undefined}
             status={status(item)}
           />
         ))}
@@ -251,14 +251,16 @@ function Later({
             {labels.laterMetCount[metCount] ?? ""}
           </p>
         ) : null}
-        {shown.map((group) => (
-          <LaterGroup
-            key={group.heading}
-            group={group}
-            labels={labels}
-            status={status}
-          />
-        ))}
+        <div className="pq-later-groups">
+          {shown.map((group) => (
+            <LaterGroup
+              key={group.heading}
+              group={group}
+              labels={labels}
+              status={status}
+            />
+          ))}
+        </div>
         {!expanded && later.length > preview ? (
           <button
             type="button"

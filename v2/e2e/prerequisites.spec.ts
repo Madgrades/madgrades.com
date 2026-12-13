@@ -238,11 +238,11 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
       "[data-prereq-before] [data-prereq-card='MATH 320']",
     );
     await expect(row).toContainText("No grades");
-    await expect(row.locator("svg.gc")).toHaveCount(0);
+    await expect(row.locator("svg.grade-spark")).toHaveCount(0);
     const graded = page.locator(
       "[data-prereq-before] [data-prereq-card='MATH 340']",
     );
-    await expect(graded.locator("svg.gc")).toBeVisible();
+    await expect(graded.locator("svg.grade-spark")).toBeVisible();
     await expect(graded).not.toContainText("No grades");
   });
 
@@ -304,7 +304,7 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     // Until it's chosen, only the chip is new: nothing in or after the list.
     await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
     const chip = page.locator("[data-where-to-start-chip]");
-    await expect(chip).toHaveText("Where to start");
+    await expect(chip).toHaveText("No requisites needed");
     await chip.click();
     await expect(page).toHaveURL(/[?&]start=1/);
     await expect(chip).toHaveAttribute("aria-current", "true");
@@ -326,9 +326,9 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     await page.goto("/subjects/820?start=1");
     await expect(page.locator("[data-where-to-start-chip]")).toHaveCount(0);
     await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
-    await expect(page.getByText("Where to start", { exact: true })).toHaveCount(
-      0,
-    );
+    await expect(
+      page.getByText("No requisites needed", { exact: true }),
+    ).toHaveCount(0);
   });
 
   for (const labs of [false, true]) {

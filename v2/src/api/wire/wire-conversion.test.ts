@@ -239,6 +239,30 @@ describe("suggestFromWire", () => {
     expect(result.instructors[0]?.id).toBe("0006043085");
     expect(result.instructors[0]?.code).toBe("vzghw");
     expect(result.instructors[0]?.name).toBe("MARC RENAULT");
+    expect(result.designations).toEqual([]);
+  });
+
+  it("converts the catalog designation lists the words name", () => {
+    const result = suggestFromWire(
+      create(SuggestResponseSchema, {
+        designations: [
+          create(CourseDesignationSchema, {
+            slug: "core-gened/mathematics-and-quantitative-reasoning",
+            category: "Core GenEd",
+            value: "Mathematics & Quantitative Reasoning",
+            courseCount: 2,
+          }),
+        ],
+      }),
+    );
+    expect(result.designations).toEqual([
+      {
+        slug: "core-gened/mathematics-and-quantitative-reasoning",
+        category: "Core GenEd",
+        value: "Mathematics & Quantitative Reasoning",
+        courseCount: 2,
+      },
+    ]);
   });
 });
 

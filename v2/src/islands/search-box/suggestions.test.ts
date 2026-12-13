@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Grades } from "../../domain/grades/grades.ts";
-import { courseCode, isHighConfidenceMatch, moveActive } from "./suggestions.ts";
+import {
+  courseCode,
+  isHighConfidenceMatch,
+  moveActive,
+} from "./suggestions.ts";
 
 type CourseSuggestion = Parameters<typeof isHighConfidenceMatch>[1][number];
 
@@ -75,14 +79,30 @@ describe("isHighConfidenceMatch", () => {
   });
 
   it("matches unambiguous multi-word subject initials like cs302 and cs657", () => {
-    const cs302 = course("c1", "302", ["COMP SCI 302"], "Introduction to Programming");
-    const econ302 = course("c2", "302", ["ECON 302"], "Intermediate Macroeconomics");
-    expect(isHighConfidenceMatch("cs302", [cs302, econ302], [], [], {})).toBe(true);
-    expect(isHighConfidenceMatch("cs 302", [cs302, econ302], [], [], {})).toBe(true);
+    const cs302 = course(
+      "c1",
+      "302",
+      ["COMP SCI 302"],
+      "Introduction to Programming",
+    );
+    const econ302 = course(
+      "c2",
+      "302",
+      ["ECON 302"],
+      "Intermediate Macroeconomics",
+    );
+    expect(isHighConfidenceMatch("cs302", [cs302, econ302], [], [], {})).toBe(
+      true,
+    );
+    expect(isHighConfidenceMatch("cs 302", [cs302, econ302], [], [], {})).toBe(
+      true,
+    );
 
     const cs657 = course("c3", "657", ["CNSR SCI 657"], "Consumer Behavior");
     const econ657 = course("c4", "657", ["ECON 657"], "Topics");
-    expect(isHighConfidenceMatch("cs657", [cs657, econ657], [], [], {})).toBe(true);
+    expect(isHighConfidenceMatch("cs657", [cs657, econ657], [], [], {})).toBe(
+      true,
+    );
   });
 
   it("stays false when two returned courses share the same initials and number", () => {

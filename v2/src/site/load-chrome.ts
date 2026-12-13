@@ -6,6 +6,7 @@ import type { VisitorApi } from "../api/server/madgrades-api.ts";
 import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
 import { termPath } from "../domain/terms/term-slug.ts";
+import { designationTexts } from "../i18n/designation-label.ts";
 import { htmlLang, t } from "../i18n/i18n.ts";
 import type { Locale } from "../i18n/locale.ts";
 import { termName } from "../i18n/term-name.ts";
@@ -43,6 +44,15 @@ export function searchBoxLabels(): SearchBoxLabels {
     otherMatches: t(m.otherMatches),
     subjects: t(m.subjects),
     instructors: t(m.instructors),
+    designations: t(m.designations),
+    designationName: t(m.designationName, {
+      category: "{category}",
+      value: "{value}",
+    }),
+    designationTexts: designationTexts(),
+    designationLocale: htmlLang(),
+    designationOneCourse: t(m.designationOneCourse),
+    designationCourses: t(m.designationCourses, { count: "{count}" }),
     noResults: t(m.noResults),
     noResultsHint: t(m.noResultsHint),
     unavailable: t(m.unavailable),

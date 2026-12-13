@@ -38,6 +38,12 @@ msgstr "{baseline} vs. {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}"
 
+#. A list of courses in the search suggestions, named by a designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Gen Ed, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designationName"
+msgstr "{category}: {value}"
+
 #. A designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Gen Ed, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science. Used in the list's heading and its removable filter chip.
 #. js-lingui-explicit-id
 #: src/features/search/designation-list/designation-list.messages.ts
@@ -417,6 +423,12 @@ msgstr "{count, plural, other {One of # options}}"
 #: src/features/prerequisites/requisite-chain-list/requisite-chain-list.messages.ts
 msgid "requisites.foldMore"
 msgstr "{count, plural, other {See # more on its page}}"
+
+#. Beside a list of courses in the search suggestions: how many courses the catalog gives the designation, such as 691 courses.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designationCourses"
+msgstr "{count} courses"
 
 #. Overview rule for a requirement asking for credits from a list, like '12 credits from 60 courses'
 #. js-lingui-explicit-id
@@ -951,6 +963,12 @@ msgstr "~{count}/yr"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
 msgstr "~{grade}"
+
+#. Beside a list of courses in the search suggestions when the catalog gives the designation to one course.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designationOneCourse"
+msgstr "1 course"
 
 #. Screen reader announcement when one search suggestion loads
 #. js-lingui-explicit-id
@@ -3273,6 +3291,12 @@ msgstr "Like most websites, our servers automatically receive technical informat
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.workplace-workplace-experience"
 msgstr "Links workplace experience to learning in an academic program"
+
+#. Heading of the search suggestions that are lists of courses from UW's course catalog, such as every course that counts for Core GenEd: Social & Behavioral Science.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designations"
+msgstr "Lists from the course catalog"
 
 #. What UW's course catalog says the course designation 'Biological Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id

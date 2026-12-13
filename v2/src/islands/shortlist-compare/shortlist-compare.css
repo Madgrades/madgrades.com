@@ -328,8 +328,12 @@
 }
 
 /* A 48px target around each 32px chip: a transparent border, unpainted,
-   taken back by the margin so the layout keeps the chip's size. */
-.shortlist-col-head-actions > button {
+   taken back by the margin so the layout keeps the chip's size. Rules that
+   paint these buttons set background-color, not the background shorthand,
+   which would reset the clip and paint the whole 48px; the hover selector
+   covers the shared close button's hover, which uses the shorthand. */
+.shortlist-col-head-actions > button,
+.shortlist-col-head-actions > button:hover {
   box-sizing: content-box;
   margin: -8px;
   border: 8px solid transparent;
@@ -370,7 +374,7 @@
 
 .shortlist-bookmark-btn:hover:not(:disabled) {
   color: var(--color-text);
-  background: var(--color-button-hover);
+  background-color: var(--color-button-hover);
 }
 
 .shortlist-bookmark-btn:active:not(:disabled) {
@@ -380,12 +384,12 @@
 
 .shortlist-bookmark-btn[aria-pressed="true"] {
   color: var(--color-link-accent);
-  background: var(--color-accent-soft);
+  background-color: var(--color-accent-soft);
 }
 
 .shortlist-bookmark-btn[aria-pressed="true"]:hover:not(:disabled) {
   color: var(--color-link-accent);
-  background: var(--color-accent-soft);
+  background-color: var(--color-accent-soft);
   opacity: 0.9;
 }
 
@@ -412,36 +416,28 @@
   }
 }
 
-.shortlist-remove-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
+/* The remove "x" is islands/close-button at the field size, drawn as a
+   tinted 32px round beside the bookmark; the extra class beats the shared
+   size's 44px minimum. */
+.close-button.shortlist-remove-icon {
   width: 32px;
+  min-width: 0;
   height: 32px;
-  padding: 0;
-  font: inherit;
-  font-size: 1.05rem;
-  line-height: 1;
-  color: var(--color-text-muted);
-  background: var(--color-tint);
-  border: 0;
+  min-height: 0;
   border-radius: 999px;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  background-color: var(--color-tint);
   transition:
     background-color var(--duration-fast),
     color var(--duration-fast),
     opacity var(--duration-fast);
 }
 
-.shortlist-remove-icon:hover {
+.close-button.shortlist-remove-icon:hover {
   color: var(--color-text);
-  background: var(--color-button-hover);
+  background-color: var(--color-button-hover);
 }
 
-.shortlist-remove-icon:active {
+.close-button.shortlist-remove-icon:active {
   opacity: 0.75;
 }
 
@@ -1136,11 +1132,6 @@
   .shortlist-col-title {
     font-size: 1rem;
     line-height: 1.22;
-  }
-
-  .shortlist-remove-icon {
-    width: 32px;
-    height: 32px;
   }
 
   .shortlist-bookmark-btn {

@@ -18,6 +18,7 @@ import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { whereToStartMessages as m } from "./where-to-start.messages.ts";
 import { whereToStartCss } from "./where-to-start-css.ts";
@@ -60,10 +61,18 @@ const noticeLinks = [
 {/* Nothing at all when no course qualifies: a heading over an empty-state
     line read as if the next section were the place to start. */}
 {groups.length > 0 && (
-  <section class="where-to-start" id="where-to-start" data-where-to-start>
+  <section
+    class="where-to-start"
+    id="where-to-start"
+    aria-labelledby="where-to-start-heading"
+    data-where-to-start
+  >
     <style is:inline set:html={whereToStartCss} />
-    <h2>{t(m.heading)}</h2>
-    <p class="wts-line">{t(m.line)}</p>
+    <SectionHeader
+      title={t(m.heading)}
+      subtitle={t(m.line)}
+      headingId="where-to-start-heading"
+    />
     {groups.map((group) => (
       <>
         {group.heading !== undefined && <h3>{group.heading}</h3>}

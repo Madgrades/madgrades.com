@@ -1,0 +1,23 @@
+/* The dagger after a GPA that links to its calculation: beside the big
+   GPA (gpa-value) and after a grade chart legend's course name. */
+.gpa-sup {
+  line-height: 0;
+}
+
+.gpa-footnote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin: -6px -4px -6px -2px;
+  font-size: 0.75em;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.gpa-footnote:hover {
+  color: var(--color-link-accent);
+}

@@ -5,9 +5,9 @@
 // catalog says it means, each shown only when its flag is on; then the
 // disclaimer and one source line naming where each comes from. Nothing is
 // hidden behind a click or hover.
+import { formatAcademicYear } from "../../../i18n/format.ts";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import {
-  academicYearLabel,
   darsUrl,
   guideCourseUrl,
   guidePdfHref,
@@ -39,7 +39,7 @@ const rows = line === undefined ? [] : designationRows(line);
 const links = [];
 const cited = [];
 if (line !== undefined) {
-  const year = academicYearLabel(line.academicYear);
+  const year = formatAcademicYear(line.academicYear);
   links.push(
     {
       label:
@@ -83,7 +83,7 @@ if (line !== undefined) {
   });
 }
 if (rank !== undefined) {
-  const year = academicYearLabel(rank.academicYear);
+  const year = formatAcademicYear(rank.academicYear);
   // "Rank:" says which tag it backs when the Guide's links sit beside it.
   links.push({
     label:

@@ -64,7 +64,7 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
 
     // Popular subjects link into search filtered by subject + term.
     const subjectChip = page
-      .locator(".term-detail .subject-chips .chip")
+      .locator(".term-detail .chip-list .chip-link")
       .first();
     await expect(subjectChip).toBeVisible();
     await expect(subjectChip).toHaveAttribute(

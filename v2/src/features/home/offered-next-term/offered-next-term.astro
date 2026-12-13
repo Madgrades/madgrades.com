@@ -8,6 +8,7 @@ import { termName } from "../../../i18n/term-name.ts";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { PopularSubject } from "../load-home.ts";
 import { offeredNextTermMessages as m } from "./offered-next-term.messages.ts";
+import "../../../ui/primitives/chip/chip.css";
 
 interface Props {
   nextTerm: Term | undefined;
@@ -32,18 +33,20 @@ const visibleSubjects = subjects.slice(0, 6);
           href: `/search${queryString({ term: nextTerm.code })}`,
         }}
       />
-      <ul class="chips">
+      <ul class="chip-list">
         {visibleSubjects.map((subject) => (
           <li>
             <a
-              class="chip"
+              class="chip-link"
               href={`/search${queryString({
                 subjects: [subject.code],
                 term: nextTerm.code,
               })}`}
             >
-              <span class="abbr course-code">{subject.abbreviation}</span>
-              <span class="name">{subject.name}</span>
+              <span class="chip-link-code course-code">
+                {subject.abbreviation}
+              </span>
+              <span class="chip-link-name">{subject.name}</span>
             </a>
           </li>
         ))}
@@ -54,73 +57,5 @@ const visibleSubjects = subjects.slice(0, 6);
 <style>
   .offered-next-term {
     padding-top: var(--space-2);
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .chips li {
-    max-width: 100%;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    max-width: 100%;
-    padding: 0 var(--space-4);
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: 999px;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .chip:hover {
-    color: var(--color-text);
-    background: var(--color-button-hover);
-  }
-
-  .chip:active {
-    opacity: 0.8;
-  }
-
-  .abbr {
-    flex-shrink: 0;
-    color: var(--color-link-accent);
-  }
-
-  .name {
-    font-size: var(--font-size-sm);
-    font-weight: 550;
-    overflow-wrap: break-word;
-    text-wrap: balance;
-  }
-
-  @media (max-width: 767px) {
-    .chips {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .chips::-webkit-scrollbar {
-      display: none;
-    }
-
-    .chips li,
-    .chip {
-      flex-shrink: 0;
-    }
   }
 </style>

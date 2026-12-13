@@ -1,0 +1,78 @@
+/* A row of link chips, such as a term's popular subjects: each a tinted
+   round link to a filtered list (docs/DESIGN.md, section 4). The row
+   wraps on wide screens and scrolls sideways on phones, where each chip
+   keeps its width and a long name wraps inside it. Global class names, so
+   they carry the prefix. */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip-list > li {
+  max-width: 100%;
+}
+
+.chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-tint);
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, opacity;
+  transition-duration: var(--duration-fast);
+}
+
+.chip-link:hover {
+  color: var(--color-text);
+  background: var(--color-button-hover);
+}
+
+.chip-link:active {
+  opacity: 0.8;
+}
+
+/* The subject's code before its name, as course codes print it. */
+.chip-link-code {
+  flex-shrink: 0;
+  color: var(--color-link-accent);
+}
+
+.chip-link-name {
+  font-size: var(--font-size-sm);
+  font-weight: 550;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+  .chip-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chip-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip-list > li,
+  .chip-link {
+    flex-shrink: 0;
+  }
+
+  /* The scroller clips at its edges, so the focus ring is drawn inside
+     the chip. */
+  .chip-link:focus-visible {
+    outline-offset: -2px;
+  }
+}

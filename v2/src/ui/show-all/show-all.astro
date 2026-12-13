@@ -1,0 +1,98 @@
+---
+// The "Show all N" pill under a long list, working without JavaScript: a
+// hidden checkbox before the list and its label after it. Wrap the list in
+// it; the list hides its own overflow with
+// `.show-all-input:not(:checked) ~ <list> <rows past the first N>`, so the
+// checkbox must stay a sibling of the list (slot content has no wrapper).
+// Printing ticks the checkbox and hides the pill, so paper gets every row.
+// Without `less` the pill goes away once open, as on the course page's
+// instructor tiles.
+interface Props {
+  /** The checkbox's id, unique on the page. */
+  id: string;
+  /** False when the list fits: no checkbox and no pill, only the list. */
+  enabled: boolean;
+  /** The closed pill's text, such as "Show all 24 courses". */
+  more: string;
+  /** The open pill's text, such as "Show fewer". */
+  less?: string | undefined;
+  /** Starts open, such as when the selected row is past the first N. */
+  checked?: boolean | undefined;
+}
+const { id, enabled, more, less, checked = false } = Astro.props;
+---
+
+{enabled && (
+  <input
+    id={id}
+    type="checkbox"
+    class="visually-hidden show-all-input"
+    data-print-expand
+    checked={checked}
+  />
+)}
+<slot />
+{enabled && (
+  <label
+    class:list={["show-all-toggle", { "is-once": less === undefined }]}
+    for={id}
+    data-print-hide
+  >
+    <span class="show-all-more">{more}</span>
+    {less !== undefined && <span class="show-all-less">{less}</span>}
+  </label>
+)}
+
+<style is:global>
+  /* Fixed to the viewport, so clicking the pill at the bottom of a long list
+     never scrolls up to focus the checkbox. */
+  .show-all-input {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+
+  .show-all-input:not(:checked) ~ .show-all-toggle .show-all-less,
+  .show-all-input:checked ~ .show-all-toggle .show-all-more,
+  .show-all-input:checked ~ .show-all-toggle.is-once {
+    display: none;
+  }
+
+  .show-all-input:focus-visible ~ .show-all-toggle {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .show-all-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-tint);
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .show-all-toggle:hover {
+    background: var(--color-button-hover);
+  }
+
+  .show-all-toggle:active {
+    opacity: 0.75;
+  }
+
+  @media (max-width: 767px) {
+    .show-all-toggle {
+      align-self: stretch;
+    }
+  }
+</style>

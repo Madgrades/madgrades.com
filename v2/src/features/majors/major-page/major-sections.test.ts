@@ -65,6 +65,35 @@ const view: MajorView = {
 };
 
 describe("majorSections", () => {
+  it("shows a row naming no real course as the catalog's text", () => {
+    const { groups } = majorSections({
+      ...view,
+      groups: [
+        {
+          ...group(1, ["COMP SCI 300"]),
+          lines: [
+            {
+              options: [
+                {
+                  listings: [],
+                  title: "COMP SCI 6 -8 565 Introduction to Data Visualization",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(groups[0]?.lines).toEqual([
+      [
+        {
+          courses: [],
+          text: "COMP SCI 6 -8 565 Introduction to Data Visualization",
+        },
+      ],
+    ]);
+  });
+
   it("links known courses and keeps the Guide's title for unknown ones", () => {
     const { groups } = majorSections(view);
     expect(groups[0]?.lines.map((line) => line[0]?.courses[0])).toEqual([

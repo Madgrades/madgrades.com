@@ -262,6 +262,59 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     }
   });
 
+  for (const [name, width] of [
+    ["phone", 375],
+    ["laptop", 1440],
+    ["wide desktop", 2000],
+  ] as const) {
+    test(`a course's code never runs into its title on a ${name}`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+      ]);
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of [
+        "/majors/computer-sciences-ba",
+        "/majors/biology-bs-l-s",
+      ]) {
+        await page.goto(path);
+        // Every course row on the page: a card's code and name, and a
+        // course Madgrades has no page for.
+        const overlaps = await page.evaluate(() => {
+          const pairs: [Element | null, Element | null][] = [
+            ...document.querySelectorAll("[data-major-group] .row"),
+          ].map((row) => [
+            row.querySelector("[data-row-code]"),
+            row.querySelector("[data-row-name]"),
+          ]);
+          for (const row of document.querySelectorAll(".unlisted")) {
+            pairs.push([
+              row.querySelector(".unlisted-code"),
+              row.querySelector(".unlisted-title"),
+            ]);
+          }
+          return pairs.flatMap(([code, title]) => {
+            if (code === null || title === null) {
+              return [];
+            }
+            const a = code.getBoundingClientRect();
+            const b = title.getBoundingClientRect();
+            const apart =
+              a.right <= b.left + 0.5 ||
+              b.right <= a.left + 0.5 ||
+              a.bottom <= b.top + 0.5 ||
+              b.bottom <= a.top + 0.5;
+            return apart ? [] : [code.textContent];
+          });
+        });
+        expect(overlaps, path).toEqual([]);
+      }
+    });
+  }
+
   test("majors sharing a name are told apart, and names are never cut off", async ({
     page,
     context,

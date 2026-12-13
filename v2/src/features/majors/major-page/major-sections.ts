@@ -27,6 +27,11 @@ export interface CourseEntry {
 /** One way to meet a line: its courses, taken together. */
 export interface OptionEntry {
   readonly courses: readonly CourseEntry[];
+  /**
+   * The catalog's text for a row that names no real course, such as a table
+   * row the Guide's PDF set so the codes couldn't be read, shown as printed.
+   */
+  readonly text?: string;
 }
 
 export interface GroupSection {
@@ -115,11 +120,15 @@ export function majorSections(view: MajorView): MajorSections {
             )
           : group.lines.map((line) => line.options)
         ).map((options) =>
-          options.map((option) => ({
-            courses: option.listings.map((listing) =>
-              entry(listing, option.title),
-            ),
-          })),
+          options.map((option): OptionEntry =>
+            option.listings.length === 0 && option.title !== ""
+              ? { courses: [], text: option.title }
+              : {
+                  courses: option.listings.map((listing) =>
+                    entry(listing, option.title),
+                  ),
+                },
+          ),
         ),
       ),
       ranges: group.ranges,

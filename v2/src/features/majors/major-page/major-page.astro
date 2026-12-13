@@ -272,7 +272,11 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
       // and a line's choices each get a labelled box, never a bare "or"
       // or "and" between rows.
       const renderOption = (option: Line[number]) =>
-        option.courses.length > 1 ? (
+        option.text !== undefined ? (
+          <p class="catalog-text" data-major-catalog-text>
+            {option.text}
+          </p>
+        ) : option.courses.length > 1 ? (
           <div class="nested" data-major-all-of>
             <p class="nested-label">{t(m.allOfThese)}</p>
             {option.courses.map(renderCourse)}
@@ -501,6 +505,8 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   }
 
   .unlisted-code {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--font-size-xs);
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -514,6 +520,17 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     font-size: 1.1rem;
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  /* A row naming no real course: the catalog's words, with no code column. */
+  .catalog-text {
+    margin: 0;
+    padding: var(--space-2) 0;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
   }
 
   .unlisted-note {

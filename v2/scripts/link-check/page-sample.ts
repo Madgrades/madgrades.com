@@ -2,6 +2,7 @@
 // sample of each kind of entity page, found by following the site's links
 // from the sitemap's subjects and the majors list. Pure: the check does the
 // fetching and feeds each page's links back in.
+import { isCode } from "../../src/domain/url/entity-path.ts";
 import { formatLabsCookie } from "../../src/site/flags/flag-evaluation.ts";
 
 /** The kinds of page the check samples. */
@@ -52,8 +53,11 @@ export function pageKind(path: string): PageKind | undefined {
       return parts.length <= 3 && second !== "prerequisites"
         ? "course"
         : undefined;
+    // An instructor's letter code, or the employee ID older links use.
     case "instructors":
-      return first !== undefined && /^\d+$/.test(first) && parts.length <= 3
+      return first !== undefined &&
+        (isCode(first) || /^\d+$/.test(first)) &&
+        parts.length <= 3
         ? "instructor"
         : undefined;
     case "majors":
@@ -114,8 +118,8 @@ export function nextPage(
 export function sitemapSubjectPaths(xml: string): string[] {
   const paths: string[] = [];
   for (const [, loc = ""] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-    const path = new URL(loc.trim()).pathname;
-    if (pageKind(path) === "subject") {
+    const path = URL.parse(loc.trim())?.pathname;
+    if (path !== undefined && pageKind(path) === "subject") {
       paths.push(path);
     }
   }

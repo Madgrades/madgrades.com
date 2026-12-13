@@ -3,15 +3,16 @@
 // pages, with every Labs experiment on, collects each distinct link to a
 // host outside Madgrades, and requests each one with HEAD (GET when HEAD is
 // refused). Every request, the site's pages included, waits a second after
-// the last one. Links to guide.wisc.edu are never requested.
+// the last one, redirect hops too. guide.wisc.edu is never requested, not
+// even through a redirect.
 //
 // Exits 1 when a link answers 4xx or 5xx or not at all, or a page would not
 // load, and with --report writes the dead-links issue's body to that file.
 // The daily workflow .github/workflows/outbound-links.yml runs it.
 //
 // Usage: node scripts/link-check.ts [--site <origin>] [--pages <n>]
-//   [--seed <n>] [--report <file>]
-import { writeFileSync } from "node:fs";
+//   [--seed <n>] [--report <file>] [--recheck <issue body file>]
+import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { flagRegistry } from "../src/site/flags/flag-registry.ts";
 import { labsCookieName } from "../src/site/flags/flag-evaluation.ts";
@@ -20,6 +21,8 @@ import {
   deadLinksIssueBody,
   describeProbe,
   isDead,
+  listedDeadLinks,
+  redirectTarget,
   refusesHead,
   type DeadLink,
   type Probe,
@@ -28,6 +31,8 @@ import {
 import {
   addOutboundLinks,
   anchorHrefs,
+  isExcludedHost,
+  outboundUrl,
   type OutboundLink,
 } from "./link-check/outbound-links.ts";
 import {
@@ -54,6 +59,8 @@ const { values } = parseArgs({
       default: String(Math.floor(Date.now() / 86_400_000)),
     },
     report: { type: "string" },
+    // The open issue's body, whose dead links are checked again.
+    recheck: { type: "string" },
   },
 });
 const site = new URL(values.site);
@@ -70,8 +77,8 @@ let lastRequest = 0;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** One request, at least a second after the last, retried while it answers 429. */
-async function request(
-  url: URL | string,
+async function requestOnce(
+  url: URL,
   init: { method: "GET" | "HEAD"; headers: Record<string, string> },
 ): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
@@ -80,6 +87,7 @@ async function request(
     const response = await fetch(url, {
       ...init,
       headers: { ...init.headers, "user-agent": linkCheckUserAgent },
+      redirect: "manual",
       signal: AbortSignal.timeout(timeout),
     });
     if (response.status !== 429 || attempt === 3) {
@@ -90,6 +98,34 @@ async function request(
     await sleep(
       Math.min(Number.isFinite(wait) && wait > 0 ? wait : 10, 60) * 1000,
     );
+  }
+}
+
+const maxRedirects = 10;
+
+/**
+ * A request that follows redirects one paced hop at a time, so a chain
+ * keeps to the rate too, and stops at a redirect `follow` refuses, which is
+ * its answer.
+ */
+async function request(
+  url: URL,
+  init: { method: "GET" | "HEAD"; headers: Record<string, string> },
+  follow: (next: URL) => boolean,
+): Promise<Response> {
+  let current = url;
+  for (let hop = 0; ; hop++) {
+    const response = await requestOnce(current, init);
+    const next = redirectTarget(
+      response.status,
+      response.headers.get("location"),
+      current,
+    );
+    if (next === undefined || hop === maxRedirects || !follow(next)) {
+      return response;
+    }
+    await response.body?.cancel();
+    current = next;
   }
 }
 
@@ -115,10 +151,12 @@ async function loadPage(
   { kind: "loaded"; html: string } | { kind: "failed"; probe: Probe }
 > {
   try {
-    const response = await request(new URL(path, site), {
-      method: "GET",
-      headers: siteHeaders,
-    });
+    // Only the site's own redirects: another host's page is not this site's.
+    const response = await request(
+      new URL(path, site),
+      { method: "GET", headers: siteHeaders },
+      (next) => next.host === site.host,
+    );
     if (!response.ok) {
       await response.body?.cancel();
       return {
@@ -132,20 +170,44 @@ async function loadPage(
   }
 }
 
-/** What an outbound URL answers: HEAD, or GET when HEAD is refused. */
-async function probe(url: string): Promise<Probe> {
+/**
+ * What an outbound URL answers: HEAD, or GET when HEAD is refused. A
+ * redirect to an excluded host is not followed and counts as the answer.
+ */
+async function probeOnce(url: string): Promise<Probe> {
+  const follow = (next: URL) => !isExcludedHost(next.hostname);
   try {
-    const head = await request(url, { method: "HEAD", headers: {} });
+    const head = await request(
+      new URL(url),
+      { method: "HEAD", headers: {} },
+      follow,
+    );
     await head.body?.cancel();
     if (!refusesHead(head.status)) {
       return { kind: "answered", status: head.status };
     }
-    const get = await request(url, { method: "GET", headers: {} });
+    const get = await request(
+      new URL(url),
+      { method: "GET", headers: {} },
+      follow,
+    );
     await get.body?.cancel();
     return { kind: "answered", status: get.status };
   } catch (error) {
     return unreachable(error);
   }
+}
+
+/** A probe, tried once more after a pause when nothing answered. */
+async function probe(url: string): Promise<Probe> {
+  const first = await probeOnce(url);
+  if (first.kind === "answered") {
+    return first;
+  }
+  // A dropped connection or DNS blip is common and passes; a dead host
+  // fails both times.
+  await sleep(5000);
+  return probeOnce(url);
 }
 
 // Load the pages, following the site's own links to find more of each kind.
@@ -223,6 +285,17 @@ for (let picked = 0; picked < pageCount; picked++) {
 console.log(
   `Loaded ${String(pagesLoaded)} pages (${pageKinds.map((kind) => `${String(loaded[kind])} ${kind}`).join(", ")}); ${String(outbound.size)} distinct outbound links`,
 );
+
+// The links the open issue lists are checked again whether or not today's
+// sample found them, so the issue closes only once they answer.
+if (values.recheck !== undefined) {
+  for (const link of listedDeadLinks(readFileSync(values.recheck, "utf8"))) {
+    const url = outboundUrl(link.url, site);
+    if (url !== undefined && !outbound.has(url)) {
+      outbound.set(url, { url, page: link.page });
+    }
+  }
+}
 
 // Check each outbound link once.
 const dead: DeadLink[] = [];

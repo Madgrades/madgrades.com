@@ -22,6 +22,8 @@ describe("pageKind", () => {
     ["/courses/dfpf", "course"],
     ["/courses/dfpf/prerequisites", "prerequisites"],
     ["/courses/dfpf/introduction-to-computing/prerequisites", "prerequisites"],
+    ["/instructors/kvme/jeff-henriques", "instructor"],
+    ["/instructors/kvme", "instructor"],
     ["/instructors/0006461067", "instructor"],
     ["/instructors/0006461067/jane-doe", "instructor"],
     ["/majors/zoology-bs", "major"],
@@ -39,6 +41,7 @@ describe("pageKind", () => {
     "/instructors",
     "/majors",
     "/majors/a/b",
+    "/instructors/kv-me",
     "/sources/pdf/1264.pdf",
     "/courses/dfpf/",
   ])("%s is none of them", (path) => {
@@ -113,6 +116,7 @@ describe("sitemapSubjectPaths", () => {
   <url><loc>https://beta.madgrades.com/subjects</loc></url>
   <url><loc>https://beta.madgrades.com/subjects/102/air-force</loc></url>
   <url><loc> https://beta.madgrades.com/subjects/104/african </loc></url>
+  <url><loc>not a url</loc></url>
 </urlset>`),
     ).toEqual(["/subjects/102/air-force", "/subjects/104/african"]);
   });

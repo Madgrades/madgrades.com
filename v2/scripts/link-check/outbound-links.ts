@@ -26,13 +26,13 @@ function decodeAttribute(value: string): string {
   return value.replace(
     /&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi,
     (whole, name: string) => {
-      if (name.startsWith("#x") || name.startsWith("#X")) {
-        return String.fromCodePoint(Number.parseInt(name.slice(2), 16));
+      if (!name.startsWith("#")) {
+        return namedEntities[name.toLowerCase()] ?? whole;
       }
-      if (name.startsWith("#")) {
-        return String.fromCodePoint(Number.parseInt(name.slice(1), 10));
-      }
-      return namedEntities[name.toLowerCase()] ?? whole;
+      const hex = name[1] === "x" || name[1] === "X";
+      const point = Number.parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10);
+      // A reference past the last code point is left as written.
+      return point <= 0x10ffff ? String.fromCodePoint(point) : whole;
     },
   );
 }
@@ -50,12 +50,18 @@ export function anchorHrefs(html: string): string[] {
   return hrefs;
 }
 
+/** Whether the check must never request a host, as a URL's hostname. */
+export function isExcludedHost(host: string): boolean {
+  return excludedHosts.has(host.replace(/\.$/, ""));
+}
+
 /** Whether a host is Madgrades: madgrades.com, any subdomain, or the site checked. */
 export function isMadgradesHost(host: string, siteHost: string): boolean {
+  const name = host.replace(/\.$/, "");
   return (
-    host === siteHost ||
-    host === "madgrades.com" ||
-    host.endsWith(".madgrades.com")
+    name === siteHost ||
+    name === "madgrades.com" ||
+    name.endsWith(".madgrades.com")
   );
 }
 
@@ -76,7 +82,7 @@ export function outboundUrl(href: string, page: URL): string | undefined {
   }
   if (
     isMadgradesHost(url.hostname, page.hostname) ||
-    excludedHosts.has(url.hostname)
+    isExcludedHost(url.hostname)
   ) {
     return undefined;
   }

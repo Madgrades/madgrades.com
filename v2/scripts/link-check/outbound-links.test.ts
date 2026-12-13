@@ -1,6 +1,7 @@
 import {
   addOutboundLinks,
   anchorHrefs,
+  isExcludedHost,
   isMadgradesHost,
   outboundUrl,
 } from "./outbound-links.ts";
@@ -21,6 +22,12 @@ describe("anchorHrefs", () => {
       "/about",
       "https://b.example/x",
       "https://c.example/AB",
+    ]);
+  });
+
+  it("leaves a reference past the last code point as written", () => {
+    expect(anchorHrefs(`<a href="/x&#99999999;y">x</a>`)).toEqual([
+      "/x&#99999999;y",
     ]);
   });
 
@@ -46,6 +53,14 @@ describe("isMadgradesHost", () => {
     expect(isMadgradesHost("localhost", "localhost")).toBe(true);
     expect(isMadgradesHost("notmadgrades.com", "localhost")).toBe(false);
     expect(isMadgradesHost("madgrades.com.example", "localhost")).toBe(false);
+  });
+});
+
+describe("isExcludedHost", () => {
+  it("excludes guide.wisc.edu, trailing dot or not, and nothing else", () => {
+    expect(isExcludedHost("guide.wisc.edu")).toBe(true);
+    expect(isExcludedHost("guide.wisc.edu.")).toBe(true);
+    expect(isExcludedHost("registrar.wisc.edu")).toBe(false);
   });
 });
 

@@ -1,5 +1,7 @@
 import {
   deadLinksIssueBody,
+  listedDeadLinks,
+  redirectTarget,
   describeProbe,
   isDead,
   refusesHead,
@@ -66,5 +68,65 @@ describe("deadLinksIssueBody", () => {
 
   it("describes a probe", () => {
     expect(describeProbe({ kind: "answered", status: 410 })).toBe("410");
+  });
+});
+
+describe("redirectTarget", () => {
+  const from = new URL("https://a.example/x/y");
+
+  it("resolves a redirect's location against the current URL", () => {
+    expect(redirectTarget(301, "/z", from)?.href).toBe("https://a.example/z");
+    expect(redirectTarget(302, "https://guide.wisc.edu/", from)?.href).toBe(
+      "https://guide.wisc.edu/",
+    );
+  });
+
+  it("is undefined for other answers or no location", () => {
+    expect(redirectTarget(200, "/z", from)).toBeUndefined();
+    expect(redirectTarget(304, null, from)).toBeUndefined();
+    expect(redirectTarget(404, "/z", from)).toBeUndefined();
+  });
+});
+
+describe("listedDeadLinks", () => {
+  it("reads back the dead links an issue body lists", () => {
+    const body = deadLinksIssueBody({
+      dead: [
+        {
+          url: "https://a.example/gone?x=1:2",
+          probe: { kind: "answered", status: 404 },
+          page: "https://beta.madgrades.com/courses/dfpf",
+        },
+        {
+          url: "https://b.example/",
+          probe: { kind: "unreachable", reason: "fetch failed, on purpose" },
+          page: "https://beta.madgrades.com/majors/x",
+        },
+      ],
+      unloaded: [
+        {
+          page: "https://beta.madgrades.com/subjects/1",
+          probe: { kind: "answered", status: 502 },
+        },
+      ],
+      checked: 3,
+      pages: 2,
+      site: "https://beta.madgrades.com",
+      runUrl: undefined,
+    });
+    expect(listedDeadLinks(body)).toEqual([
+      {
+        url: "https://a.example/gone?x=1:2",
+        page: "https://beta.madgrades.com/courses/dfpf",
+      },
+      {
+        url: "https://b.example/",
+        page: "https://beta.madgrades.com/majors/x",
+      },
+    ]);
+  });
+
+  it("finds none in a body without the section", () => {
+    expect(listedDeadLinks("- https://a.example/: 404, on x")).toEqual([]);
   });
 });

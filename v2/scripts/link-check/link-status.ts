@@ -75,3 +75,28 @@ export function deadLinksIssueBody(run: {
   }
   return lines.join("\n");
 }
+
+/** Where a redirect answer sends the next request, if it is one. */
+export function redirectTarget(
+  status: number,
+  location: string | null,
+  current: URL,
+): URL | undefined {
+  if (status < 300 || status > 399 || location === null) {
+    return undefined;
+  }
+  return URL.parse(location, current) ?? undefined;
+}
+
+/**
+ * The dead links an open issue lists, so a run checks them again even when
+ * its sample misses their pages, and closes the issue only once they answer.
+ */
+export function listedDeadLinks(
+  body: string,
+): { readonly url: string; readonly page: string }[] {
+  const section = /^## Dead links\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(body);
+  return [...(section?.[1] ?? "").matchAll(/^- (\S+): .*, on (\S+)$/gm)].map(
+    ([, url = "", page = ""]) => ({ url, page }),
+  );
+}

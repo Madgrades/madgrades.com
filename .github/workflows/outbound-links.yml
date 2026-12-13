@@ -45,30 +45,46 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: v2/.nvmrc
+      # The one issue is found again by this exact title. Its dead links are
+      # checked again on each run, so it closes only once they answer.
+      - name: Find the dead-links issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          number=$(gh issue list -R "$REPO" --state open --limit 1000 --json number,title \
+            --jq '[.[] | select(.title == "Dead outbound links") | .number][0] // empty')
+          echo "number=$number" >>"$GITHUB_OUTPUT"
+          if [ -n "$number" ]; then
+            gh issue view "$number" -R "$REPO" --json body --jq .body >"$RUNNER_TEMP/listed.md"
+          fi
       - name: Check outbound links
         id: check
-        run: node --disable-warning=ExperimentalWarning scripts/link-check.ts --report "$RUNNER_TEMP/dead-links.md"
+        env:
+          LISTED: ${{ steps.issue.outputs.number != '' }}
+        run: |
+          recheck=()
+          if [ "$LISTED" = true ]; then recheck=(--recheck "$RUNNER_TEMP/listed.md"); fi
+          node scripts/link-check.ts --report "$RUNNER_TEMP/dead-links.md" "${recheck[@]}"
       - name: Open, update or close the dead-links issue
         if: ${{ !cancelled() && steps.check.outcome != 'skipped' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.issue.outputs.number }}
           OUTCOME: ${{ steps.check.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          # The one issue is found again by this exact title.
-          title="Dead outbound links"
           report="$RUNNER_TEMP/dead-links.md"
-          number=$(gh issue list -R "$REPO" --state open --limit 1000 --json number,title \
-            --jq "[.[] | select(.title == \"$title\") | .number][0] // empty")
           if [ -f "$report" ]; then
-            if [ -n "$number" ]; then
-              gh issue edit "$number" -R "$REPO" --body-file "$report"
-              echo "Updated #$number"
+            if [ -n "$NUMBER" ]; then
+              gh issue edit "$NUMBER" -R "$REPO" --body-file "$report"
+              echo "Updated #$NUMBER"
             else
-              gh api "repos/$REPO/issues" -f title="$title" -F body=@"$report" -f type=Bug \
+              gh api "repos/$REPO/issues" -f title="Dead outbound links" -F body=@"$report" -f type=Bug \
                 -f "labels[]=area: web" -f "labels[]=P1" -f "labels[]=S3" --jq '"Opened #\(.number)"'
             fi
-          elif [ "$OUTCOME" = success ] && [ -n "$number" ]; then
-            gh issue close "$number" -R "$REPO" --comment "Every outbound link answered on $RUN_URL."
+          elif [ "$OUTCOME" = success ] && [ -n "$NUMBER" ]; then
+            gh issue close "$NUMBER" -R "$REPO" --comment "Every outbound link answered on $RUN_URL, the ones this issue listed included."
           fi

@@ -991,18 +991,19 @@ a new entry, not an edit.
   instructors, so tests overstate certainty (#683). Spring 2020 to Spring
   2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
   `v2/src/domain/course/gpa-trend.ts`.
-- **GPA trend lines need 100 grades, and a thin end is hedged**
-  (2026-12-13, at launch to everyone). A statistics review asked that
-  small samples show their dots alone: `gpaTrendRule.minGrades` needs
-  100 A to F grades in all (under that a GPA is uncertain by about 0.1,
-  most of the 0.15 change a line needs; with both ends at 30 or more it
-  drops courses of 60 to 99 grades). When an end's average rests on
-  fewer than 100 grades the caption names it and says the change "may
-  be partly chance". Both figures assume independent grades, so they are
-  lower bounds (#683). On a course-db copy from December 2026 the rule
-  draws 176 lines; `minGrades` removes none of them today (the 30-grade
-  ends and 8 terms already exclude such courses), so it guards new data,
-  and the hedge shows on 88 of the 176.
+- **GPA trend lines need full terms and 100-grade ends, with no hedge**
+  (2026-12-13, at launch to everyone; statistics review). A course with
+  only small terms got a line (LCA 311: 8 terms, each under 30 grades),
+  and a "may be partly chance" hedge would have shown on half the lines,
+  so the rule is tightened instead: only terms with 30 or more A to F
+  grades count toward `minTerms` (8), and each caption end must hold at
+  least 100 grades (`minEndGrades`; the end widens a year at a time, up
+  to a third of the terms, to reach it). Grade points spread about 0.9
+  within a course, so two 100-grade ends differ by chance by about 0.13
+  if grades were independent, a lower bound since terms vary more
+  (#683). With that, no course that shows a line needs a hedge, and the
+  caption has none. On a course-db copy from December 2026 lines go from
+  176 courses to 114.
 - **Prerequisites pages check only what they read in full, in the
   browser** (2026-12-11, #690, #649). Labs (`prerequisites`) gives a
   course with course links a page at `/courses/<code>/prerequisites`.

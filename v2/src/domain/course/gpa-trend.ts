@@ -10,8 +10,11 @@ import type { GpaPoint } from "./course-view.ts";
 /**
  * When a course's GPA by term gets a trend line (#704, background in #683).
  * A course qualifies only when a straight line is a fair summary of it:
- * - `minTerms` graded terms over at least `minYears` calendar years, so a
- *   few terms with one instructor can't make a "trend";
+ * - `minTerms` graded terms with at least `fewGradesBelow` A to F grades
+ *   each, over at least `minYears` calendar years, so a few terms with one
+ *   instructor, or many terms of a handful of students, can't make a
+ *   "trend" (statistics review, 2026-12-13: LCA 311's 8 terms each graded
+ *   under 30);
  * - weighted R² of at least `minFit`. 0.5 drew a line on 721 courses
  *   (course-db 2026-12-11), many of them noisy; 0.65 keeps 208;
  * - the line moves at least `minChange` GPA between the first and last
@@ -22,23 +25,15 @@ import type { GpaPoint } from "./course-view.ts";
  * - a single step doesn't fit clearly better (#717): BIC(line) minus
  *   BIC(step) is at most `maxStepEvidence`, 6 being "strong" evidence on
  *   Kass and Raftery's scale (JASA 1995). A step makes a high R² too, so
- *   without this PSYCH 202 got one line through two flat eras. 208 courses
- *   become 186;
- * - both of the caption's ends (`trendEnds`) hold at least `fewGradesBelow`
- *   A to F grades, even widened: a line through terms that each graded a
- *   handful overstates what is known (#717 review). 186 become 176.
- * - the course holds at least `minGrades` A to F grades in all, so a small
- *   course shows its dots alone (statistics review, 2026-12-13): grade
- *   points spread about 0.9 within a course, so under 100 grades its GPA
- *   is uncertain by about 0.1 or more, most of the `minChange` a line
- *   needs. With both ends at 30 or more, only courses of 60 to 99 grades
- *   could reach it; on course-db in December 2026 none of the 176 lines
- *   does, so it guards new data. (A course with fewer than 3 terms never qualifies anyway:
- *   `minTerms` is 8.)
- * The caption hedges when an end holds under `hedgeEndGradesBelow` grades:
- *   two ends of 100 grades each differ by chance by about 0.13 (one
- *   standard error), close to `minChange`. That assumes independent
- *   grades; terms vary more than that (#683), so it is a lower bound.
+ *   without this PSYCH 202 got one line through two flat eras;
+ * - both of the caption's ends (`trendEnds`) hold at least `minEndGrades`
+ *   A to F grades, even widened. Grade points spread about 0.9 within a
+ *   course, so two ends of 100 grades each differ by chance by about 0.13
+ *   (one standard error) if grades were independent; terms vary more than
+ *   that (#683), so it is a lower bound. Below 100 the caption's change
+ *   would be mostly noise next to `minChange`, so no line is drawn and the
+ *   caption needs no hedge (statistics review, 2026-12-13). With the
+ *   full-terms rule, 176 lines on course-db (December 2026) become 114.
  */
 export const gpaTrendRule = {
   minTerms: 8,
@@ -48,8 +43,8 @@ export const gpaTrendRule = {
   /** Terms each side of a step's break. */
   minStepSide: 2,
   maxStepEvidence: 6,
-  minGrades: 100,
-  hedgeEndGradesBelow: 100,
+  /** A to F grades each caption end must hold. */
+  minEndGrades: 100,
 } as const;
 
 /** How many years at each end the caption averages, at least. */
@@ -214,9 +209,8 @@ export function courseTrendLine(
   points: readonly TrendPoint[],
 ): GpaLine | undefined {
   if (
-    points.length < gpaTrendRule.minTerms ||
-    points.reduce((sum, point) => sum + point.students, 0) <
-      gpaTrendRule.minGrades
+    points.filter((point) => point.students >= fewGradesBelow).length <
+    gpaTrendRule.minTerms
   ) {
     return undefined;
   }
@@ -237,13 +231,13 @@ export function courseTrendLine(
     : undefined;
 }
 
-/** Whether both caption ends rest on at least `fewGradesBelow` grades. */
+/** Whether both caption ends rest on at least `minEndGrades` grades. */
 function endsHoldEnoughGrades(points: readonly TrendPoint[]): boolean {
   const ends = trendEnds(points);
   return (
     ends !== undefined &&
-    ends.early.grades >= fewGradesBelow &&
-    ends.late.grades >= fewGradesBelow
+    ends.early.grades >= gpaTrendRule.minEndGrades &&
+    ends.late.grades >= gpaTrendRule.minEndGrades
   );
 }
 
@@ -281,7 +275,7 @@ export function periodAverage(
 
 /**
  * One end's terms: those within `captionYears` calendar years of the end,
- * widened a year at a time until they hold `fewGradesBelow` grades, but
+ * widened a year at a time until they hold `minEndGrades` grades, but
  * never past a third of the course's terms, so a thin end reads more of
  * the data without turning into the course's middle (#717 review); one
  * still short means no line (`courseTrendLine`).
@@ -302,7 +296,7 @@ function endTerms(ordered: readonly TrendPoint[]): readonly TrendPoint[] {
   let terms = within(captionYears);
   for (
     let years = captionYears + 1;
-    grades(terms) < fewGradesBelow;
+    grades(terms) < gpaTrendRule.minEndGrades;
     years += 1
   ) {
     const wider = within(years);
@@ -318,7 +312,7 @@ function endTerms(ordered: readonly TrendPoint[]): readonly TrendPoint[] {
  * What the caption reads: the average of the course's first and last
  * `captionYears` calendar years, widened at a thin end (`endTerms`), so it
  * says what the data did rather than where the line's ends fall (#717). A
- * course whose end is still under `fewGradesBelow` grades gets no line. A
+ * course whose end is still under `minEndGrades` grades gets no line. A
  * qualifying course spans at least `minYears` and each end holds at most a
  * third of its terms, so the two never overlap.
  */

@@ -33,7 +33,6 @@ const campus =
 <div class="gpa-trend-caption" data-gpa-trend>
   <p>
     {caption.course}
-    {caption.fewGrades !== undefined && ` ${caption.fewGrades}`}
     {campus !== undefined && <Fragment set:html={` ${campus.html}`} />}
   </p>
 </div>

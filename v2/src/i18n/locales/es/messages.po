@@ -513,12 +513,6 @@ msgstr "{course}: {selection}"
 msgid "termsIndex.decade"
 msgstr "Años {decade}"
 
-#. Sentence after the trend caption's averages when one or both rest on fewer than 100 A to F grades, naming only the thin ones, such as 'The 1996 to 1999 average rests on only 64 grades, so the change may be partly chance.' {startYears} and {endYears} are year spans from gpaTrend.years; {start} and {end} are the grade counts behind the first and last years' averages.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.fewGradesEnds"
-msgstr "{ends, select, both {Los promedios de {startYears} y {endYears} se basan en solo {start} y {end} calificaciones, así que el cambio puede deberse en parte al azar.} start {El promedio de {startYears} se basa en solo {start} calificaciones, así que el cambio puede deberse en parte al azar.} other {El promedio de {endYears} se basa en solo {end} calificaciones, así que el cambio puede deberse en parte al azar.}}"
-
 #. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts

@@ -97,15 +97,19 @@ describe("courseTrendLine", () => {
     ).toBeDefined();
   });
 
-  it(`needs ${String(gpaTrendRule.minGrades)} grades in all`, () => {
-    // 8 terms a year apart, each end's 3 years over 30 grades: a small
-    // course shows its dots alone until it holds 100 grades.
+  it(`counts only terms of ${String(fewGradesBelow)} or more grades toward the ${String(gpaTrendRule.minTerms)}`, () => {
+    // 16 terms, each end's 3 years well over 100 grades: a course whose
+    // terms each graded 29 shows its dots alone, as LCA 311's 8 did.
     const sized = (students: number) =>
-      course(16, 0.05)
-        .filter((_, i) => i % 2 === 0)
-        .map((point) => ({ ...point, students }));
-    expect(courseTrendLine(sized(12))).toBeUndefined();
-    expect(courseTrendLine(sized(13))).toBeDefined();
+      course(16, 0.05).map((point) => ({ ...point, students }));
+    expect(courseTrendLine(sized(fewGradesBelow - 1))).toBeUndefined();
+    expect(courseTrendLine(sized(fewGradesBelow))).toBeDefined();
+    // 7 full terms among small ones aren't enough either.
+    const mixed = course(16, 0.05).map((point, i) => ({
+      ...point,
+      students: i % 2 === 0 && i < 14 ? 60 : 10,
+    }));
+    expect(courseTrendLine(mixed)).toBeUndefined();
   });
 
   it(`needs ${String(gpaTrendRule.minYears)} years`, () => {
@@ -316,20 +320,15 @@ describe("the caption's averages", () => {
     expect(line.start).toBeLessThan(2.6);
   });
 
-  it("widens Marketing Analytics' thin first years until they hold 30 grades", () => {
+  it(`widens Marketing Analytics' thin first years, and draws no line while they stay under ${String(gpaTrendRule.minEndGrades)} grades`, () => {
     // Its 1999 terms graded 18 students; the next term is Fall 2004.
     const ends = trendEnds(marketingAnalytics);
-    expect(courseTrendLine(marketingAnalytics)).toBeDefined();
-    expect(ends?.early).toMatchObject({
-      firstYear: 1999,
-      lastYear: 2004,
-      grades: 34,
-    });
-    expect(ends?.late).toMatchObject({ firstYear: 2024, lastYear: 2026 });
-    expect(ends?.late.grades).toBeGreaterThanOrEqual(fewGradesBelow);
+    expect(ends?.early.firstYear).toBe(1999);
+    expect(ends?.early.grades).toBeLessThan(gpaTrendRule.minEndGrades);
+    expect(courseTrendLine(marketingAnalytics)).toBeUndefined();
   });
 
-  it("draws no line on Groundwater Hydraulics, whose ends stay under 30 grades", () => {
+  it(`draws no line on Groundwater Hydraulics, whose ends stay under ${String(gpaTrendRule.minEndGrades)} grades`, () => {
     // 8 terms, so at most 2 an end: 16 and 23 grades even widened. Every
     // other test passes: the thin ends alone drop it.
     const ends = trendEnds(groundwaterHydraulics);
@@ -352,7 +351,7 @@ describe("the caption's averages", () => {
     expect(courseTrendLine(groundwaterHydraulics)).toBeUndefined();
   });
 
-  it("keeps 3 years when they already hold 30 grades", () => {
+  it(`keeps 3 years when they already hold ${String(gpaTrendRule.minEndGrades)} grades`, () => {
     const ends = trendEnds(course(20, 0.04));
     expect(ends?.early).toMatchObject({ firstYear: 2000, lastYear: 2002 });
   });

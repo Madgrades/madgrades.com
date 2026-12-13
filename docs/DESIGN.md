@@ -163,7 +163,7 @@ reference, not a dashboard.
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
-| A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `.chip-list`, `.chip-link` | `v2/src/ui/primitives/chip/` |
+| A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `.chip-list` of `.chip-link`s, each with a `.chip-link-code` and `.chip-link-name` | `v2/src/ui/primitives/chip/` |
 
 ### Usage rules
 

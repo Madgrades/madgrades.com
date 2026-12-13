@@ -69,4 +69,10 @@
   .chip-link {
     flex-shrink: 0;
   }
+
+  /* The scroller clips at its edges, so the focus ring is drawn inside
+     the chip. */
+  .chip-link:focus-visible {
+    outline-offset: -2px;
+  }
 }

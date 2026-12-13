@@ -957,7 +957,7 @@ describe("CoursePage subject baseline comparison", () => {
     expect(html).toContain("COMP SCI 577 vs. COMP SCI average");
     expect(html).toContain("COMP SCI average · ");
     expect(html).toContain("COMP SCI 577 · ");
-    expect(html).toContain('class="baseline-toggle active');
+    expect(html).toContain('aria-current="true"');
     expect(html).toContain('aria-label="Hide COMP SCI average"');
     expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
     // The average's name links to its subject, and a line under the chart

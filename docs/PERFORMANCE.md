@@ -153,7 +153,7 @@ search get page methods").
   are Preact (docs/DECISIONS.md).
 - Islands share one runtime chunk (Preact, hooks, the JSX runtime, the
   suggestions client, the ui primitives and components islands share, such
-  as the close button and icon, Vite's preload helper;
+  as the close button and icon, the number formats, Vite's preload helper;
   `integrations/island-runtime-chunk.ts`), which the layout's script
   imports, so it downloads with the page and a hydrating island fetches
   only its own file and the renderer, in parallel. Without it Rolldown

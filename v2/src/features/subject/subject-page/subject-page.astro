@@ -8,7 +8,6 @@ import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import { buildTermCitations } from "../../../domain/course/term-citations.ts";
 import { termReportSource } from "../../../domain/course/term-source.ts";
-import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import {
   availableLevels,
   filterByLevels,
@@ -30,10 +29,10 @@ import {
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
-import { queryString } from "../../../domain/url/url-params.ts";
-import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
+import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import { queryString } from "../../../domain/url/url-params.ts";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
@@ -56,7 +55,7 @@ import { whereToStartMessages } from "../where-to-start/where-to-start.messages.
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import { gpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
-import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
+import GpaFacts from "../../../ui/gpa-facts/gpa-facts.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import ClearLink from "../../../ui/clear-link/clear-link.astro";
@@ -65,7 +64,6 @@ import SaveImage from "../../../ui/save-image/save-image.astro";
 import EntityHeading from "../../../ui/entity-heading/entity-heading.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
-import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import {
@@ -472,39 +470,26 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     <span slot="crumb" class="abbr course-code">
       {subject.abbreviation}
     </span>
-    <div class="facts">
-      {scoped.grades.kind === "graded" && (
-        <GpaValue
-          gpa={gpaOf(scoped.grades.counts)}
-          footnote={{ href: "#sources", mark: "†" }}
-        >
-          <TimeframePopover
-            slot="label"
-            label={heroGpaLabel}
-            timeframe={effectiveTimeframe}
-            availability={scoped.availability}
-          />
-        </GpaValue>
-      )}
-      <p class="meta">
-        {scoped.grades.kind === "graded" && (
-          <span
-            title={t(stat.grades, { count: gradedTotal(scoped.grades.counts) })}
-          >
-            {t(stat.gradesCompact, {
-              count: formatCompactCount(gradedTotal(scoped.grades.counts)),
-            })}
-          </span>
-        )}
-        {range !== undefined && <span>{range}</span>}
-        <a
-          class="search-link"
-          href={`/search${queryString({ subjects: [subject.code] })}`}
-        >
-          {t(m.searchCourses)}
-        </a>
-      </p>
-    </div>
+    <GpaFacts
+      counts={
+        scoped.grades.kind === "graded" ? scoped.grades.counts : undefined
+      }
+      footnote={{ href: "#sources", mark: "†" }}
+      range={range}
+    >
+      <TimeframePopover
+        slot="label"
+        label={heroGpaLabel}
+        timeframe={effectiveTimeframe}
+        availability={scoped.availability}
+      />
+      <a
+        class="search-link"
+        href={`/search${queryString({ subjects: [subject.code] })}`}
+      >
+        {t(m.searchCourses)}
+      </a>
+    </GpaFacts>
   </EntityHeading>
 
   {!hasGrades ? (
@@ -856,35 +841,18 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     max-width: 30ch;
   }
 
-  .abbr {
-    margin: 0;
-    color: var(--color-link-accent);
-  }
-
-  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
-  .facts {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-2) var(--space-6);
+  .subject-page :global(.entity-heading .gpa-facts) {
     margin-top: var(--space-3);
   }
 
-  .facts :global(.big) {
-    font-size: 3.25rem;
-    line-height: 0.85;
-    color: var(--color-heading);
+  /* As far from the span of terms as the count's separator spans. */
+  .subject-page :global(.gpa-facts-meta) .search-link {
+    margin-inline-start: var(--space-2);
   }
 
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-4);
+  .abbr {
     margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+    color: var(--color-link-accent);
   }
 
   .overall-grades {
@@ -1090,17 +1058,13 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   }
 
   @media (max-width: 767px) {
+    .subject-page :global(.entity-heading .gpa-facts) {
+      margin-top: var(--space-2);
+    }
+
     .subject-page {
       gap: var(--space-5);
       padding-top: var(--space-5);
-    }
-
-    .facts :global(.big) {
-      font-size: 2.75rem;
-    }
-
-    .facts {
-      gap: var(--space-3) var(--space-5);
     }
 
     .catalog {

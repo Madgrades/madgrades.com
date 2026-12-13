@@ -7,11 +7,7 @@ import type { Subject } from "../../../domain/course/course.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import { buildTermCitations } from "../../../domain/course/term-citations.ts";
 import { termReportSource } from "../../../domain/course/term-source.ts";
-import {
-  fewGradesBelow,
-  gpaOf,
-  gradedTotal,
-} from "../../../domain/grades/grades.ts";
+import { fewGradesBelow, gradedTotal } from "../../../domain/grades/grades.ts";
 import {
   buildInstructorTimeline,
   type InstructorOffering,
@@ -31,13 +27,12 @@ import {
 } from "../../../domain/terms/timeframe.ts";
 import { coursePath, instructorPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import { formatCompactCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
-import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
+import GpaFacts from "../../../ui/gpa-facts/gpa-facts.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
@@ -45,7 +40,6 @@ import EntityHeading from "../../../ui/entity-heading/entity-heading.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
-import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import {
   timeframeGpaLabel,
   timeframeShortLabel,
@@ -268,38 +262,18 @@ const courseDetail = (c: InstructorCourse) => {
   {hasGrades ? (
     <section class="overall-grades" id="overall-grades">
       {scoped.grades.kind === "graded" && (
-        <div class="overall-facts">
-          <GpaValue
-            gpa={gpaOf(scoped.grades.counts)}
-            footnote={{ href: "#sources", mark: "†" }}
-          >
-            <TimeframePopover
-              slot="label"
-              label={timeframeGpaLabel(scoped.effectiveTimeframe)}
-              timeframe={scoped.effectiveTimeframe}
-              availability={scoped.availability}
-            />
-          </GpaValue>
-          <p class="grades-meta">
-            <span
-              title={t(stat.grades, {
-                count: gradedTotal(scoped.grades.counts),
-              })}
-            >
-              {t(stat.gradesCompact, {
-                count: formatCompactCount(gradedTotal(scoped.grades.counts)),
-              })}
-            </span>
-            {range !== undefined && (
-              <>
-                <span class="meta-sep" aria-hidden="true">
-                  ·
-                </span>
-                <span>{range}</span>
-              </>
-            )}
-          </p>
-        </div>
+        <GpaFacts
+          counts={scoped.grades.counts}
+          footnote={{ href: "#sources", mark: "†" }}
+          range={range}
+        >
+          <TimeframePopover
+            slot="label"
+            label={timeframeGpaLabel(scoped.effectiveTimeframe)}
+            timeframe={scoped.effectiveTimeframe}
+            availability={scoped.availability}
+          />
+        </GpaFacts>
       )}
       <ChartCard
         title={baselineLabel}
@@ -426,34 +400,6 @@ const courseDetail = (c: InstructorCourse) => {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-  }
-
-  .overall-facts {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-2) var(--space-6);
-  }
-
-  .overall-facts :global(.big) {
-    font-size: 3rem;
-    line-height: 0.85;
-    color: var(--color-heading);
-  }
-
-  .grades-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-2);
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
-  .meta-sep {
-    color: var(--color-text-faint);
   }
 
   @media (max-width: 767px) {

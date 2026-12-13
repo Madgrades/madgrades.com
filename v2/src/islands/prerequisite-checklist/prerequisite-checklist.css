@@ -466,6 +466,25 @@ label.pq-card .pq-check {
   background: var(--color-accent-soft);
 }
 
+/* The way to undo a check a warning names, right under it. */
+.pq-uncheck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* On the tinted boxes the plain button's fill all but vanishes, so these
+   sit on the surface with a border. */
+.pq-uncheck .button {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.pq-uncheck .button:hover {
+  background: var(--color-button-hover);
+}
+
 .pq-exclusions-warning {
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -591,6 +610,14 @@ label.pq-card .pq-check {
   overflow-wrap: anywhere;
 }
 
-.pq-result-line.is-warning {
-  color: var(--color-accent);
+/* A muted pointer to the warning above, not a second warning. */
+.pq-result-line.is-excluded {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.pq-result-line.is-excluded a {
+  font-weight: 700;
+  color: inherit;
 }

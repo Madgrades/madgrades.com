@@ -31,8 +31,9 @@ import type { GpaPoint } from "./course-view.ts";
  *   course shows its dots alone (statistics review, 2026-12-13): grade
  *   points spread about 0.9 within a course, so under 100 grades its GPA
  *   is uncertain by about 0.1 or more, most of the `minChange` a line
- *   needs. With both ends at 30 or more, this drops courses of 60 to 99
- *   grades. (A course with fewer than 3 terms never qualifies anyway:
+ *   needs. With both ends at 30 or more, only courses of 60 to 99 grades
+ *   could reach it; on course-db in December 2026 none of the 176 lines
+ *   does, so it guards new data. (A course with fewer than 3 terms never qualifies anyway:
  *   `minTerms` is 8.)
  * The caption hedges when an end holds under `hedgeEndGradesBelow` grades:
  *   two ends of 100 grades each differ by chance by about 0.13 (one

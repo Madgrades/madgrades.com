@@ -999,7 +999,10 @@ a new entry, not an edit.
   drops courses of 60 to 99 grades). When an end's average rests on
   fewer than 100 grades the caption names it and says the change "may
   be partly chance". Both figures assume independent grades, so they are
-  lower bounds (#683).
+  lower bounds (#683). On a course-db copy from December 2026 the rule
+  draws 176 lines; `minGrades` removes none of them today (the 30-grade
+  ends and 8 terms already exclude such courses), so it guards new data,
+  and the hedge shows on 88 of the 176.
 - **Prerequisites pages check only what they read in full, in the
   browser** (2026-12-11, #690, #649). Labs (`prerequisites`) gives a
   course with course links a page at `/courses/<code>/prerequisites`.

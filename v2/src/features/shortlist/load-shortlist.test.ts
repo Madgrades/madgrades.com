@@ -164,7 +164,6 @@ describe("loadShortlistCourses", () => {
             ],
             catalogCode: "COMP SCI 577",
             academicYear: "2026-27",
-            url: "https://guide.wisc.edu/pdf/courses.pdf",
             archiveUrl: "https://example.org/courses.pdf",
             page: 1,
           },

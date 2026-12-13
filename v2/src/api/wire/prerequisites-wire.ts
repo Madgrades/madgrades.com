@@ -266,11 +266,10 @@ export function prerequisitesViewFromWire(
 function citationFromWire(
   source: CatalogSource | undefined,
 ): GuideCitation | undefined {
-  return source === undefined || source.url === ""
+  return source === undefined || source.archiveUrl === ""
     ? undefined
     : {
         academicYear: source.academicYear,
-        pdfUrl: source.url,
         archiveUrl: source.archiveUrl,
         page: source.page > 0 ? source.page : undefined,
       };

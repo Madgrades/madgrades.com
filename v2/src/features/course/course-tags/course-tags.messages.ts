@@ -5,12 +5,6 @@ export const courseTagsMessages = {
     comment:
       "A line of text under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment in 2025–26'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.",
   },
-  savedCopy: /*i18n*/ {
-    id: "courseTags.savedCopy",
-    message: "Archived copy (PDF)",
-    comment:
-      "Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.",
-  },
   rankDocument: /*i18n*/ {
     id: "courseTags.rankDocument",
     message: "UW enrollment report, {year}",

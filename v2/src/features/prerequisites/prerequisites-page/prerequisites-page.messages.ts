@@ -347,11 +347,6 @@ export const prerequisitesPageMessages = {
     message: "From UW's {year} course catalog",
     comment: "Source link to the Guide's PDF when its page is unknown",
   },
-  savedCopy: /*i18n*/ {
-    id: "prerequisites.savedCopy",
-    message: "Archived copy (PDF)",
-    comment: "Source link to Madgrades' archived copy of the Guide's PDF",
-  },
   footer: /*i18n*/ {
     id: "requisites.footer",
     message:

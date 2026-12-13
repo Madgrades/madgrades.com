@@ -388,7 +388,6 @@ export function designationsFromWire(
         })),
         catalogCode: wire.catalogCode,
         academicYear: wire.academicYear,
-        url: wire.url,
         archiveUrl: wire.archiveUrl,
         page: wire.page > 0 ? wire.page : undefined,
       };

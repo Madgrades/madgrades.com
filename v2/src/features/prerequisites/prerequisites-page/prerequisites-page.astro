@@ -38,12 +38,12 @@ interface Props {
 const { view, chain, gradeRange } = Astro.props;
 const code = view.codes[0] ?? view.course.number;
 const citation = view.citation;
+// Madgrades' archived copy, opened at the page on this site when it can be:
+// the Guide no longer serves its own PDFs.
 const guideHref =
   citation === undefined
     ? "https://guide.wisc.edu/courses/"
-    : citation.page === undefined
-      ? citation.pdfUrl
-      : `${citation.pdfUrl}#page=${String(citation.page)}`;
+    : guideArchiveHref(citation.archiveUrl, citation.page);
 // One short line, so the switch and first rows fit on a phone's first
 // screen; the advisor link waits in the footer.
 const noticeLinks = [
@@ -69,11 +69,6 @@ const laterLine = requiredForSentence(
   later.groups.length,
   citation?.academicYear ?? "",
 );
-// Madgrades' archived copy, opened at the page on this site when it can be.
-const savedHref =
-  citation === undefined
-    ? ""
-    : guideArchiveHref(citation.archiveUrl, citation.page);
 const quote = view.text.replace(/^Requisites:\s*/, "");
 ---
 
@@ -147,12 +142,7 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
                   page: String(citation.page),
                 }),
           href: guideHref,
-          external: true,
-        },
-        {
-          label: t(m.savedCopy),
-          href: savedHref,
-          external: !savedHref.startsWith("/"),
+          external: !guideHref.startsWith("/"),
           archived: true,
         },
       ]}

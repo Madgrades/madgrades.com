@@ -142,7 +142,6 @@ describe("program wire conversion", () => {
     ]);
     expect(view?.citation).toEqual({
       academicYear: "2026-27",
-      pdfUrl: "https://example.com/undergrad.pdf",
       archiveUrl: "https://example.com/archive/undergrad.pdf",
       page: 757,
     });

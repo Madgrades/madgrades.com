@@ -14,8 +14,15 @@ export const majorPageMessages = {
   },
   subtitle: /*i18n*/ {
     id: "majorPage.subtitle",
-    message: "From UW-Madison's {year} course catalog (the Guide)",
-    comment: "Line under a major's name; {year} is like '2026-27'",
+    message: "{year} course catalog",
+    comment:
+      "Source line under a major's name when its page is unknown; {year} is like '2026–27'",
+  },
+  subtitlePage: /*i18n*/ {
+    id: "majorPage.subtitlePage",
+    message: "{year} course catalog, page {page}",
+    comment:
+      "Source line under a major's name; {year} is like '2026–27', {page} the catalog page it starts on",
   },
   noticeLead: /*i18n*/ {
     id: "majorPage.noticeLead",

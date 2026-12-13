@@ -913,6 +913,18 @@ msgstr "{timeframe}, all instructors"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Source line under a major's name when its page is unknown; {year} is like '2026–27'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.subtitle"
+msgstr "{year} course catalog"
+
+#. Source line under a major's name; {year} is like '2026–27', {page} the catalog page it starts on
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.subtitlePage"
+msgstr "{year} course catalog, page {page}"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -2506,12 +2518,6 @@ msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>email hello@madgrad
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.fromTerm"
 msgstr "From"
-
-#. Line under a major's name; {year} is like '2026-27'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.subtitle"
-msgstr "From UW-Madison's {year} course catalog (the Guide)"
 
 #. Source link to the Guide's PDF when its page is unknown
 #. js-lingui-explicit-id

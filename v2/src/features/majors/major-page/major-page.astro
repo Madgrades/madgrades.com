@@ -6,7 +6,11 @@
 // the rest; the catalog is cited below.
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import type { MajorView } from "../../../domain/program/major.ts";
-import { formatAndList, formatOrList } from "../../../i18n/format.ts";
+import {
+  formatAcademicYear,
+  formatAndList,
+  formatOrList,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import Icon from "../../../ui/icon/icon.astro";
@@ -150,7 +154,14 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     <h1>{major.name}</h1>
     {major.school !== "" && <p class="school">{major.school}</p>}
     {citation !== undefined && (
-      <p class="subtitle">{t(m.subtitle, { year: citation.academicYear })}</p>
+      <p class="subtitle">
+        {citation.page === undefined
+          ? t(m.subtitle, { year: formatAcademicYear(citation.academicYear) })
+          : t(m.subtitlePage, {
+              year: formatAcademicYear(citation.academicYear),
+              page: String(citation.page),
+            })}
+      </p>
     )}
   </header>
 

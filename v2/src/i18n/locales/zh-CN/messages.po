@@ -1389,24 +1389,6 @@ msgstr "应用"
 msgid "searchFilters.apply"
 msgstr "应用筛选"
 
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.savedCopy"
-msgstr "存档副本（PDF）"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.savedCopy"
-msgstr "存档副本（PDF）"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.savedCopy"
-msgstr "存档副本（PDF）"
-
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"

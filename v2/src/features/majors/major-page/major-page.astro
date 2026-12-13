@@ -4,6 +4,7 @@
 // one possible order semester by semester, and each requirement's courses
 // as compact rows. A choice shows its 3 most taken courses first and folds
 // the rest; the catalog is cited below.
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import type { MajorView } from "../../../domain/program/major.ts";
 import { formatAndList, formatOrList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -30,12 +31,12 @@ const { major } = Astro.props;
 const { groups } = majorSections(major);
 const plan = termPlan(groups, major.links);
 const citation = major.citation;
+// Madgrades' archived copy, opened at the page on this site when it can be:
+// the Guide no longer serves its own PDFs.
 const guideHref =
   citation === undefined
     ? undefined
-    : citation.page === undefined
-      ? citation.pdfUrl
-      : `${citation.pdfUrl}#page=${citation.page}`;
+    : guideArchiveHref(citation.archiveUrl, citation.page);
 const darsHref = "https://registrar.wisc.edu/dars/";
 const noticeLinks = [
   {
@@ -358,7 +359,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
                     citation.page === undefined
                       ? `Guide ${citation.academicYear}`
                       : `Guide ${citation.academicYear} (p. ${String(citation.page)})`,
-                  url: guideHref,
+                  url: citation.archiveUrl,
                 },
               ],
       }}

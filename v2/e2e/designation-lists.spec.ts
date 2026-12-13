@@ -7,8 +7,7 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 const psychology = "/courses/ngri/introduction-to-psychology";
 const socialScience = "core-gened/social-and-behavioral-science";
 const socialList = `/search?designation=${encodeURIComponent(socialScience)}`;
-const heading =
-  "Courses that count for Gen Ed: Social & Behavioral Science";
+const heading = "Courses that count for Gen Ed: Social & Behavioral Science";
 
 async function turnOnCatalogTags(
   context: BrowserContext,
@@ -46,9 +45,14 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     await expect(cards).toHaveCount(8);
     await expect(cards.filter({ hasText: "PSYCH 202" })).toHaveCount(1);
     // One line cites the catalog, and it never says "Guide" on its own.
+    // Madgrades' copy of the newest catalog: the Guide no longer serves
+    // its own PDFs.
     await expect(
       page.getByRole("link", { name: "UW's current course catalog" }),
-    ).toHaveAttribute("href", "https://guide.wisc.edu/pdf/courses.pdf");
+    ).toHaveAttribute(
+      "href",
+      "/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
+    );
     await expect(page.locator(".search-page")).not.toContainText(/\bGuide\b/);
     // The search page's sorts, and no GPA sort.
     await expect(page.locator('input[name="sort"]')).toHaveCount(3);

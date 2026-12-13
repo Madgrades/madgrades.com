@@ -43,10 +43,10 @@ describe("PrerequisitesPage", () => {
     expect(html).toContain("Not official. Check UW-Madison&#39;s <a");
     expect(html).toContain('href="https://advising.wisc.edu/find-an-advisor/"');
     expect(html).toContain(
-      'href="https://guide.wisc.edu/pdf/courses.pdf#page=1958"',
+      'href="/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf#page=1958"',
     );
     expect(html).toContain(
-      'courses.pdf#page=1958" target="_blank" rel="noopener noreferrer">course catalog (the Guide)</a>',
+      '1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf#page=1958" target="_blank" rel="noopener noreferrer">course catalog (the Guide)</a>',
     );
     expect(html).toMatch(/aria-label="I(&#39;|')ve taken PSYCH 202"/);
     // The Guide's own words, always shown, above its citation.

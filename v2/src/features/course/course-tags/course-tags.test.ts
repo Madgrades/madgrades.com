@@ -21,8 +21,9 @@ const rank = {
 const line = {
   catalogCode: "COMP SCI 577",
   academicYear: "2026-27",
-  url: "https://guide.wisc.edu/pdf/courses.pdf",
-  archiveUrl: "https://example.org/courses.pdf",
+  url: "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
+  archiveUrl:
+    "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
   page: 811,
   designations: [
     {
@@ -132,9 +133,11 @@ describe("CourseTags", () => {
     );
     expect(html.match(/class="source-attribution/g)).toHaveLength(1);
     expect(html).toContain(
-      'href="https://guide.wisc.edu/pdf/courses.pdf#page=811"',
+      'href="/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf#page=811"',
     );
-    expect(html).toContain("From UW&#39;s 2026\u2060–\u206027 course catalog, page 811");
+    expect(html).toContain(
+      "From UW&#39;s 2026\u2060–\u206027 course catalog, page 811",
+    );
     expect(html).toContain("Rank: UW enrollment report, 2025\u2060–\u206026");
     // The notes cite the catalog's definitions pages, in the archived copy.
     expect(html).toContain(
@@ -147,7 +150,7 @@ describe("CourseTags", () => {
     expect(html.match(/Report a data issue/g)).toHaveLength(1);
     expect(html).toContain(
       encodeURIComponent(
-        "Guide 2026-27 (p. 811): https://example.org/courses.pdf",
+        "Guide 2026-27 (p. 811): https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
       ),
     );
     expect(html).toContain(

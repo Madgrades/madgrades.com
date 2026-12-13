@@ -183,6 +183,17 @@ export const guideAssets: ReadonlyMap<string, string> = new Map([
 const ASSET_RE = /^([0-9a-f]{64})\.pdf$/;
 
 /**
+ * The site's copy of the newest Guide course catalog archived, which the
+ * lists of courses by designation come from.
+ */
+export const currentGuideCoursesHref = ((): string => {
+  const [sha] = [...guideAssets].findLast(([, name]) =>
+    name.endsWith("-courses.pdf"),
+  ) ?? [""];
+  return `/sources/guide/${sha}.pdf`;
+})();
+
+/**
  * The site's inline copy of an archived Guide PDF, at its page if known, for
  * a source whose `archiveUrl` is one of `guideAssets`; any other URL, such as
  * a workbook in git, is returned as it is.

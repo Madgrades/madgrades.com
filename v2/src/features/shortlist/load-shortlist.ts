@@ -3,6 +3,7 @@ import type {
   VisitorApi,
 } from "../../api/server/madgrades-api.ts";
 import type { Subject } from "../../domain/course/course.ts";
+import type { CatalogDesignations } from "../../domain/course/course-tags.ts";
 import { levelOf, roughly } from "../../domain/course/course-cues.ts";
 import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
 import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
@@ -21,6 +22,7 @@ import { gpaScaleMessages } from "../../ui/gpa-scale/gpa-scale.messages.ts";
 import { timeframePopoverMessages as pm } from "../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { headingListings } from "../course/course-page/course-labels.ts";
 import { coursePageMessages } from "../course/course-page/course-page.messages.ts";
+import { designationRow } from "../course/course-tags/designation-rows.ts";
 import { scopeCourseToTimeframe } from "../course/course-page/course-timeframe.ts";
 import { summarizeOfferings } from "../course/offering-pattern/offering-pattern.ts";
 
@@ -49,8 +51,40 @@ function gradedPerYearOf(entry: CoursePageCourse): number {
   return roughly(Math.round(total / 3));
 }
 
+/**
+ * The Course Designation categories the shortlist's Gen Ed and Breadth row
+ * shows, as the Guide prints them: the university's Gen Eds (Core GenEd,
+ * Communication and Quantitative Reasoning, Ethnic Studies) and breadth.
+ */
+const genEdCategories: ReadonlySet<string> = new Set([
+  "Core GenEd",
+  "Comm QR",
+  "Ethnic St",
+  "Breadth",
+]);
+
+/** The Gen Ed and Level cells of a course's designations, in plain words. */
+function catalogCells(
+  designations: CatalogDesignations | undefined,
+): Pick<ShortlistCourse, "genEd" | "catalogLevel"> {
+  const printed = designations?.designations ?? [];
+  const genEd = printed
+    .filter((designation) => genEdCategories.has(designation.category))
+    .map(designationRow)
+    .map(({ label, value, href }) => ({ label, value, href }));
+  const level = printed.find((designation) => designation.category === "Level");
+  return {
+    ...(genEd.length === 0 ? {} : { genEd }),
+    ...(level === undefined
+      ? {}
+      : { catalogLevel: designationRow(level).value }),
+  };
+}
+
 export interface ShortlistLoadOptions {
   readonly currentYear?: number | undefined;
+  /** Whether the Labs `catalog-tags` flag is on: it adds the Guide's labels. */
+  readonly catalogTags?: boolean | undefined;
   readonly timeframe?: Timeframe | undefined;
   readonly anchorTermCode?: number | undefined;
 }
@@ -131,6 +165,7 @@ function toShortlistCourse(
     gradedPerYear: gradedPerYearOf(entry),
     lastTaught,
     level,
+    ...(options.catalogTags === true ? catalogCells(view.designations) : {}),
   };
 }
 

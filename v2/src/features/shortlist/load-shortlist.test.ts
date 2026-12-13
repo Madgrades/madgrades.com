@@ -128,6 +128,80 @@ describe("loadShortlistCourses", () => {
     expect(first?.level).toBe(500);
   });
 
+  describe("with the catalog-tags flag", () => {
+    const tagged: CoursePage = {
+      ...samplePage,
+      course: {
+        ...samplePage.course,
+        view: {
+          ...samplePage.course.view,
+          designations: {
+            designations: [
+              {
+                category: "Core GenEd",
+                value: "Quantitative Reasoning Part B",
+                someSections: false,
+                slug: undefined,
+              },
+              {
+                category: "Breadth",
+                value: "Natural Science",
+                someSections: false,
+                slug: "breadth/natural-science",
+              },
+              {
+                category: "Level",
+                value: "Advanced",
+                someSections: false,
+                slug: "level/advanced",
+              },
+              {
+                category: "L&S Credit",
+                value: "Counts as Liberal Arts and Science credit in L&S",
+                someSections: false,
+                slug: undefined,
+              },
+            ],
+            catalogCode: "COMP SCI 577",
+            academicYear: "2026-27",
+            url: "https://guide.wisc.edu/pdf/courses.pdf",
+            archiveUrl: "https://example.org/courses.pdf",
+            page: 1,
+          },
+        },
+      },
+    };
+    const api = {
+      subjects: vi.fn().mockResolvedValue(new Map()),
+      coursePage: vi.fn(() => Promise.resolve(tagged)),
+    };
+
+    it("adds the Gen Ed and breadth labels, linked, and the Level", async () => {
+      const [course] = await loadShortlistCourses(api, ["gxsj"], {
+        catalogTags: true,
+      });
+      expect(course?.genEd).toEqual([
+        {
+          label: "Gen Ed",
+          value: "Quantitative Reasoning Part B",
+          href: undefined,
+        },
+        {
+          label: "Breadth",
+          value: "Natural Science",
+          href: "/search?designation=breadth%2Fnatural-science",
+        },
+      ]);
+      expect(course?.catalogLevel).toBe("Advanced");
+    });
+
+    it("leaves them out with the flag off", async () => {
+      const [course] = await loadShortlistCourses(api, ["gxsj"]);
+      expect(course).not.toHaveProperty("genEd");
+      expect(course).not.toHaveProperty("catalogLevel");
+    });
+  });
+
   it("returns empty without calling the API for empty codes", async () => {
     const api = {
       subjects: vi.fn(),

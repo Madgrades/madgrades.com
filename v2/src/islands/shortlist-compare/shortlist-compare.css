@@ -488,6 +488,8 @@
 }
 
 .shortlist-muted {
+  /* Holds a no-data dash's hidden words, which are absolutely placed. */
+  position: relative;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
@@ -619,7 +621,8 @@
 
 .shortlist-grid .shortlist-col {
   display: grid;
-  grid-row: span 5;
+  /* Five rows, plus one per Labs detail some card has. */
+  grid-row: span var(--card-rows, 5);
   grid-template-rows: subgrid;
   row-gap: var(--space-4);
   align-items: start;
@@ -1155,4 +1158,41 @@
   .shortlist-local-mount {
     display: none;
   }
+}
+
+/* Course details both views share (shortlist-details.tsx). */
+.shortlist-detail-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Stacked links get a taller tap area without spreading the lines. */
+.shortlist-detail-stack > .course-tag-list {
+  padding-block: var(--space-1);
+}
+
+.shortlist-detail-sub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.shortlist-details {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.shortlist-details-first {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
+.shortlist-details dt {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.shortlist-details dd {
+  margin: 0;
 }

@@ -51,9 +51,6 @@ const iconSvg = /<svg\b[^>]*viewBox="0 0 24 24"/g;
 /** Islands that draw icons by hand instead of islands/icon. */
 const knownIconForks: Readonly<Record<string, number>> = {
   "islands/compare-picker/compare-picker.tsx": 2,
-  "islands/search-box/search-box.tsx": 6,
-  "islands/shortlist-compare/shortlist-columns.tsx": 2,
-  "islands/shortlist-compare/shortlist-compare.tsx": 9,
 };
 
 // A close or remove control: the close icon, or a multiplication sign or

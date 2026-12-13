@@ -5,6 +5,7 @@ import { beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import type { BrowserApi, LabsGroups } from "../../api/browser/browser-api.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
+import type { DesignationList } from "../../domain/course/course-tags.ts";
 import type { MajorMatches } from "../../domain/program/major.ts";
 import {
   algorithmsWithGrades,
@@ -38,6 +39,7 @@ const computerSciences = (lead: boolean): MajorMatches => ({
 function api(
   courses: readonly CourseSuggestion[],
   majors: MajorMatches | undefined,
+  designations: readonly DesignationList[] = [],
 ): BrowserApi & { readonly asked: (LabsGroups | undefined)[] } {
   const asked: (LabsGroups | undefined)[] = [];
   return {
@@ -48,7 +50,7 @@ function api(
         courses,
         subjects: [],
         instructors: [],
-        designations: [],
+        designations,
         majors,
       });
     },
@@ -58,7 +60,7 @@ function api(
   };
 }
 
-function renderBox(client: BrowserApi, majors: boolean) {
+function renderBox(client: BrowserApi, majors: boolean, designations = false) {
   return render(
     <SearchBox
       variant="header"
@@ -66,8 +68,26 @@ function renderBox(client: BrowserApi, majors: boolean) {
       labels={searchBoxLabels}
       client={client}
       majors={majors}
+      designations={designations}
     />,
   );
+}
+
+const socialScience: DesignationList = {
+  slug: "core-gened/social-and-behavioral-science",
+  category: "Core GenEd",
+  value: "Social & Behavioral Science",
+  courseCount: 691,
+};
+
+/** The options as drawn, by their links, and that the arrows go the same way. */
+function drawnInArrowOrder(input: HTMLElement): (string | null)[] {
+  const drawn = screen.getAllByRole("option");
+  for (const option of drawn) {
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(activeOption(input)).toBe(option);
+  }
+  return drawn.map((option) => option.getAttribute("href"));
 }
 
 async function typeQuery(text: string): Promise<HTMLInputElement> {
@@ -124,6 +144,51 @@ describe("SearchBox majors", () => {
     );
     fireEvent.keyDown(input, { key: "ArrowUp" });
     expect(activeOption(input)).toBe(drawn.at(-1));
+  });
+
+  it("puts leading majors before leading lists, and the arrows follow", async () => {
+    renderBox(
+      api([algorithmsWithGrades], computerSciences(true), [socialScience]),
+      true,
+      true,
+    );
+    // The words name the list and the major outright.
+    const input = await typeQuery("gen ed social");
+    const hrefs = drawnInArrowOrder(input);
+    expect(hrefs.slice(0, 3)).toEqual([
+      "/majors/computer-sciences-bs",
+      "/majors/computer-sciences-ba",
+      "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+    ]);
+  });
+
+  it("keeps lists last after majors that lead", async () => {
+    renderBox(
+      api([algorithmsWithGrades], computerSciences(true), [socialScience]),
+      true,
+      true,
+    );
+    const input = await typeQuery("gen ed soc");
+    const hrefs = drawnInArrowOrder(input);
+    expect(hrefs[0]).toBe("/majors/computer-sciences-bs");
+    expect(hrefs.at(-1)).toBe(
+      "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+    );
+  });
+
+  it("puts majors before lists when neither leads", async () => {
+    renderBox(
+      api([algorithmsWithGrades], computerSciences(false), [socialScience]),
+      true,
+      true,
+    );
+    const input = await typeQuery("gen ed soc");
+    const hrefs = drawnInArrowOrder(input);
+    expect(hrefs.slice(-3)).toEqual([
+      "/majors/computer-sciences-bs",
+      "/majors/computer-sciences-ba",
+      "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+    ]);
   });
 
   it("opens the major on Enter", async () => {

@@ -5,7 +5,6 @@ import {
   subscribeTicks,
   writeTicks,
 } from "../../api/browser/prerequisite-ticks.ts";
-import { fillTemplate } from "../../i18n/fill-template.ts";
 import { previewCount } from "../../domain/paging/preview-count.ts";
 import {
   neededGroupKind,

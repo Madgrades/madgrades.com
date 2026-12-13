@@ -1,5 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { CloseButton } from "../close-button/close-button.tsx";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 import "../../ui/primitives/close-button/close-button.css";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { closeOverlayAround } from "../../ui/primitives/overlay/overlay-history.ts";
@@ -8,7 +9,6 @@ import {
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
 import "./entity-select.css";
-import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /** A chosen subject or instructor: its ID for the URL and its name. */
 export interface EntityOption {

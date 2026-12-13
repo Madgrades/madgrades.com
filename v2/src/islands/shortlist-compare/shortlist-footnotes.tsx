@@ -10,8 +10,8 @@ import {
 } from "../../domain/share/footnote-mark.ts";
 import { footnoteEquationHtml } from "./shortlist-format.ts";
 import type { Locale } from "../../i18n/locale.ts";
-import "./shortlist-footnotes.css";
 import { fillTemplate } from "../../i18n/fill-template.ts";
+import "./shortlist-footnotes.css";
 
 export interface ShortlistFootnoteLabels {
   /** The dagger's accessible name, with `{course}`. */

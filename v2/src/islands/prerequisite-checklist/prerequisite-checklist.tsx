@@ -23,9 +23,9 @@ import type {
 } from "./checklist-props.ts";
 import { PrerequisiteCard } from "./prerequisite-card.tsx";
 import { RequirementTree, type TreeContext } from "./requirement-tree.tsx";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 import "../../ui/primitives/segmented/segmented.css";
 import "./prerequisite-checklist.css";
-import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /** How a requirement's open groups read: codes for courses, labels for the rest. */
 function optionLabel(node: Requirement, context: TreeContext): string {
@@ -226,11 +226,7 @@ function Later({
           ? (copy.partial[groups.length] ?? "")
           : needs === ""
             ? copy.none
-            : copy.also.replace(
-                // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
-                "{needs}",
-                needs,
-              );
+            : fillTemplate(copy.also, { needs });
     return { state, text };
   };
   const metCount = later.flatMap((group) =>

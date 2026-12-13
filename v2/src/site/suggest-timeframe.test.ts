@@ -123,6 +123,7 @@ describe("scopeSuggestPreview", () => {
       courses: [topCourse, secondaryCourse],
       subjects: [],
       instructors: [],
+      designations: [],
     };
     const out = await scopeSuggestPreview(api, input, "all");
     expect(out).toBe(input);
@@ -168,6 +169,7 @@ describe("scopeSuggestPreview", () => {
       courses: [topCourse, secondaryCourse],
       subjects: [],
       instructors: [],
+      designations: [],
     };
     const out = await scopeSuggestPreview(api, input, "5y");
     expect(out.courses[0]?.gradesTimeframe).toBe("5y");

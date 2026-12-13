@@ -13,6 +13,8 @@ export interface BrowserApi {
     signal: AbortSignal,
     limit?: number,
     range?: TimeframePreset,
+    /** Catalog designation lists too (Labs, `catalog-tags`). */
+    designations?: boolean,
   ): Promise<SuggestResult>;
   searchCourses(
     query: string,
@@ -34,11 +36,20 @@ export type SuggestionKind = "courses" | "instructors" | "subjects";
 /** How many suggestions a box shows. */
 export const suggestionCount = 8;
 
+/**
+ * The parameter a search box adds to `/suggest` when it shows catalog
+ * designation lists (Labs, `catalog-tags`). The answer then has its own URL,
+ * so a shared cache never hands it to a box without the flag, or the other
+ * way around.
+ */
+export const designationsParam = "lists";
+
 /** The combined suggestion route on this site's own origin. */
 export function suggestPath(
   query: string,
   limit?: number,
   range?: TimeframePreset,
+  designations = false,
 ): string {
   const params = new URLSearchParams({ query });
   if (limit !== undefined) {
@@ -46,6 +57,10 @@ export function suggestPath(
   }
   if (range !== undefined && range !== "all") {
     params.set("range", range);
+  }
+  // The route adds designations only for a visitor with the flag.
+  if (designations) {
+    params.set(designationsParam, "1");
   }
   return `/suggest?${params.toString()}`;
 }
@@ -71,8 +86,8 @@ export function createBrowserApi(): BrowserApi {
     return (await response.json()) as T;
   }
   return {
-    suggest: (query, signal, limit, range) =>
-      getJson(suggestPath(query, limit, range), signal),
+    suggest: (query, signal, limit, range, designations) =>
+      getJson(suggestPath(query, limit, range, designations), signal),
     searchCourses: (query, signal) =>
       getJson(suggestionPath("courses", query), signal),
     searchInstructors: (query, signal) =>

@@ -1,3 +1,5 @@
+import { CloseButton } from "../close-button/close-button.tsx";
+import "../../ui/primitives/close-button/close-button.css";
 import { useEffect, useState } from "preact/hooks";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import { fetchShortlistCourses } from "../../api/browser/shortlist-api.ts";
@@ -635,17 +637,15 @@ export function ShortlistCompare({
                       compact
                     />
                   )}
-                  <button
-                    type="button"
+                  <CloseButton
+                    size="field"
                     className="shortlist-remove-icon"
-                    aria-label={fillCourse(labels.removeAria, course.title)}
+                    label={fillCourse(labels.removeAria, course.title)}
                     title={labels.remove}
                     onClick={() => {
                       handleRemove(course.code);
                     }}
-                  >
-                    <Icon shape={closeShape} size={14} />
-                  </button>
+                  />
                 </div>
               </div>
 

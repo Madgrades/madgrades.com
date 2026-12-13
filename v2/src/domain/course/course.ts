@@ -2,6 +2,7 @@ import type { Grades } from "../grades/grades.ts";
 import type { NonLetterGrades } from "../grades/non-letter-grades.ts";
 import type { TimeframePreset } from "../terms/timeframe.ts";
 import type { Offering } from "./course-cues.ts";
+import type { DesignationList } from "./course-tags.ts";
 
 /** A course across its terms, such as COMP SCI 577. */
 export interface Course {
@@ -47,6 +48,11 @@ export interface SuggestResult {
   readonly courses: readonly CourseSuggestion[];
   readonly subjects: readonly Subject[];
   readonly instructors: readonly Instructor[];
+  /**
+   * Catalog designations the words name, such as Core GenEd: Social &
+   * Behavioral Science; empty unless asked for (Labs, `catalog-tags`).
+   */
+  readonly designations: readonly DesignationList[];
 }
 
 /** A subject, such as COMP SCI. */

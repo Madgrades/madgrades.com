@@ -15,6 +15,25 @@ export const searchBoxLabels: SearchBoxLabels = {
   otherMatches: "Other matches",
   subjects: "Subjects",
   instructors: "Instructors",
+  designations: "Lists from the course catalog",
+  designationName: "{category}: {value}",
+  designationTexts: {
+    genEd: "Gen Ed",
+    breadth: "Breadth",
+    level: "Level",
+    lsCredit: "L&S credit",
+    communication: "Communication",
+    quantitativeReasoning: "Quantitative Reasoning",
+    ethnicStudies: "Ethnic Studies",
+    language: "Language",
+    honors: "Honors",
+    graduate: "Graduate work",
+    workplace: "Workplace",
+    lsCreditValue: "Counts as liberal arts and science credit",
+  },
+  designationLocale: "en",
+  designationOneCourse: "1 course",
+  designationCourses: "{count} courses",
   noResultsHint: "Try a course name or number.",
   unavailable: "Search is unavailable right now.",
   tryLabel: "Try",
@@ -68,7 +87,8 @@ export function fakeApi(
   const answer = <T>(value: T) =>
     fail ? Promise.reject(new Error("offline")) : Promise.resolve(value);
   return {
-    suggest: () => answer({ courses, subjects: [], instructors: [] }),
+    suggest: () =>
+      answer({ courses, subjects: [], instructors: [], designations: [] }),
     searchCourses: () => answer(courses),
     searchInstructors: () => answer([]),
     searchSubjects: () => answer([]),

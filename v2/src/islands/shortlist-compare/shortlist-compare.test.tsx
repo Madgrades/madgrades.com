@@ -102,7 +102,12 @@ function fakeSuggestClient(
 ): BrowserApi {
   return {
     suggest: vi.fn(() =>
-      Promise.resolve({ courses, subjects: [], instructors: [] }),
+      Promise.resolve({
+        courses,
+        subjects: [],
+        instructors: [],
+        designations: [],
+      }),
     ),
     searchCourses: vi.fn(() => Promise.resolve(courses)),
     searchInstructors: vi.fn(() => Promise.resolve([])),

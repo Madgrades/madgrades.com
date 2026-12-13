@@ -1,3 +1,5 @@
+import { CloseButton } from "../close-button/close-button.tsx";
+import "../../ui/primitives/close-button/close-button.css";
 import type { CSSProperties } from "preact";
 import { type Offering } from "../../domain/course/course-cues.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
@@ -17,7 +19,6 @@ import {
   awardShape,
   calendarShape,
   chartShape,
-  closeShape,
   hashShape,
   layersShape,
   usersShape,
@@ -203,17 +204,15 @@ export function ShortlistColumnsTable({
                         compact
                       />
                     )}
-                    <button
-                      type="button"
+                    <CloseButton
+                      size="field"
                       className="shortlist-remove-icon"
-                      aria-label={fillCourse(labels.removeAria, course.title)}
+                      label={fillCourse(labels.removeAria, course.title)}
                       title={labels.remove}
                       onClick={() => {
                         onRemove(course.code);
                       }}
-                    >
-                      <Icon shape={closeShape} size={14} />
-                    </button>
+                    />
                   </div>
                 </div>
                 <a className="shortlist-col-title" href={course.href}>

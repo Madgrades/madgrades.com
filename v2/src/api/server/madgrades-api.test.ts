@@ -805,6 +805,25 @@ describe("MadgradesApi health", () => {
     );
     expect(await new MadgradesApi(fake.transport).answers(1_000)).toBe(false);
   });
+
+  it("asks GetVersion afresh for the release it serves now", async () => {
+    let version = "v1";
+    const fake = fakeApi(() => Promise.resolve(version));
+    const api = new MadgradesApi(fake.transport);
+    expect(await api.currentVersion(1_000)).toBe("v1");
+    version = "v2";
+    expect(await api.currentVersion(1_000)).toBe("v2");
+    expect(fake.counts.getVersion).toBe(2);
+  });
+
+  it("has no current release while GetVersion fails", async () => {
+    const fake = fakeApi(() =>
+      Promise.reject(new ConnectError("no data yet", Code.Unavailable)),
+    );
+    expect(
+      await new MadgradesApi(fake.transport).currentVersion(1_000),
+    ).toBeUndefined();
+  });
 });
 
 describe("MadgradesApi warm-up", () => {

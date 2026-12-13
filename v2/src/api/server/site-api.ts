@@ -103,6 +103,11 @@ export function apiAnswers(): Promise<boolean> {
   return api.answers(2_000);
 }
 
+/** The release api-v2 serves now, or undefined when it doesn't answer. */
+export function apiDataVersion(): Promise<string | undefined> {
+  return api.currentVersion(2_000);
+}
+
 /**
  * Counts a visitor's page view for the next warm-up; the warm-up's own
  * renders don't count.

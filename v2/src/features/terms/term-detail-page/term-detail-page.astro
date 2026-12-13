@@ -27,7 +27,7 @@ import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { TermDetailView } from "../load-term-page.ts";
 import { termDetailPageMessages as m } from "./term-detail-page.messages.ts";
 import "../term-tile.css";
-import SubjectChips from "../../../ui/subject-chips/subject-chips.astro";
+import SubjectLinkChips from "../../../ui/subject-link-chips/subject-link-chips.astro";
 
 interface Props {
   view: TermDetailView;
@@ -169,7 +169,7 @@ const hasSourcesDisclosure =
   {view.popularSubjects.length > 0 && (
     <section class="section" aria-labelledby="term-subjects">
       <SectionHeader title={t(m.popularSubjects)} headingId="term-subjects" />
-      <SubjectChips subjects={view.popularSubjects} />
+      <SubjectLinkChips subjects={view.popularSubjects} />
     </section>
   )}
 

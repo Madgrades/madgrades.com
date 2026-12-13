@@ -292,6 +292,13 @@ describe("ShortlistCompare", () => {
     );
     expect(readShortlist()).toEqual(["kxsx", "gxsj", "gmup"]);
     expect(screen.getByRole("button", { name: "All saved" })).toBeDisabled();
+    // The button's bookmark turns into a check.
+    expect(
+      screen
+        .getByRole("button", { name: "All saved" })
+        .querySelector("path")
+        ?.getAttribute("d"),
+    ).toBe("m5 12 5 5 9-10");
     expect(
       screen.getByRole("button", {
         name: "Remove Elementary Matrix and Linear Algebra from my shortlist",

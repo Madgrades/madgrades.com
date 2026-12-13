@@ -59,8 +59,6 @@ import {
   formatWholePercent,
 } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
-import "../../ui/primitives/segmented/segmented.css";
-import "./shortlist-compare.css";
 import {
   bookmarkShape,
   calendarShape,
@@ -72,6 +70,8 @@ import {
   usersShape,
 } from "../../ui/primitives/icon/icon-shapes.ts";
 import { Icon } from "../icon/icon.tsx";
+import "../../ui/primitives/segmented/segmented.css";
+import "./shortlist-compare.css";
 
 export interface ShortlistCompareLabels
   extends ShortlistAddCourseLabels, ShortlistBookmarkLabels {

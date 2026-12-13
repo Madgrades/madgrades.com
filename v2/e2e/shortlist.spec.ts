@@ -400,3 +400,36 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     await expect(sources.locator("math mfrac")).toBeVisible();
   });
 });
+
+test.describe("shortlist catalog details", { tag: "@journey:course" }, () => {
+  test("the courses endpoint adds catalog details only with the Labs flag on", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const details = async (): Promise<unknown[]> => {
+      const response = await page.request.get("/shortlist/courses?codes=ngri");
+      expect(response.ok()).toBe(true);
+      const body = (await response.json()) as {
+        courses: { genEd?: unknown; catalogLevel?: unknown }[];
+      };
+      return body.courses.flatMap((course) => [
+        course.genEd,
+        course.catalogLevel,
+      ]);
+    };
+    expect(await details()).toEqual([undefined, undefined]);
+
+    await context.addCookies([
+      { name: "mg_labs", value: "catalog-tags", url: baseURL ?? "" },
+    ]);
+    const [genEd, catalogLevel] = await details();
+    expect(catalogLevel).toBe("Elementary");
+    expect(genEd).toContainEqual(
+      expect.objectContaining({
+        label: "Gen Ed",
+        value: "Social & Behavioral Science",
+      }),
+    );
+  });
+});

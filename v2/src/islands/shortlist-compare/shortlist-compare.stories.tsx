@@ -60,6 +60,12 @@ const labels: ShortlistCompareLabels = {
   levelLabel: "Level",
   levelBand: "{level}-level",
   levelUnder100: "Under 100-level",
+  levelUnknown: "No level",
+  genEdLabel: "Gen Ed and Breadth",
+  genEdItem: "{label}: {value}",
+  genEdNone: "No Gen Ed or breadth in the course catalog",
+  noGradesReported: "No grades reported",
+  offeringUnknown: "Not known",
 };
 
 const sampleCourses: readonly ShortlistCourse[] = [

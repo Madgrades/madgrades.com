@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { parseShortlistCodesParam } from "../../domain/shortlist/shortlist.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
 import { loadShortlistCourses } from "./load-shortlist.ts";
 
@@ -20,6 +21,7 @@ export const GET: APIRoute = async ({
     currentYear: chrome.updatedYear,
     timeframe: resolved.timeframe,
     anchorTermCode: chrome.updatedTermCode,
+    catalogTags: isFlagOn(locals.flags, "catalog-tags"),
   });
   return new Response(JSON.stringify({ courses }), {
     headers: {

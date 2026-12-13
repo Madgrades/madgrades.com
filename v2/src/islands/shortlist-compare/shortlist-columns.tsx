@@ -26,8 +26,10 @@ import {
   chartShape,
   hashShape,
   layersShape,
+  tagShape,
   usersShape,
 } from "../../ui/primitives/icon/icon-shapes.ts";
+import { GenEdCell, LevelCell, NoData } from "./shortlist-details.tsx";
 import { Icon } from "../icon/icon.tsx";
 
 export interface ShortlistColumnsProps {
@@ -43,12 +45,6 @@ export interface ShortlistColumnsProps {
   readonly footnoteRefs: ReadonlyMap<string, FootnoteRef>;
   readonly onToggleSave: (code: string) => void;
   readonly onRemove: (code: string) => void;
-}
-
-function formatLevel(level: number, labels: ShortlistCompareLabels): string {
-  return level < 100
-    ? labels.levelUnder100
-    : fillTemplate(labels.levelBand, { level: String(level) });
 }
 
 function CompactGradeChart({
@@ -101,7 +97,7 @@ function CompactGradeChart({
 }
 
 type MetricIconName =
-  "award" | "chart" | "hash" | "users" | "calendar" | "layers";
+  "award" | "chart" | "hash" | "users" | "calendar" | "layers" | "tag";
 
 const metricShapes: Readonly<Record<MetricIconName, string>> = {
   award: awardShape,
@@ -110,6 +106,7 @@ const metricShapes: Readonly<Record<MetricIconName, string>> = {
   users: usersShape,
   calendar: calendarShape,
   layers: layersShape,
+  tag: tagShape,
 };
 
 function MetricRowIcon({ name }: { readonly name: MetricIconName }) {
@@ -304,9 +301,11 @@ export function ShortlistColumnsTable({
             label={labels.totalGradesLabel}
             courses={courses}
             cell={(course) =>
-              course.totalGraded > 0
-                ? formatCompactCount(course.totalGraded, locale)
-                : "-"
+              course.totalGraded > 0 ? (
+                formatCompactCount(course.totalGraded, locale)
+              ) : (
+                <NoData label={labels.noGradesReported} />
+              )
             }
           />
 
@@ -315,11 +314,13 @@ export function ShortlistColumnsTable({
             label={labels.studentsPerYearLabel}
             courses={courses}
             cell={(course) =>
-              course.gradedPerYear > 0
-                ? fillTemplate(labels.perYearCompact, {
-                    count: formatCompactCount(course.gradedPerYear, locale),
-                  })
-                : "-"
+              course.gradedPerYear > 0 ? (
+                fillTemplate(labels.perYearCompact, {
+                  count: formatCompactCount(course.gradedPerYear, locale),
+                })
+              ) : (
+                <NoData label={labels.noGradesReported} />
+              )
             }
           />
 
@@ -328,9 +329,11 @@ export function ShortlistColumnsTable({
             label={labels.whenOfferedLabel}
             courses={courses}
             cell={(course) =>
-              course.offering !== undefined
-                ? offeringLabel(course.offering, labels)
-                : "-"
+              course.offering !== undefined ? (
+                offeringLabel(course.offering, labels)
+              ) : (
+                <NoData label={labels.offeringUnknown} />
+              )
             }
           />
 
@@ -338,19 +341,26 @@ export function ShortlistColumnsTable({
             icon={<MetricRowIcon name="calendar" />}
             label={labels.lastTaughtLabel}
             courses={courses}
-            cell={(course) => course.lastTaught ?? "-"}
+            cell={(course) =>
+              course.lastTaught ?? <NoData label={labels.noGradesReported} />
+            }
           />
 
           <SpecRow
             icon={<MetricRowIcon name="layers" />}
             label={labels.levelLabel}
             courses={courses}
-            cell={(course) =>
-              course.level !== undefined
-                ? formatLevel(course.level, labels)
-                : "-"
-            }
+            cell={(course) => <LevelCell course={course} labels={labels} />}
           />
+
+          {courses.some((course) => course.genEd !== undefined) && (
+            <SpecRow
+              icon={<MetricRowIcon name="tag" />}
+              label={labels.genEdLabel}
+              courses={courses}
+              cell={(course) => <GenEdCell course={course} labels={labels} />}
+            />
+          )}
         </tbody>
       </table>
     </div>

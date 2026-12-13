@@ -76,6 +76,12 @@ const labels: ShortlistCompareLabels = {
   levelLabel: "Level",
   levelBand: "{level}-level",
   levelUnder100: "Under 100-level",
+  levelUnknown: "No level",
+  genEdLabel: "Gen Ed and Breadth",
+  genEdItem: "{label}: {value}",
+  genEdNone: "No Gen Ed or breadth in the course catalog",
+  noGradesReported: "No grades reported",
+  offeringUnknown: "Not known",
 };
 
 const sampleSuggestions: readonly CourseSuggestion[] = [
@@ -326,6 +332,103 @@ describe("ShortlistCompare", () => {
       screen.getByRole("button", { name: "Save all to my shortlist" }),
     ).not.toBeDisabled();
     expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
+  });
+
+  it.each(["columns", "cards"] as const)(
+    "shows the catalog's details in %s only when a course has them",
+    (view) => {
+      const { unmount } = render(
+        <ShortlistCompare
+          labels={labels}
+          locale="en"
+          isSharedView
+          initialView={view}
+          sharedCourses={sampleCourses}
+        />,
+      );
+      expect(screen.queryByText("Gen Ed and Breadth")).toBeNull();
+      unmount();
+
+      const [first, second] = sampleCourses;
+      if (first === undefined || second === undefined) {
+        throw new Error("two sample courses");
+      }
+      render(
+        <ShortlistCompare
+          labels={labels}
+          locale="en"
+          isSharedView
+          initialView={view}
+          sharedCourses={[
+            {
+              ...first,
+              catalogLevel: "Advanced",
+              genEd: [
+                {
+                  label: "Breadth",
+                  value: "Natural Science",
+                  href: "/search?designation=breadth%2Fnatural-science",
+                },
+              ],
+            },
+            second,
+          ]}
+        />,
+      );
+      // Once as the table's row, or once per card.
+      expect(screen.getAllByText("Gen Ed and Breadth")).toHaveLength(
+        view === "columns" ? 1 : 2,
+      );
+      expect(
+        screen
+          .getByRole("link", { name: "Breadth: Natural Science" })
+          .getAttribute("href"),
+      ).toBe("/search?designation=breadth%2Fnatural-science");
+      expect(screen.getByText("Advanced")).toBeTruthy();
+      // The course without them gets a dash a screen reader can name.
+      expect(
+        screen.getByText("No Gen Ed or breadth in the course catalog"),
+      ).toHaveClass("visually-hidden");
+    },
+  );
+
+  it("gives each card detail its own grid row so the labels line up across cards", () => {
+    const [first, second] = sampleCourses;
+    if (first === undefined || second === undefined) {
+      throw new Error("two sample courses");
+    }
+    const { container } = render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        initialView="cards"
+        sharedCourses={[
+          {
+            ...first,
+            catalogLevel: "Advanced",
+            genEd: [
+              { label: "Breadth", value: "Natural Science", href: undefined },
+            ],
+          },
+          // Has a number level but nothing from the catalog.
+          second,
+        ]}
+      />,
+    );
+    const grid = container.querySelector<HTMLElement>(".shortlist-grid");
+    expect(grid?.style.getPropertyValue("--card-rows")).toBe("7");
+    for (const card of container.querySelectorAll(".shortlist-col")) {
+      const rows = [
+        ...card.querySelectorAll<HTMLElement>(".shortlist-details"),
+      ].map((details) => details.style.gridRow);
+      expect(rows).toEqual(["6", "7"]);
+    }
+    // An unlinked label is plain text, and the second card gets a Gen Ed dash.
+    expect(screen.getByText("Breadth: Natural Science").tagName).toBe("SPAN");
+    expect(
+      screen.getByText("No Gen Ed or breadth in the course catalog"),
+    ).toHaveClass("visually-hidden");
   });
 
   it("allows removing courses from a shared shortlist without mutating localStorage", () => {

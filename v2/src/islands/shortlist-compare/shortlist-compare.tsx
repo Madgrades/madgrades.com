@@ -77,11 +77,20 @@ import {
   usersShape,
 } from "../../ui/primitives/icon/icon-shapes.ts";
 import { Icon } from "../icon/icon.tsx";
+import {
+  GenEdCell,
+  LevelCell,
+  type ShortlistDetailLabels,
+} from "./shortlist-details.tsx";
 import "../../ui/primitives/segmented/segmented.css";
 import "./shortlist-compare.css";
 
 export interface ShortlistCompareLabels
-  extends ShortlistAddCourseLabels, ShortlistBookmarkLabels, OfferingLabels {
+  extends
+    ShortlistAddCourseLabels,
+    ShortlistBookmarkLabels,
+    OfferingLabels,
+    ShortlistDetailLabels {
   readonly emptyTitle: string;
   readonly emptyBody: string;
   readonly browseCourses: string;
@@ -124,9 +133,9 @@ export interface ShortlistCompareLabels
   readonly whenOfferedLabel: string;
   readonly lastTaughtLabel: string;
   readonly levelLabel: string;
-  /** Contains `{level}` placeholder. */
-  readonly levelBand: string;
-  readonly levelUnder100: string;
+  readonly genEdLabel: string;
+  readonly noGradesReported: string;
+  readonly offeringUnknown: string;
   /** Each GPA's dagger and the footnotes at the bottom of the list. */
   readonly footnotes?: ShortlistFootnoteLabels | undefined;
 }
@@ -439,6 +448,18 @@ export function ShortlistCompare({
   );
   const sharedMax = axisMax(maxShare);
   const ticks = axisTicks(sharedMax);
+  // A detail row shows only when some course has its data, so the cards'
+  // rows line up with the table's and a Labs row stays off with its flag.
+  const detailRows = [
+    ...(courses.some((course) => course.catalogLevel !== undefined)
+      ? [{ label: labels.levelLabel, Cell: LevelCell }]
+      : []),
+    ...(courses.some((course) => course.genEd !== undefined)
+      ? [{ label: labels.genEdLabel, Cell: GenEdCell }]
+      : []),
+  ];
+  // The card rows every course has: codes, title, GPA, chart and facts.
+  const cardRows = 5;
 
   const savedSet = new Set(savedCodes);
   const footnoteRefs = shortlistFootnoteRefs(courses);
@@ -583,7 +604,10 @@ export function ShortlistCompare({
           onRemove={handleRemove}
         />
       ) : (
-        <div className="shortlist-grid">
+        <div
+          className="shortlist-grid"
+          style={{ "--card-rows": String(cardRows + detailRows.length) }}
+        >
           {courses.map((course) => (
             <article className="shortlist-col" key={course.code}>
               <div className="shortlist-col-top">
@@ -744,6 +768,25 @@ export function ShortlistCompare({
                   )}
                 </div>
               )}
+
+              {detailRows.map(({ label, Cell }, index) => (
+                // Each detail is its own subgrid row, so its label lines up
+                // across the cards whatever the rows above hold.
+                <dl
+                  key={label}
+                  className={
+                    index === 0
+                      ? "shortlist-details shortlist-details-first"
+                      : "shortlist-details"
+                  }
+                  style={{ gridRow: String(cardRows + index + 1) }}
+                >
+                  <dt>{label}</dt>
+                  <dd>
+                    <Cell course={course} labels={labels} />
+                  </dd>
+                </dl>
+              ))}
             </article>
           ))}
         </div>

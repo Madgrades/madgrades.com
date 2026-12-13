@@ -1,7 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { CloseButton } from "../close-button/close-button.tsx";
 import "../../ui/primitives/close-button/close-button.css";
-import "../../ui/primitives/grade-spark/grade-spark.css";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { loadPage } from "../../ui/primitives/overlay/overlay-history.ts";
 import { track } from "../../api/browser/analytics-events.ts";
@@ -64,10 +63,15 @@ import type { Locale } from "../../i18n/locale.ts";
 // box. The results, live preview and open states arrive with the script.
 import "./search-box.css";
 import searchBoxCss from "./search-box-open.css?inline";
+// The suggestions' sparks show only in the open results, so their styles
+// arrive with the script too.
+import gradeSparkCss from "../../ui/primitives/grade-spark/grade-spark.css?inline";
 
 if (typeof document !== "undefined") {
   // eslint-disable-next-line lingui/no-unlocalized-strings
   injectStyle("search-box", searchBoxCss);
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  injectStyle("grade-spark", gradeSparkCss);
 }
 
 /** The box's text, translated on the server so the island ships no catalog. */
@@ -1370,6 +1374,7 @@ function SuggestionSpark(props: {
       onClick={onToggle}
     >
       <svg
+        // As ui/grade-spark's class list: faded under fewGradesBelow grades.
         className={shape.few ? "grade-spark few" : "grade-spark"}
         width={shape.width}
         height={shape.height}

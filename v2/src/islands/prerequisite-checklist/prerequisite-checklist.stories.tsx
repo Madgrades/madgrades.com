@@ -8,11 +8,13 @@ const labels: ChecklistLabels = {
   requiredForTab: "Required for (1)",
   requisitesHeading: "Requisites",
   checkHint: "Check what you've taken to see what's left",
-  clear: "Clear",
+  clear: "Clear ({count})",
   required: "Required",
   oneOfThese: "One of these",
   allOfThese: "All of these",
   needAll: "You need all of these:",
+  checkCourse: "I've taken {name}",
+  checkCondition: "This applies to me: {name}",
   groups: {},
   done: "Done",
   taken: "Taken",
@@ -42,7 +44,20 @@ const labels: ChecklistLabels = {
   otherCourses: "another set of courses",
   showAllLater: {},
   moreSubjects: {},
-  requirementMet: "Requisites met",
+  laterStatus: {
+    locale: "en",
+    met: "You'd meet the requisites",
+    partial: {
+      1: "Partly met · needs 1 more course",
+      2: "Partly met · needs 2 more courses",
+    },
+    also: "Also requires {needs}",
+    none: "No other requisites",
+    oneOf: "one of {options}",
+    others: { 1: "1 other", 2: "2 others", 3: "3 others" },
+    andMore: { 1: "(and 1 more)", 2: "(and 2 more)" },
+    sameTime: "Can be taken at the same time",
+  },
   noGrades: "No grades",
 };
 
@@ -55,7 +70,8 @@ const card = (key: string, listing: string, title: string): CardData => ({
     kind: "graded",
     counts: { A: 300, AB: 250, B: 200, BC: 100, C: 100, D: 30, F: 20 },
   },
-  barsLabel: "COMP SCI 300 grades: most common A, 30% of 1,000 A to F grades",
+  barsLabel:
+    "COMP SCI 300 grades, 1,000 A to F grades: A 30%, AB 25%, B 20%, BC 10%, C 10%, D 3%, F 2%",
 });
 
 const course = (key: string, listing: string): Requirement => ({
@@ -89,6 +105,7 @@ type Story = StoryObj<typeof PrerequisiteChecklist>;
 
 const base = {
   labels,
+  locale: "en",
   courseKey: "course:nzkh",
   cards: {
     "COMP SCI 300": card("course:mgeo", "COMP SCI 300", "Programming II"),
@@ -111,7 +128,7 @@ const base = {
             "COMP SCI 540",
             "Introduction to Artificial Intelligence",
           ),
-          chip: "One option",
+          sameTime: false,
           requirement: course("course:nzkh", "COMP SCI 400"),
         },
       ],

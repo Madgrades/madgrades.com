@@ -152,6 +152,20 @@ export interface ListQuery {
  * the API's data version. One instance per process; `forVisitor` binds a
  * request's visitor address and a new page ID. Not found is `undefined`; other errors throw.
  */
+/**
+ * Whether the API turned down a search for naming a designation it doesn't
+ * have. Its InvalidArgument carries no details, only the message
+ * `designations has "<slug>", which isn't a designation.`
+ * (api.madgrades.com v2/src/data/search/designations.rs).
+ */
+export function isUnknownDesignation(error: unknown): boolean {
+  return (
+    error instanceof ConnectError &&
+    error.code === Code.InvalidArgument &&
+    error.rawMessage.includes("which isn't a designation")
+  );
+}
+
 export class MadgradesApi {
   readonly #metadataCache = new ResponseCache(500);
   readonly #queryCache: ResponseCache;
@@ -943,9 +957,15 @@ export class VisitorApi {
 
   /**
    * A page of search results, with the filters' chips, the course being
-   * compared and the query search corrected, in one call.
+   * compared and the query search corrected, in one call. Undefined when a
+   * catalog designation the request names doesn't exist, which only a
+   * request with designations can be.
    */
-  searchPage(request: SearchRequest): Promise<SearchView> {
+  searchPage(
+    request: SearchRequest & { readonly designations?: undefined },
+  ): Promise<SearchView>;
+  searchPage(request: SearchRequest): Promise<SearchView | undefined>;
+  searchPage(request: SearchRequest): Promise<SearchView | undefined> {
     const wire = {
       query: request.query,
       subjects: request.subjects.map((code) => `subjects/${code}`),
@@ -962,11 +982,21 @@ export class VisitorApi {
           ? OfferingPattern.UNSPECIFIED
           : offeringPatterns[request.offeringPattern],
       levels: request.levels === undefined ? [] : [...request.levels],
+      designations:
+        request.designations === undefined ? [] : [...request.designations],
     };
     return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
       this.#api.clients.searchPages
         .showSearchPage(wire, o)
-        .then(searchViewFromWire),
+        .then(searchViewFromWire)
+        .catch((error: unknown) => {
+          // A slug the API no longer has, such as an old link's, is a list
+          // that's gone. Any other bad argument is a bug, so it throws.
+          if (isUnknownDesignation(error)) {
+            return undefined;
+          }
+          throw error;
+        }),
     );
   }
 

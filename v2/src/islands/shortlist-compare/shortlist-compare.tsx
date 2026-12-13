@@ -14,10 +14,7 @@ import {
   writeShortlist,
   writeShortlistView,
 } from "../../api/browser/shortlist-storage.ts";
-import {
-  mostCommonGrade,
-  type Offering,
-} from "../../domain/course/course-cues.ts";
+import { type Offering } from "../../domain/course/course-cues.ts";
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
@@ -52,15 +49,16 @@ import {
   shortlistFootnoteRefs,
   type ShortlistFootnoteLabels,
 } from "./shortlist-footnotes.tsx";
+import { fillCount, fillCourse } from "./shortlist-format.ts";
 import {
-  fillCount,
-  fillCourse,
-  formatCompact,
-  formatGpa,
-  formatNumber,
-  formatPct,
-  formatWholePct,
-} from "./shortlist-format.ts";
+  formatCompactCount,
+  formatCount,
+  formatPercent,
+  formatShortGpa,
+  formatWholePercent,
+} from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
+import "../../ui/primitives/segmented/segmented.css";
 import "./shortlist-compare.css";
 
 export interface ShortlistCompareLabels
@@ -73,6 +71,7 @@ export interface ShortlistCompareLabels
   readonly retry: string;
   readonly share: string;
   readonly shareTitle: string;
+  /** "Clear ({count})": empties the shortlist. */
   readonly clearAll: string;
   readonly saveAll: string;
   readonly savedAll: string;
@@ -120,7 +119,7 @@ export interface ShortlistCompareLabels
 
 export interface ShortlistCompareProps {
   readonly labels: ShortlistCompareLabels;
-  readonly locale: string;
+  readonly locale: Locale;
   readonly sharedCourses?: readonly ShortlistCourse[] | undefined;
   readonly isSharedView?: boolean;
   readonly initialView?: ShortlistView | undefined;
@@ -180,14 +179,13 @@ function SmallGradeChart({
   readonly course: ShortlistCourse;
   readonly sharedMax: number;
   readonly ticks: readonly number[];
-  readonly locale: string;
+  readonly locale: Locale;
   readonly labels: ShortlistCompareLabels;
 }) {
   if (course.grades.kind !== "graded") {
     return <p className="shortlist-no-grades">{labels.noGrades}</p>;
   }
   const shares = sharesOf(course.grades.counts);
-  const topGrade = mostCommonGrade(course.grades);
   return (
     <div className="shortlist-chart-wrap">
       <div className="shortlist-chart" aria-hidden="true">
@@ -211,34 +209,23 @@ function SmallGradeChart({
                       2,
                       Math.round(((entry.share * 100) / sharedMax) * 1000) / 10,
                     );
-              const isPeak = entry.count > 0 && grade === topGrade;
               return (
                 <div className="shortlist-bar-col" key={grade}>
                   <div className="shortlist-track-wrap">
                     <div className="shortlist-track">
                       <span
-                        className={
-                          isPeak ? "shortlist-pct peak" : "shortlist-pct"
-                        }
+                        className="shortlist-pct"
                         style={{ bottom: `${String(heightPct)}%` }}
                       >
-                        {formatWholePct(locale, entry.share)}
+                        {formatWholePercent(entry.share, locale)}
                       </span>
                       <div
-                        className={
-                          isPeak ? "shortlist-bar peak" : "shortlist-bar"
-                        }
+                        className="shortlist-bar"
                         style={{ height: `${String(heightPct)}%` }}
                       />
                     </div>
                   </div>
-                  <span
-                    className={
-                      isPeak ? "shortlist-grade peak" : "shortlist-grade"
-                    }
-                  >
-                    {grade}
-                  </span>
+                  <span className="shortlist-grade">{grade}</span>
                 </div>
               );
             })}
@@ -259,8 +246,8 @@ function SmallGradeChart({
             {shares.map((entry) => (
               <tr key={entry.grade}>
                 <th scope="row">{entry.grade}</th>
-                <td>{formatPct(locale, entry.share)}</td>
-                <td>{formatNumber(locale, entry.count)}</td>
+                <td>{formatPercent(entry.share, locale)}</td>
+                <td>{formatCount(entry.count, locale)}</td>
               </tr>
             ))}
           </tbody>
@@ -560,21 +547,21 @@ export function ShortlistCompare({
         )}
         <div className="shortlist-actions">
           <div
-            className="shortlist-view-toggle"
+            className="segmented"
             role="group"
             data-segmented
             aria-label={labels.viewLabel}
           >
             <button
               type="button"
-              className="shortlist-view-btn"
+              className="segment"
               aria-pressed={view === shortlistViews.columns}
               onClick={() => {
                 handleViewChange(shortlistViews.columns);
               }}
             >
               <svg
-                className="shortlist-view-icon"
+                className="icon shortlist-view-icon"
                 width="14"
                 height="14"
                 viewBox="0 0 24 24"
@@ -592,14 +579,14 @@ export function ShortlistCompare({
             </button>
             <button
               type="button"
-              className="shortlist-view-btn"
+              className="segment"
               aria-pressed={view === shortlistViews.cards}
               onClick={() => {
                 handleViewChange(shortlistViews.cards);
               }}
             >
               <svg
-                className="shortlist-view-icon"
+                className="icon shortlist-view-icon"
                 width="14"
                 height="14"
                 viewBox="0 0 24 24"
@@ -649,21 +636,9 @@ export function ShortlistCompare({
                 clearStoredShortlist();
               }}
             >
-              <svg
-                className="shortlist-btn-icon"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-              <span>{labels.clearAll}</span>
+              <span>
+                {fillCount(labels.clearAll, formatCount(codes.length, locale))}
+              </span>
             </button>
           )}
         </div>
@@ -725,7 +700,7 @@ export function ShortlistCompare({
                 <div className="shortlist-gpa-block">
                   <div className="shortlist-gpa-row">
                     <span className="numeral shortlist-gpa-num">
-                      {formatGpa(locale, course.gpa)}
+                      {formatShortGpa(course.gpa, locale)}
                     </span>
                     <span className="shortlist-gpa-text">
                       <span className="shortlist-gpa-label">
@@ -753,7 +728,7 @@ export function ShortlistCompare({
                     <span>
                       {fillCount(
                         labels.gradesCompact,
-                        formatCompact(locale, course.totalGraded),
+                        formatCompactCount(course.totalGraded, locale),
                       )}
                     </span>
                     {course.range !== undefined && <span>{course.range}</span>}
@@ -822,7 +797,7 @@ export function ShortlistCompare({
                         <span>
                           {fillCount(
                             labels.perYear,
-                            formatNumber(locale, course.gradedPerYear),
+                            formatCount(course.gradedPerYear, locale),
                           )}
                         </span>
                       </span>

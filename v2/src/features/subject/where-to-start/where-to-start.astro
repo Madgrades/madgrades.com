@@ -1,50 +1,28 @@
 ---
-// A subject page's "Where to start": its courses that need no other course
-// first and that later courses build on, then the next steps, with how the
-// count is made behind a fold and the Guide edition it comes from. Ordered
-// by that count, ties by number, never by grades. Shown only with the
-// `where-to-start` flag on; its rules are written beside it, so a subject
-// page without it is unchanged (docs/FEATURE-FLAGS.md).
+// A subject's course list narrowed to "Where to start", chosen from a chip
+// in the list's filter row: a line saying how they're ranked, the ranked
+// rows the page passes in, then the notice and the Guide edition they come
+// from. Ordered by how many courses each leads to, never by grades. Shown
+// only with the `where-to-start` flag on and only when some course
+// qualifies; its rules are written beside it, so a subject page without
+// it is unchanged (docs/FEATURE-FLAGS.md).
+import { formatAcademicYear } from "../../../i18n/format.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
-import {
-  suggestedOnly,
-  type StartingCourse,
-  type WhereToStart,
-} from "../../../domain/prerequisites/starting-course.ts";
-import { previewCount } from "../../../domain/paging/preview-count.ts";
-import { coursePath } from "../../../domain/url/entity-path.ts";
+import type { GuideCitation } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
-import CourseCard from "../../../ui/course-card/course-card.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { whereToStartMessages as m } from "./where-to-start.messages.ts";
 import { whereToStartCss } from "./where-to-start-css.ts";
 
 interface Props {
-  whereToStart: WhereToStart;
+  /** The Guide edition the requisites come from. */
+  source: GuideCitation | undefined;
   /** The subject, for Report a data issue. */
   report: TermReportEntity;
 }
-const { report } = Astro.props;
-const shown = suggestedOnly(Astro.props.whereToStart);
-/** Courses each list shows before "Show more", so the section stays short. */
-const shownFirst = 3;
-const source = shown.source;
-const detail = (course: StartingCourse) =>
-  t(m.laterCourses, {
-    count: course.laterCount,
-    subjects: course.laterSubjectCount,
-  });
-const groups = [
-  { heading: undefined, courses: shown.starting },
-  { heading: t(m.nextHeading), courses: shown.nextSteps },
-]
-  .filter((group) => group.courses.length > 0)
-  .map((group) => ({
-    ...group,
-    first: previewCount(group.courses.length, shownFirst),
-  }));
+const { source, report } = Astro.props;
 // Madgrades' archived copy, opened on this site when it can be.
 const savedHref =
   source === undefined ? "" : guideArchiveHref(source.archiveUrl, undefined);
@@ -56,67 +34,31 @@ const noticeLinks = [
 ];
 ---
 
-{/* Nothing at all when no course qualifies: a heading over an empty-state
-    line read as if the next section were the place to start. */}
-{groups.length > 0 && (
-  <section class="where-to-start" id="where-to-start" data-where-to-start>
-    <style is:inline set:html={whereToStartCss} />
-    <h2>{t(m.heading)}</h2>
-    <p class="wts-line">{t(m.line)}</p>
-    {groups.map((group) => (
-      <>
-        {group.heading !== undefined && <h3>{group.heading}</h3>}
-        <div class="wts-grid">
-          {group.courses.slice(0, group.first).map((course) => (
-            <CourseCard
-              title={course.title}
-              codes={course.codes}
-              href={coursePath(course)}
-              grades={course.grades}
-              detail={detail(course)}
-            />
-          ))}
-        </div>
-        {group.courses.length > group.first && (
-          <details class="wts-more" data-where-to-start-more>
-            <summary class="button">
-              {t(m.showMore, { count: group.courses.length - group.first })}
-            </summary>
-            <div class="wts-grid">
-              {group.courses.slice(group.first).map((course) => (
-                <CourseCard
-                  title={course.title}
-                  codes={course.codes}
-                  href={coursePath(course)}
-                  grades={course.grades}
-                  detail={detail(course)}
-                />
-              ))}
-            </div>
-          </details>
-        )}
-      </>
-    ))}
-    <p class="wts-notice">
-      <RichText message={t(m.notice)} links={noticeLinks} />
-    </p>
-    {source !== undefined && (
-      <SourceAttribution
-        links={[
-          {
-            label: t(m.citation, { year: source.academicYear }),
-            href: source.pdfUrl,
-            external: true,
-          },
-          {
-            label: t(m.savedCopy),
-            href: savedHref,
-            external: !savedHref.startsWith("/"),
-            archived: true,
-          },
-        ]}
-        report={{ entityKind: "subject", ...report }}
-      />
-    )}
-  </section>
-)}
+<div class="where-to-start" data-where-to-start>
+  <style is:inline set:html={whereToStartCss} />
+  <p class="wts-line">{t(m.line)}</p>
+  <slot />
+  <p class="wts-notice">
+    <RichText message={t(m.notice)} links={noticeLinks} />
+  </p>
+  {source !== undefined && (
+    <SourceAttribution
+      links={[
+        {
+          label: t(m.citation, {
+            year: formatAcademicYear(source.academicYear),
+          }),
+          href: source.pdfUrl,
+          external: true,
+        },
+        {
+          label: t(m.savedCopy),
+          href: savedHref,
+          external: !savedHref.startsWith("/"),
+          archived: true,
+        },
+      ]}
+      report={{ entityKind: "subject", ...report }}
+    />
+  )}
+</div>

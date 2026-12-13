@@ -356,7 +356,8 @@ select.field-input {
 p a,
 .content-card li a,
 .about-page li a,
-.ai-page li a {
+.ai-page li a,
+.course-tag-list {
   text-decoration: underline;
   text-decoration-color: var(--link-underline-color, var(--color-text-faint));
   text-decoration-thickness: var(--link-underline-width, 1px);
@@ -366,7 +367,8 @@ p a,
 p a:hover,
 .content-card li a:hover,
 .about-page li a:hover,
-.ai-page li a:hover {
+.ai-page li a:hover,
+.course-tag-list:hover {
   text-decoration-color: currentColor;
 }
 
@@ -403,8 +405,6 @@ p a:hover,
     --color-chart-bar: #706b63;
     --color-chart-bar-compare: #c5050c;
     --color-chart-hist-bar: #c95f5e;
-    --color-chart-hist-bar-peak: #c5050c;
-    --color-chart-hist-label-peak: #a3040a;
     --color-chart-grid: #ccc;
     --color-chart-axis: #333;
     --chart-opacity: 1;

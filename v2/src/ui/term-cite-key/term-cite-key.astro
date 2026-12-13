@@ -1,0 +1,24 @@
+---
+// One line under a chart's table saying what the § after each term's value
+// links to (its row in the card's sources), since the mark alone doesn't.
+// A chart card shows a `table-note` only in its Table view, under the table
+// rather than at the end of its scrolling box.
+import { t } from "../../i18n/i18n.ts";
+import { termCiteKeyMessages as m } from "./term-cite-key.messages.ts";
+
+interface Props {
+  /** What the table's values are, which says what each § opens. */
+  of: "grades" | "enrollment";
+}
+const { of } = Astro.props;
+---
+
+<p class="term-cite-key table-note">{t(m[of])}</p>
+
+<style>
+  .term-cite-key {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+</style>

@@ -2,7 +2,7 @@ import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { listingSubject } from "../../../domain/prerequisites/checklist.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import {
-  namedListings,
+  isLeaf,
   requirementKey,
   type Condition,
   type CourseCard,
@@ -10,8 +10,14 @@ import {
 } from "../../../domain/prerequisites/requirement.ts";
 import { requiredFor } from "../../../domain/prerequisites/required-for.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
-import { formatCount, formatOrList } from "../../../i18n/format.ts";
-import { t } from "../../../i18n/i18n.ts";
+import {
+  formatCount,
+  formatList,
+  formatOrList,
+  formatWholePercent,
+} from "../../../i18n/format.ts";
+import { htmlLang, t } from "../../../i18n/i18n.ts";
+import { clearLinkMessages } from "../../../ui/clear-link/clear-link.messages.ts";
 import { courseCardMessages } from "../../../ui/course-card/course-card.messages.ts";
 import type {
   CardData,
@@ -23,6 +29,7 @@ import {
   groupLabel,
   requiredForSentence,
 } from "../requisite-copy/requisite-copy.ts";
+import { requisiteCopyMessages as copyMessages } from "../requisite-copy/requisite-copy.messages.ts";
 import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
 
 const genEdNames = {
@@ -36,6 +43,12 @@ const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
 /** A condition's card copy: its kind and a short label. */
+function leafCount(node: Requirement): number {
+  return isLeaf(node)
+    ? 1
+    : node.parts.reduce((sum, part) => sum + leafCount(part), 0);
+}
+
 export function conditionCopy(condition: Condition): ConditionData {
   switch (condition.kind) {
     case "standing":
@@ -108,8 +121,11 @@ export function cardData(card: CourseCard): CardData {
         ? t(courseCardMessages.noGrades)
         : t(chart.few ? m.barsLabelFew : m.barsLabel, {
             code: card.listing,
-            grade: chart.top,
-            percent: Math.round(chart.topShare * 100),
+            shares: formatList(
+              chart.shares.map(
+                (s) => `${s.grade} ${formatWholePercent(s.share)}`,
+              ),
+            ),
             count: chart.total,
           }),
   };
@@ -168,12 +184,6 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
   for (let count = 1; count <= groups.length; count++) {
     moreSubjects[count] = t(m.moreSubjects, { count });
   }
-  const requisiteCount =
-    view.requirement.kind === "understood"
-      ? namedListings(view.requirement.tree).length
-      : view.requirement.kind === "unclear"
-        ? view.requirement.named.length
-        : 0;
   const laterMetCount: Record<number, string> = {};
   for (let count = 1; count <= view.later.length; count += 1) {
     laterMetCount[count] = t(m.laterMetCount, { code, count });
@@ -193,22 +203,37 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
             named: view.requirement.named,
           }
         : { kind: "none", text: t(m.none) };
-  const chips = {
-    required: t(m.required),
-    "one-of": t(m.oneOption),
-    "same-time": t(m.sameTime),
-  };
+  const partial: Record<number, string> = {};
+  const others: Record<number, string> = {};
+  const andMore: Record<number, string> = {};
+  // A row counts at most as many unnamed options or groups as its
+  // requirement has courses and conditions.
+  const mostLeaves = Math.max(
+    0,
+    ...view.later.map((later) =>
+      later.requirement === undefined ? 0 : leafCount(later.requirement),
+    ),
+  );
+  for (let count = 1; count <= mostLeaves; count += 1) {
+    others[count] = t(copyMessages.others, { count });
+    andMore[count] = t(m.laterAndMore, { count });
+    partial[count] = t(m.laterPartial, { count });
+  }
   return {
+    locale: htmlLang(),
     labels: {
-      requisitesTab: t(m.requisitesTab, { count: requisiteCount }),
+      // No count: a choice of 12 courses needs one of them, not 12.
+      requisitesTab: t(m.requisitesHeading),
       requiredForTab: t(m.requiredForTab, { count: view.later.length }),
       requisitesHeading: t(m.requisitesHeading),
       checkHint: t(m.checkHint),
-      clear: t(m.clear),
+      clear: t(clearLinkMessages.clear, { count: "{count}" }),
       required: t(m.required),
       oneOfThese: t(m.oneOfThese),
       allOfThese: t(m.allOfThese),
       needAll: t(m.needAll),
+      checkCourse: t(m.checkCourse, { name: "{name}" }),
+      checkCondition: t(m.checkCondition, { name: "{name}" }),
       groups: groupLabels,
       done: t(m.done),
       taken: t(m.taken),
@@ -243,7 +268,17 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       otherCourses: t(m.otherCourses),
       showAllLater,
       moreSubjects,
-      requirementMet: t(m.requirementMet),
+      laterStatus: {
+        locale: htmlLang(),
+        met: t(m.laterMetRow),
+        partial,
+        also: t(m.laterAlso, { needs: "{needs}" }),
+        none: t(m.laterNone),
+        oneOf: t(m.laterOneOf, { options: "{options}" }),
+        others,
+        andMore,
+        sameTime: t(m.laterSameTime),
+      },
       noGrades: t(courseCardMessages.noGrades),
     },
     courseKey: view.key,
@@ -265,7 +300,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
           hasPage: true,
           key: later.key,
         }),
-        chip: chips[later.kind],
+        sameTime: later.kind === "same-time",
         requirement: later.requirement,
       })),
     })),

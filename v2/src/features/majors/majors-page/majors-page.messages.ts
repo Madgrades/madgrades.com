@@ -47,7 +47,7 @@ export const majorsPageMessages = {
   },
   clear: /*i18n*/ {
     id: "majorsPage.clear",
-    message: "Clear",
+    message: "Clear search",
     comment: "Button that empties the filter box on the list of majors",
   },
   empty: /*i18n*/ {

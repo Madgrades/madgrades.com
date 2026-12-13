@@ -7,12 +7,6 @@ export const courseTagsCss = `
 .course-tags {
   gap: var(--space-3);
 }
-.course-tags h2 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  color: var(--color-heading);
-}
 .course-tag-rows {
   display: grid;
   gap: var(--space-3);
@@ -32,17 +26,11 @@ export const courseTagsCss = `
 .course-tag-rank {
   margin: 0;
 }
-.catalog-tags-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.catalog-tags-list .stat-badge {
-  padding-block: 0.3rem;
-  white-space: normal;
+.course-tag-gloss {
+  display: block;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
 .catalog-tags-note {
   margin: 0;

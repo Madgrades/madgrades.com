@@ -6,7 +6,8 @@ import type { VisitorApi } from "../api/server/madgrades-api.ts";
 import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
 import { termPath } from "../domain/terms/term-slug.ts";
-import { t } from "../i18n/i18n.ts";
+import { htmlLang, t } from "../i18n/i18n.ts";
+import type { Locale } from "../i18n/locale.ts";
 import { termName } from "../i18n/term-name.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
 import { searchBoxMessages as m } from "../islands/search-box/search-box.messages.ts";
@@ -19,6 +20,7 @@ export interface Chrome {
     /** Where the box loads subject abbreviations from when it is used. */
     readonly subjectNamesUrl: string;
     readonly labels: SearchBoxLabels;
+    readonly locale: Locale;
   };
   readonly updatedTerm: string | undefined;
   readonly updatedTermCode?: number | undefined;
@@ -96,6 +98,7 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
     search: {
       subjectNamesUrl: subjectNames(subjects).url,
       labels: searchBoxLabels(),
+      locale: htmlLang(),
     },
     updatedTerm: updated === undefined ? undefined : termName(updated),
     updatedTermCode: updated?.code,

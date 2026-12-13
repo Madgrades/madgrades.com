@@ -55,13 +55,13 @@ export const labsExperimentsMessages = {
   catalogTagsSummary: /*i18n*/ {
     id: "labsExperiments.catalogTags.summary",
     message:
-      'Shows what the course catalog says a course counts toward, such as "Breadth: Humanities" or "Quantitative Reasoning A", under its grades.',
+      'Shows what the course catalog says a course counts toward, such as "Breadth: Humanities" or "Quantitative Reasoning A", under its grades, with a link to every course that counts for the same thing.',
     comment: "One line on the Labs page saying what the catalog tags do",
   },
   catalogTagsPictureAlt: /*i18n*/ {
     id: "labsExperiments.catalogTags.pictureAlt",
     message:
-      'Small tags such as "Breadth: Humanities" and "Level: Intermediate" under a course\'s grade chart, with a note to check UW\'s official course catalog and DARS.',
+      'A course\'s details listing what UW\'s course catalog says it counts toward, such as "Breadth: Social Science", each with a short note on what it means.',
     comment: "Alt text of the catalog tags' picture on the Labs page",
   },
 };

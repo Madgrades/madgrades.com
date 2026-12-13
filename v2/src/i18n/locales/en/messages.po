@@ -38,33 +38,35 @@ msgstr "{baseline} vs. {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}"
 
+#. A designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Gen Ed, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science. Used in the list's heading and its removable filter chip.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.name"
+msgstr "{category}: {value}"
+
 #. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.codeLabel"
 msgstr "{code} ({name})"
 
+#. Label of a course card's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabel"
-msgstr "{code} grades: most common {grade}, {percent}% of {count, plural, one {# A to F grade} other {# A to F grades}}"
+msgstr "{code} grades, {count, plural, one {# A to F grade} other {# A to F grades}}: {shares}"
 
+#. As prerequisites.barsLabel, for a course with fewer than 30 A to F grades, whose chart is drawn faded.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabelFew"
-msgstr "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from; most common {grade}"
+msgstr "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from: {shares}"
 
 #. Browser tab title of a course's requisites page; {code} such as COMP SCI 400, {title} its name. 'Requisites' is the Guide's own label
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.pageTitle"
 msgstr "{code} Requisites: {title}"
-
-#. Accessible name of the desktop graph on a course's requisites page
-#. js-lingui-explicit-id
-#: src/features/prerequisites/requisite-graph/requisite-graph.messages.ts
-msgid "requisites.graphLabel"
-msgstr "{code}, its requisites and their requisites on the left, and the subjects of the courses that list it as a requisite on the right"
 
 #. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
 #. js-lingui-explicit-id
@@ -77,11 +79,23 @@ msgstr "{code}: {selection}"
 msgid "course.description"
 msgstr "{codes} UW Madison course grade distribution and average GPA over time or by instructor."
 
+#. Overview rule for a requirement whose every part is needed, where some parts let you choose a course
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryAllLines"
+msgstr "{count, plural, =2 {Both parts, with a choice} other {All # parts, with a choice}}"
+
 #. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleAllLines"
 msgstr "{count, plural, =2 {Take both} other {Take all #}}"
+
+#. After a list of requisites when the rest aren't named, as in 'MATH 222 and one of CHEM 116, 327, or 329 (and 1 more)'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterAndMoreBracket"
+msgstr "{count, plural, one {(and # more)} other {(and # more)}}"
 
 #. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
 #. js-lingui-explicit-id
@@ -100,6 +114,12 @@ msgstr "{count, plural, one {# course for “{query}”} other {# courses for �
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.requiredForCount"
 msgstr "{count, plural, one {# course in {subjects, plural, one {# subject} other {# subjects}} lists {code} as a requisite.} other {# courses in {subjects, plural, one {# subject} other {# subjects}} list {code} as a requisite.}}"
+
+#. Overview line for a requirement where the catalog's wording didn't say how many of its courses are needed
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryUnstated"
+msgstr "{count, plural, one {# course listed, rule unclear} other {# courses listed, rule unclear}}"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
@@ -248,6 +268,12 @@ msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
 msgid "search.otherCount"
 msgstr "{count, plural, one {# other course} other {# other courses}}"
 
+#. Last item of a list of course options, standing for the ones not named, such as 'MATH 320, 340, 341, or 3 others'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
+msgid "requisites.others"
+msgstr "{count, plural, one {# other} other {# others}}"
+
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -298,6 +324,18 @@ msgstr "{count, plural, one {# term} other {# terms}}"
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# student graded/yr} other {~# students graded/yr}}"
 
+#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.comesBefore"
+msgstr "{count, plural, one {Comes before # course} other {Comes before # courses}} {subjects, plural, one {in # subject} other {in # subjects}}"
+
+#. Places in one semester of the order for electives, like 'Elective (3 credits) from Electives' or '2 electives (3 credits each) from Electives'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotElective"
+msgstr "{count, plural, one {Elective} other {# electives}} ({credits, plural, one {# credit} other {# credits}}{count, plural, one {} other { each}}) from {group}"
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -316,17 +354,17 @@ msgstr "{count, plural, one {Labs #: # experiment on} other {Labs #: # experimen
 msgid "subject.olderSummary"
 msgstr "{count, plural, one {Not offered in the last 3 years (# course)} other {Not offered in the last 3 years (# courses)}}"
 
+#. On a course in the 'Required for' list when some of its other requisites are checked; # counts the requirements left, each one course or a choice of courses
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterPartialCount"
+msgstr "{count, plural, one {Partly met · needs # more course} other {Partly met · needs # more courses}}"
+
 #. Says how many of a requirement group's courses are needed
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleCourses"
 msgstr "{count, plural, one {Pick one} other {Pick #}}"
-
-#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.requisiteFor"
-msgstr "{count, plural, one {Requisite for # course} other {Requisite for # courses}} {subjects, plural, one {in # subject} other {in # subjects}}"
 
 #. Opens the courses of a requirement group whose rule we couldn't read; they start folded
 #. js-lingui-explicit-id
@@ -362,29 +400,35 @@ msgstr "{count, plural, other {# more}}"
 msgid "requisites.groupAll"
 msgstr "{count, plural, other {All # of these}}"
 
-#. A clause of the requisites sentence for a long choice of courses in several subjects, listed below it
-#. js-lingui-explicit-id
-#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.oneOfCourses"
-msgstr "{count, plural, other {one of # courses}}"
-
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.ways"
-msgstr "{count, plural, other {one of # sets of courses}}"
+msgid "requisites.waysOptions"
+msgstr "{count, plural, other {one of # options, shown below}}"
 
 #. A row standing for a choice between sets of courses, inside a box
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.groupSets"
-msgstr "{count, plural, other {One of # sets of courses}}"
+msgid "requisites.groupOptions"
+msgstr "{count, plural, other {One of # options}}"
 
 #. Link to a course's page when its fold lists only its first requisites
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-chain-list/requisite-chain-list.messages.ts
 msgid "requisites.foldMore"
 msgstr "{count, plural, other {See # more on its page}}"
+
+#. Overview rule for a requirement asking for credits from a list, like '12 credits from 60 courses'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryCredits"
+msgstr "{count} credits from {total, plural, one {# course} other {# courses}}"
+
+#. Overview rule for a requirement asking for credits from a list that includes ranges like 'any COMP SCI course 400 to 679'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryCreditsListed"
+msgstr "{count} credits from the courses listed"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -401,6 +445,18 @@ msgstr "{count} grades"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.gradesCount"
 msgstr "{count} grades"
+
+#. Overview rule for a requirement where you choose some courses, like '1 of 5 courses'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryPick"
+msgstr "{count} of {total, plural, one {# course} other {# courses}}"
+
+#. Overview rule for a requirement where you choose some options, some of them pairs of courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryPickOptions"
+msgstr "{count} of {total, plural, one {# option} other {# options}}"
 
 #. Screen reader announcement when multiple search suggestions load
 #. js-lingui-explicit-id
@@ -491,6 +547,24 @@ msgstr "{gpa} last 5 yrs"
 msgid "gradeChart.barGrades"
 msgstr "{grade}: {share} ({count, plural, one {# grade} other {# grades}})"
 
+#. Places in one semester of the order for courses you choose from a long list; {count} is how many; {first} and {second} are the two most taken, like 'MATH 320' and '340'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoiceMore"
+msgstr "{group}: {count, plural, one {one} other {#}} of {first}, {second}, or {rest, plural, one {# other} other {# others}}"
+
+#. Places in one semester of the order for courses you choose; {count} is how many, {group} is the requirement's name, {options} like 'MATH 320, 340, or 341'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoice"
+msgstr "{group}: {count, plural, one {one} other {#}} of {options}"
+
+#. Places in one semester of the order for a choice where some options are pairs of courses taken together; {count} is how many, {total} the options
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoiceOptions"
+msgstr "{group}: {count, plural, one {one} other {#}} of {total} options"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.instructorAndTerm"
@@ -543,10 +617,22 @@ msgstr "{levels} standing"
 msgid "majorPage.pageTitle"
 msgstr "{major}: required courses"
 
+#. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesInline"
+msgstr "{n, plural, one {{count} grade} other {{count} grades}}"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
 msgstr "{name} · {gpa} GPA"
+
+#. The same column header when the table compares two series, such as 'Whole course grades'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesOf"
+msgstr "{name} grades"
 
 #. Note under a comparison chart when one side has no letter grades, such as 'KEVIN STRANG has no A to F grades to compare.'
 #. js-lingui-explicit-id
@@ -590,6 +676,12 @@ msgstr "{name}: {gpa} ({count, plural, one {# grade} other {# grades}})"
 msgid "gpaChart.tipFewGrades"
 msgstr "{name}: {gpa} (only {count, plural, one {# grade} other {# grades}})"
 
+#. Accessible label of an instructor's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartShares"
+msgstr "{name}: {shares}"
+
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -601,11 +693,6 @@ msgstr "{name}: A to F grades are from {letter}. Grades outside A to F are from 
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGradesNamed"
 msgstr "{name}: grades"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsChartLabel"
-msgstr "{name}: most common grade {grade}, {percent}%"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -662,6 +749,12 @@ msgstr "{page} · Source: UW-Madison Registrar grade reports"
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
 
+#. Muted line under a course's grade chart comparing its last 5 years with all time; {recentName} and {allName} are the legend's names ('Last 5 yrs', 'All time'), {recent} and {all} term spans such as 'Fall 2021 to Spring 2026'.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.fiveYearBaselineNote"
+msgstr "{recentName}: this course's A to F grades, {recent}. {allName}: {all}."
+
 #. Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
@@ -698,12 +791,18 @@ msgstr "{subject} ({count})"
 msgid "course.subjectAverage"
 msgstr "{subject} average"
 
+#. Muted line under a course's grade chart compared with its subject's average, saying what the average counts; {range} is a term span such as 'Fall 2006 to Spring 2026'.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.subjectBaselineNote"
+msgstr "{subject} average: every A to F grade in {subject} courses, {range}, including this course's."
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.chartTitle"
 msgstr "{subject}: all courses"
 
-#. A catalog tag that holds for some sections of the course only, such as 'Honors Optional (%) (some sections)'.
+#. A course designation that holds for some sections of the course only, such as 'Honors Optional (%) (some sections)'. {tag} is the row's value.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.someSections"
@@ -796,6 +895,18 @@ msgstr "{years} years · {firstYear} to {lastYear}"
 msgid "instructor.courseYearsGrades"
 msgstr "{years}, {few, select, yes {only {count, plural, one {# grade} other {# grades}}} other {{count, plural, one {# grade} other {# grades}}}}"
 
+#. Line under the GPA by term table saying what the § mark after each term's GPA does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.grades"
+msgstr "§ links to that term's grade report and GPA calculation."
+
+#. Line under the students enrolled table saying what the § mark after each term's count does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.enrollment"
+msgstr "§ links to that term's Instructional Report."
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -806,6 +917,12 @@ msgstr "© 2018–{year} Madgrades"
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.moreListings"
 msgstr "+{count} more"
+
+#. One line of the overview; <0> links {group}, a requirement's name like 'Foundational math', to its courses; {rule} is like '1 of 5 courses'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.overviewLine"
+msgstr "<0>{group}</0>: {rule}"
 
 #. A line of text under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment in 2025–26'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
@@ -870,6 +987,12 @@ msgstr "A bar chart of students enrolled in a subject's courses each term"
 msgid "about.methodologyMatching"
 msgstr "A course listed under several subjects (cross-listed) is counted once, with the same grades on each subject's page. Instructors come from UW-Madison's teaching reports and course schedules: a co-taught section counts for each instructor, and sections led by a TA or with no instructor listed may not show under anyone."
 
+#. Alt text of the catalog tags' picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.pictureAlt"
+msgstr "A course's details listing what UW's course catalog says it counts toward, such as \"Breadth: Social Science\", each with a short note on what it means."
+
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -881,12 +1004,6 @@ msgstr "A course's requisites as rows with small grade charts, grouped in boxes"
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "A GPA by term chart with a straight line rising through the dots."
-
-#. Heading of the section that lays a major's core courses out in steps
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "A possible order that meets the requisites"
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -992,6 +1109,12 @@ msgstr "All"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.filterAll"
 msgstr "All"
+
+#. Overview rule for a requirement that needs every one of its courses
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryAll"
+msgstr "All {count} courses"
 
 #. Link from home page popular subjects grid to /explore/subjects.
 #. js-lingui-explicit-id
@@ -1151,6 +1274,18 @@ msgstr "All-time Avg GPA"
 msgid "course.allTimeGpaStat"
 msgstr "All-time Avg GPA"
 
+#. On a course in the 'Required for' list: what it requires besides this page's course; {needs} is such as 'CHEM 344 and one of MATH 211, 221, or 217'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterAlso"
+msgstr "Also requires {needs}"
+
+#. What UW's course catalog says the course designation 'Humanities' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-humanities"
+msgstr "Analytical, critical and interpretive study of the human condition"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"
@@ -1259,12 +1394,6 @@ msgstr "Ask things like"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.heading"
 msgstr "Ask your AI assistant about grades"
-
-#. Chip: that course is taken in the same semester as this one
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.sameTime"
-msgstr "At the same time"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1389,17 +1518,17 @@ msgstr "Breadcrumb"
 msgid "instructor.breadcrumb"
 msgstr "Breadcrumb"
 
+#. Label of a row in a course's 'Course details' section, for a breadth requirement. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.breadth"
+msgstr "Breadth"
+
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.title"
 msgstr "Breadth and Gen Ed tags"
-
-#. A catalog tag for a breadth requirement. {value} is quoted from the Guide in English, such as 'Humanities'.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.breadth"
-msgstr "Breadth: {value}"
 
 #. Heading of the footer's column of links to courses, subjects, instructors and semesters.
 #. js-lingui-explicit-id
@@ -1448,6 +1577,18 @@ msgstr "Browse instructors by letter"
 msgid "termsIndex.description"
 msgstr "Browse UW-Madison semesters from Fall 1996 to present, with course offerings and grade summaries."
 
+#. What UW's course catalog says the course designation 'Quantitative Reasoning B' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.comm-qr-quantitative-reasoning-b"
+msgstr "Builds on Quantitative Reasoning A to model, interpret data and solve problems"
+
+#. What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science"
+msgstr "Builds the College of Letters & Science's liberal arts \"habits of the mind\""
+
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.gradedHeading"
@@ -1458,6 +1599,12 @@ msgstr "By academic year"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.byTerm"
 msgstr "By term"
+
+#. Chip on a course in the 'Required for' list that may be taken in the same semester as this page's course
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterSameTimeOk"
+msgstr "Can be taken at the same time"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -1503,6 +1650,12 @@ msgstr "Chart view"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
+
+#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr "Check the <0>course catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2>."
 
 #. Line on a card for a condition Madgrades can't check, such as class standing
 #. js-lingui-explicit-id
@@ -1553,33 +1706,11 @@ msgstr "Classic"
 msgid "ai.claude"
 msgstr "Claude"
 
-#. Link to clear active course filters on a subject page.
+#. Text link at the end of a filter group's header row that removes every filter in the group. {count} is how many are set, such as Clear (2).
 #. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.clearFilters"
-msgstr "Clear"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.clear"
-msgstr "Clear"
-
-#. Button that removes every course the student marked as taken
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.clear"
-msgstr "Clear"
-
-#. Button that empties the filter box on the list of majors
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.clear"
-msgstr "Clear"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.clearAll"
-msgstr "Clear all"
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.clear"
+msgstr "Clear ({count})"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1600,6 +1731,12 @@ msgstr "Clear instructor"
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
+msgstr "Clear search"
+
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
 msgstr "Clear search"
 
 #. js-lingui-explicit-id
@@ -1665,6 +1802,12 @@ msgstr "Close search"
 msgid "privacy.sharingCloudflare"
 msgstr "Cloudflare delivers our website and API and protects them from attacks."
 
+#. What UW's course catalog says the course designation 'Communication A' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.comm-qr-communication-a"
+msgstr "College-level writing and public speaking"
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.groupLabel"
@@ -1675,6 +1818,12 @@ msgstr "Color theme"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewColumns"
 msgstr "Columns"
+
+#. Label of a row in a course's 'Course details' section, for UW's Communication requirement (Communication A or B). Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.communication"
+msgstr "Communication"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -1856,11 +2005,17 @@ msgstr "Could not load your saved courses."
 msgid "shortlist.tableCount"
 msgstr "Count"
 
-#. A catalog tag, from the Guide's 'L&S Credit' line: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S). Spell out the college's name; first-year students don't know the abbreviation.
+#. The value of the 'L&S credit' row in a course's details, from the course catalog's 'L&S Liberal Arts and Science' designation: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S).
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.lsCreditPlain"
-msgstr "Counts as liberal arts and science credit in L&S (Letters & Science)"
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.lsCreditValue"
+msgstr "Counts as liberal arts and science credit"
+
+#. What UW's course catalog says the course designation 'Counts toward 50% graduate coursework requirement' (Grad 50%) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.grad-50-counts-toward-50-graduate-coursework-requirement"
+msgstr "Counts toward the Graduate School's 50% graduate coursework rule"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -1930,6 +2085,12 @@ msgstr "Courses taught"
 msgid "instructorTimeline.regionLabel"
 msgstr "Courses taught by term"
 
+#. Heading of a list of courses that UW's course catalog gives a designation, such as: Courses that count for Gen Ed: Social & Behavioral Science. {designations} is one or more of them, each named as in the search.designation.name message, joined as a list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.title"
+msgstr "Courses that count for {designations}"
+
 #. Heading of the list of courses whose requisites name this one; the Guide has no word for this direction, so it is said literally
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -1950,14 +2111,8 @@ msgstr "Courses updated {term}."
 #. One line under the Where to start heading on a subject page
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineRequisite"
-msgstr "Courses with no requisites, ranked by how many other courses list them as a requisite, directly or through another course."
-
-#. One plain line under the Requisites heading, for first-years
-#. js-lingui-explicit-id
-#: src/features/course/course-requisites/course-requisites.messages.ts
-msgid "courseRequisites.gloss"
-msgstr "Courses you need to take first, from UW's course catalog"
+msgid "whereToStart.lineOption"
+msgstr "Courses with no requisites, ranked by how many other courses list them as a requisite or as one option, directly or through another course."
 
 #. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
@@ -2015,6 +2170,12 @@ msgstr "CSV"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.csvData"
 msgstr "CSV data"
+
+#. What UW's course catalog says the course designation 'Ethnic Studies' (Ethnic St) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.ethnic-st-ethnic-studies"
+msgstr "Cultures of persistently marginalized racial or ethnic groups in the U.S."
 
 #. Badge on a course already selected in the active comparison.
 #. js-lingui-explicit-id
@@ -2132,6 +2293,12 @@ msgstr "Download CSV"
 msgid "saveImage.save"
 msgstr "Download PNG"
 
+#. What UW's course catalog says the course designation 'Mathematics & Quantitative Reasoning' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-mathematics-quantitative-reasoning"
+msgstr "Drawing conclusions from quantitative information with math, logic and data"
+
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.title"
@@ -2147,6 +2314,12 @@ msgstr "Email hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "Email hello@madgrades.com"
+
+#. Label of a row in a course's 'Course details' section, for UW's Ethnic Studies requirement. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.ethnicStudies"
+msgstr "Ethnic Studies"
 
 #. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
 #. js-lingui-explicit-id
@@ -2169,6 +2342,12 @@ msgstr "Every piece of data shows its sources"
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.description"
 msgstr "Every UW-Madison major, with the courses each asks for and their grades."
+
+#. What UW's course catalog says the course designation 'Civics & Perspectives' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-civics-perspectives"
+msgstr "Experiences of persistently marginalized racial or ethnic groups in the U.S."
 
 #. Label on a feature that is still being built and may change or go away
 #. js-lingui-explicit-id
@@ -2312,6 +2491,12 @@ msgstr "Fixing data along the way"
 msgid "ai.developers"
 msgstr "For developers"
 
+#. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.frgn-lang-1st-semester-language"
+msgstr "For students new to the language"
+
 #. Button that turns every internal feature off and removes this browser's access to the flags page
 #. js-lingui-explicit-id
 #: src/features/flags/flags-page/flags-page.messages.ts
@@ -2346,10 +2531,22 @@ msgstr "From UW-Madison's {year} course catalog (the Guide)"
 msgid "requisites.citationNoPage"
 msgstr "From UW's {year} course catalog"
 
+#. Source link under a course's details when the page is unknown, opening UW's course catalog (the Guide) PDF. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceFromNoPage"
+msgstr "From UW's {year} course catalog"
+
 #. Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 course catalog, page 834'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.citation"
+msgstr "From UW's {year} course catalog, page {page}"
+
+#. Source link under a course's details, opening UW's course catalog (the Guide) PDF at the page that prints the course's designations, such as 'From UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceFrom"
 msgstr "From UW's {year} course catalog, page {page}"
 
 #. Small caps label on a general education requirement card
@@ -2358,11 +2555,11 @@ msgstr "From UW's {year} course catalog, page {page}"
 msgid "prerequisites.kindGenEd"
 msgstr "Gen ed"
 
-#. A catalog tag for a general education area. {value} is quoted from the Guide in English, such as 'Humanities & Arts'.
+#. Label of a row in a course's 'Course details' section, for a general education area (Core GenEd). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.genEd"
-msgstr "Gen Ed: {value}"
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.genEd"
+msgstr "Gen Ed"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -2498,17 +2695,23 @@ msgstr "Grade distribution"
 msgid "compare.gradeTitle"
 msgstr "Grade distribution: {first} vs {second}"
 
-#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. A tiny bar chart of a course's grades; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
-msgid "gradeSpark.label"
-msgstr "Grade distribution: most common grade {grade}"
+msgid "gradeSpark.shares"
+msgstr "Grade distribution: {shares}"
 
-#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. Accessible label on a search result's mini grade distribution; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.gradeDistribution"
+msgstr "Grade distribution: {shares}"
+
+#. As gradeSpark.shares, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
 msgid "gradeSpark.labelFew"
-msgstr "Grade distribution: most common grade {grade} (only {count, plural, one {# grade} other {# grades}})"
+msgstr "Grade distribution: {shares} (only {count, plural, one {# grade} other {# grades}})"
 
 #. Note on a course the requirement needs a minimum grade in
 #. js-lingui-explicit-id
@@ -2549,6 +2752,12 @@ msgstr "Graded"
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGrades"
+msgstr "Grades"
+
+#. Column header in GPA by term's table: how many A to F grades each term's GPA rests on.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGrades"
 msgstr "Grades"
 
 #. Row label for the compact grade distribution chart
@@ -2592,10 +2801,28 @@ msgstr "Grades outside A to F ({scope})"
 msgid "gradeChart.axisNonLetter"
 msgstr "Grades outside A to F (%)"
 
+#. Label of a row in a course's 'Course details' section, for the Graduate School's rule on graduate-level coursework. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.graduate"
+msgstr "Graduate work"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok"
 msgstr "Grok"
+
+#. What UW's course catalog says the course designation 'Intermediate' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.level-intermediate"
+msgstr "Has sensible prerequisites, for a gradual mastery of material"
+
+#. What UW's course catalog says the course designation 'Advanced' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.level-advanced"
+msgstr "Has sensible prerequisites, for a gradual mastery of material"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -2637,6 +2864,12 @@ msgstr "Hide this bar for 30 days"
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.highContrast"
 msgstr "High contrast"
+
+#. Label of a row in a course's 'Course details' section, for how the course gives honors credit. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.honors"
+msgstr "Honors"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2686,6 +2919,18 @@ msgstr "How we share information"
 msgid "privacy.useTitle"
 msgstr "How we use information"
 
+#. What UW's course catalog says the course designation 'Humanities & Arts' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-humanities-arts"
+msgstr "Human culture, history and values: literature, philosophy, music, visual arts"
+
+#. Screen reader name of the checkbox on a course row of a requisites page, such as 'I've taken COMP SCI 300'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.checkCourse"
+msgstr "I've taken {name}"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use5"
@@ -2722,12 +2967,6 @@ msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
 msgid "ai.gemini4"
 msgstr "In a chat, type @ and pick Madgrades. Then ask away."
 
-#. Label of a row in the 'Course details' section; its value is a list of tags quoted from UW's course catalog, the Guide, such as 'Breadth: Humanities'. {year} is an academic year such as 2026–27.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.guideLabel"
-msgstr "In UW's {year} course catalog"
-
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2739,6 +2978,12 @@ msgstr "Incomplete"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.I"
 msgstr "Incomplete: temporary mark pending remaining coursework to be finished later."
+
+#. What UW's course catalog says the course designation 'Social & Behavioral Science' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-social-behavioral-science"
+msgstr "Individual and group behavior and social systems, using social science methods"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2814,6 +3059,24 @@ msgstr "Instructors"
 msgid "course.instructorsTitle"
 msgstr "Instructors"
 
+#. What UW's course catalog says the course designation 'Quantitative Reasoning A' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.comm-qr-quantitative-reasoning-a"
+msgstr "Introductory college-level math, computer science, statistics or logic"
+
+#. What UW's course catalog says the course designation 'Elementary' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.level-elementary"
+msgstr "Introductory; usually open to all students, including first-years"
+
+#. Line under the heading on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.text"
+msgstr "It may have been renamed or discontinued. Find it in the list of majors, or search for its courses."
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.free"
@@ -2845,6 +3108,12 @@ msgstr "Keep the courses you're deciding between and compare them side by side, 
 msgid "privacy.use2"
 msgstr "Keep the service secure and available, including limiting very heavy use."
 
+#. Label of a row in a course's 'Course details' section, for liberal arts and science credit in the College of Letters & Science (L&S). Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.lsCredit"
+msgstr "L&S credit"
+
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2872,6 +3141,12 @@ msgstr "Language"
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
 msgid "language.label"
+msgstr "Language"
+
+#. Label of a row in a course's 'Course details' section, for a course in a language other than English, by semester. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.language"
 msgstr "Language"
 
 #. js-lingui-explicit-id
@@ -2972,16 +3247,16 @@ msgstr "Leaving madgrades.com"
 msgid "shortlist.levelLabel"
 msgstr "Level"
 
+#. Label of a row in a course's 'Course details' section, for the course's level in the College of Letters & Science. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.level"
+msgstr "Level"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.level"
 msgstr "Level"
-
-#. A catalog tag for a course's level. {value} is quoted from the Guide in English: Elementary, Intermediate or Advanced.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.level"
-msgstr "Level: {value}"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -2992,6 +3267,18 @@ msgstr "Light"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsText"
 msgstr "Like most websites, our servers automatically receive technical information with each request, such as your IP address and the page or lookup you asked for. We use it to keep the service running and to stop any one visitor from overloading it."
+
+#. What UW's course catalog says the course designation 'Workplace Experience' (Workplace) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.workplace-workplace-experience"
+msgstr "Links workplace experience to learning in an academic program"
+
+#. What UW's course catalog says the course designation 'Biological Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-biological-science"
+msgstr "Living organisms: structure, function, growth, evolution and distribution"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -3048,12 +3335,6 @@ msgstr "Madgrades doesn't run this site and can't vouch for it. Be careful about
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.home"
 msgstr "Madgrades home"
-
-#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noticeBody"
-msgstr "Madgrades interprets the catalog automatically and can make mistakes. Check the official <0>catalog</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>."
 
 #. Warning under Where to start: links to the Guide, the Degree Audit and advising
 #. js-lingui-explicit-id
@@ -3125,6 +3406,12 @@ msgstr "Majors"
 msgid "majorsPage.heading"
 msgstr "Majors"
 
+#. Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'Meanings: from UW's 2026–27 course catalog, pages 4 to 6'. {year} is an academic year; {first} and {last} are page numbers.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.glossSource"
+msgstr "Meanings: from UW's {year} course catalog, pages {first} to {last}"
+
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.title"
@@ -3156,12 +3443,6 @@ msgstr "Methodology"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.moreBelow"
 msgstr "More below"
-
-#. Accessible label on the mini grade distribution preview bars.
-#. js-lingui-explicit-id
-#: src/islands/compare-picker/compare-picker.messages.ts
-msgid "comparePicker.mostCommonGrade"
-msgstr "Most common: {grade}"
 
 #. Sort choice: the subjects that list the most courses, or the instructors who taught the most courses, first.
 #. js-lingui-explicit-id
@@ -3205,6 +3486,36 @@ msgstr "Name it Madgrades, paste the link, choose No authentication, and save."
 #: src/features/directories/directory-sort.messages.ts
 msgid "directorySort.name"
 msgstr "Name, A to Z"
+
+#. What UW's course catalog says the course designation 'Natural Science & Wellness + Lab' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-natural-science-wellness-lab"
+msgstr "Natural Science & Wellness, with active or experiential learning"
+
+#. What UW's course catalog says the course designation '2nd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.frgn-lang-2nd-semester-language"
+msgstr "Needs a level 1 course first; eligible for retroactive credit"
+
+#. What UW's course catalog says the course designation '3rd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.frgn-lang-3rd-semester-language"
+msgstr "Needs a level 2 course first; eligible for retroactive credit"
+
+#. What UW's course catalog says the course designation '4th semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.frgn-lang-4th-semester-language"
+msgstr "Needs a level 3 course first; eligible for retroactive credit"
+
+#. What UW's course catalog says the course designation '5th + semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.frgn-lang-5th-semester-language"
+msgstr "Needs a level 4 or 5 course first; eligible for retroactive credit"
 
 #. Short pill badge in the bar on madgrades.com for visitors who get the new design
 #. js-lingui-explicit-id
@@ -3279,6 +3590,12 @@ msgstr "No count in the report"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.requiredForNone"
 msgstr "No course in the {year} catalog lists {code} as a requisite."
+
+#. Said when no course lists this one as a requisite and the Guide edition isn't known
+#. js-lingui-explicit-id
+#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
+msgid "requisites.requiredForNoneCatalog"
+msgstr "No course in UW's course catalog lists {code} as a requisite."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -3410,6 +3727,12 @@ msgstr "No matching courses found."
 msgid "shortlist.addCourseNoResults"
 msgstr "No matching courses."
 
+#. On a course in the 'Required for' list that requires nothing besides this page's course
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterNone"
+msgstr "No other requisites"
+
 #. UW-Madison NR grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -3488,7 +3811,7 @@ msgstr "Not offered since {term}"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeLead"
-msgstr "Not official, and may be wrong or out of date."
+msgstr "Not official and may be wrong."
 
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
@@ -3507,6 +3830,12 @@ msgstr "Not official. Check UW-Madison's <0>course catalog (the Guide)</0> and y
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.exclusionsLabel"
 msgstr "Not open to students with credit for"
+
+#. The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.exclusionLine"
+msgstr "Not open to students with credit for {courses}."
 
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
@@ -3587,16 +3916,22 @@ msgstr "On a course's GPA by term chart, draws a line when its grades have clear
 msgid "flagsPage.subtitle"
 msgstr "On in this browser only. Nobody else sees them."
 
-#. A clause of the requisites sentence for a long choice of courses in one subject, listed below it, such as 'one STAT course'
+#. Part of a requisites sentence: one course in a subject, with the first few options, such as 'one MATH course (MATH 320, 340, 341, or 3 others)'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.oneSubjectCourse"
-msgstr "one {subject} course"
+msgid "requisites.oneSubjectCourseOf"
+msgstr "one {subject} course ({options})"
 
 #. One clause of the requisites sentence, as the Guide words a choice, such as 'one of COMP SCI 300 or 320'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.oneOf"
+msgstr "one of {options}"
+
+#. Inside 'Also requires …': a choice, such as 'one of MATH 211, 221, or 217'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterOneOf"
 msgstr "one of {options}"
 
 #. Label of a box of requisite options, any one of which counts
@@ -3635,23 +3970,29 @@ msgstr "One of these courses"
 msgid "requisites.groupOneOf"
 msgstr "One of: {options}"
 
-#. Chip: this course is one of several options in that requirement
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.oneOption"
-msgstr "One option"
-
-#. Line under the order heading on a major's page
+#. Heading of the section that lays a major's courses out semester by semester
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderSubtitle"
-msgstr "One possible order, not a plan: each course comes after the ones on this page it needs first."
+msgid "majorPage.orderHeading"
+msgstr "One possible order"
 
 #. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFewGrades"
 msgstr "only {count, plural, one {# grade} other {# grades}}"
+
+#. What UW's course catalog says the course designation 'Honors Only Courses (H)' (Honors) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.honors-honors-only-courses-h"
+msgstr "Only for students declared in an honors program"
+
+#. Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderScope"
+msgstr "Only this major's courses, and only the requisites between them. Your degree also needs general education and other requirements; see your <0>Degree Audit (DARS)</0>."
 
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id
@@ -3701,6 +4042,18 @@ msgstr "Open in shortlist"
 #: src/features/flags/flags-page/flags-page.messages.ts
 msgid "flagsPage.labs"
 msgstr "Open Labs"
+
+#. What UW's course catalog says the course designation 'Accelerated Honors (!)' (Honors) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.honors-accelerated-honors"
+msgstr "Open to all; gives honors credit automatically"
+
+#. What UW's course catalog says the course designation 'Honors Optional (%)' (Honors) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.honors-honors-optional"
+msgstr "Open to all; you declare an honors project yourself when you enroll"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -3865,12 +4218,12 @@ msgstr "Privacy"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.title"
-msgstr "Privacy Policy"
+msgid "privacy.heading"
+msgstr "Privacy policy"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.heading"
+msgid "privacy.title"
 msgstr "Privacy Policy"
 
 #. Small caps label on a declared program card
@@ -3901,6 +4254,12 @@ msgstr "Projects created by other Badgers, unaffiliated with Madgrades."
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.qrAlt"
 msgstr "QR code for this link"
+
+#. Label of a row in a course's 'Course details' section, for UW's Quantitative Reasoning requirement (A or B). Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.quantitativeReasoning"
+msgstr "Quantitative Reasoning"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3934,6 +4293,12 @@ msgstr "Rank: UW enrollment report, {year}"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
 msgstr "Raw CSV"
+
+#. What UW's course catalog says the course designation 'Literature' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-literature"
+msgstr "Reading and interpreting texts across genres and cultures"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -4041,7 +4406,7 @@ msgstr "Report a data issue for {term}"
 msgid "language.reportTranslation"
 msgstr "Report translation"
 
-#. Chip on a course that needs this one in every way, and the label of a box holding one required course
+#. Label of a requisites box holding one course or condition every student needs
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.required"
@@ -4089,12 +4454,6 @@ msgstr "Requisites"
 msgid "courseRequisites.heading"
 msgstr "Requisites"
 
-#. One side of the switch on a course's requisites page: the courses it lists as requisites, with how many
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.tab"
-msgstr "Requisites ({count})"
-
 #. A fold that opens to the requisites of one course, such as 'What COMP SCI 300 needs'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-chain-list/requisite-chain-list.messages.ts
@@ -4106,12 +4465,6 @@ msgstr "Requisites for {code}"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.heading"
 msgstr "Requisites for {code}"
-
-#. On a course row whose requisites the student's checked courses meet
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.requisitesMet"
-msgstr "Requisites met"
 
 #. Column heading in the graph: the requisites of the requisites
 #. js-lingui-explicit-id
@@ -4137,16 +4490,22 @@ msgstr "Requisites: {requisites}."
 msgid "requisites.none"
 msgstr "Requisites: none."
 
-#. Above a short bulleted list of a course's requisites, used instead of one sentence when they mix 'all of' and 'one of'
+#. Text link that puts filters back to their defaults, used where a default is not empty, such as the timeframe.
 #. js-lingui-explicit-id
-#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.listLead"
-msgstr "Requisites: you need all of these."
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.reset"
+msgstr "Reset"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
 msgstr "Reset"
+
+#. Button in the empty chart when going back to the default filters also puts the timeframe back to all time.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFiltersAction"
+msgstr "Reset filters"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -4269,6 +4628,12 @@ msgstr "Search"
 msgid "majorsPage.searchButton"
 msgstr "Search"
 
+#. Button that runs the search on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.search"
+msgstr "Search"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchButton"
@@ -4278,6 +4643,12 @@ msgstr "Search"
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchButton"
 msgstr "Search"
+
+#. Button that opens search with every course.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.searchAll"
+msgstr "Search all courses"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -4303,6 +4674,12 @@ msgstr "Search courses"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.label"
 msgstr "Search courses"
+
+#. Label and placeholder of the search box on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.searchLabel"
+msgstr "Search courses and subjects"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4364,6 +4741,12 @@ msgstr "Search UW Madison courses by number, subject, title or instructor."
 msgid "searchBox.placeholder"
 msgstr "Search..."
 
+#. Button from a missing major's page to the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.allMajors"
+msgstr "See all majors"
+
 #. Link from the course page's Requisites section to the course's full requisites page
 #. js-lingui-explicit-id
 #: src/features/course/course-requisites/course-requisites.messages.ts
@@ -4414,8 +4797,8 @@ msgstr "See what each course requires and which courses require it. Check the co
 #. One line on the Labs page saying what the Where to start section on subject pages does
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartSummary"
-msgstr "See which courses in a subject need no other course first and lead to the most."
+msgid "flagRegistry.whereToStartSummaryRequisites"
+msgstr "See which courses in a subject have no requisites and come before the most other courses."
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -4572,26 +4955,20 @@ msgstr "Shortlist needs JavaScript to read your saved courses from this browser.
 msgid "courseFilters.show"
 msgstr "Show"
 
-#. Button under a Where to start list that shows its other courses
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.showMore"
-msgstr "Show {count} more"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"
 msgstr "Show {count} more"
 
-#. Opens the rest of a long requirement group
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.showMore"
-msgstr "Show {count} more"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showAllLater"
+msgstr "Show all {count}"
+
+#. Opens the rest of a requirement's choices; the 3 most taken show first, and {count} is how many there are in all
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showAll"
 msgstr "Show all {count}"
 
 #. Button below a collapsed course list on a subject page to expand all courses.
@@ -4675,7 +5052,7 @@ msgstr "Showing results for {query}"
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.summary"
-msgstr "Shows what the course catalog says a course counts toward, such as \"Breadth: Humanities\" or \"Quantitative Reasoning A\", under its grades."
+msgstr "Shows what the course catalog says a course counts toward, such as \"Breadth: Humanities\" or \"Quantitative Reasoning A\", under its grades, with a link to every course that counts for the same thing."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4707,20 +5084,14 @@ msgstr "Slow down"
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartAlt"
-msgstr "Small course cards showing how many courses each one leads to"
+msgid "flagRegistry.whereToStartAltBefore"
+msgstr "Small course cards showing how many courses each one comes before"
 
 #. Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.gradeRange"
 msgstr "Small grade charts include every term from {first} to {last}."
-
-#. Alt text of the catalog tags' picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr "Small tags such as \"Breadth: Humanities\" and \"Level: Intermediate\" under a course's grade chart, with a note to check UW's official course catalog and DARS."
 
 #. Footer toggle label to turn winter snowfall animation on or off.
 #. js-lingui-explicit-id
@@ -4785,6 +5156,12 @@ msgstr "Source:"
 msgid "sourcesCalculation.heading"
 msgstr "Sources & calculation"
 
+#. What UW's course catalog says the course designation 'Communication B' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.comm-qr-communication-b"
+msgstr "Speaking, reading, writing and listening, with emphasis on speaking and writing"
+
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.sponsoredBy"
@@ -4827,12 +5204,6 @@ msgstr "Standing"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
 msgstr "Start typing to see results."
-
-#. Heading of one column of the order on a major's page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.step"
-msgstr "Step {number}"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -4978,6 +5349,12 @@ msgstr "Switch to light mode"
 msgid "theme.system"
 msgstr "System"
 
+#. What UW's course catalog says the course designation 'Natural Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-natural-science"
+msgstr "Systematic study of the natural and physical world"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
@@ -5075,7 +5452,7 @@ msgstr "The caption gives the later GPA minus the earlier one, rounded to 0.05."
 msgid "requisites.noneInGuide"
 msgstr "The catalog lists no requisites for this course."
 
-#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. Small note at the top of the folded courses of a group marked 'We couldn't tell how many of these you need'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.unstatedHelp"
@@ -5085,7 +5462,7 @@ msgstr "The catalog's words for this list didn't say how many of its courses you
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.description"
-msgstr "The courses {major} asks for at UW-Madison, with each course's grades and one order to take them in."
+msgstr "The courses {major} asks for at UW-Madison, with each course's grades and one possible order to take them in."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5117,11 +5494,23 @@ msgstr "The link is an MCP server. Setup for Claude Code, Gemini CLI, Cursor, VS
 msgid "ai.link"
 msgstr "The Madgrades link"
 
+#. What UW's course catalog says the course designation 'Natural Science & Wellness' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-natural-science-wellness"
+msgstr "The natural world through science, or physical, mental and social well-being"
+
 #. Accessible landmark label for the bar on madgrades.com telling a visitor they see the new design
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.rolloutRegion"
 msgstr "The new Madgrades"
+
+#. What UW's course catalog says the course designation 'Physical Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-physical-science"
+msgstr "The physical world, such as astronomy, chemistry, physics and earth science"
 
 #. Note under the GPA equation explaining Registrar FERPA redaction of small sections.
 #. js-lingui-explicit-id
@@ -5173,6 +5562,12 @@ msgstr "Theme"
 msgid "compare.differentYears"
 msgstr "These cover different years: {first} from {firstRange}, {second} from {secondRange}."
 
+#. Screen reader name of the checkbox on a row for a standing, program or other condition, such as 'This applies to me: Graduate/professional standing'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.checkCondition"
+msgstr "This applies to me: {name}"
+
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -5191,10 +5586,22 @@ msgstr "This counts every student in the sections of the subject's courses. A co
 msgid "prerequisites.neededOnlyCourse"
 msgstr "This course"
 
+#. Shown when a link names a list of courses that UW's course catalog no longer has, such as an old link to a Gen Ed list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.gone"
+msgstr "This course catalog list doesn't exist anymore."
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
 msgstr "This link goes to:"
+
+#. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.title"
+msgstr "This major isn't in UW's current course catalog"
 
 #. One line under the live result of the prerequisites checklist; links to the Degree Audit
 #. js-lingui-explicit-id
@@ -5301,6 +5708,12 @@ msgstr "Turn on"
 msgid "comparePicker.hint"
 msgstr "Type a subject, number, or title to pick a course."
 
+#. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyFew"
+msgstr "Under {count} grades"
+
 #. Course level band for numbers below 100
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -5380,6 +5793,12 @@ msgstr "Use Madgrades in AI assistants"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
 msgstr "Use with AI"
+
+#. What UW's course catalog says the course designation 'Social Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-social-science"
+msgstr "Using data to study people, groups and institutions"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -5512,25 +5931,19 @@ msgstr "UW's {year} course catalog"
 msgid "whereToStart.citation"
 msgstr "UW's {year} course catalog"
 
-#. Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSourceNoPage"
-msgstr "UW's {year} course catalog"
-
 #. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW's 2026-27 course catalog, page 757'.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.guideWithPage"
 msgstr "UW's {year} course catalog, page {page}"
 
-#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as 'UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.
+#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now. A name, not a sentence.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSource"
-msgstr "UW's {year} course catalog, page {page}"
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr "UW's current course catalog"
 
-#. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
+#. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.termCiteAria"
@@ -5609,6 +6022,12 @@ msgstr "vs. Last 5 yrs"
 msgid "requisites.unclear"
 msgstr "We couldn't fully read these requisites, so we can't check them for you. The catalog's exact words are below."
 
+#. On a course page's Requisites section when Madgrades couldn't parse the Guide's requisites text
+#. js-lingui-explicit-id
+#: src/features/course/course-requisites/course-requisites.messages.ts
+msgid "courseRequisites.unclearCatalog"
+msgstr "We couldn't fully read this course's requisites. See the exact words from UW-Madison's course catalog (the Guide) on the requisites page."
+
 #. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -5682,11 +6101,11 @@ msgstr "What information Madgrades collects across the website, API, and AI assi
 msgid "privacy.intro"
 msgstr "What information Madgrades collects when you use the website, API, or AI assistant connector, how we use it, and the choices you have."
 
-#. Screen-reader label of the list of a course's catalog tags.
+#. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogTags"
-msgstr "What the catalog says this course counts toward"
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.overviewHeading"
+msgstr "What this major asks for"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5765,7 +6184,7 @@ msgstr "Where each number comes from"
 msgid "ai.data"
 msgstr "Where the data comes from"
 
-#. Heading of a subject page section listing good first courses
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.heading"
@@ -5788,6 +6207,24 @@ msgstr "While rebuilding, we went back through every grade report and fixed what
 msgid "prerequisites.kindAudience"
 msgstr "Who can take it"
 
+#. Label of a row in a course's 'Course details' section, for whether the course includes workplace experience. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.workplace"
+msgstr "Workplace"
+
+#. What UW's course catalog says the course designation 'Communication & Literacy' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-communication-literacy"
+msgstr "Writing, reading, speaking, listening and critical thinking"
+
+#. Label of one semester in the order on a major's page, like 'Year 1 Fall'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.term"
+msgstr "Year {year} {season, select, fall {Fall} other {Spring}}"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesBrowser"
@@ -5808,6 +6245,12 @@ msgstr "You checked {courses} as taken, so you can't also take this course for c
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary2"
 msgstr "You do not need an account to use the website or the AI connector."
+
+#. Above a short bulleted list of a course's requisites, used instead of one sentence when they mix 'all of' and 'one of'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
+msgid "requisites.listLeadNeed"
+msgstr "You need all of these:"
 
 #. Above numbered boxes of requisites, each of which is needed
 #. js-lingui-explicit-id
@@ -5831,6 +6274,12 @@ msgstr "You still need"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.stillNeedEach"
 msgstr "You still need one from each group:"
+
+#. On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterMetRow"
+msgstr "You'd meet the requisites"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -5857,3 +6306,9 @@ msgstr "Your assistant reads the same data as this site: the registrar's public 
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsTitle"
 msgstr "Your choices and rights"
+
+#. Key under GPA by term beside a tinted swatch: the terms in the chosen timeframe, drawn over a tint; terms outside it are dimmed. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyWindow"
+msgstr "Your timeframe"

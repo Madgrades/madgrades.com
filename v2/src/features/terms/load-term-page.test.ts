@@ -120,6 +120,7 @@ const emptySearch: SearchView = {
   instructors: [],
   compareCourse: undefined,
   correctedQuery: undefined,
+  designations: [],
 };
 
 const api = {

@@ -1,12 +1,14 @@
 ---
-// A publication-style figure card: a centered serif title (with optional
-// non-redundant subtitle), the chart or its semantic table, a quiet toolbar
-// beneath the figure for switching views and downloading PNG or CSV, and an
-// optional footer slot (such as SourceAttribution).
+// A publication-style figure card: the shared section heading (with an
+// optional non-redundant subtitle), the chart or its semantic table, a
+// quiet toolbar beneath the figure for switching views and downloading
+// PNG or CSV, and an optional footer slot (such as SourceAttribution).
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import SectionHeader from "../section-header/section-header.astro";
 import { chartCardMessages as m } from "./chart-card.messages.ts";
 import { buildDownloadStem } from "./download-filename.ts";
+import "../primitives/segmented/segmented.css";
 
 interface Props {
   /** Optional anchor ID on the section, such as "gpa-by-term". */
@@ -68,17 +70,14 @@ const hasToolbar =
   data-view={dotsToggle ? "dots" : undefined}
   data-filter-results={filterResults ? "" : undefined}
 >
-  <div class="head">
-    <h2>{title}</h2>
-    {displaySubtitle !== undefined && <p class="subtitle">{displaySubtitle}</p>}
-  </div>
+  <SectionHeader title={title} subtitle={displaySubtitle} class="head" />
   <slot />
   {hasToolbar && (
     <div class="toolbar">
       <div class="toolbar-primary">
         {tableToggle && (
           <div
-            class="view-toggle"
+            class="view-toggle segmented"
             role="group"
             aria-label={t(m.viewLabel)}
             data-segmented
@@ -87,7 +86,7 @@ const hasToolbar =
               <>
                 <button
                   type="button"
-                  class="view-btn"
+                  class="segment"
                   data-chart-view="dots"
                   aria-pressed="true"
                 >
@@ -96,7 +95,7 @@ const hasToolbar =
                 </button>
                 <button
                   type="button"
-                  class="view-btn"
+                  class="segment"
                   data-chart-view="chart"
                   aria-pressed="false"
                 >
@@ -107,7 +106,7 @@ const hasToolbar =
             ) : (
               <button
                 type="button"
-                class="view-btn"
+                class="segment"
                 data-chart-view="chart"
                 aria-pressed="true"
               >
@@ -117,7 +116,7 @@ const hasToolbar =
             )}
             <button
               type="button"
-              class="view-btn"
+              class="segment"
               data-chart-view="table"
               aria-pressed="false"
             >
@@ -235,8 +234,25 @@ const hasToolbar =
         "[data-download-csv]",
       );
       csvBtn?.addEventListener("click", () => {
+        // Text shown only on a phone, such as a pair's grade counts under
+        // each GPA, is marked data-csv-skip: the CSV has them as columns.
+        // A cell showing a rounded number, such as "1.2K" grades, gives the
+        // exact one in data-csv-value.
+        const textOf = (cell: Element): string => {
+          if (
+            cell instanceof HTMLElement &&
+            cell.dataset.csvValue !== undefined
+          ) {
+            return cell.dataset.csvValue;
+          }
+          const copy = cell.cloneNode(true) as Element;
+          copy.querySelectorAll("[data-csv-skip]").forEach((n) => {
+            n.remove();
+          });
+          return copy.textContent ?? "";
+        };
         const cellOf = (cell: Element): CsvCell => ({
-          text: cell.textContent ?? "",
+          text: textOf(cell),
           links: Array.from(
             cell.querySelectorAll<HTMLAnchorElement>(
               "a[href]:not([data-term-report])",
@@ -262,9 +278,11 @@ const hasToolbar =
         }
         const csv = tableCsv(
           {
+            // A head may give a fuller label than it shows, such as whose
+            // grades a pair's "Grades" column counts.
             head: Array.from(
-              table.querySelectorAll("thead tr > *"),
-              (cell) => cell.textContent ?? "",
+              table.querySelectorAll<HTMLElement>("thead tr > *"),
+              (cell) => cell.dataset.csvLabel ?? cell.textContent ?? "",
             ),
             rows: Array.from(
               table.querySelectorAll<HTMLTableRowElement>("tbody tr"),
@@ -297,27 +315,9 @@ const hasToolbar =
     min-width: 0;
   }
 
-  .head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.2rem;
-    text-align: center;
-  }
-
-  h2 {
-    margin: 0;
-    max-width: 100%;
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    line-height: 1.25;
-  }
-
-  .subtitle {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    line-height: 1.35;
-    color: var(--color-text-muted);
+  /* The card's flex gap spaces the heading from the chart. */
+  .chart-card > :global(.head) {
+    margin-bottom: 0;
   }
 
   .toolbar {
@@ -370,56 +370,16 @@ const hasToolbar =
     opacity: 0.7;
   }
 
-  .view-toggle {
-    display: inline-flex;
-    padding: 2px;
-    background: var(--color-chip-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .view-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  .segment {
     gap: 0.3rem;
-    min-height: 30px;
-    padding: 0.25rem 0.65rem;
-    font: inherit;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 0;
-    border-radius: calc(var(--radius-md) - 2px);
-    cursor: pointer;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
   }
 
-  .view-btn :global(.icon) {
+  .segment :global(.icon) {
     opacity: 0.78;
   }
 
-  .view-btn[aria-pressed="true"] :global(.icon) {
+  .segment[aria-pressed="true"] :global(.icon) {
     opacity: 1;
-  }
-
-  .view-btn:hover {
-    color: var(--color-text);
-  }
-
-  .view-btn:active {
-    opacity: 0.75;
-  }
-
-  .view-btn[aria-pressed="true"] {
-    color: var(--color-text);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-subtle);
   }
 
   /* A table row's sources: its report PDF, CSV rows and a report link, and
@@ -474,9 +434,33 @@ const hasToolbar =
     background: var(--color-tint);
   }
 
+  /* On a phone the sources wrap rather than widen the table past the
+     screen; the table cells' nowrap below would win without the view. */
   @media (max-width: 767px) {
-    .chart-card :global(.source-cell) {
+    .chart-card[data-view="table"] :global(tbody td.source-cell) {
+      font-size: var(--font-size-xs);
+      line-height: 1.3;
       white-space: normal;
+    }
+
+    /* Narrower gutters, so a per-term table with its Grades column fits a
+       375px screen in every language without scrolling sideways. */
+    .chart-card[data-view="table"]
+      :global(table :is(thead th, tbody th, tbody td)) {
+      padding-inline: 0.375rem;
+    }
+
+    /* Heads and cells may wrap onto lines, which a table only does when
+       its columns would not otherwise fit, so long series names or "No
+       grades" in Spanish never push it past the screen. Terms stay whole. */
+    .chart-card[data-view="table"] :global(table :is(thead th, tbody td)) {
+      white-space: normal;
+    }
+
+    /* A long word in a cell, such as "calificaciones" in a Spanish source
+       link, may break with a hyphen; heads and names never do. */
+    .chart-card[data-view="table"] :global(table tbody td) {
+      hyphens: auto;
     }
 
     .chart-card :global(.source-cell-inner) {
@@ -495,7 +479,12 @@ const hasToolbar =
   }
 
   .chart-card[data-view="table"]
-    :global(figure > :not(.visually-hidden):not(figcaption)) {
+    :global(figure > :not(.visually-hidden):not(figcaption):not(.table-note)) {
+    display: none;
+  }
+
+  /* A line about the table, such as what its § marks link to. */
+  .chart-card:not([data-view="table"]) :global(figure > .table-note) {
     display: none;
   }
 
@@ -591,17 +580,17 @@ const hasToolbar =
     border-bottom: 0;
   }
 
-  .chart-card[data-view="table"] :global(tbody tr:hover :is(th, td)) {
-    background: var(--color-surface-hover);
+  /* Only where hover is real: on touch, the tap on "Table" leaves the row
+     that lays out under it shaded for no reason. */
+  @media (hover: hover) {
+    .chart-card[data-view="table"] :global(tbody tr:hover :is(th, td)) {
+      background: var(--color-surface-hover);
+    }
   }
 
   @media (max-width: 767px) {
     .chart-card {
       gap: var(--space-3);
-    }
-
-    h2 {
-      font-size: 1.2rem;
     }
 
     .chart-card[data-view="table"] :global(table) {

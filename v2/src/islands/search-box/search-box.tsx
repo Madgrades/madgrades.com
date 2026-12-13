@@ -24,11 +24,7 @@ import {
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import {
-  mostCommonGrade,
-  roughly,
-  type Offering,
-} from "../../domain/course/course-cues.ts";
+import { roughly, type Offering } from "../../domain/course/course-cues.ts";
 import {
   loadExamples,
   loadSubjectNames,
@@ -40,7 +36,6 @@ import {
   courseSuggestionCount,
   entitySuggestionCount,
   fillCount,
-  formatCompact,
   getCachedSuggestions,
   isCoarsePointer,
   isHighConfidenceMatch,
@@ -56,15 +51,27 @@ import {
   type TryChip,
 } from "./suggestions.ts";
 import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
+import { sparkShape } from "../../ui/primitives/grade-spark/grade-spark-shape.ts";
+import {
+  formatCompactCount,
+  formatCount,
+  formatWholePercent,
+} from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 // What the server renders (the field, its buttons and the hero's chips) is
 // styled with the page, so a tap before hydration already finds a styled
 // box. The results, live preview and open states arrive with the script.
 import "./search-box.css";
 import searchBoxCss from "./search-box-open.css?inline";
+// The suggestions' sparks show only in the open results, so their styles
+// arrive with the script too.
+import gradeSparkCss from "../../ui/primitives/grade-spark/grade-spark.css?inline";
 
 if (typeof document !== "undefined") {
   // eslint-disable-next-line lingui/no-unlocalized-strings
   injectStyle("search-box", searchBoxCss);
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  injectStyle("grade-spark", gradeSparkCss);
 }
 
 /** The box's text, translated on the server so the island ships no catalog. */
@@ -109,6 +116,8 @@ export interface SearchBoxProps {
    */
   readonly subjectNamesUrl: string;
   readonly labels: SearchBoxLabels;
+  /** The page's locale, for the numbers inside the translated labels. */
+  readonly locale?: Locale | undefined;
   readonly timeframe?: TimeframePreset | undefined;
   readonly initialQuery?: string;
   /** Focus the box when the page loads, as the home page's does. */
@@ -897,6 +906,7 @@ export function SearchBox(props: SearchBoxProps) {
               href={hrefOf(previewCourse)}
               subjects={subjects}
               labels={labels}
+              locale={props.locale}
             />
           )}
         <div className="search-box-list" hidden={loading}>
@@ -1116,10 +1126,11 @@ function LiveCourseChart(props: {
   readonly href: string;
   readonly subjects: SubjectNames;
   readonly labels: SearchBoxLabels;
+  readonly locale: Locale | undefined;
 }) {
   const { id, selected, onPointerMove, confident, course, href, subjects } =
     props;
-  const { labels } = props;
+  const { labels, locale } = props;
   if (course.grades?.kind !== "graded") {
     return null;
   }
@@ -1129,7 +1140,6 @@ function LiveCourseChart(props: {
     return null;
   }
   const peak = Math.max(...gpaGrades.map((grade) => counts[grade]), 1);
-  const topGrade = mostCommonGrade(course.grades);
   const perYear =
     course.gradedPerYear !== undefined ? roughly(course.gradedPerYear) : 0;
   const code = courseCode(course, subjects);
@@ -1225,7 +1235,9 @@ function LiveCourseChart(props: {
                   fill="currentColor"
                 />
               </svg>
-              <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+              <span>
+                {fillCount(labels.perYear, formatCount(perYear, locale))}
+              </span>
             </span>
           )}
         </div>
@@ -1233,24 +1245,20 @@ function LiveCourseChart(props: {
       <div className="search-box-live-bars" aria-hidden="true">
         {gpaGrades.map((grade) => {
           const count = counts[grade];
-          const sharePct = Math.round((count / total) * 100);
           const barPct =
             count === 0 ? 0 : Math.max(6, Math.round((count / peak) * 100));
-          const isTop = grade === topGrade;
           return (
             <div key={grade} className="search-box-live-col">
-              <span className={`search-box-live-pct${isTop ? " top" : ""}`}>
-                {sharePct}%
+              <span className="search-box-live-pct">
+                {formatWholePercent(count / total, locale)}
               </span>
               <div className="search-box-live-track">
                 <div
-                  className={`search-box-live-bar${isTop ? " top" : ""}`}
+                  className="search-box-live-bar"
                   style={{ height: `${String(barPct)}%` }}
                 />
               </div>
-              <span className={`search-box-live-grade${isTop ? " top" : ""}`}>
-                {grade}
-              </span>
+              <span className="search-box-live-grade">{grade}</span>
             </div>
           );
         })}
@@ -1261,7 +1269,9 @@ function LiveCourseChart(props: {
           <span className="search-box-live-sep" aria-hidden="true">
             ·
           </span>{" "}
-          <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
+          <span>
+            {fillCount(labels.gradesCount, formatCompactCount(total, locale))}
+          </span>
         </span>{" "}
         {course.lastTermLabel !== undefined && (
           <span>{course.lastTermLabel}</span>
@@ -1336,13 +1346,8 @@ function SuggestionSpark(props: {
   if (grades?.kind !== "graded") {
     return null;
   }
-  const width = 56;
-  const height = 22;
-  const slot = width / gpaGrades.length;
-  const bar = 6;
-  const top = mostCommonGrade(grades);
-  const peak = Math.max(...gpaGrades.map((grade) => grades.counts[grade]));
-  if (top === undefined || peak === 0) {
+  const shape = sparkShape(grades, { width: 56, height: 22 });
+  if (shape === undefined) {
     return null;
   }
   return (
@@ -1369,35 +1374,30 @@ function SuggestionSpark(props: {
       onClick={onToggle}
     >
       <svg
-        className="search-box-spark"
-        width={width}
-        height={height}
-        viewBox={`0 0 ${String(width)} ${String(height)}`}
+        // As ui/grade-spark's class list: faded under fewGradesBelow grades.
+        className={shape.few ? "grade-spark few" : "grade-spark"}
+        width={shape.width}
+        height={shape.height}
+        viewBox={`0 0 ${String(shape.width)} ${String(shape.height)}`}
         aria-hidden="true"
       >
         <line
-          className="search-box-spark-base"
+          className="grade-spark-base"
           x1="0"
-          x2={width}
-          y1={height - 0.5}
-          y2={height - 0.5}
+          x2={shape.width}
+          y1={shape.height - 0.5}
+          y2={shape.height - 0.5}
         />
-        {gpaGrades.map((grade, index) => {
-          const count = grades.counts[grade];
-          const h =
-            count === 0 ? 0 : Math.max(1, (count / peak) * (height - 2));
-          return (
-            <rect
-              key={grade}
-              x={index * slot + (slot - bar) / 2}
-              y={height - 1 - h}
-              width={bar}
-              height={h}
-              rx="1"
-              className={grade === top ? "top" : undefined}
-            />
-          );
-        })}
+        {shape.bars.map((b) => (
+          <rect
+            key={b.grade}
+            x={b.x}
+            y={b.y}
+            width={shape.barWidth}
+            height={b.h}
+            rx="1"
+          />
+        ))}
       </svg>
     </button>
   );

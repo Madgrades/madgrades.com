@@ -103,11 +103,6 @@ export const subjectPageMessages = {
     comment:
       "Short visible label before the course filter toggle chips on a subject page.",
   },
-  clearFilters: /*i18n*/ {
-    id: "subject.clearFilters",
-    message: "Clear",
-    comment: "Link to clear active course filters on a subject page.",
-  },
   noCoursesInTerm: /*i18n*/ {
     id: "subject.noCoursesInTerm",
     message: "No courses in this subject were offered in {term}.",

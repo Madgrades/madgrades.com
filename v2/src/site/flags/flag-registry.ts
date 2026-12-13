@@ -149,12 +149,12 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, its row and link in course-tags.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
+      "On launch, drop the isFlagOn checks in src/pages/courses/[...path].astro and src/pages/search.astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, its row and link in course-tags.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
   },
   {
     name: "catalog-tags",
     description:
-      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651).",
+      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831).",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -169,7 +169,7 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/catalog-tags.astro, its row, disclaimer and links in course-tags.astro, the course page's designations prop and public/labs/catalog-tags.webp.",
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete its rows, disclaimer and links in src/features/course/course-tags/course-tags.astro, designation-rows.ts and its messages, the course page's designations prop and public/labs/catalog-tags.webp, and the search page's designation parameter (src/pages/search.astro, search-query.ts) and src/features/search/designation-list/.",
   },
   {
     name: "prerequisites",

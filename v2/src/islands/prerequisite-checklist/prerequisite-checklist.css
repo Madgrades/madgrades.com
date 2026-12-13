@@ -40,43 +40,27 @@
   display: none;
 }
 
-.pq-switch {
+/* The checklist's tabs: the shared segmented control, kept in view while
+   the list scrolls, its two halves even and tall enough for a thumb. */
+.segmented.pq-switch {
   position: sticky;
   top: 0;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 2px;
-  background: var(--color-chip-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
 }
 
-.pq-switch-side {
+.segment.pq-switch-side {
   min-height: 44px;
   padding: var(--space-1) var(--space-2);
-  font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-text-muted);
-  background: transparent;
-  border: 0;
-  border-radius: calc(var(--radius-md) - 2px);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-fast),
-    opacity var(--duration-fast);
 }
 
-.pq-switch-side:active {
-  opacity: 0.75;
-}
-
-.pq-switch-side.is-current {
-  color: var(--color-heading);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-subtle);
+@media not (forced-colors: active) {
+  .segment.pq-switch-side[aria-selected="true"] {
+    color: var(--color-heading);
+  }
 }
 
 .pq-switch-side:focus-visible {
@@ -125,7 +109,7 @@
   display: flex;
   flex-direction: column;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  background: var(--color-tint);
   border-radius: var(--radius-lg);
 }
 
@@ -175,6 +159,7 @@
 
 /* "or" between two ways through courses: a rule with the word on it. */
 .pq-or {
+  margin: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -306,10 +291,6 @@
   border-radius: var(--radius-md);
 }
 
-.pq-card.is-met .pq-met {
-  display: inline;
-}
-
 /* The checkbox and a 44px square around it are the tick's whole target,
    above the row's link. */
 .pq-check {
@@ -418,10 +399,44 @@ label.pq-card .pq-check {
   color: var(--color-text-muted);
 }
 
-.pq-met {
+/* A "Required for" row's status: words first, colour only as a second
+   cue, so it reads the same without colour. */
+.pq-status {
   font-size: var(--font-size-xs);
-  font-weight: 700;
-  color: var(--color-badge-ok);
+  color: var(--color-text-muted);
+}
+
+/* Met and partly met sit on a light tint of the badge colours with the
+   page's own text colour, so they pass 4.5:1 in every theme and contrast
+   mode without outshouting the row; the words carry the meaning. */
+.pq-status.is-met,
+.pq-status.is-partial {
+  align-self: flex-start;
+  padding: 1px var(--space-2);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-badge-ok) 16%, var(--color-bg));
+  border-radius: var(--radius-md);
+}
+
+.pq-status-half {
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+}
+
+.pq-status-half circle {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.pq-status-half path {
+  fill: currentcolor;
+}
+
+.pq-status.is-partial {
+  background: color-mix(in srgb, var(--color-badge-warn) 18%, var(--color-bg));
 }
 
 .pq-card .gc {
@@ -532,6 +547,11 @@ label.pq-card .pq-check {
   color: var(--color-text-muted);
 }
 
+/* The same size as the count line above it, not a headline. */
+.pq-later-met {
+  font-size: var(--font-size-xs);
+}
+
 .pq-unclear {
   display: flex;
   flex-direction: column;
@@ -548,7 +568,7 @@ label.pq-card .pq-check {
 
 /* Wide screens show both directions side by side, so the switch goes. */
 @media (min-width: 1024px) {
-  .pq-switch {
+  .segmented.pq-switch {
     display: none;
   }
 
@@ -573,15 +593,13 @@ label.pq-card .pq-check {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pq-switch-side {
-    transition: none;
-  }
-}
-
 /* A long program name wraps inside its badge instead of widening the page. */
 .pq-chips .card-badge {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.pq-result-line.is-warning {
+  color: var(--color-accent);
 }

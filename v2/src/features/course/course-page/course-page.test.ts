@@ -267,28 +267,31 @@ describe("CoursePage heading", () => {
   });
 });
 
-describe("CoursePage Reset link", () => {
-  it("omits Reset when no filters are active", async () => {
+describe("CoursePage Clear and Reset links", () => {
+  it("omits them when no filters are active", async () => {
     const html = await render({ instructorId: undefined, termCode: undefined });
     expect(html).not.toContain("reset-pill");
-    expect(html).not.toContain("reset-filters");
+    expect(html).not.toContain("clear-link");
   });
 
+  // With the timeframe at its default, going back only empties the term
+  // and instructor, so it says Clear with how many (docs/DESIGN.md).
   it.each([
-    ["semester only", { instructorId: undefined, termCode: 1252 }],
-    ["instructor only", { instructorId: "001", termCode: undefined }],
-    ["semester and instructor", { instructorId: "001", termCode: 1252 }],
+    ["semester only", { instructorId: undefined, termCode: 1252 }, 1],
+    ["instructor only", { instructorId: "001", termCode: undefined }, 1],
+    ["semester and instructor", { instructorId: "001", termCode: 1252 }, 2],
   ] as const)(
-    "renders Reset links back to the base course URL when %s is active",
-    async (_label, selection) => {
+    "renders Clear links back to the base course URL when %s is active",
+    async (_label, selection, count) => {
       const html = await render(selection);
       expect(html).toMatch(
         /class="quick-pill reset-pill[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
       );
       expect(html).toMatch(
-        /class="reset-filters[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
+        /class="clear-link[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
       );
-      expect(html).toContain(">Reset</span>");
+      expect(html).toContain(`>Clear (${String(count)})</span>`);
+      expect(html).not.toContain(">Reset</span>");
     },
   );
 
@@ -656,7 +659,43 @@ describe("CoursePage timeframe scoping", () => {
       /class="[^"]*quick-pill-clear[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
     );
     expect(html).toMatch(
-      /class="reset-filters[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
+      /class="clear-link[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
+    );
+    // Going back puts the timeframe back to all time, so it says Reset.
+    expect(html).toContain(">Reset</span>");
+    expect(html).not.toContain(">Clear (");
+  });
+
+  it("says Clear and keeps a saved timeframe when only the term or instructor is set", async () => {
+    const fromCookie = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "cookie",
+        hasNonDefaultCookie: true,
+      },
+    );
+    expect(fromCookie).toMatch(
+      /class="clear-link[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
+    );
+    expect(fromCookie).toContain(">Clear (1)</span>");
+    expect(fromCookie).not.toContain(">Reset</span>");
+
+    const explicitAll = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "all" },
+        timeframeSource: "url",
+        hasNonDefaultCookie: true,
+      },
+      "https://madgrades.com/courses/gxsj/introduction-to-algorithms?range=all&termCode=1252",
+    );
+    expect(explicitAll).toMatch(
+      /class="clear-link[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?range=all"/,
     );
   });
 
@@ -812,7 +851,7 @@ describe("CoursePage source citations", () => {
     const gpaSection = html.slice(html.indexOf('id="gpa-by-term"'));
     // Fall 2024 is the instructor's term: their GPA is cited, with their counts.
     expect(gpaSection).toMatch(
-      /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
+      /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35(?:<span class="graded-inline"[^>]*>[^<]*<\/span>)?<\/td><td class="graded-cell"[^>]*>[^<]*<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
     );
     expect(gpaSection).toMatch(
       /<li id="gpa-term-1252"[^>]*>[\s\S]*?<math class="math math-inline" aria-label="GPA: \(10 × 4\.0 \+ 0 × 3\.5 \+ 0 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 4\.00">[\s\S]*?<mn class="math-result">4\.00<\/mn>/,
@@ -942,6 +981,10 @@ describe("CoursePage subject baseline comparison", () => {
     expect(active).toContain("All time · ");
     expect(active).toContain("Last 5 yrs · ");
     expect(active).toContain('aria-label="Hide last 5 years overlay"');
+    // A line under the chart gives the terms each series counts.
+    expect(active).toContain(
+      "Last 5 yrs: this course&#39;s A to F grades, Fall 2024 to Spring 2026. All time: Fall 1996 to Spring 2026.",
+    );
   });
 
   it("overlays the parent subject average against the course when subjectBaseline is provided", async () => {
@@ -953,9 +996,17 @@ describe("CoursePage subject baseline comparison", () => {
     expect(html).toContain("COMP SCI 577 vs. COMP SCI average");
     expect(html).toContain("COMP SCI average · ");
     expect(html).toContain("COMP SCI 577 · ");
-    expect(html).toContain('class="baseline-toggle active');
+    expect(html).toContain('aria-current="true"');
     expect(html).toContain('aria-label="Hide COMP SCI average"');
     expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
+    // The average's name links to its subject, and a line under the chart
+    // says what it counts.
+    expect(html).toMatch(
+      /<a class="legend-link[^"]*" href="\/subjects\/266\/computer-sciences">COMP SCI average<\/a>/,
+    );
+    expect(html).toContain(
+      "COMP SCI average: every A to F grade in COMP SCI courses, Fall 1996 to Spring 2026, including this course&#39;s.",
+    );
   });
 
   it("preserves active timeframe URL params in the baseline toggle link", async () => {
@@ -1139,7 +1190,7 @@ describe("CoursePage Labs course tags", () => {
     archiveUrl: "https://example.org/courses.pdf",
     page: 811,
     designations: [
-      { category: "Level", value: "Advanced", someSections: false },
+      { category: "Level", value: "Advanced", someSections: false, slug: undefined },
     ],
   };
   const unfiltered = { instructorId: undefined, termCode: undefined };

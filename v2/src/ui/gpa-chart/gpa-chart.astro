@@ -15,11 +15,11 @@ import {
   gridPath,
   percent,
 } from "../chart-geometry/chart-geometry.ts";
+import TermCiteKey from "../term-cite-key/term-cite-key.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import GpaTrendMarks from "../gpa-trend/gpa-trend-marks.astro";
 import { trendMarks } from "../gpa-trend/trend-marks.ts";
 import PandemicBand from "../pandemic-band/pandemic-band.astro";
-import PandemicKey from "../pandemic-band/pandemic-key.astro";
 import { pandemicBand } from "../pandemic-band/pandemic-band.ts";
 import {
   barsMarkup,
@@ -28,6 +28,7 @@ import {
   xTicksMarkup,
   type GpaColumn,
 } from "./gpa-chart-rows.ts";
+import GpaChartKey from "./gpa-chart-key.astro";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
 import { gpaAxis, zoomedGpaAxis } from "./gpa-scale.ts";
@@ -169,6 +170,12 @@ const drawn = series.map((s, seriesIndex) => {
   return { ...s, bars };
 });
 
+// What the key names: each way some term is drawn differently.
+const drawnFew = drawn.flatMap((s) => s.bars.map((bar) => bar.few));
+const keyFew = drawnFew.includes(true);
+const keyWindow =
+  windowBand !== undefined && terms.some((_, index) => !inWindowAt(index));
+
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
 const comparePatternId = `${idPrefix}-compare-stripe`;
 const columns: GpaColumn[] = terms.map((term, index) => {
@@ -303,9 +310,7 @@ const tableRowsHtml = tableRowsMarkup({
         )}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         <Fragment set:html={barsHtml} />
-        {barsTrend !== undefined && (
-          <GpaTrendMarks marks={barsTrend} />
-        )}
+        {barsTrend !== undefined && <GpaTrendMarks marks={barsTrend} />}
       </g>
       <g class="dots-layer">
         {windowBand !== undefined && (
@@ -318,15 +323,18 @@ const tableRowsHtml = tableRowsMarkup({
           />
         )}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
-        {dotsTrend !== undefined && (
-          <GpaTrendMarks marks={dotsTrend} />
-        )}
+        {dotsTrend !== undefined && <GpaTrendMarks marks={dotsTrend} />}
       </g>
     </svg>
     <div class="columns" style={`--step:${stepWidth}`} set:html={columnsHtml} />
   </div>
   <div class="x-ticks" aria-hidden="true" set:html={xTicksHtml} />
-  {band !== undefined && <PandemicKey />}
+  <GpaChartKey
+    pandemic={band !== undefined}
+    outsideTimeframe={keyWindow}
+    few={keyFew}
+    paired={paired}
+  />
   <div class="visually-hidden">
     <table>
       <thead>
@@ -335,7 +343,23 @@ const tableRowsHtml = tableRowsMarkup({
             {t(m.term)}
           </th>
           {series.map((s) => (
-            <th scope="col">{s.name}</th>
+            <>
+              <th scope="col">{s.name}</th>
+              {/* Beside its series' column, so a pair's heads say only
+                  "Grades"; screen readers and the CSV get whose. */}
+              <th
+                scope="col"
+                class="graded-col"
+                aria-label={
+                  paired ? t(m.tableGradesOf, { name: s.name }) : undefined
+                }
+                data-csv-label={
+                  paired ? t(m.tableGradesOf, { name: s.name }) : undefined
+                }
+              >
+                {t(m.tableGrades)}
+              </th>
+            </>
           ))}
           {hasSources && <th scope="col">{t(m.source)}</th>}
         </tr>
@@ -344,6 +368,7 @@ const tableRowsHtml = tableRowsMarkup({
     </table>
     {reportable && <TermReportScript />}
   </div>
+  {citationIdPrefix !== undefined && hasSources && <TermCiteKey of="grades" />}
 </figure>
 
 <script>
@@ -484,7 +509,7 @@ const tableRowsHtml = tableRowsMarkup({
   }
 
   /* Under the rotated term labels, centred like the legend. */
-  .pandemic-key:is(.gpa-chart *) {
+  .gpa-key:is(.gpa-chart *) {
     grid-row: 4;
     grid-column: 1 / -1;
     justify-content: center;
@@ -646,6 +671,14 @@ const tableRowsHtml = tableRowsMarkup({
     .paired.gpa-chart
     .mark.primary.few:is(.gpa-chart *) {
     border-color: var(--color-chart-bar);
+    background: var(--color-surface);
+  }
+
+  /* A second series' diamond goes hollow too, as the key says. */
+  .chart-card[data-view="dots"]
+    .paired.gpa-chart
+    .mark.compare.few:is(.gpa-chart *) {
+    border-color: var(--color-chart-bar-compare);
     background: var(--color-surface);
   }
 
@@ -970,6 +1003,31 @@ const tableRowsHtml = tableRowsMarkup({
 
     .x-ticks:is(.gpa-chart *) .minor:is(.gpa-chart *) {
       display: none;
+    }
+  }
+
+  /* The Grades column, or in a pair's table on a phone the count under
+     each GPA instead, since two more columns would not fit. */
+  .graded-inline:is(.gpa-chart *) {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .paired.gpa-chart :is(.graded-cell, .graded-col):is(.gpa-chart *) {
+      display: none;
+    }
+
+    /* One long word in Spanish ("Calificaciones"), so this head alone
+       may break with a hyphen rather than widen the table. */
+    .graded-col:is(.gpa-chart *) {
+      hyphens: auto;
+    }
+
+    .paired.gpa-chart .graded-inline:is(.gpa-chart *) {
+      display: block;
+      font-size: var(--font-size-xs);
+      white-space: normal;
+      color: var(--color-text-muted);
     }
   }
 

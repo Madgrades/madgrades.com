@@ -23,8 +23,10 @@ import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { TermDetailView } from "../load-term-page.ts";
 import { termDetailPageMessages as m } from "./term-detail-page.messages.ts";
+import "../../../ui/primitives/chip/chip.css";
 
 interface Props {
   view: TermDetailView;
@@ -165,15 +167,15 @@ const hasSourcesDisclosure =
 
   {view.popularSubjects.length > 0 && (
     <section class="section" aria-labelledby="term-subjects">
-      <h2 id="term-subjects" class="section-title">
-        {t(m.popularSubjects)}
-      </h2>
-      <ul class="subject-chips">
+      <SectionHeader title={t(m.popularSubjects)} headingId="term-subjects" />
+      <ul class="chip-list">
         {view.popularSubjects.map((subject) => (
           <li>
-            <a class="chip" href={subject.href}>
-              <span class="abbr course-code">{subject.abbreviation}</span>
-              <span class="name">{subject.name}</span>
+            <a class="chip-link" href={subject.href}>
+              <span class="chip-link-code course-code">
+                {subject.abbreviation}
+              </span>
+              <span class="chip-link-name">{subject.name}</span>
             </a>
           </li>
         ))}
@@ -182,11 +184,7 @@ const hasSourcesDisclosure =
   )}
 
   <section class="section" aria-labelledby="term-courses">
-    <div class="section-head">
-      <h2 id="term-courses" class="section-title">
-        {coursesHeading}
-      </h2>
-    </div>
+    <SectionHeader title={coursesHeading} headingId="term-courses" />
     {view.courses.length === 0 ? (
       <p class="empty">{t(m.emptyCourses)}</p>
     ) : (
@@ -367,67 +365,6 @@ const hasSourcesDisclosure =
     margin-bottom: var(--space-7);
   }
 
-  .section-title {
-    margin: 0 0 var(--space-3);
-    padding-bottom: var(--space-2);
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-    color: var(--color-heading);
-    border-bottom: 1px solid var(--color-divider);
-  }
-
-  .subject-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .subject-chips li {
-    max-width: 100%;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    max-width: 100%;
-    padding: 0 var(--space-4);
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: 999px;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .chip:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .chip:active {
-    opacity: 0.85;
-  }
-
-  .abbr {
-    flex-shrink: 0;
-    color: var(--color-accent);
-  }
-
-  .name {
-    overflow: hidden;
-    font-size: var(--font-size-sm);
-    font-weight: 550;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .course-list {
     margin: 0;
     padding: 0;
@@ -502,9 +439,8 @@ const hasSourcesDisclosure =
     font-size: 1.05rem;
     font-weight: 600;
     color: var(--color-heading);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
   .nav-link:hover .nav-term {
@@ -530,21 +466,6 @@ const hasSourcesDisclosure =
 
     .section {
       margin-bottom: var(--space-6);
-    }
-
-    .subject-chips {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .subject-chips::-webkit-scrollbar {
-      display: none;
-    }
-
-    .subject-chips li,
-    .chip {
-      flex-shrink: 0;
     }
 
     .term-nav {

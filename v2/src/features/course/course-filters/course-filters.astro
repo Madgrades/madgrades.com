@@ -22,9 +22,12 @@ import {
   type SelectOption,
 } from "../../../islands/option-select/option-select.tsx";
 import OptionSelectNative from "../../../islands/option-select/option-select-native.astro";
+import type { ClearAction } from "../../../ui/clear-link/clear-action.ts";
+import ClearLink from "../../../ui/clear-link/clear-link.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
+import "../../../ui/primitives/segmented/segmented.css";
 import { courseFiltersMessages as m } from "./course-filters.messages.ts";
 
 interface Props {
@@ -46,10 +49,8 @@ interface Props {
   courseUrl?: string | undefined;
   /** True when the visitor's cookie is non-default, so "All time" needs `?range=all`. */
   hasNonDefaultCookie?: boolean | undefined;
-  /** Optional reset URL shown in the Semesters header when filters are active. */
-  resetHref?: string | undefined;
-  /** Label for the reset link. */
-  resetLabel?: string | undefined;
+  /** Clears or resets the filters, from the right end of the first row. */
+  clear?: { href: string; action: ClearAction } | undefined;
   /** Preserve viewport scroll position across full-page form reload (e.g. Course Compare). */
   preserveScroll?: boolean | undefined;
 }
@@ -65,8 +66,7 @@ const {
   gradedTerms = [],
   courseUrl,
   hasNonDefaultCookie = false,
-  resetHref,
-  resetLabel,
+  clear,
   preserveScroll = false,
 } = Astro.props;
 const name = (field: string) =>
@@ -109,6 +109,10 @@ const allSemesters = t(m.allSemesters);
 const noResults = t(entitySelectMessages.noResults);
 const showTimeframe =
   timeframe !== undefined && courseUrl !== undefined && gradedTerms.length > 1;
+// The link clears the whole group, so it sits on the group's first row;
+// without a timeframe that is Semesters, since the Instructor row's right
+// end links to the instructor's page.
+const clearRow = showTimeframe ? "timeframe" : "semester";
 const presetChoices: readonly { preset: TimeframePreset; label: string }[] = [
   { preset: "all", label: t(tm.all) },
   { preset: "5y", label: t(tm.fiveYears) },
@@ -149,9 +153,14 @@ const customToOptions: readonly SelectOption[] = [
 <div class="course-filters-wrap">
   {showTimeframe && (
     <div class="timeframe-field">
-      <span class="field-label">{t(m.timeframe)}</span>
+      <div class="field-head">
+        <span class="field-label">{t(m.timeframe)}</span>
+        {clearRow === "timeframe" && clear !== undefined && (
+          <ClearLink href={clear.href} action={clear.action} />
+        )}
+      </div>
       <div
-        class="timeframe-presets"
+        class="timeframe-presets segmented"
         role="group"
         aria-label={t(m.timeframe)}
         data-segmented
@@ -159,7 +168,7 @@ const customToOptions: readonly SelectOption[] = [
         {presetChoices.map((choice) =>
           choice.preset === activePreset ? (
             <span
-              class="timeframe-option current"
+              class="segment"
               data-course-timeframe={choice.preset}
               aria-current="true"
             >
@@ -167,7 +176,7 @@ const customToOptions: readonly SelectOption[] = [
             </span>
           ) : (
             <a
-              class="timeframe-option"
+              class="segment"
               href={presetHref(choice.preset)}
               data-course-timeframe={choice.preset}
             >
@@ -278,11 +287,8 @@ const customToOptions: readonly SelectOption[] = [
     <div class="field" data-picker-field="semester">
       <div class="field-head">
         <span class="field-label">{t(m.semesters)}</span>
-        {resetHref !== undefined && resetLabel !== undefined && (
-          <a class="reset-filters" href={resetHref}>
-            <Icon name="reset" size={13} />
-            <span>{resetLabel}</span>
-          </a>
+        {clearRow === "semester" && clear !== undefined && (
+          <ClearLink href={clear.href} action={clear.action} />
         )}
       </div>
       <OptionSelect
@@ -367,43 +373,11 @@ const customToOptions: readonly SelectOption[] = [
   .timeframe-presets {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 2px;
-    background: var(--color-chip-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
   }
 
-  .timeframe-option {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    text-wrap: balance;
+  .timeframe-presets .segment {
     min-height: 34px;
     padding: 0.25rem 0.4rem;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: calc(var(--radius-md) - 2px);
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  a.timeframe-option:hover {
-    color: var(--color-text);
-  }
-
-  a.timeframe-option:active {
-    opacity: 0.75;
-  }
-
-  .timeframe-option.current {
-    color: var(--color-text);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-subtle);
   }
 
   .custom-range {
@@ -463,7 +437,7 @@ const customToOptions: readonly SelectOption[] = [
   }
 
   @media (max-width: 767px) {
-    .timeframe-option {
+    .timeframe-presets .segment {
       min-height: 40px;
     }
 
@@ -509,31 +483,6 @@ const customToOptions: readonly SelectOption[] = [
 
   .instructor-page:active {
     opacity: 0.6;
-  }
-
-  .reset-filters {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 3px;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .reset-filters:hover {
-    color: var(--color-link-hover);
-    text-decoration-color: currentColor;
-  }
-
-  .reset-filters:active {
-    opacity: 0.7;
   }
 
   .offline {

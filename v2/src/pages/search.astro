@@ -1,5 +1,7 @@
 ---
 import { apiForRequest } from "../api/server/site-api.ts";
+import DesignationGone from "../features/search/designation-list/designation-gone.astro";
+import { designationListTitle } from "../features/search/designation-list/designation-list-name.ts";
 import { loadMatches } from "../features/search/load-matches.ts";
 import { loadSearch } from "../features/search/load-search.ts";
 import SearchPage from "../features/search/search-page/search-page.astro";
@@ -9,6 +11,7 @@ import {
   sortParams,
 } from "../features/search/search-query.ts";
 import { t } from "../i18n/i18n.ts";
+import { isFlagOn } from "../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
@@ -17,7 +20,11 @@ const api = apiForRequest(
   Astro.clientAddress,
   Astro.locals.apiTiming,
 );
-const asked = searchQueryFromUrl(Astro.url.searchParams);
+// Lists of courses by catalog designation are a Labs experiment; without
+// the flag, `designation` is ignored.
+const asked = searchQueryFromUrl(Astro.url.searchParams, {
+  designations: isFlagOn(Astro.locals.flags, "catalog-tags"),
+});
 const [chrome, results, matches, terms] = await Promise.all([
   loadChrome(api),
   loadSearch(api, asked),
@@ -25,19 +32,37 @@ const [chrome, results, matches, terms] = await Promise.all([
   api.terms(),
 ]);
 const latestTerm = [...terms.values()].sort((a, b) => b.code - a.code)[0];
+// A designation the catalog no longer has answers 404 with a way back.
+if (results === undefined) {
+  Astro.response.status = 404;
+}
 // Links keep only the subjects and instructors that exist, as v1 ignored the others.
-const validSubjects = new Set(results.subjects.map((subject) => subject.id));
+const validSubjects = new Set(
+  (results?.subjects ?? []).map((subject) => subject.id),
+);
 const query = {
   ...asked,
   subjects: asked.subjects.filter((code) => validSubjects.has(code)),
-  instructors: results.instructors.map((instructor) => instructor.id),
+  instructors: (results?.instructors ?? []).map((instructor) => instructor.id),
+  designations:
+    results === undefined
+      ? asked.designations
+      : results.designations.map((designation) => designation.slug),
 };
+const designationTitle =
+  results === undefined || results.designations.length === 0
+    ? undefined
+    : designationListTitle(results.designations);
 const searchBar = {
   query: query.query,
   keep: [
     ...query.subjects.map((code) => ["subjects", code] as const),
     ...query.instructors.map((id) => ["instructors", id] as const),
     ...query.levels.map((level) => ["level", String(level)] as const),
+    // A list that's gone isn't kept, so searching from its 404 leaves it.
+    ...(results === undefined ? [] : query.designations).map(
+      (slug) => ["designation", slug] as const,
+    ),
     ...(query.termCode === undefined
       ? []
       : ([["term", String(query.termCode)]] as const)),
@@ -53,6 +78,7 @@ const searchBar = {
     query.subjects.length === 0 &&
     query.instructors.length === 0 &&
     query.levels.length === 0 &&
+    query.designations.length === 0 &&
     query.termCode === undefined &&
     query.offering === undefined,
   compareWith: query.compareWith,
@@ -60,16 +86,20 @@ const searchBar = {
 ---
 
 <PageLayout
-  title={t(m.pageTitle)}
+  title={designationTitle ?? t(m.pageTitle)}
   description={t(m.description)}
   active="courses"
   chrome={chrome}
   searchBar={searchBar}
 >
-  <SearchPage
-    query={query}
-    results={results}
-    matches={matches}
-    latestTerm={latestTerm}
-  />
+  {results === undefined ? (
+    <DesignationGone />
+  ) : (
+    <SearchPage
+      query={query}
+      results={results}
+      matches={matches}
+      latestTerm={latestTerm}
+    />
+  )}
 </PageLayout>

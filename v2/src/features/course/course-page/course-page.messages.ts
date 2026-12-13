@@ -174,6 +174,12 @@ export const coursePageMessages = {
     id: "course.clearFilters",
     message: "Clear filters",
   },
+  resetFiltersAction: /*i18n*/ {
+    id: "course.resetFiltersAction",
+    comment:
+      "Button in the empty chart when going back to the default filters also puts the timeframe back to all time.",
+    message: "Reset filters",
+  },
   viewAllTerms: /*i18n*/ {
     id: "course.viewAllTerms",
     message: "View all terms",
@@ -254,6 +260,20 @@ export const coursePageMessages = {
     message: "{subject} average",
     comment:
       "Legend and chart title label for the parent subject baseline distribution.",
+  },
+  subjectBaselineNote: /*i18n*/ {
+    id: "course.subjectBaselineNote",
+    message:
+      "{subject} average: every A to F grade in {subject} courses, {range}, including this course's.",
+    comment:
+      "Muted line under a course's grade chart compared with its subject's average, saying what the average counts; {range} is a term span such as 'Fall 2006 to Spring 2026'.",
+  },
+  fiveYearBaselineNote: /*i18n*/ {
+    id: "course.fiveYearBaselineNote",
+    message:
+      "{recentName}: this course's A to F grades, {recent}. {allName}: {all}.",
+    comment:
+      "Muted line under a course's grade chart comparing its last 5 years with all time; {recentName} and {allName} are the legend's names ('Last 5 yrs', 'All time'), {recent} and {all} term spans such as 'Fall 2021 to Spring 2026'.",
   },
   unknownName: /*i18n*/ { id: "course.unknownName", message: "(Unknown name)" },
 };

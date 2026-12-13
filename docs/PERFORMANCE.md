@@ -152,7 +152,8 @@ search get page methods").
   with `client:visible` or `client:idle` (the header search box). Islands
   are Preact (docs/DECISIONS.md).
 - Islands share one runtime chunk (Preact, hooks, the JSX runtime, the
-  suggestions client, Vite's preload helper;
+  suggestions client, the ui primitives and components islands share, such
+  as the close button and icon, the number formats, Vite's preload helper;
   `integrations/island-runtime-chunk.ts`), which the layout's script
   imports, so it downloads with the page and a hydrating island fetches
   only its own file and the renderer, in parallel. Without it Rolldown
@@ -294,9 +295,8 @@ with `<use>`, so a row carries a reference, not the shapes (#753):
 - an icon in each of hundreds of rows (the report flag) is a symbol in the
   page layout's sprite (`iconSpriteMarkup`), drawn with `iconUseMarkup`;
   add an icon to `spriteIconNames` only when rows repeat it;
-- each instructor tile's midline, baseline and grade labels are one `<g>`
-  per most common grade, drawn by every tile with that top grade; the tile
-  adds its bars and its emphasized label.
+- each instructor tile's midline, baseline and grade labels are one `<g>`,
+  drawn by every tile; the tile adds only its bars.
 
 The defining `<svg>` has `style="display:none"`: the `hidden` attribute does
 not hide SVG, and an undrawn SVG still takes 300 by 150 pixels.
@@ -475,7 +475,7 @@ each of its courses whole.
 
 Where the 60.3 KB raw went: the tiles' shared midline, baseline and six
 grade labels, 38.0 KB (124 tiles, less 1.8 KB of definitions); bars styled
-from `.ci-chart rect` instead of a class on each, 11.0 KB; the report flag
+from `.ci-chart rect` (now `.gc rect`) instead of a class on each, 11.0 KB; the report flag
 in 240 rows, 11.3 KB (less its 137-byte symbol, which every page now
 carries). Gzip had already squeezed most of that repetition, so the wire
 saving is small and LCP, which is the heading and arrives early, did not

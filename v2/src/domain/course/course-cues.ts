@@ -1,4 +1,4 @@
-import { gpaGrades, type GpaGrade, type Grades } from "../grades/grades.ts";
+import type { Grades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 
 /**
@@ -57,20 +57,6 @@ export function levelOf(code: string): number | undefined {
   return number === undefined
     ? undefined
     : Math.floor(Number(number) / 100) * 100;
-}
-
-/** The grade given most often; the better grade wins a tie. */
-export function mostCommonGrade(grades: Grades): GpaGrade | undefined {
-  if (grades.kind === "none") {
-    return undefined;
-  }
-  let best: GpaGrade = "A";
-  for (const grade of gpaGrades) {
-    if (grades.counts[grade] > grades.counts[best]) {
-      best = grade;
-    }
-  }
-  return best;
 }
 
 /** Rounds to 2 significant figures, as "~2,400 students a year" shows it. */

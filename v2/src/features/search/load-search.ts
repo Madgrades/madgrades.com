@@ -34,11 +34,12 @@ function prioritizeActiveGraded(
  * Finds a page of courses for a search: relevance-ranked when there are words,
  * or ordered by graded volume (active graded courses first) when browsing
  * without a query. Explicit sort parameters always pass through unchanged.
+ * Undefined when a catalog designation the search names doesn't exist.
  */
 export async function loadSearch(
   api: Pick<VisitorApi, "searchPage">,
   query: SearchQuery,
-): Promise<SearchResults> {
+): Promise<SearchResults | undefined> {
   const defaultBrowse = query.query === "" && query.sort === "relevance";
   const result = await api.searchPage({
     query: query.query,
@@ -50,7 +51,11 @@ export async function loadSearch(
     termCode: query.termCode,
     offeringPattern: query.offering,
     levels: query.levels,
+    designations: query.designations,
   });
+  if (result === undefined) {
+    return undefined;
+  }
   return defaultBrowse
     ? { ...result, courses: prioritizeActiveGraded(result.courses) }
     : result;

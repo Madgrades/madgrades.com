@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { Course, Subject } from "../../../domain/course/course.ts";
+import type { WhereToStart } from "../../../domain/prerequisites/starting-course.ts";
 import type { SubjectEnrollment } from "../../../domain/subject/subject-enrollment.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
@@ -89,6 +90,7 @@ const query: SubjectQuery = {
   sort: "gpa_total",
   order: "desc",
   levels: [],
+  start: false,
 };
 
 async function render(props: {
@@ -98,12 +100,94 @@ async function render(props: {
   timeframe?: Timeframe;
   timeframeSource?: TimeframeSource;
   enrollment?: SubjectEnrollment;
+  whereToStart?: WhereToStart;
 }) {
   const container = await AstroContainer.create();
   return container.renderToString(SubjectPage, {
     props: { query, ...props, subjects },
   });
 }
+
+// COMP SCI 100 leads to 12 courses: worth suggesting. COMP SCI 577 is
+// a next step leading to 4.
+const introStart = {
+  code: introCourse.code,
+  title: introCourse.title,
+  codes: ["COMP SCI 100"],
+  grades: { kind: "none" },
+  laterCount: 12,
+  laterSubjectCount: 2,
+} as const;
+const whereToStart: WhereToStart = {
+  starting: [introStart],
+  nextSteps: [
+    {
+      code: algoCourse.code,
+      title: algoCourse.title,
+      codes: ["COMP SCI 577"],
+      grades: { kind: "none" },
+      laterCount: 4,
+      laterSubjectCount: 1,
+    },
+  ],
+  source: undefined,
+};
+
+describe("SubjectPage's Where to start chip", () => {
+  it("leaves the default list unchanged, with only a chip added", async () => {
+    const plain = await render({ view });
+    const html = await render({ view, whereToStart });
+    expect(html).toContain("data-where-to-start-chip");
+    expect(html).toContain(
+      'href="/subjects/266/computer-sciences?start=1#courses"',
+    );
+    // Nothing above or in the list: no section, no line, no row markers.
+    expect(html).not.toContain("data-where-to-start=");
+    expect(html).not.toContain("ranked by");
+    const list = (page: string) =>
+      page.slice(page.indexOf('class="levels"'), page.indexOf("gpa-by-term"));
+    expect(list(html)).toBe(list(plain));
+  });
+
+  it("narrows the list to the ranked courses, saying how they're ranked", async () => {
+    const html = await render({
+      view,
+      whereToStart,
+      query: { ...query, start: true },
+    });
+    expect(html).toContain('aria-current="true"');
+    expect(html).toContain("ranked by");
+    expect(html).toContain("2 courses");
+    expect(html.indexOf("COMP SCI 100")).toBeLessThan(
+      html.indexOf("Courses to take next"),
+    );
+    expect(html.indexOf("Courses to take next")).toBeLessThan(
+      html.indexOf("COMP SCI 577"),
+    );
+    expect(html).toContain("Comes before 12 courses in 2 subjects");
+    // Tapping it again, or another chip, leaves it.
+    expect(html).toContain('href="/subjects/266/computer-sciences#courses"');
+    expect(html).not.toContain("start=1&amp;");
+  });
+
+  it("offers nothing when no course qualifies", async () => {
+    const html = await render({
+      view,
+      whereToStart: {
+        starting: [{ ...introStart, laterCount: 1 }],
+        nextSteps: [],
+        source: undefined,
+      },
+      query: { ...query, start: true },
+    });
+    expect(html).not.toContain("data-where-to-start");
+    expect(html).not.toContain("Where to start");
+    expect(html).not.toContain("start=1");
+    // A shared link to it shows the whole list.
+    expect(html).toContain("Introduction to Algorithms");
+    expect(html).toContain("Programming Fundamentals");
+  });
+});
 
 describe("SubjectPage", () => {
   it("groups courses by level using shared course rows without row GPAs", async () => {
@@ -425,7 +509,7 @@ describe("SubjectPage", () => {
     expect(active).toContain("All time vs. Last 5 yrs");
     expect(active).toContain("All time · ");
     expect(active).toContain("Last 5 yrs · ");
-    expect(active).toContain('class="baseline-toggle active');
+    expect(active).toContain('aria-current="true"');
     expect(active).toContain('aria-label="Hide last 5 years comparison"');
     expect(active).toContain('href="/subjects/266/computer-sciences"');
   });
@@ -458,7 +542,7 @@ describe("SubjectPage", () => {
     });
     expect(scopedActive).toContain("vs. All time");
     expect(scopedActive).toContain("All time vs. Last 5 yrs");
-    expect(scopedActive).toContain('class="baseline-toggle active');
+    expect(scopedActive).toContain('aria-current="true"');
   });
 });
 

@@ -28,12 +28,6 @@ export const prerequisitesPageMessages = {
     message: "Back to {code}",
     comment: "Accessible name of the breadcrumb's link back to the course page",
   },
-  requisitesTab: /*i18n*/ {
-    id: "requisites.tab",
-    message: "Requisites ({count})",
-    comment:
-      "One side of the switch on a course's requisites page: the courses it lists as requisites, with how many",
-  },
   requiredForTab: /*i18n*/ {
     id: "requisites.requiredForTab",
     message: "Required for ({count})",
@@ -54,6 +48,18 @@ export const prerequisitesPageMessages = {
     id: "requisites.allOfThese",
     message: "All of these",
     comment: "Label of a box of requisites that are all needed",
+  },
+  checkCourse: /*i18n*/ {
+    id: "requisites.checkCourse",
+    message: "I've taken {name}",
+    comment:
+      "Screen reader name of the checkbox on a course row of a requisites page, such as 'I've taken COMP SCI 300'",
+  },
+  checkCondition: /*i18n*/ {
+    id: "requisites.checkCondition",
+    message: "This applies to me: {name}",
+    comment:
+      "Screen reader name of the checkbox on a row for a standing, program or other condition, such as 'This applies to me: Graduate/professional standing'",
   },
   needAll: /*i18n*/ {
     id: "requisites.needAll",
@@ -102,11 +108,6 @@ export const prerequisitesPageMessages = {
     id: "requisites.checkHint",
     message: "Check what you've taken to see what's left",
     comment: "One line above the first checkbox of a course's requisites",
-  },
-  clear: /*i18n*/ {
-    id: "prerequisites.clear",
-    message: "Clear",
-    comment: "Button that removes every course the student marked as taken",
   },
   done: /*i18n*/ {
     id: "prerequisites.done",
@@ -168,12 +169,16 @@ export const prerequisitesPageMessages = {
   barsLabel: /*i18n*/ {
     id: "prerequisites.barsLabel",
     message:
-      "{code} grades: most common {grade}, {percent}% of {count, plural, one {# A to F grade} other {# A to F grades}}",
+      "{code} grades, {count, plural, one {# A to F grade} other {# A to F grades}}: {shares}",
+    comment:
+      "Label of a course card's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.",
   },
   barsLabelFew: /*i18n*/ {
     id: "prerequisites.barsLabelFew",
     message:
-      "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from; most common {grade}",
+      "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from: {shares}",
+    comment:
+      "As prerequisites.barsLabel, for a course with fewer than 30 A to F grades, whose chart is drawn faded.",
   },
   gradeRange: /*i18n*/ {
     id: "requisites.gradeRange",
@@ -223,6 +228,12 @@ export const prerequisitesPageMessages = {
     comment:
       "Warning on the 'Not open to students with credit for' block when the student marked one of those courses as taken",
   },
+  exclusionLine: /*i18n*/ {
+    id: "requisites.exclusionLine",
+    message: "Not open to students with credit for {courses}.",
+    comment:
+      "The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'",
+  },
   exclusionsLabel: /*i18n*/ {
     id: "prerequisites.exclusionsLabel",
     message: "Not open to students with credit for",
@@ -243,27 +254,54 @@ export const prerequisitesPageMessages = {
     id: "prerequisites.showAllLater",
     message: "Show all {count}",
   },
-  requirementMet: /*i18n*/ {
-    id: "requisites.requisitesMet",
-    message: "Requisites met",
-    comment:
-      "On a course row whose requisites the student's checked courses meet",
-  },
   required: /*i18n*/ {
     id: "prerequisites.required",
     message: "Required",
     comment:
-      "Chip on a course that needs this one in every way, and the label of a box holding one required course",
+      "Label of a requisites box holding one course or condition every student needs",
   },
-  oneOption: /*i18n*/ {
-    id: "prerequisites.oneOption",
-    message: "One option",
-    comment: "Chip: this course is one of several options in that requirement",
+  laterMetRow: /*i18n*/ {
+    id: "requisites.laterMetRow",
+    message: "You'd meet the requisites",
+    comment:
+      "On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites",
   },
-  sameTime: /*i18n*/ {
-    id: "prerequisites.sameTime",
-    message: "At the same time",
-    comment: "Chip: that course is taken in the same semester as this one",
+  laterPartial: /*i18n*/ {
+    id: "requisites.laterPartialCount",
+    message:
+      "{count, plural, one {Partly met · needs # more course} other {Partly met · needs # more courses}}",
+    comment:
+      "On a course in the 'Required for' list when some of its other requisites are checked; # counts the requirements left, each one course or a choice of courses",
+  },
+  laterAlso: /*i18n*/ {
+    id: "requisites.laterAlso",
+    message: "Also requires {needs}",
+    comment:
+      "On a course in the 'Required for' list: what it requires besides this page's course; {needs} is such as 'CHEM 344 and one of MATH 211, 221, or 217'",
+  },
+  laterNone: /*i18n*/ {
+    id: "requisites.laterNone",
+    message: "No other requisites",
+    comment:
+      "On a course in the 'Required for' list that requires nothing besides this page's course",
+  },
+  laterOneOf: /*i18n*/ {
+    id: "requisites.laterOneOf",
+    message: "one of {options}",
+    comment:
+      "Inside 'Also requires …': a choice, such as 'one of MATH 211, 221, or 217'",
+  },
+  laterAndMore: /*i18n*/ {
+    id: "requisites.laterAndMoreBracket",
+    message: "{count, plural, one {(and # more)} other {(and # more)}}",
+    comment:
+      "After a list of requisites when the rest aren't named, as in 'MATH 222 and one of CHEM 116, 327, or 329 (and 1 more)'",
+  },
+  laterSameTime: /*i18n*/ {
+    id: "requisites.laterSameTimeOk",
+    message: "Can be taken at the same time",
+    comment:
+      "Chip on a course in the 'Required for' list that may be taken in the same semester as this page's course",
   },
   unclear: /*i18n*/ {
     id: "requisites.unclear",

@@ -1,8 +1,10 @@
 ---
 import { t } from "../../../i18n/i18n.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
 import { instructorTilesMarkup } from "./instructor-tiles.ts";
+import "../../../ui/mini-grade-chart/mini-grade-chart.css";
 
 interface Props {
   instructors: readonly InstructorSummary[];
@@ -48,10 +50,7 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
 
 {instructors.length > 0 && (
   <section class="course-instructors">
-    <div class="ci-head">
-      <h2>{t(m.title)}</h2>
-      <span class="ci-hint">{t(m.hint)}</span>
-    </div>
+    <SectionHeader title={t(m.title)} subtitle={t(m.hint)} class="ci-head" />
     {hasMore && (
       <input
         id={expandId}
@@ -80,25 +79,8 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
     gap: var(--space-3);
   }
 
-  .ci-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-3);
-  }
-
-  .ci-head h2 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    color: var(--color-heading);
-  }
-
-  .ci-hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
+  .course-instructors > .section-header.ci-head {
+    margin-bottom: 0;
   }
 
   .ci-grid {
@@ -172,12 +154,9 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
   .ci-profile {
     position: relative;
     z-index: 2;
-    display: -webkit-box;
+    display: block;
     min-height: 24px;
     padding-top: 2px;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
     font-size: var(--font-size-sm);
     font-weight: 700;
     line-height: 1.25;
@@ -213,49 +192,11 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
     font-variant-numeric: tabular-nums;
   }
 
+  /* The chart's look is ui/mini-grade-chart's; a tile pins it to its
+     bottom. */
   .ci-chart {
-    display: block;
-    width: 100%;
-    height: auto;
     margin-top: auto;
     padding-top: var(--space-1);
-  }
-
-  .ci-mid {
-    stroke: var(--color-border);
-    stroke-width: 1;
-    stroke-dasharray: 2 2;
-    opacity: 0.7;
-  }
-
-  .ci-base {
-    stroke: var(--color-divider);
-    stroke-width: 1;
-  }
-
-  .ci-chart rect {
-    fill: var(--color-chart-hist-bar);
-  }
-
-  .ci-chart rect.top {
-    fill: var(--color-chart-hist-bar-peak);
-  }
-
-  .ci-chart.few rect {
-    fill-opacity: 0.4;
-  }
-
-  .ci-grade {
-    text-anchor: middle;
-    font-size: 9px;
-    font-weight: 500;
-    fill: var(--color-chart-axis);
-  }
-
-  .ci-grade.top {
-    font-weight: 800;
-    fill: var(--color-chart-hist-label-peak);
-    text-decoration: underline;
   }
 
   .ci-more-toggle {

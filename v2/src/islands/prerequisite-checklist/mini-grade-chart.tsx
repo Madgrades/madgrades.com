@@ -2,11 +2,10 @@ import { miniGradeChart } from "../../domain/grades/mini-grade-chart.ts";
 import type { Grades } from "../../domain/grades/grades.ts";
 
 /**
- * A course's A to F grades as a mini bar chart in Preact, the size and
- * scale of the instructor tiles' (geometry in
- * domain/grades/mini-grade-chart.ts, look in
- * ui/mini-grade-chart/mini-grade-chart.css), faded when it rests on few
- * grades.
+ * A course's A to F grades as a mini bar chart in Preact, the same chart
+ * as the instructor tiles' (geometry in domain/grades/mini-grade-chart.ts,
+ * look in ui/mini-grade-chart/mini-grade-chart.css), faded when it rests
+ * on few grades.
  */
 export function MiniGradeChart({
   grades,
@@ -44,14 +43,9 @@ export function MiniGradeChart({
               width={chart.barWidth}
               height={bar.bar.height}
               rx={2}
-              className={`gc-bar${bar.top ? " top" : ""}`}
             />
           )}
-          <text
-            x={bar.labelX}
-            y={chart.labelY}
-            className={`gc-grade${bar.top ? " top" : ""}`}
-          >
+          <text x={bar.labelX} y={chart.labelY} className="gc-grade">
             {bar.grade}
           </text>
         </g>

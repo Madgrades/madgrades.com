@@ -209,9 +209,8 @@ export const nonLetterGradesCss = `
 
 .non-letter-grades .meaning {
   color: var(--color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 /* Expanded mode for courses or selections with only non-letter grades. */
@@ -257,10 +256,6 @@ export const nonLetterGradesCss = `
   min-width: 0;
 }
 
-.non-letter-grades .bar-row.top .code {
-  color: var(--color-chart-hist-label-peak);
-}
-
 .non-letter-grades .bar-track {
   height: 1.125rem;
   background: var(--color-tint);
@@ -278,10 +273,6 @@ export const nonLetterGradesCss = `
   border-radius: var(--radius-sm);
 }
 
-.non-letter-grades .bar-fill.top {
-  background: var(--color-chart-hist-bar-peak);
-}
-
 .non-letter-grades .row-value {
   display: flex;
   align-items: baseline;
@@ -289,10 +280,6 @@ export const nonLetterGradesCss = `
   gap: var(--space-2);
   min-width: 6.25rem;
   white-space: nowrap;
-}
-
-.non-letter-grades .bar-row.top .row-value strong {
-  color: var(--color-chart-hist-label-peak);
 }
 
 .non-letter-grades .row-value .count {

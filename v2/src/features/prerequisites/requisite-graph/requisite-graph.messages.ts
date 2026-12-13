@@ -1,11 +1,4 @@
 export const requisiteGraphMessages = {
-  label: /*i18n*/ {
-    id: "requisites.graphLabel",
-    message:
-      "{code}, its requisites and their requisites on the left, and the subjects of the courses that list it as a requisite on the right",
-    comment:
-      "Accessible name of the desktop graph on a course's requisites page",
-  },
   columnRequisites: /*i18n*/ {
     id: "requisites.graphRequisites",
     message: "Requisites",

@@ -1,13 +1,14 @@
 export const whereToStartMessages = {
-  heading: /*i18n*/ {
+  chip: /*i18n*/ {
     id: "whereToStart.heading",
     message: "Where to start",
-    comment: "Heading of a subject page section listing good first courses",
+    comment:
+      "Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on",
   },
   line: /*i18n*/ {
-    id: "whereToStart.lineRequisite",
+    id: "whereToStart.lineOption",
     message:
-      "Courses with no requisites, ranked by how many other courses list them as a requisite, directly or through another course.",
+      "Courses with no requisites, ranked by how many other courses list them as a requisite or as one option, directly or through another course.",
     comment: "One line under the Where to start heading on a subject page",
   },
   nextHeading: /*i18n*/ {
@@ -17,16 +18,11 @@ export const whereToStartMessages = {
       "Subheading on a subject page for courses that follow the starting courses and lead to many others",
   },
   laterCourses: /*i18n*/ {
-    id: "whereToStart.requisiteFor",
+    id: "whereToStart.comesBefore",
     message:
-      "{count, plural, one {Requisite for # course} other {Requisite for # courses}} {subjects, plural, one {in # subject} other {in # subjects}}",
+      "{count, plural, one {Comes before # course} other {Comes before # courses}} {subjects, plural, one {in # subject} other {in # subjects}}",
     comment:
       "Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years",
-  },
-  showMore: /*i18n*/ {
-    id: "whereToStart.showMore",
-    message: "Show {count} more",
-    comment: "Button under a Where to start list that shows its other courses",
   },
   notice: /*i18n*/ {
     id: "whereToStart.notice",

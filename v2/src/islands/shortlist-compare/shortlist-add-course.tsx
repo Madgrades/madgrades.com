@@ -5,6 +5,8 @@ import {
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
+import { plusShape } from "../../ui/primitives/icon/icon-shapes.ts";
+import { Icon } from "../icon/icon.tsx";
 
 export interface ShortlistAddCourseLabels {
   readonly addCourseLabel: string;
@@ -150,21 +152,7 @@ export function ShortlistAddCourse({
         {labels.addCourseLabel}
       </label>
       <div className="shortlist-add-field">
-        <svg
-          className="shortlist-add-icon"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            d="M12 5v14M5 12h14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-        </svg>
+        <Icon shape={plusShape} size={16} className="shortlist-add-icon" />
         <input
           ref={inputRef}
           id={`${id}-input`}

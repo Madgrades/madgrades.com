@@ -1,4 +1,5 @@
 import type { CourseCues } from "../course/course-cues.ts";
+import type { DesignationList } from "../course/course-tags.ts";
 import type { Grades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 
@@ -109,6 +110,8 @@ export interface SearchView {
   readonly correctedQuery: string | undefined;
   /** Instructors whose names match the query, when returned by the API. */
   readonly matchingInstructors?: readonly MatchingInstructor[] | undefined;
+  /** The catalog designations the search asked for, in its order. */
+  readonly designations: readonly DesignationList[];
 }
 
 /** What an explore page asks for. */
@@ -145,4 +148,6 @@ export interface SearchRequest {
   readonly offeringPattern?: OfferingFilter | undefined;
   /** Course level bands to include (`100`..`600`, `700` for 700+), or empty for any. */
   readonly levels?: readonly number[] | undefined;
+  /** Catalog designations' slugs a course must all have, or empty for any. */
+  readonly designations?: readonly string[] | undefined;
 }

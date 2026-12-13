@@ -13,7 +13,7 @@ export interface CardData {
   /** Its A to F grades, drawn as the mini grade chart. */
   readonly grades: Grades;
   /**
-   * Names the chart's most common grade and its count of grades, or says
+   * Gives each grade's share and the count of grades, or says
    * "No grades", shown in the chart's place, when the course has none.
    */
   readonly barsLabel: string;
@@ -30,8 +30,8 @@ export interface ConditionData {
 /** A course that lists the page's course as a requisite. */
 export interface LaterData {
   readonly card: CardData;
-  /** "Required", "One option" or "At the same time". */
-  readonly chip: string;
+  /** Set when the course may be taken in the same semester as this one. */
+  readonly sameTime: boolean;
   readonly requirement: Requirement | undefined;
 }
 
@@ -50,6 +50,7 @@ export interface ChecklistLabels {
   /** The panels' headings. */
   readonly requisitesHeading: string;
   readonly checkHint: string;
+  /** Unticks every course: "Clear ({count})", filled in the browser. */
   readonly clear: string;
   /** Box labels: one course or condition, a choice, a set. */
   readonly required: string;
@@ -62,6 +63,10 @@ export interface ChecklistLabels {
   readonly groups: Readonly<Record<string, string>>;
   /** Above numbered boxes: "You need all of these:". */
   readonly needAll: string;
+  /** A course row's checkbox name, with `{name}`: "I've taken COMP SCI 300". */
+  readonly checkCourse: string;
+  /** A condition row's checkbox name, with `{name}`: "This applies to me: ...". */
+  readonly checkCondition: string;
   readonly done: string;
   readonly taken: string;
   readonly or: string;
@@ -99,7 +104,27 @@ export interface ChecklistLabels {
   readonly showAllLater: Readonly<Record<number, string>>;
   /** By number of subjects hidden: "Show 4 more subjects". */
   readonly moreSubjects: Readonly<Record<number, string>>;
-  readonly requirementMet: string;
+  /** A "Required for" row's status lines. */
+  readonly laterStatus: {
+    /** The language lists are joined in, such as "en". */
+    readonly locale: string;
+    /** "You'd meet the requisites". */
+    readonly met: string;
+    /** By number of requisites left: "Partly met · needs 1 more course". */
+    readonly partial: Readonly<Record<number, string>>;
+    /** "Also requires {needs}". */
+    readonly also: string;
+    /** "No other requisites". */
+    readonly none: string;
+    /** "one of {options}". */
+    readonly oneOf: string;
+    /** By count: "2 others". */
+    readonly others: Readonly<Record<number, string>>;
+    /** By count: "2 more". */
+    readonly andMore: Readonly<Record<number, string>>;
+    /** "Can be taken at the same time". */
+    readonly sameTime: string;
+  };
   /** In place of the chart on a card for a course with no A to F grades. */
   readonly noGrades: string;
 }
@@ -117,6 +142,8 @@ export type RequirementSection =
 
 export interface ChecklistProps {
   readonly labels: ChecklistLabels;
+  /** The page's language, for numbers the island writes. */
+  readonly locale: string;
   /** What a tick on the page's own course is stored as. */
   readonly courseKey: string;
   readonly requirement: RequirementSection;

@@ -24,6 +24,36 @@ export const gpaChartMessages = {
     id: "gpaChart.tipNoGrades",
     message: "{name}: no grades",
   },
+  tableGrades: /*i18n*/ {
+    id: "gpaChart.tableGrades",
+    message: "Grades",
+    comment:
+      "Column header in GPA by term's table: how many A to F grades each term's GPA rests on.",
+  },
+  tableGradesInline: /*i18n*/ {
+    id: "gpaChart.tableGradesInline",
+    message: "{n, plural, one {{count} grade} other {{count} grades}}",
+    comment:
+      "Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.",
+  },
+  tableGradesOf: /*i18n*/ {
+    id: "gpaChart.tableGradesOf",
+    message: "{name} grades",
+    comment:
+      "The same column header when the table compares two series, such as 'Whole course grades'.",
+  },
+  keyWindow: /*i18n*/ {
+    id: "gpaChart.keyWindow",
+    message: "Your timeframe",
+    comment:
+      "Key under GPA by term beside a tinted swatch: the terms in the chosen timeframe, drawn over a tint; terms outside it are dimmed. Keep it short.",
+  },
+  keyFew: /*i18n*/ {
+    id: "gpaChart.keyFew",
+    message: "Under {count} grades",
+    comment:
+      "Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.",
+  },
   summary: /*i18n*/ {
     id: "gpaChart.summary",
     message: "Average GPA by term, from {first} to {last}.",
@@ -60,7 +90,7 @@ export const gpaChartMessages = {
     id: "gpaChart.termCiteAria",
     message: "View {term}'s GPA calculation and sources",
     comment:
-      "Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.",
+      "Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.",
   },
   sourceReportAria: /*i18n*/ {
     id: "gpaChart.sourceReportAria",

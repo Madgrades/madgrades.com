@@ -14,9 +14,17 @@ import {
   writeShortlist,
   writeShortlistView,
 } from "../../api/browser/shortlist-storage.ts";
-import { type Offering } from "../../domain/course/course-cues.ts";
+import {
+  offeringLabel,
+  type OfferingLabels,
+} from "../../domain/course/course-cues.ts";
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
-import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
+import { sharesOf } from "../../domain/grades/grades.ts";
+import {
+  ShortlistGridlines,
+  shortlistGradeBars,
+  type ShortlistChartProps,
+} from "./shortlist-grade-bars.tsx";
 import {
   shareDrawerEvent,
   type ShareDrawerDetail,
@@ -73,7 +81,7 @@ import "../../ui/primitives/segmented/segmented.css";
 import "./shortlist-compare.css";
 
 export interface ShortlistCompareLabels
-  extends ShortlistAddCourseLabels, ShortlistBookmarkLabels {
+  extends ShortlistAddCourseLabels, ShortlistBookmarkLabels, OfferingLabels {
   readonly emptyTitle: string;
   readonly emptyBody: string;
   readonly browseCourses: string;
@@ -99,11 +107,6 @@ export interface ShortlistCompareLabels
   readonly noGrades: string;
   /** Contains `{count}` placeholder. */
   readonly perYear: string;
-  readonly everyTerm: string;
-  readonly fallOnly: string;
-  readonly springOnly: string;
-  readonly summerOnly: string;
-  readonly occasionally: string;
   readonly springShort: string;
   readonly summerShort: string;
   readonly fallShort: string;
@@ -149,24 +152,6 @@ type LoadState =
   | { readonly kind: "ready"; readonly courses: readonly ShortlistCourse[] }
   | { readonly kind: "error" };
 
-function offeringLabel(
-  offering: Offering,
-  labels: ShortlistCompareLabels,
-): string {
-  switch (offering) {
-    case "every-term":
-      return labels.everyTerm;
-    case "fall":
-      return labels.fallOnly;
-    case "spring":
-      return labels.springOnly;
-    case "summer":
-      return labels.summerOnly;
-    case "occasionally":
-      return labels.occasionally;
-  }
-}
-
 function openShortlistShare(
   codes: readonly string[],
   view: ShortlistView,
@@ -186,13 +171,7 @@ function SmallGradeChart({
   ticks,
   locale,
   labels,
-}: {
-  readonly course: ShortlistCourse;
-  readonly sharedMax: number;
-  readonly ticks: readonly number[];
-  readonly locale: Locale;
-  readonly labels: ShortlistCompareLabels;
-}) {
+}: ShortlistChartProps) {
   if (course.grades.kind !== "graded") {
     return <p className="shortlist-no-grades">{labels.noGrades}</p>;
   }
@@ -201,45 +180,31 @@ function SmallGradeChart({
     <div className="shortlist-chart-wrap">
       <div className="shortlist-chart" aria-hidden="true">
         <div className="shortlist-plot">
-          <div className="shortlist-gridlines">
-            {ticks.map((tick) => (
-              <span
-                key={tick}
-                className="shortlist-gridline"
-                style={{ bottom: `${String((tick / sharedMax) * 100)}%` }}
-              />
-            ))}
-          </div>
+          <ShortlistGridlines
+            className="shortlist-gridlines"
+            ticks={ticks}
+            sharedMax={sharedMax}
+          />
           <div className="shortlist-bars">
-            {gpaGrades.map((grade, index) => {
-              const entry = shares[index] ?? { grade, count: 0, share: 0 };
-              const heightPct =
-                entry.count === 0
-                  ? 0
-                  : Math.max(
-                      2,
-                      Math.round(((entry.share * 100) / sharedMax) * 1000) / 10,
-                    );
-              return (
-                <div className="shortlist-bar-col" key={grade}>
-                  <div className="shortlist-track-wrap">
-                    <div className="shortlist-track">
-                      <span
-                        className="shortlist-pct"
-                        style={{ bottom: `${String(heightPct)}%` }}
-                      >
-                        {formatWholePercent(entry.share, locale)}
-                      </span>
-                      <div
-                        className="shortlist-bar"
-                        style={{ height: `${String(heightPct)}%` }}
-                      />
-                    </div>
+            {shortlistGradeBars(shares, sharedMax).map((entry) => (
+              <div className="shortlist-bar-col" key={entry.grade}>
+                <div className="shortlist-track-wrap">
+                  <div className="shortlist-track">
+                    <span
+                      className="shortlist-pct"
+                      style={{ bottom: `${String(entry.heightPct)}%` }}
+                    >
+                      {formatWholePercent(entry.share, locale)}
+                    </span>
+                    <div
+                      className="shortlist-bar"
+                      style={{ height: `${String(entry.heightPct)}%` }}
+                    />
                   </div>
-                  <span className="shortlist-grade">{grade}</span>
                 </div>
-              );
-            })}
+                <span className="shortlist-grade">{entry.grade}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

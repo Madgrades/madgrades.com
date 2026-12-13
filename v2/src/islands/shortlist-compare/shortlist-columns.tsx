@@ -1,8 +1,13 @@
 import { CloseButton } from "../close-button/close-button.tsx";
 import "../../ui/primitives/close-button/close-button.css";
-import type { CSSProperties } from "preact";
-import { type Offering } from "../../domain/course/course-cues.ts";
-import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
+import type { ComponentChildren, CSSProperties } from "preact";
+import { offeringLabel } from "../../domain/course/course-cues.ts";
+import { sharesOf } from "../../domain/grades/grades.ts";
+import {
+  ShortlistGridlines,
+  shortlistGradeBars,
+  type ShortlistChartProps,
+} from "./shortlist-grade-bars.tsx";
 import { type ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
 import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
 import { ShortlistDagger } from "./shortlist-footnotes.tsx";
@@ -40,24 +45,6 @@ export interface ShortlistColumnsProps {
   readonly onRemove: (code: string) => void;
 }
 
-function offeringLabel(
-  offering: Offering,
-  labels: ShortlistCompareLabels,
-): string {
-  switch (offering) {
-    case "every-term":
-      return labels.everyTerm;
-    case "fall":
-      return labels.fallOnly;
-    case "spring":
-      return labels.springOnly;
-    case "summer":
-      return labels.summerOnly;
-    case "occasionally":
-      return labels.occasionally;
-  }
-}
-
 function formatLevel(level: number, labels: ShortlistCompareLabels): string {
   return level < 100
     ? labels.levelUnder100
@@ -70,13 +57,7 @@ function CompactGradeChart({
   ticks,
   locale,
   labels,
-}: {
-  readonly course: ShortlistCourse;
-  readonly sharedMax: number;
-  readonly ticks: readonly number[];
-  readonly locale: Locale;
-  readonly labels: ShortlistCompareLabels;
-}) {
+}: ShortlistChartProps) {
   if (course.grades.kind !== "graded") {
     return <span className="shortlist-muted">{labels.noGrades}</span>;
   }
@@ -88,45 +69,31 @@ function CompactGradeChart({
   return (
     <div className="shortlist-compact-chart" role="img" aria-label={summary}>
       <div className="shortlist-compact-plot" aria-hidden="true">
-        <div className="shortlist-compact-gridlines">
-          {ticks.map((tick) => (
-            <span
-              key={tick}
-              className="shortlist-gridline"
-              style={{ bottom: `${String((tick / sharedMax) * 100)}%` }}
-            />
-          ))}
-        </div>
+        <ShortlistGridlines
+          className="shortlist-compact-gridlines"
+          ticks={ticks}
+          sharedMax={sharedMax}
+        />
         <div className="shortlist-compact-bars">
-          {gpaGrades.map((grade, index) => {
-            const entry = shares[index] ?? { grade, count: 0, share: 0 };
-            const heightPct =
-              entry.count === 0
-                ? 0
-                : Math.max(
-                    2,
-                    Math.round(((entry.share * 100) / sharedMax) * 1000) / 10,
-                  );
-            return (
-              <div className="shortlist-compact-bar-col" key={grade}>
-                <div className="shortlist-compact-track-wrap">
-                  <div className="shortlist-compact-track">
-                    <span
-                      className="shortlist-compact-pct"
-                      style={{ bottom: `${String(heightPct)}%` }}
-                    >
-                      {formatWholePercent(entry.share, locale)}
-                    </span>
-                    <div
-                      className="shortlist-bar"
-                      style={{ height: `${String(heightPct)}%` }}
-                    />
-                  </div>
+          {shortlistGradeBars(shares, sharedMax).map((entry) => (
+            <div className="shortlist-compact-bar-col" key={entry.grade}>
+              <div className="shortlist-compact-track-wrap">
+                <div className="shortlist-compact-track">
+                  <span
+                    className="shortlist-compact-pct"
+                    style={{ bottom: `${String(entry.heightPct)}%` }}
+                  >
+                    {formatWholePercent(entry.share, locale)}
+                  </span>
+                  <div
+                    className="shortlist-bar"
+                    style={{ height: `${String(entry.heightPct)}%` }}
+                  />
                 </div>
-                <span className="shortlist-compact-grade">{grade}</span>
               </div>
-            );
-          })}
+              <span className="shortlist-compact-grade">{entry.grade}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -148,6 +115,54 @@ const metricShapes: Readonly<Record<MetricIconName, string>> = {
 function MetricRowIcon({ name }: { readonly name: MetricIconName }) {
   return (
     <Icon shape={metricShapes[name]} size={13} className="shortlist-row-icon" />
+  );
+}
+
+/** One spec as a table row: its icon and name, then each course's value. */
+function SpecRow({
+  icon,
+  label,
+  courses,
+  className,
+  plain = false,
+  cell,
+}: {
+  readonly icon: ComponentChildren;
+  readonly label: string;
+  readonly courses: readonly ShortlistCourse[];
+  /** Added to the row's class, such as the GPA row's. */
+  readonly className?: string;
+  /** Leaves the cell unstyled, for rows that lay out their own value. */
+  readonly plain?: boolean;
+  readonly cell: (course: ShortlistCourse) => ComponentChildren;
+}) {
+  return (
+    <tr
+      className={
+        className === undefined
+          ? "shortlist-spec-row"
+          : `shortlist-spec-row ${className}`
+      }
+    >
+      <th scope="row" className="shortlist-row-label">
+        <span className="shortlist-row-label-text">
+          {icon}
+          <span>{label}</span>
+        </span>
+      </th>
+      {courses.map((course) => (
+        <td
+          key={course.code}
+          className={
+            plain
+              ? "shortlist-spec-cell"
+              : "shortlist-spec-cell shortlist-spec-val"
+          }
+        >
+          {cell(course)}
+        </td>
+      ))}
+    </tr>
   );
 }
 
@@ -187,11 +202,6 @@ export function ShortlistColumnsTable({
                 className="shortlist-col shortlist-col-head"
               >
                 <div className="shortlist-col-head-top">
-                  <div className="shortlist-codes course-code">
-                    {course.listings.map((listing) => (
-                      <span key={listing}>{listing}</span>
-                    ))}
-                  </div>
                   <div className="shortlist-col-head-actions">
                     {isSharedView && (
                       <ShortlistBookmarkButton
@@ -216,6 +226,11 @@ export function ShortlistColumnsTable({
                       }}
                     />
                   </div>
+                  <div className="shortlist-codes course-code">
+                    {course.listings.map((listing) => (
+                      <span key={listing}>{listing}</span>
+                    ))}
+                  </div>
                 </div>
                 <a className="shortlist-col-title" href={course.href}>
                   {course.title}
@@ -225,165 +240,117 @@ export function ShortlistColumnsTable({
           </tr>
         </thead>
         <tbody>
-          <tr className="shortlist-spec-row shortlist-spec-row-gpa">
-            <th scope="row" className="shortlist-row-label">
-              <span className="shortlist-row-label-text">
-                <MetricRowIcon name="award" />
-                <span>{labels.gpaLabel}</span>
-              </span>
-            </th>
-            {courses.map((course) => (
-              <td key={course.code} className="shortlist-spec-cell">
-                {course.gpa !== undefined ? (
-                  <div className="shortlist-gpa-cell">
-                    <span className="shortlist-gpa-val-row">
-                      <span className="numeral shortlist-gpa-val">
-                        {formatShortGpa(course.gpa, locale)}
-                      </span>
-                      {labels.footnotes !== undefined && (
-                        <ShortlistDagger
-                          footnote={footnoteRefs.get(course.code)}
-                          ariaLabel={fillTemplate(labels.footnotes.daggerAria, {
-                            course: course.title,
-                          })}
-                        />
-                      )}
+          <SpecRow
+            icon={<MetricRowIcon name="award" />}
+            label={labels.gpaLabel}
+            courses={courses}
+            className="shortlist-spec-row-gpa"
+            plain
+            cell={(course) =>
+              course.gpa !== undefined ? (
+                <div className="shortlist-gpa-cell">
+                  <span className="shortlist-gpa-val-row">
+                    <span className="numeral shortlist-gpa-val">
+                      {formatShortGpa(course.gpa, locale)}
                     </span>
-                    {course.gpaPlace !== undefined && (
-                      <span className="shortlist-gpa-scale">
-                        {course.gpaPlace}
-                      </span>
+                    {labels.footnotes !== undefined && (
+                      <ShortlistDagger
+                        footnote={footnoteRefs.get(course.code)}
+                        ariaLabel={fillTemplate(labels.footnotes.daggerAria, {
+                          course: course.title,
+                        })}
+                      />
                     )}
-                    {course.range !== undefined && (
-                      <span className="shortlist-gpa-span">{course.range}</span>
-                    )}
-                    {course.timeframeFallback !== undefined && (
-                      <span className="shortlist-fallback-notice" role="status">
-                        {course.timeframeFallback}
-                      </span>
-                    )}
-                  </div>
-                ) : (
-                  <span className="shortlist-muted">{labels.noGrades}</span>
-                )}
-              </td>
-            ))}
-          </tr>
+                  </span>
+                  {course.gpaPlace !== undefined && (
+                    <span className="shortlist-gpa-scale">
+                      {course.gpaPlace}
+                    </span>
+                  )}
+                  {course.range !== undefined && (
+                    <span className="shortlist-gpa-span">{course.range}</span>
+                  )}
+                  {course.timeframeFallback !== undefined && (
+                    <span className="shortlist-fallback-notice" role="status">
+                      {course.timeframeFallback}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <span className="shortlist-muted">{labels.noGrades}</span>
+              )
+            }
+          />
 
-          <tr className="shortlist-spec-row shortlist-spec-row-chart">
-            <th scope="row" className="shortlist-row-label">
-              <span className="shortlist-row-label-text">
-                <MetricRowIcon name="chart" />
-                <span>{labels.gradesRowLabel}</span>
-              </span>
-            </th>
-            {courses.map((course) => (
-              <td key={course.code} className="shortlist-spec-cell">
-                <CompactGradeChart
-                  course={course}
-                  sharedMax={sharedMax}
-                  ticks={ticks}
-                  locale={locale}
-                  labels={labels}
-                />
-              </td>
-            ))}
-          </tr>
+          <SpecRow
+            icon={<MetricRowIcon name="chart" />}
+            label={labels.gradesRowLabel}
+            courses={courses}
+            className="shortlist-spec-row-chart"
+            plain
+            cell={(course) => (
+              <CompactGradeChart
+                course={course}
+                sharedMax={sharedMax}
+                ticks={ticks}
+                locale={locale}
+                labels={labels}
+              />
+            )}
+          />
 
-          <tr className="shortlist-spec-row">
-            <th scope="row" className="shortlist-row-label">
-              <span className="shortlist-row-label-text">
-                <MetricRowIcon name="hash" />
-                <span>{labels.totalGradesLabel}</span>
-              </span>
-            </th>
-            {courses.map((course) => (
-              <td
-                key={course.code}
-                className="shortlist-spec-cell shortlist-spec-val"
-              >
-                {course.totalGraded > 0
-                  ? formatCompactCount(course.totalGraded, locale)
-                  : "-"}
-              </td>
-            ))}
-          </tr>
+          <SpecRow
+            icon={<MetricRowIcon name="hash" />}
+            label={labels.totalGradesLabel}
+            courses={courses}
+            cell={(course) =>
+              course.totalGraded > 0
+                ? formatCompactCount(course.totalGraded, locale)
+                : "-"
+            }
+          />
 
-          <tr className="shortlist-spec-row">
-            <th scope="row" className="shortlist-row-label">
-              <span className="shortlist-row-label-text">
-                <MetricRowIcon name="users" />
-                <span>{labels.studentsPerYearLabel}</span>
-              </span>
-            </th>
-            {courses.map((course) => (
-              <td
-                key={course.code}
-                className="shortlist-spec-cell shortlist-spec-val"
-              >
-                {course.gradedPerYear > 0
-                  ? fillTemplate(labels.perYearCompact, {
-                      count: formatCompactCount(course.gradedPerYear, locale),
-                    })
-                  : "-"}
-              </td>
-            ))}
-          </tr>
+          <SpecRow
+            icon={<MetricRowIcon name="users" />}
+            label={labels.studentsPerYearLabel}
+            courses={courses}
+            cell={(course) =>
+              course.gradedPerYear > 0
+                ? fillTemplate(labels.perYearCompact, {
+                    count: formatCompactCount(course.gradedPerYear, locale),
+                  })
+                : "-"
+            }
+          />
 
-          <tr className="shortlist-spec-row">
-            <th scope="row" className="shortlist-row-label">
-              <span className="shortlist-row-label-text">
-                <MetricRowIcon name="calendar" />
-                <span>{labels.whenOfferedLabel}</span>
-              </span>
-            </th>
-            {courses.map((course) => (
-              <td
-                key={course.code}
-                className="shortlist-spec-cell shortlist-spec-val"
-              >
-                {course.offering !== undefined
-                  ? offeringLabel(course.offering, labels)
-                  : "-"}
-              </td>
-            ))}
-          </tr>
+          <SpecRow
+            icon={<MetricRowIcon name="calendar" />}
+            label={labels.whenOfferedLabel}
+            courses={courses}
+            cell={(course) =>
+              course.offering !== undefined
+                ? offeringLabel(course.offering, labels)
+                : "-"
+            }
+          />
 
-          <tr className="shortlist-spec-row">
-            <th scope="row" className="shortlist-row-label">
-              <span className="shortlist-row-label-text">
-                <MetricRowIcon name="calendar" />
-                <span>{labels.lastTaughtLabel}</span>
-              </span>
-            </th>
-            {courses.map((course) => (
-              <td
-                key={course.code}
-                className="shortlist-spec-cell shortlist-spec-val"
-              >
-                {course.lastTaught ?? "-"}
-              </td>
-            ))}
-          </tr>
+          <SpecRow
+            icon={<MetricRowIcon name="calendar" />}
+            label={labels.lastTaughtLabel}
+            courses={courses}
+            cell={(course) => course.lastTaught ?? "-"}
+          />
 
-          <tr className="shortlist-spec-row">
-            <th scope="row" className="shortlist-row-label">
-              <span className="shortlist-row-label-text">
-                <MetricRowIcon name="layers" />
-                <span>{labels.levelLabel}</span>
-              </span>
-            </th>
-            {courses.map((course) => (
-              <td
-                key={course.code}
-                className="shortlist-spec-cell shortlist-spec-val"
-              >
-                {course.level !== undefined
-                  ? formatLevel(course.level, labels)
-                  : "-"}
-              </td>
-            ))}
-          </tr>
+          <SpecRow
+            icon={<MetricRowIcon name="layers" />}
+            label={labels.levelLabel}
+            courses={courses}
+            cell={(course) =>
+              course.level !== undefined
+                ? formatLevel(course.level, labels)
+                : "-"
+            }
+          />
         </tbody>
       </table>
     </div>

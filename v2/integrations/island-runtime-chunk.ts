@@ -3,11 +3,11 @@ import type { AstroIntegration } from "astro";
 /**
  * The browser modules every island loads (Preact, its hooks and JSX
  * runtime, the suggestions client, the ui primitives islands share with
- * server components, such as the overlay controller, the components
- * islands share, such as the close button and icon, and the number
- * formats) and Vite's preload helper, which the page layout's script
- * imports on every page. Stylesheets stay
- * out: one in this chunk would be one more file on every page, while an
+ * server components, such as the overlay controller, the components and
+ * hooks islands share, such as the close button, icon and course
+ * suggestions, and the number formats) and Vite's preload helper, which
+ * the page layout's script imports on every page. Stylesheets stay out:
+ * one in this chunk would be one more file on every page, while an
  * island's own CSS is written into the page.
  *
  * Domain code that no island imports stays out too, in the chunk of the
@@ -21,7 +21,7 @@ export const pageScriptOnlyModules = [
   "domain/text-match/text-match.ts",
 ];
 const runtimeModules =
-  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/close-button\/|\/src\/islands\/icon\/|\/src\/i18n\/(?:format|fill-template)\.ts|vite\/preload-helper)/;
+  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/(?:close-button|course-suggestions)\/|\/src\/islands\/icon\/|\/src\/i18n\/(?:format|fill-template)\.ts|vite\/preload-helper)/;
 
 function inRuntime(id: string): boolean {
   return (

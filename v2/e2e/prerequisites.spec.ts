@@ -219,6 +219,14 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(later).toBeVisible();
     await expect(later.locator("[data-prereq-card]")).toHaveCount(3);
     await expect(later).toContainText("CHEM 361");
+    // Each row says in words what else it needs, never a bare chip.
+    const statuses = later.locator("[data-prereq-status]");
+    await expect(statuses).toHaveCount(3);
+    for (const status of await statuses.all()) {
+      await expect(status).toHaveText(
+        /^(Also requires .+|No other requisites)$/,
+      );
+    }
     await expect(later).toContainText(
       "3 courses in 3 subjects list MATH 340 as a requisite.",
     );
@@ -258,13 +266,13 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     );
     await expect(section).toContainText("MATH 340");
     await expect(section).toContainText(
-      "Requisite for 3 courses in 3 subjects",
+      "Comes before 3 courses in 3 subjects",
     );
     // MATH 758 needs graduate/professional standing: never a place to start.
     await expect(section).not.toContainText("MATH 758");
     // How it ranks is said in the intro, and where it comes from below.
     await expect(section).toContainText(
-      "ranked by how many other courses list them as a requisite",
+      "ranked by how many other courses list them as a requisite or as one option",
     );
     await expect(section).toContainText("Report a data issue");
     // PSYCH 202 leads to only one course, too few to suggest.

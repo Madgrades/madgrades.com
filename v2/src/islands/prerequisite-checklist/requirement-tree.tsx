@@ -15,6 +15,7 @@ import type {
   ConditionData,
 } from "./checklist-props.ts";
 import { ConditionCard, PrerequisiteCard } from "./prerequisite-card.tsx";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /** Cards a "Pick one" group shows before "Show N more". */
 const groupPreview = 4;
@@ -60,7 +61,9 @@ function Leaf({
         tick={tickFor(
           context,
           node.key,
-          labels.checkCondition.replace("{name}", condition?.label ?? node.key),
+          fillTemplate(labels.checkCondition, {
+            name: condition?.label ?? node.key,
+          }),
         )}
       />
     );
@@ -83,7 +86,7 @@ function Leaf({
       tick={tickFor(
         context,
         node.key,
-        labels.checkCourse.replace("{name}", node.listing),
+        fillTemplate(labels.checkCourse, { name: node.listing }),
       )}
       note={notes.length === 0 ? undefined : notes.join(" · ")}
     />

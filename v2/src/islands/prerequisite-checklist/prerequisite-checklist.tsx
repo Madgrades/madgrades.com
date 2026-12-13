@@ -23,6 +23,7 @@ import type {
 } from "./checklist-props.ts";
 import { PrerequisiteCard } from "./prerequisite-card.tsx";
 import { RequirementTree, type TreeContext } from "./requirement-tree.tsx";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 import "../../ui/primitives/segmented/segmented.css";
 import "./prerequisite-checklist.css";
 
@@ -225,11 +226,7 @@ function Later({
           ? (copy.partial[groups.length] ?? "")
           : needs === ""
             ? copy.none
-            : copy.also.replace(
-                // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
-                "{needs}",
-                needs,
-              );
+            : fillTemplate(copy.also, { needs });
     return { state, text };
   };
   const metCount = later.flatMap((group) =>
@@ -403,12 +400,6 @@ function checkboxKeys(tree: Requirement): readonly string[] {
   return isLeaf(tree) ? [tree.key] : tree.parts.flatMap(checkboxKeys);
 }
 
-/** Writes a count into a label such as "Clear ({count})". */
-function fillCount(template: string, count: string): string {
-  // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
-  return template.replace("{count}", count);
-}
-
 /**
  * A course's requisites as rows a student taps to mark what they've taken,
  * the live result, and the courses that list it as a requisite, behind one
@@ -456,7 +447,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const warning =
     excluded.length === 0
       ? undefined
-      : labels.excluded.replace("{courses}", excluded.join(", "));
+      : fillTemplate(labels.excluded, { courses: excluded.join(", ") });
   return (
     <div className="pq-checklist">
       {props.exclusions.length > 0 ? (
@@ -495,10 +486,11 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                     );
                   }}
                 >
-                  {fillCount(
-                    labels.clear,
-                    new Intl.NumberFormat(props.locale).format(pageTicks),
-                  )}
+                  {fillTemplate(labels.clear, {
+                    count: new Intl.NumberFormat(props.locale).format(
+                      pageTicks,
+                    ),
+                  })}
                 </button>
               ) : null}
             </div>

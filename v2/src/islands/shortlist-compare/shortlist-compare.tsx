@@ -50,7 +50,6 @@ import {
   type ShortlistFootnoteLabels,
 } from "./shortlist-footnotes.tsx";
 import { fillTemplate } from "../../i18n/fill-template.ts";
-import { fillCourse } from "./shortlist-format.ts";
 import {
   formatCompactCount,
   formatCount,
@@ -643,7 +642,9 @@ export function ShortlistCompare({
                   <CloseButton
                     size="field"
                     className="shortlist-remove-icon"
-                    label={fillCourse(labels.removeAria, course.title)}
+                    label={fillTemplate(labels.removeAria, {
+                      course: course.title,
+                    })}
                     title={labels.remove}
                     onClick={() => {
                       handleRemove(course.code);
@@ -670,9 +671,9 @@ export function ShortlistCompare({
                         {labels.footnotes !== undefined && (
                           <ShortlistDagger
                             footnote={footnoteRefs.get(course.code)}
-                            ariaLabel={fillCourse(
+                            ariaLabel={fillTemplate(
                               labels.footnotes.daggerAria,
-                              course.title,
+                              { course: course.title },
                             )}
                           />
                         )}

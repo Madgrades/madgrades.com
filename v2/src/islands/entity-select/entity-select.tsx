@@ -1,5 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { CloseButton } from "../close-button/close-button.tsx";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 import "../../ui/primitives/close-button/close-button.css";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { closeOverlayAround } from "../../ui/primitives/overlay/overlay-history.ts";
@@ -242,7 +243,7 @@ export function EntitySelect(props: EntitySelectProps) {
             {option.label}
             <CloseButton
               size="chip"
-              label={labels.remove.replace("{name}", option.label)}
+              label={fillTemplate(labels.remove, { name: option.label })}
               onClick={() => {
                 change(selected.filter((s) => s.id !== option.id));
               }}

@@ -1,4 +1,4 @@
-import { fillCourse } from "./shortlist-format.ts";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 import {
   bookmarkFilledShape,
   bookmarkShape,
@@ -37,9 +37,9 @@ export function ShortlistBookmarkButton({
   compact = false,
 }: ShortlistBookmarkButtonProps) {
   const disabled = isFull && !isSaved;
-  const ariaLabel = fillCourse(
+  const ariaLabel = fillTemplate(
     isSaved ? labels.unsaveCourseAria : labels.saveCourseAria,
-    courseTitle,
+    { course: courseTitle },
   );
   return (
     <button

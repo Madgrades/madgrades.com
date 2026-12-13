@@ -52,8 +52,12 @@ function headProblems(page: Page, onCodesRow: boolean): Promise<string[]> {
       // The first code may break at a space to stay beside the buttons, so
       // each of its lines is checked on its own. A cross-listing's other
       // codes stay whole.
+      // Measured on the text: an inline-block span has one box however
+      // its text wraps.
       codes.slice(1).forEach((code) => {
-        if (code.getClientRects().length > 1) {
+        const text = document.createRange();
+        text.selectNodeContents(code);
+        if (text.getClientRects().length > 1) {
           problems.push(`${name}: "${code.textContent.trim()}" wraps`);
         }
       });

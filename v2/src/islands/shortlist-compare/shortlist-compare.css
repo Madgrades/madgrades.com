@@ -326,9 +326,10 @@
 /* The margins leave room for the buttons' 48px targets, which reach 8px
    past each chip, so no code sits under one. */
 .shortlist-col-head-top > .shortlist-col-head-actions {
-  float: right;
+  float: inline-end;
   display: flex;
-  margin: 0 0 var(--space-2) var(--space-2);
+  margin-block-end: var(--space-2);
+  margin-inline-start: var(--space-2);
 }
 
 /* The bottom padding, like the actions' bottom margin, keeps the title a
@@ -342,10 +343,12 @@
 .shortlist-col-head-top .shortlist-codes > span {
   display: inline-block;
   margin-inline-end: var(--space-2);
+  white-space: nowrap;
 }
 
 .shortlist-col-head-top .shortlist-codes > span:first-child {
   display: inline;
+  white-space: normal;
 }
 
 /* A 48px target around each 32px chip: a transparent border, unpainted,

@@ -1,0 +1,17 @@
+---
+// Wraps its content in a span only when `when` is set, so rows that don't
+// need the wrapper don't carry an extra element each.
+interface Props {
+  when: boolean;
+  class?: string | undefined;
+}
+const { when, class: className } = Astro.props;
+---
+
+{when ? (
+  <span class={className}>
+    <slot />
+  </span>
+) : (
+  <slot />
+)}

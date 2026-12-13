@@ -4,7 +4,7 @@
 // says to slow down and sets the API's wait as Retry-After, which the
 // middleware answers as a 429, since Astro fixes this page's status at 500.
 import { rateLimitRetryAfter } from "../api/server/rate-limit.ts";
-import { t } from "../i18n/i18n.ts";
+import { htmlLang, t } from "../i18n/i18n.ts";
 import { searchBoxLabels } from "../site/load-chrome.ts";
 import { subjectNames } from "../site/subject-names.ts";
 import { notFoundMessages as m } from "../site/not-found.messages.ts";
@@ -30,6 +30,7 @@ const text = t(retryAfter === undefined ? m.errorText : m.rateLimitedText);
     search: {
       subjectNamesUrl: subjectNames(new Map()).url,
       labels: searchBoxLabels(),
+      locale: htmlLang(),
     },
     updatedTerm: undefined,
     uptime: { kind: "unknown" },

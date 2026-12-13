@@ -13,6 +13,7 @@ import type { Term } from "../../domain/terms/term.ts";
 import { formatCompactCount } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
+import InlineWrap from "./inline-wrap.astro";
 import GradeSpark from "../grade-spark/grade-spark.astro";
 import { statBadgeMessages as stat } from "../stat-badge/stat-badge.messages.ts";
 import { directoryRowMessages as m } from "./directory-row.messages.ts";
@@ -28,6 +29,11 @@ interface Props {
   /** How many courses, and the newest term one was taught, under the name. */
   activity?: { courseCount: number; lastTerm: Term | undefined } | undefined;
   /**
+   * On a phone, run the code into the name's first line rather than above
+   * it, for long lists such as a major's courses.
+   */
+  inlineCode?: boolean | undefined;
+  /**
    * The parts of the name, code and note a filter matched, to mark; a note
    * with ranges, even none, is one the filter reads.
    */
@@ -41,8 +47,18 @@ interface Props {
   /** Whether the in-page filter matches the note, as the school on /majors. */
   noteMatched?: boolean | undefined;
 }
-const { name, href, code, grades, graded, activity, marks, noteMatched } =
-  Astro.props;
+const {
+  name,
+  href,
+  code,
+  grades,
+  graded,
+  activity,
+  inlineCode,
+  marks,
+  noteMatched,
+} = Astro.props;
+const inline = code !== undefined && inlineCode === true;
 // Composed text, which the filter's ranges count in.
 const nameSegments = markSegments(shownText(name), marks?.name ?? []);
 const codeSegments =
@@ -61,33 +77,40 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
 ---
 
 <a
-  class:list={["directory-row", { "has-code": code !== undefined }]}
+  class:list={[
+    "directory-row",
+    { "has-code": code !== undefined, "inline-code": inline },
+  ]}
   href={href}
 >
-  {code !== undefined && (
-    <span class="code course-code" data-row-code>
-      {codeSegments.map((segment) =>
-        segment.marked ? <mark>{segment.text}</mark> : segment.text,
-      )}
+  {/* One copy of the code and name; only the inline layout wraps them. */}
+  <InlineWrap when={inline} class="inline-label">
+    {code !== undefined && (
+      <span class="code course-code" data-row-code>
+        {codeSegments.map((segment) =>
+          segment.marked ? <mark>{segment.text}</mark> : segment.text,
+        )}
+      </span>
+    )}
+    {inline && " "}
+    <span class="label">
+      <span class="name" data-row-name>
+        {nameSegments.map((segment) =>
+          segment.marked ? <mark>{segment.text}</mark> : segment.text,
+        )}
+      </span>
+      {note !== undefined &&
+        (noteMatched === true ? (
+          <span class="note" data-row-note>
+            {markSegments(shownText(note), marks?.note ?? []).map((segment) =>
+              segment.marked ? <mark>{segment.text}</mark> : segment.text,
+            )}
+          </span>
+        ) : (
+          <span class="note">{note}</span>
+        ))}
     </span>
-  )}
-  <span class="label">
-    <span class="name" data-row-name>
-      {nameSegments.map((segment) =>
-        segment.marked ? <mark>{segment.text}</mark> : segment.text,
-      )}
-    </span>
-    {note !== undefined &&
-      (noteMatched === true ? (
-        <span class="note" data-row-note>
-          {markSegments(shownText(note), marks?.note ?? []).map((segment) =>
-            segment.marked ? <mark>{segment.text}</mark> : segment.text,
-          )}
-        </span>
-      ) : (
-        <span class="note">{note}</span>
-      ))}
-  </span>
+  </InlineWrap>
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
     {graded !== undefined && graded > 0 && (
@@ -116,6 +139,20 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
 
   .directory-row.has-code {
     grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  }
+
+  /* Room for a long code, such as COMP SCI 577, on one line. */
+  .directory-row.inline-code {
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+  }
+
+  .inline-code .code {
+    white-space: nowrap;
+  }
+
+  /* Grid items on a desktop, one wrapping line of text on a phone. */
+  .inline-label {
+    display: contents;
   }
 
   .directory-row:hover {
@@ -204,6 +241,28 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
 
     .has-code .label {
       grid-area: name;
+    }
+
+    .has-code .inline-label {
+      display: block;
+      grid-area: code / code / name / name;
+      min-width: 0;
+    }
+
+    .inline-label .code {
+      margin-right: var(--space-1);
+    }
+
+    .inline-label .label {
+      display: inline;
+    }
+
+    .inline-label .name {
+      font-size: 1rem;
+    }
+
+    .inline-label .note {
+      display: block;
     }
 
     .has-code .meta {

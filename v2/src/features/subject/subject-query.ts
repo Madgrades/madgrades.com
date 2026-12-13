@@ -28,6 +28,8 @@ export interface SubjectQuery {
   readonly season?: RegularSeason | undefined;
   readonly levels: readonly LevelBucket[];
   readonly baseline?: SubjectBaseline | undefined;
+  /** The list narrowed to "Where to start", in its ranked order (`start=1`). */
+  readonly start: boolean;
 }
 
 function parseSeason(raw: string | null): RegularSeason | undefined {
@@ -80,6 +82,7 @@ export function subjectQueryFromUrl(params: URLSearchParams): SubjectQuery {
   return {
     ...sortFromUrl(params),
     levels,
+    start: params.get("start") === "1",
     ...(termCode === undefined ? {} : { termCode }),
     ...(season === undefined ? {} : { season }),
     ...(baseline === undefined ? {} : { baseline }),
@@ -110,11 +113,20 @@ export function subjectFilterHref(
     readonly timeframe?: Timeframe | undefined;
     readonly timeframeParams?: Readonly<Record<string, string>> | undefined;
     readonly baseline?: SubjectBaseline | undefined;
+    /** "Where to start" stands alone, so it drops the level and term filters. */
+    readonly start?: boolean | undefined;
     readonly hash?: string | undefined;
   },
 ): string {
   const parts: string[] = [];
-  if (filter.levels !== undefined && filter.levels.length > 0) {
+  if (filter.start === true) {
+    parts.push("start=1");
+  }
+  if (
+    filter.start !== true &&
+    filter.levels !== undefined &&
+    filter.levels.length > 0
+  ) {
     const selected = new Set(filter.levels);
     const ordered = levelBuckets
       .filter((bucket) => selected.has(bucket))
@@ -123,7 +135,9 @@ export function subjectFilterHref(
       parts.push(`levels=${ordered.join(",")}`);
     }
   }
-  if (filter.termCode !== undefined) {
+  if (filter.start === true) {
+    // No term or season beside it.
+  } else if (filter.termCode !== undefined) {
     parts.push(`term=${filter.termCode}`);
   } else if (filter.season !== undefined) {
     parts.push(`season=${filter.season}`);

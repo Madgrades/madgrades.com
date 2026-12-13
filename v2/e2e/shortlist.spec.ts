@@ -53,7 +53,9 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       "true",
     );
     await expect(page.locator(".shortlist-chart")).toHaveCount(2);
-    await expect(page.getByText(/students graded a year/).first()).toBeVisible();
+    await expect(
+      page.getByText(/students graded a year/).first(),
+    ).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole("button", { name: "Cards" })).toHaveAttribute(
@@ -73,7 +75,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       .click();
     await expect(page.locator(".shortlist-col")).toHaveCount(1);
 
-    await page.getByRole("button", { name: "Clear all" }).click();
+    await page.getByRole("button", { name: /^Clear \(\d+\)$/ }).click();
     await expect(page.getByText("No courses saved yet")).toBeVisible();
   });
 

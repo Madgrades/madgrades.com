@@ -48,14 +48,10 @@ const styled = sourceFiles(/(\.(astro|tsx|css)|-css\.ts)$/);
 // ui/icon (`Icon`, `iconMarkup`), so every icon on the site draws the same.
 const iconSvg = /<svg\b[^>]*viewBox="0 0 24 24"/g;
 
-/** Islands that draw icons by hand; islands can't import ui/ yet. */
+/** Islands that draw icons by hand instead of islands/icon. */
 const knownIconForks: Readonly<Record<string, number>> = {
   "islands/compare-picker/compare-picker.tsx": 2,
-  "islands/entity-select/entity-select.tsx": 1,
-  "islands/option-select/option-select.tsx": 1,
   "islands/search-box/search-box.tsx": 6,
-  "islands/shortlist-compare/shortlist-add-course.tsx": 1,
-  "islands/shortlist-compare/shortlist-bookmark-button.tsx": 1,
   "islands/shortlist-compare/shortlist-columns.tsx": 2,
   "islands/shortlist-compare/shortlist-compare.tsx": 9,
 };
@@ -107,11 +103,9 @@ const knownChipForks: Readonly<Record<string, number>> = {
   "features/course/course-comparison/course-comparison-css.ts": 4,
   "features/course/course-page/course-page.astro": 7,
   "features/directories/instructors-page/instructors-page.astro": 1,
-  "features/home/offered-next-term/offered-next-term.astro": 2,
   "features/majors/major-page/major-page.astro": 1,
   "features/search/search-page/search-page.astro": 2,
   "features/subject/subject-page/subject-page.astro": 2,
-  "features/terms/term-detail-page/term-detail-page.astro": 3,
   "features/terms/terms-index-page/terms-index-page.astro": 4,
   "islands/entity-select/entity-select.css": 1,
   "islands/prerequisite-checklist/prerequisite-checklist.css": 1,
@@ -177,8 +171,8 @@ describe("shared components", () => {
   it.each([
     [
       "icons outside ui/icon",
-      // The island close button draws ui/primitives' close shape.
-      markup.filter((file) => !file.startsWith("islands/close-button/")),
+      // The island icon draws ui/primitives' shapes.
+      markup.filter((file) => !file.startsWith("islands/icon/")),
       countOf(iconSvg),
       knownIconForks,
       "ui/icon",

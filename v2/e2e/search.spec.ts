@@ -26,6 +26,48 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
+  test("suggestion titles wrap, never cut, with the spark column in line", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const box = page.getByRole("combobox");
+    for (const query of ["introduction", "topics", "math"]) {
+      await box.fill(query);
+      await expect(
+        page.locator(".search-box-option-wrap").first(),
+      ).toBeVisible();
+      const problems = await page.evaluate(() => {
+        const found: string[] = [];
+        const titles = document.querySelectorAll(
+          ".search-box-title, .search-box-live-title",
+        );
+        for (const title of titles) {
+          if (title.scrollWidth > title.clientWidth + 1) {
+            found.push(`cut: ${title.textContent}`);
+          }
+        }
+        for (const row of document.querySelectorAll(
+          ".search-box-option-wrap",
+        )) {
+          const link = row.querySelector("a")?.getBoundingClientRect();
+          const spark = row
+            .querySelector(".search-box-spark-btn")
+            ?.getBoundingClientRect();
+          if (
+            link !== undefined &&
+            spark !== undefined &&
+            (Math.abs(link.top - spark.top) > 1 ||
+              Math.abs(link.bottom - spark.bottom) > 1)
+          ) {
+            found.push(`spark out of line: ${row.textContent}`);
+          }
+        }
+        return found;
+      });
+      expect(problems, query).toEqual([]);
+    }
+  });
+
   test("searching lists course cards with a count and keeps the query in the URL", async ({
     page,
   }) => {
@@ -86,7 +128,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(
       page.getByRole("button", { name: "Remove Mathematics" }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Clear", exact: true }).click();
+    await page.getByRole("link", { name: "Clear (1)", exact: true }).click();
     await expect(page).toHaveURL(/query=calculus/);
     await expect(page).not.toHaveURL(/subjects/);
     await expect(page.locator(".course-card").first()).toBeVisible();
@@ -243,7 +285,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(card.getByText(/students graded\/yr$/)).toBeVisible();
     await expect(
       card.getByRole("img", {
-        name: /^Grade distribution: most common grade /,
+        name: /^Grade distribution: A \d+%/,
       }),
     ).toBeVisible();
     await expect(card).not.toContainText("GPA");
@@ -309,7 +351,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(firstCard).toBeVisible();
     await expect(
       firstCard.getByRole("img", {
-        name: /^Grade distribution: most common grade /,
+        name: /^Grade distribution: A \d+%/,
       }),
     ).toBeVisible();
     await expect(page.locator(".cards")).not.toContainText(/\b[0-4]\.\d\d\b/);

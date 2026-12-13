@@ -49,11 +49,17 @@ const { chips } = Astro.props;
     scrollbar-width: none;
   }
 
+  /* Each chip keeps its width and the row scrolls; a chip never squeezes
+     its label into broken words. */
+  .filter-chips > li {
+    flex-shrink: 0;
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    max-width: 14rem;
+    max-width: 18rem;
     min-height: 36px;
     padding: 0 var(--space-2) 0 var(--space-3);
     font-size: var(--font-size-sm);
@@ -83,8 +89,12 @@ const { chips } = Astro.props;
   }
 
   .label {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    line-height: 1.15;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    padding-block: 0.25rem;
+    text-align: start;
   }
 
   /* A long name keeps its full width up to the cap, then wraps; it

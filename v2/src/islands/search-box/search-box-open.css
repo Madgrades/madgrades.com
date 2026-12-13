@@ -90,11 +90,13 @@
   gap: 0.15rem 0.55rem;
 }
 
+/* A long title wraps rather than being cut off (labels wrap, never
+   truncate); the spark column stretches with the taller row
+   (.search-box-spark-btn's align-self). */
 .search-box-title {
-  overflow: hidden;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 /* A catalog list's name wraps rather than hiding its value. */
@@ -129,9 +131,6 @@
   fill: var(--color-chart-hist-bar);
 }
 
-.search-box-spark rect.top {
-  fill: var(--color-chart-hist-bar-peak);
-}
 
 .search-box-spark-base {
   stroke: var(--color-divider);
@@ -268,12 +267,11 @@
 }
 
 .search-box-live-title {
-  overflow: hidden;
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-heading);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .search-box-live-chevron {
@@ -328,10 +326,6 @@
   color: var(--color-text-muted);
 }
 
-.search-box-live-pct.top {
-  font-weight: 800;
-  color: var(--color-chart-hist-label-peak);
-}
 
 .search-box-live-track {
   display: flex;
@@ -349,9 +343,6 @@
   border-radius: 2px 2px 0 0;
 }
 
-.search-box-live-bar.top {
-  background: var(--color-chart-hist-bar-peak);
-}
 
 .search-box-live-grade {
   font-size: 0.72rem;

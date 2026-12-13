@@ -9,6 +9,7 @@ import {
 } from "../../../islands/entity-select/entity-select.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
+import ClearLink from "../../../ui/clear-link/clear-link.astro";
 import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import { searchFiltersMessages as m } from "./search-filters.messages.ts";
@@ -28,8 +29,8 @@ interface Props {
   instructors: readonly EntityOption[];
   /** Parameters the form keeps as they are, in order; a name may repeat. */
   hidden: readonly (readonly [string, string])[];
-  /** The search without its filters or custom sort; undefined when at defaults. */
-  clearHref: string | undefined;
+  /** Empties every filter; how many are set. */
+  clear: { href: string; count: number } | undefined;
 }
 const {
   query,
@@ -39,18 +40,18 @@ const {
   subjects,
   instructors,
   hidden,
-  clearHref,
+  clear,
 } = Astro.props;
 ---
 
 <form class="search-filters" action="/search" method="get">
   <div class="head">
     <h2>{t(m.title)}</h2>
-    {clearHref !== undefined && (
-      <a class="clear" href={clearHref}>
-        <Icon name="reset" size={13} />
-        <span>{t(m.clear)}</span>
-      </a>
+    {clear !== undefined && (
+      <ClearLink
+        href={clear.href}
+        action={{ kind: "clear", count: clear.count }}
+      />
     )}
   </div>
   {query !== "" && <input type="hidden" name="query" value={query} />}
@@ -174,15 +175,6 @@ const {
   h2 {
     margin: 0;
     font-size: var(--font-size-md);
-  }
-
-  .clear {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-left: auto;
-    font-size: var(--font-size-sm);
-    font-weight: 700;
   }
 
   fieldset.field {

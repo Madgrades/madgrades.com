@@ -1,14 +1,15 @@
 /**
  * Number and list formatting for every page, through Intl in the request's locale.
  * Never format numbers by hand elsewhere. Islands run in the browser with
- * no request, so there it stays English, which writes numbers the same way.
+ * no request, so there it is English unless the island passes the page's
+ * locale, as each function allows.
  */
-type FormatLocale = "en" | "es" | "zh-CN";
+import type { Locale } from "./locale.ts";
 
-let localeSource: () => FormatLocale = () => "en";
+let localeSource: () => Locale = () => "en";
 
 /** Lets the server's i18n module say which locale a request renders in. */
-export function setLocaleSource(source: () => FormatLocale): void {
+export function setLocaleSource(source: () => Locale): void {
   localeSource = source;
 }
 
@@ -28,7 +29,7 @@ interface Formats {
   campusDate: Intl.DateTimeFormat;
 }
 
-function formatsFor(locale: FormatLocale): Formats {
+function formatsFor(locale: Locale): Formats {
   return {
     integer: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
     compact: new Intl.NumberFormat(locale, {
@@ -77,10 +78,9 @@ function formatsFor(locale: FormatLocale): Formats {
 
 // Built on first use per locale and kept, since Intl formatters are slow to
 // make and cheap to reuse.
-const cache = new Map<FormatLocale, Formats>();
+const cache = new Map<Locale, Formats>();
 
-function formats(): Formats {
-  const locale = localeSource();
+function formats(locale: Locale = localeSource()): Formats {
   let found = cache.get(locale);
   if (found === undefined) {
     found = formatsFor(locale);
@@ -90,45 +90,45 @@ function formats(): Formats {
 }
 
 /** A count, such as `52,865`. */
-export function formatCount(value: number): string {
-  return formats().integer.format(value);
+export function formatCount(value: number, locale?: Locale): string {
+  return formats(locale).integer.format(value);
 }
 
 /** A compact count for dense badges and bars, such as `405K` or `32.5K`. */
-export function formatCompactCount(value: number): string {
+export function formatCompactCount(value: number, locale?: Locale): string {
   return value < 1000
-    ? formats().integer.format(value)
-    : formats().compact.format(value);
+    ? formats(locale).integer.format(value)
+    : formats(locale).compact.format(value);
 }
 
 /** An average count rounded to a whole number, such as `317`. */
-export function formatAverage(value: number): string {
-  return formats().integer.format(value);
+export function formatAverage(value: number, locale?: Locale): string {
+  return formats(locale).integer.format(value);
 }
 
 /** A GPA in tables, such as `2.978`. */
-export function formatGpa(value: number): string {
-  return formats().gpa.format(value);
+export function formatGpa(value: number, locale?: Locale): string {
+  return formats(locale).gpa.format(value);
 }
 
 /** A GPA in chart labels, such as `3.04`. */
-export function formatShortGpa(value: number): string {
-  return formats().shortGpa.format(value);
+export function formatShortGpa(value: number, locale?: Locale): string {
+  return formats(locale).shortGpa.format(value);
 }
 
 /** A GPA already rounded for a sentence, such as `2.7` or `3.25`. */
-export function formatRoughGpa(value: number): string {
-  return formats().roughGpa.format(value);
+export function formatRoughGpa(value: number, locale?: Locale): string {
+  return formats(locale).roughGpa.format(value);
 }
 
 /** A share of students, such as `27.4%`, from a fraction. */
-export function formatPercent(fraction: number): string {
-  return formats().percent.format(fraction);
+export function formatPercent(fraction: number, locale?: Locale): string {
+  return formats(locale).percent.format(fraction);
 }
 
 /** A whole percentage, such as `44%`, from a fraction. */
-export function formatWholePercent(fraction: number): string {
-  return formats().wholePercent.format(fraction);
+export function formatWholePercent(fraction: number, locale?: Locale): string {
+  return formats(locale).wholePercent.format(fraction);
 }
 
 /** An uptime percentage as v1 showed it: `100` or `99.98`. */
@@ -149,6 +149,14 @@ export function formatAndList(items: readonly string[]): string {
 /** Items joined with "or", such as `COMP SCI 300 or 320`. */
 export function formatOrList(items: readonly string[]): string {
   return formats().orList.format(items);
+}
+
+/**
+ * An academic year such as "2025-26" as people write it, "2025–26", with
+ * word joiners around the en dash so a line never breaks inside it.
+ */
+export function formatAcademicYear(academicYear: string): string {
+  return academicYear.replace(/[-–]/, "\u2060–\u2060");
 }
 
 /**

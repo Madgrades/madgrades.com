@@ -66,8 +66,15 @@ describe("CourseInstructors", () => {
     // Shared 0 to 100% scale: 40% A = height 24 (40% of 60), 80% A = height 48 (80% of 60).
     expect(html).toContain('height="24"');
     expect(html).toContain('height="48"');
-    expect(html).toContain("Marc Renault: most common grade A, 40%");
-    expect(html).toContain("Jin-Yi Cai: most common grade A, 80%");
+    // Every bar alike, and the label gives every share, not the mode.
+    expect(html).toContain(
+      "Marc Renault: A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%",
+    );
+    expect(html).toContain(
+      "Jin-Yi Cai: A 80%, AB 10%, B 10%, BC 0%, C 0%, D 0%, F 0%",
+    );
+    expect(html).not.toMatch(/class="ci-(bar|grade) top/);
+    expect(html).not.toContain("most common");
     // Never prints GPA numbers in instructor tiles.
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
   });

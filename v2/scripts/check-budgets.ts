@@ -22,7 +22,7 @@ const cssBudget = 20 * 1024;
 // Every folder in src/islands is one island, built as a chunk of the same
 // name, except the components islands share, which go into the island
 // runtime chunk (integrations/island-runtime-chunk.ts).
-const sharedIslandComponents = new Set(["close-button"]);
+const sharedIslandComponents = new Set(["close-button", "icon"]);
 const islands = readdirSync("src/islands").filter(
   (folder) => !sharedIslandComponents.has(folder),
 );

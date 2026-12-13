@@ -9,10 +9,13 @@ import { coursePath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import type { RequisiteChain } from "../requisite-chain.ts";
 import {
-  nodeHeight,
+  detailBaseline,
+  firstBaseline,
+  lineGap,
   nodeWidth,
   requisiteGraphLayout,
   titleLines,
+  type GraphColumn,
 } from "./requisite-graph-layout.ts";
 import { requisiteGraphMessages as m } from "./requisite-graph.messages.ts";
 
@@ -36,15 +39,17 @@ const layout = requisiteGraphLayout(
 );
 /** Room above the boxes for the column headings. */
 const head = 28;
-const columnWidth = (layout.width - nodeWidth) / 3;
-// A heading only over a column that has boxes.
-const headings = [
-  { x: 0, label: t(m.columnTheirs) },
-  { x: 1, label: t(m.columnRequisites) },
-  { x: 3, label: t(m.columnRequiredFor) },
-].filter((heading) =>
-  layout.nodes.some((node) => Math.abs(node.x - heading.x * columnWidth) < 1),
-);
+// A heading over each column shown but the course's own.
+const headingLabels: Record<GraphColumn, string | undefined> = {
+  theirs: t(m.columnTheirs),
+  requisites: t(m.columnRequisites),
+  course: undefined,
+  requiredFor: t(m.columnRequiredFor),
+};
+const headings = layout.columns.flatMap((column) => {
+  const label = headingLabels[column.kind];
+  return label === undefined ? [] : [{ x: column.x, label }];
+});
 const centerId = view.course.code;
 const show = layout.nodes.length > 1;
 ---
@@ -52,21 +57,23 @@ const show = layout.nodes.length > 1;
 {show && (
   <figure class="rg" data-requisite-graph>
     <svg
+      width={layout.width}
+      height={layout.height + head}
       viewBox={`0 0 ${String(layout.width)} ${String(layout.height + head)}`}
       aria-hidden="true"
       focusable="false"
     >
       {headings.map((heading) => (
-        <text class="rg-head" x={heading.x * columnWidth} y={14}>
+        <text class="rg-head" x={heading.x} y={14}>
           {heading.label}
         </text>
       ))}
       <g transform={`translate(0 ${String(head)})`}>
         {layout.edges.map((edge) => {
           const x1 = edge.from.x + nodeWidth;
-          const y1 = edge.from.y + nodeHeight / 2;
+          const y1 = edge.from.y + edge.from.height / 2;
           const x2 = edge.to.x;
-          const y2 = edge.to.y + nodeHeight / 2;
+          const y2 = edge.to.y + edge.to.height / 2;
           const mid = (x1 + x2) / 2;
           return (
             <path
@@ -83,15 +90,19 @@ const show = layout.nodes.length > 1;
                 x={node.x}
                 y={node.y}
                 width={nodeWidth}
-                height={nodeHeight}
+                height={node.height}
                 rx={8}
               />
-              <text class="rg-label" x={node.x + 10} y={node.y + 18}>
+              <text class="rg-label" x={node.x + 10} y={node.y + firstBaseline}>
                 {node.label}
               </text>
-              <text class="rg-detail" x={node.x + 10} y={node.y + 34}>
+              <text
+                class="rg-detail"
+                x={node.x + 10}
+                y={node.y + detailBaseline}
+              >
                 {titleLines(node.detail).map((line, index) => (
-                  <tspan x={node.x + 10} dy={index === 0 ? 0 : 13}>
+                  <tspan x={node.x + 10} dy={index === 0 ? 0 : lineGap}>
                     {line}
                   </tspan>
                 ))}
@@ -129,10 +140,11 @@ const show = layout.nodes.length > 1;
     }
   }
 
+  /* At its own size from the content's left edge, as the text above it;
+     it shrinks only if wider than the content. */
   .rg svg {
     display: block;
-    width: 100%;
-    max-width: 960px;
+    max-width: 100%;
     height: auto;
   }
 

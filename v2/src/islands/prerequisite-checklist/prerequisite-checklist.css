@@ -121,9 +121,22 @@
   border-color: var(--color-badge-ok);
 }
 
+/* A subject in "Required for" is plain rows under its heading, as the
+   site's other sections, not a tinted box. */
 .pq-group.is-subject {
+  gap: var(--space-2);
   padding: 0;
-  border: 0;
+  background: none;
+  border-radius: 0;
+}
+
+/* The normal paragraph-to-list space after the lines above, and room
+   between one subject's rows and the next subject's heading. */
+.pq-later-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
 }
 
 .pq-group-head {
@@ -330,16 +343,13 @@
   min-width: 0;
 }
 
+/* The whole code in red, as the subject chip of every other course list. */
 .pq-code {
   white-space: nowrap;
   font-size: var(--font-size-sm);
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--color-heading);
-}
-
-.pq-subject {
-  color: var(--color-accent);
+  color: var(--color-link-accent);
 }
 
 .pq-link {
@@ -399,23 +409,12 @@ label.pq-card .pq-check {
   color: var(--color-text-muted);
 }
 
-/* A "Required for" row's status: words first, colour only as a second
-   cue, so it reads the same without colour. */
+/* A "Required for" row's status and its same-time line: every state a
+   plain muted line, so no row shouts; the words and the ✓ or half circle
+   carry the meaning. */
 .pq-status {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-}
-
-/* Met and partly met sit on a light tint of the badge colours with the
-   page's own text colour, so they pass 4.5:1 in every theme and contrast
-   mode without outshouting the row; the words carry the meaning. */
-.pq-status.is-met,
-.pq-status.is-partial {
-  align-self: flex-start;
-  padding: 1px var(--space-2);
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-badge-ok) 16%, var(--color-bg));
-  border-radius: var(--radius-md);
 }
 
 .pq-status-half {
@@ -435,18 +434,10 @@ label.pq-card .pq-check {
   fill: currentcolor;
 }
 
-.pq-status.is-partial {
-  background: color-mix(in srgb, var(--color-badge-warn) 18%, var(--color-bg));
-}
-
-.pq-card .gc {
-  flex-shrink: 0;
-  width: 80px;
-}
-
+/* The subject page cards' grade spark, at its own size, by the text. */
 .pq-no-grades {
   flex-shrink: 0;
-  width: 80px;
+  min-width: 60px;
   font-size: var(--font-size-xs);
   text-align: right;
   color: var(--color-text-muted);

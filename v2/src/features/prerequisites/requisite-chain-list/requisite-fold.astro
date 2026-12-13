@@ -8,7 +8,7 @@ import { requisiteListings } from "../../../domain/prerequisites/prerequisites-v
 import { requisiteSummary } from "../../../domain/prerequisites/requisite-summary.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
-import { MiniGradeChart } from "../../../islands/prerequisite-checklist/mini-grade-chart.tsx";
+import { GradeSpark } from "../../../islands/prerequisite-checklist/grade-spark.tsx";
 import Icon from "../../../ui/icon/icon.astro";
 import { cardData } from "../prerequisites-page/checklist-props.ts";
 import type { ChainFold } from "../requisite-chain.ts";
@@ -69,7 +69,7 @@ const href = coursePath(view.course);
           {miniGradeChart(row.grades) === undefined ? (
             <span class="pq-no-grades">{row.barsLabel}</span>
           ) : (
-            <MiniGradeChart grades={row.grades} label={row.barsLabel} />
+            <GradeSpark grades={row.grades} label={row.barsLabel} />
           )}
         </div>
       ))}

@@ -238,11 +238,11 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
       "[data-prereq-before] [data-prereq-card='MATH 320']",
     );
     await expect(row).toContainText("No grades");
-    await expect(row.locator("svg.gc")).toHaveCount(0);
+    await expect(row.locator("svg.grade-spark")).toHaveCount(0);
     const graded = page.locator(
       "[data-prereq-before] [data-prereq-card='MATH 340']",
     );
-    await expect(graded.locator("svg.gc")).toBeVisible();
+    await expect(graded.locator("svg.grade-spark")).toBeVisible();
     await expect(graded).not.toContainText("No grades");
   });
 

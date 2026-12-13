@@ -97,6 +97,7 @@ const headlineWords = t(m.headline)
           autoFocus
           timeframe={Astro.locals.timeframePreset}
           designations={isFlagOn(Astro.locals.flags, "catalog-tags")}
+          majors={isFlagOn(Astro.locals.flags, "majors")}
           {...search}
           examplesUrl={searchExamplesFile.url}
           tryChips={tryChips}

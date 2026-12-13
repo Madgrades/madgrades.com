@@ -226,6 +226,42 @@ export const shortlistCompareMessages = {
     comment: "Course level band such as 200-level or 500-level",
     message: "{level}-level",
   },
+  noGradesReported: /*i18n*/ {
+    id: "shortlist.noGradesReported",
+    comment:
+      "Read by screen readers in place of a dash, when a course has no grades in the shortlist's time range",
+    message: "No grades reported",
+  },
+  offeringUnknown: /*i18n*/ {
+    id: "shortlist.offeringUnknown",
+    comment:
+      "Read by screen readers in place of a dash, when it isn't known which terms a course is offered in",
+    message: "Not known",
+  },
+  levelUnknown: /*i18n*/ {
+    id: "shortlist.levelUnknown",
+    comment:
+      "Read by screen readers in place of a dash, when a course's number has no level",
+    message: "No level",
+  },
+  genEdLabel: /*i18n*/ {
+    id: "shortlist.genEdLabel",
+    comment:
+      "Row label for the general education requirements and breadth a course counts toward, from UW's course catalog (Labs)",
+    message: "Gen Ed and Breadth",
+  },
+  genEdItem: /*i18n*/ {
+    id: "shortlist.genEdItem",
+    comment:
+      "One requirement a course counts toward, in the shortlist's Gen Ed and Breadth row, such as 'Breadth: Humanities'. {label} is the kind, {value} what the catalog prints.",
+    message: "{label}: {value}",
+  },
+  genEdNone: /*i18n*/ {
+    id: "shortlist.genEdNone",
+    comment:
+      "Read by screen readers in place of a dash, when UW's course catalog lists no Gen Ed or breadth for a course",
+    message: "No Gen Ed or breadth in the course catalog",
+  },
   levelUnder100: /*i18n*/ {
     id: "shortlist.levelUnder100",
     comment: "Course level band for numbers below 100",

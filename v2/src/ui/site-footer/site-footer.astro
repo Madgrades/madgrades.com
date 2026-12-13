@@ -16,6 +16,7 @@ import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import Logo from "../logo/logo.astro";
 import ThemeToggle from "../theme-toggle/theme-toggle.astro";
 import TimeframeToggle from "../timeframe-toggle/timeframe-toggle.astro";
+import type { ExperimentsOn } from "./experiments-on.ts";
 import { siteFooterMessages as m } from "./site-footer.messages.ts";
 
 interface Props {
@@ -32,6 +33,8 @@ interface Props {
   seasonOn?: boolean;
   /** On the beta and during the rollout, the way back to classic Madgrades. */
   classic?: ClassicLink | undefined;
+  /** The visitor's own feature flags that are on, counted on the Labs link. */
+  experiments?: ExperimentsOn | undefined;
 }
 const {
   updatedTerm,
@@ -41,6 +44,7 @@ const {
   season = "none",
   seasonOn = true,
   classic,
+  experiments,
 } = Astro.props;
 const seasonLabel =
   season === "winter"
@@ -97,7 +101,13 @@ const shortRevision = revision.slice(0, 7);
             <a href="/whats-new">{t(m.whatsNew)}</a>
           </li>
           <li>
-            <a href="/labs">{t(m.labs)}</a>
+            {experiments === undefined ? (
+              <a href="/labs">{t(m.labs)}</a>
+            ) : (
+              <a href={experiments.href} rel="nofollow" data-experiments-on>
+                {t(m.labsOn, { count: experiments.count })}
+              </a>
+            )}
           </li>
           <li>
             <a

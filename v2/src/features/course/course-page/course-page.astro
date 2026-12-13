@@ -850,15 +850,21 @@ const gpaTermHrefs = gpa.terms.map((term) => {
 const compareHeading = t(pm.headingAdd, {
   course: courseListings.main.label,
 });
+// The Labs "Course details" section shows whenever a flag gave it something,
+// with grades or without: an honors thesis or independent study often has no
+// grades to show but still has its catalog labels.
+const showTags = enrollmentRank !== undefined || designations !== undefined;
+const tagsReport: DataIssueContext = {
+  entityKind: "course",
+  ...entityReportBase,
+};
 ---
 
 <div
   class="container course-page"
   {...reportEntityAttributes(entityReportBase)}
 >
-  {(enrollmentRank !== undefined || designations !== undefined) && (
-    <CourseTagsStyle />
-  )}
+  {showTags && <CourseTagsStyle />}
   {/* The heading shows a GPA only for graded grades, and those always get a
       Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
@@ -880,20 +886,29 @@ const compareHeading = t(pm.headingAdd, {
     footnote={headlineIsSelection ? footnotes.selection : footnotes.disclosure}
   />
   {unfilteredNoGrades ? (
-    <div class="no-grades">
-      <Icon name="chart" size={24} />
-      <p>{t(m.noGrades)}</p>
-      <a
-        class="button"
-        href={compareHref}
-        data-compare-picker
-        data-compare-mode="add"
-        data-compare-heading={compareHeading}
-      >
-        <Icon name="swap" size={16} />
-        <span>{t(m.compare)}</span>
-      </a>
-    </div>
+    <>
+      <div class="no-grades">
+        <Icon name="chart" size={24} />
+        <p>{t(m.noGrades)}</p>
+        <a
+          class="button"
+          href={compareHref}
+          data-compare-picker
+          data-compare-mode="add"
+          data-compare-heading={compareHeading}
+        >
+          <Icon name="swap" size={16} />
+          <span>{t(m.compare)}</span>
+        </a>
+      </div>
+      {showTags && (
+        <CourseTags
+          rank={enrollmentRank}
+          line={designations}
+          report={tagsReport}
+        />
+      )}
+    </>
   ) : (
     <>
       <div class="quick-pills">
@@ -1115,11 +1130,11 @@ const compareHeading = t(pm.headingAdd, {
               report={reportContext}
             />
           </ChartCard>
-          {(enrollmentRank !== undefined || designations !== undefined) && (
+          {showTags && (
             <CourseTags
               rank={enrollmentRank}
               line={designations}
-              report={{ entityKind: "course", ...entityReportBase }}
+              report={tagsReport}
             />
           )}
           {(instructorItems.length > 0 || gpa.terms.length > 0) && (

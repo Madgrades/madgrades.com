@@ -1,5 +1,6 @@
 import type { Grades } from "../grades/grades.ts";
 import type { NonLetterGrades } from "../grades/non-letter-grades.ts";
+import type { MajorMatches } from "../program/major.ts";
 import type { TimeframePreset } from "../terms/timeframe.ts";
 import type { Offering } from "./course-cues.ts";
 import type { DesignationList } from "./course-tags.ts";
@@ -53,6 +54,11 @@ export interface SuggestResult {
    * Behavioral Science; empty unless asked for (Labs, `catalog-tags`).
    */
   readonly designations: readonly DesignationList[];
+  /**
+   * Majors the words name; undefined unless asked for (Labs, `majors`) or
+   * when none match.
+   */
+  readonly majors?: MajorMatches | undefined;
 }
 
 /** A subject, such as COMP SCI. */

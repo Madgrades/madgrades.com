@@ -16,6 +16,19 @@ export interface MajorSummary {
 }
 
 /**
+ * The majors a search's words name, best first, for the search box's and
+ * search page's majors group (Labs, `majors`).
+ */
+export interface MajorMatches {
+  readonly majors: readonly MajorSummary[];
+  /**
+   * Whether they come before the courses: the words name the first major
+   * outright, degree and all, as "bs comp sci" names Computer Sciences, BS.
+   */
+  readonly lead: boolean;
+}
+
+/**
  * How much of a requirement group the Guide asks for: every course, a number
  * of its items, at least a number of credits, or nothing it states.
  */
@@ -79,8 +92,10 @@ export interface CourseLink {
 /** Where the Guide prints the major. */
 export interface GuideCitation {
   readonly academicYear: string;
-  readonly pdfUrl: string;
-  /** Madgrades' saved copy of the PDF, or empty when there is none. */
+  /**
+   * Madgrades' archived copy of the PDF, the one link: the Guide no longer
+   * serves its own.
+   */
   readonly archiveUrl: string;
   readonly page: number | undefined;
 }

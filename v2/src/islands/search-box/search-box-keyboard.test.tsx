@@ -64,7 +64,7 @@ function api(
     askedForDesignations,
     suggest: (query, _signal, _limit, _range, withDesignations) => {
       queries.push(query);
-      askedForDesignations.push(withDesignations === true);
+      askedForDesignations.push(withDesignations?.designations === true);
       return Promise.resolve({ courses, subjects, instructors, designations });
     },
     searchCourses: () => Promise.resolve(courses),

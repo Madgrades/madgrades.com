@@ -1187,8 +1187,8 @@ describe("CoursePage course tags", () => {
   const designations: CatalogDesignations = {
     catalogCode: "COMP SCI 577",
     academicYear: "2026-27",
-    url: "https://guide.wisc.edu/pdf/courses.pdf",
-    archiveUrl: "https://example.org/courses.pdf",
+    archiveUrl:
+      "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
     page: 811,
     designations: [
       { category: "Level", value: "Advanced", someSections: false, slug: undefined },
@@ -1216,5 +1216,40 @@ describe("CoursePage course tags", () => {
       html.indexOf("data-catalog-tags"),
     );
     expect(html.match(/\.course-tag-rank\{/g)).toHaveLength(1);
+  });
+
+  it("shows both tags under the no-grades note on a course without grades", async () => {
+    const html = await render(
+      unfiltered,
+      {
+        cumulative: { kind: "none" },
+        grades: { kind: "none" },
+        range: undefined,
+        gpaSeries: [],
+        cumulativeGpaSeries: [],
+      },
+      { enrollmentRank, designations },
+    );
+    const note = html.indexOf('class="no-grades"');
+    expect(note).toBeGreaterThan(-1);
+    expect(html).not.toContain('id="grade-chart"');
+    expect(note).toBeLessThan(html.indexOf("data-enrollment-rank"));
+    expect(html.indexOf("data-enrollment-rank")).toBeLessThan(
+      html.indexOf("data-catalog-tags"),
+    );
+    expect(html.match(/\.course-tag-rank\{/g)).toHaveLength(1);
+  });
+
+  it("adds nothing to a course without grades when neither tag is shown", async () => {
+    const html = await render(unfiltered, {
+      cumulative: { kind: "none" },
+      grades: { kind: "none" },
+      range: undefined,
+      gpaSeries: [],
+      cumulativeGpaSeries: [],
+    });
+    expect(html).toContain('class="no-grades"');
+    expect(html).not.toContain('class="course-tag');
+    expect(html).not.toContain(".course-tag-rank{");
   });
 });

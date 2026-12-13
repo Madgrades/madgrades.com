@@ -22,7 +22,12 @@ import {
   CatalogSourceSchema,
   CourseReferenceSchema,
 } from "../../gen/madgrades/v2/requisites_pb.ts";
-import { majorSummaryFromWire, majorViewFromWire } from "./program-wire.ts";
+import { SearchPageProgramsSchema } from "../../gen/madgrades/v2/search_page_pb.ts";
+import {
+  majorMatchesFromWire,
+  majorSummaryFromWire,
+  majorViewFromWire,
+} from "./program-wire.ts";
 
 const item = (...listings: string[]) =>
   create(RequirementItemSchema, {
@@ -75,6 +80,48 @@ const program = create(ProgramSchema, {
 });
 
 describe("program wire conversion", () => {
+  it("keeps the majors with pages among a search's programs", () => {
+    const certificate = create(ProgramSchema, {
+      name: "programs/computer-sciences-certificate",
+      displayName: "Computer Sciences, Certificate",
+      kind: Program_Kind.CERTIFICATE,
+      found: true,
+    });
+    const unfound = { ...program, name: "programs/x-bs", found: false };
+    const matches = majorMatchesFromWire(
+      create(SearchPageProgramsSchema, {
+        programs: [program, certificate, unfound],
+        lead: true,
+      }),
+    );
+    expect(matches?.majors.map((major) => major.slug)).toEqual([
+      "computer-sciences-bs",
+    ]);
+    expect(matches?.lead).toBe(true);
+  });
+
+  it("leads only when the API's first program is a major it keeps", () => {
+    const certificate = create(ProgramSchema, {
+      kind: Program_Kind.CERTIFICATE,
+      found: true,
+    });
+    expect(
+      majorMatchesFromWire(
+        create(SearchPageProgramsSchema, {
+          programs: [certificate, program],
+          lead: true,
+        }),
+      )?.lead,
+    ).toBe(false);
+  });
+
+  it("has none without majors", () => {
+    expect(majorMatchesFromWire(undefined)).toBeUndefined();
+    expect(
+      majorMatchesFromWire(create(SearchPageProgramsSchema, { lead: true })),
+    ).toBeUndefined();
+  });
+
   it("reads a major for the list", () => {
     expect(majorSummaryFromWire(program)).toEqual({
       slug: "computer-sciences-bs",
@@ -142,7 +189,6 @@ describe("program wire conversion", () => {
     ]);
     expect(view?.citation).toEqual({
       academicYear: "2026-27",
-      pdfUrl: "https://example.com/undergrad.pdf",
       archiveUrl: "https://example.com/archive/undergrad.pdf",
       page: 757,
     });

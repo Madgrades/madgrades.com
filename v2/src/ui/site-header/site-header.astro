@@ -19,8 +19,6 @@ import Icon from "../icon/icon.astro";
 import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import PageCorner from "../page-corner/page-corner.astro";
 import ThemeToggle from "../theme-toggle/theme-toggle.astro";
-import type { ExperimentsOn } from "./experiments-on.ts";
-import LabsPill from "./labs-pill.astro";
 import type { NavItem } from "./nav-item.ts";
 import type { SearchBar } from "./search-bar.ts";
 import { siteHeaderMessages as m } from "./site-header.messages.ts";
@@ -33,8 +31,6 @@ interface Props {
   bar?: SearchBar | undefined;
   /** The beta site: the page corner opens once with a welcome. */
   welcome?: boolean;
-  /** The visitor's own feature flags that are on, shown under the logo. */
-  experiments?: ExperimentsOn | undefined;
   /** On the beta and during the rollout, a menu row back to classic. */
   classic?: ClassicLink | undefined;
 }
@@ -43,7 +39,6 @@ const {
   search,
   bar,
   welcome = false,
-  experiments,
   classic,
 } = Astro.props;
 
@@ -68,12 +63,11 @@ const links: readonly {
         <Icon name="menu" size={20} />
       </summary>
     </details>
-    <div class:list={["brand", { labs: experiments !== undefined }]}>
+    <div class="brand">
       <a class="home" href="/" aria-label={t(m.home)}>
         <Logo size={30} />
         <Wordmark class="wordmark" />
       </a>
-      {experiments !== undefined && <LabsPill experiments={experiments} />}
     </div>
     {bar === undefined && (
       <div class="phone-actions">
@@ -126,6 +120,7 @@ const links: readonly {
               variant="header"
               timeframe={Astro.locals.timeframePreset}
               designations={isFlagOn(Astro.locals.flags, "catalog-tags")}
+              majors={isFlagOn(Astro.locals.flags, "majors")}
               {...search}
               {...(bar === undefined
                 ? {}
@@ -333,44 +328,6 @@ const links: readonly {
   /* Icons are boxes, never text on a baseline. */
   .bar :global(svg) {
     display: block;
-  }
-
-  /* The logo link, with the Labs line (labs-pill.astro) under the wordmark
-     while the visitor has flags on. The line is drawn over the bar's lower
-     half, not beside the logo, so it takes no width and no height. */
-  .brand {
-    position: relative;
-  }
-
-  /* With the Labs line on, the logo link ends at the wordmark's bottom
-     edge, with the logo and wordmark at its top, so the line's capitals end
-     about at the logo's bottom and the three read as one block. The Labs
-     target is the 24px from there down, inside the bar on every width, so
-     tapping the name or the logo always goes home. The logo, taller than
-     the link, keeps its whole height as Home through ::after. */
-  .labs .home {
-    position: relative;
-    align-items: flex-start;
-    height: 27px;
-    margin-bottom: 15px;
-    padding-top: 5px;
-  }
-
-  .labs .home::after {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 30px;
-    height: var(--header-control-height);
-    content: "";
-  }
-
-  .brand > :global(.labs-pill) {
-    position: absolute;
-    top: 27px;
-    left: 34px;
-    height: 24px;
-    padding: 0 6px 14px;
   }
 
   .home {
@@ -897,36 +854,14 @@ const links: readonly {
       max-width: none;
       margin: 0 var(--space-4) 0 var(--space-1);
     }
-
-    /* Without the wordmark the Labs line sits centred under the logo,
-       which rises to make room. */
-    .search-bar .labs .home {
-      transform: translateY(-9px);
-    }
-
-    .search-bar :global(.labs-pill) {
-      left: 15px;
-      padding-inline: 2px;
-      transform: translateX(-50%);
-    }
   }
 
   /* Below 375px the full wordmark leaves no room for both buttons, so the
      logo shows alone while the shortlist button does (the link keeps its
-     accessible name), with the Labs line under it as on the search page. */
+     accessible name). */
   @media (max-width: 374px) {
     .bar:has(.shortlist-phone:not([hidden])) .wordmark {
       display: none;
-    }
-
-    .bar:has(.shortlist-phone:not([hidden])) .labs .home {
-      transform: translateY(-9px);
-    }
-
-    .bar:has(.shortlist-phone:not([hidden])) :global(.labs-pill) {
-      left: 15px;
-      padding-inline: 2px;
-      transform: translateX(-50%);
     }
   }
 </style>

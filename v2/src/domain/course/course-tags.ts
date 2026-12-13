@@ -2,6 +2,8 @@
 // of its 100 largest courses, and the labels on its Course Designation line in
 // the newest Guide, each as the API's course page method gives it.
 
+import { guideArchiveHref } from "./guide-archive.ts";
+
 /** A course's place on DAPIR's yearly list of UW's 100 largest courses. */
 export interface EnrollmentRank {
   /** The rank, from 1 for the largest course. */
@@ -114,9 +116,10 @@ export interface CatalogDesignations {
   readonly catalogCode: string;
   /** The Guide's academic year, such as "2026-27". */
   readonly academicYear: string;
-  /** The Guide's PDF that prints the line. */
-  readonly url: string;
-  /** Madgrades' archived copy of the PDF. */
+  /**
+   * Madgrades' archived copy of the PDF that prints the line, the one link:
+   * the Guide no longer serves its own.
+   */
   readonly archiveUrl: string;
   /** The PDF's page that prints the line, from 1, when known. */
   readonly page: number | undefined;
@@ -131,14 +134,10 @@ export function guideCourseUrl(catalogCode: string): string {
 export const darsUrl = "https://registrar.wisc.edu/dars/";
 
 /**
- * The PDF of the Guide's course catalog in use now, which the lists of
- * courses by designation come from.
+ * Madgrades' archived copy of the Guide's PDF, opened at the page that prints
+ * the line when known. The Guide no longer serves its own PDFs, so the copy
+ * is the link.
  */
-export const currentGuidePdfUrl = "https://guide.wisc.edu/pdf/courses.pdf";
-
-/** The Guide's PDF, opened at the page that prints the line when known. */
 export function guidePdfHref(line: CatalogDesignations): string {
-  return line.page === undefined
-    ? line.url
-    : `${line.url}#page=${String(line.page)}`;
+  return guideArchiveHref(line.archiveUrl, line.page);
 }

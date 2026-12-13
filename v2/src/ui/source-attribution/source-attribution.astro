@@ -54,7 +54,10 @@ interface Props {
   methodologyHref?: string | undefined;
   /** Page context for the pre-filled "Report a data issue" disclosure. */
   report?: DataIssueContext | undefined;
-  /** The Guide edition a page quotes, such as a major's requirements. */
+  /**
+   * The Guide edition a page quotes, such as a major's requirements, linked
+   * by Madgrades' archived copy.
+   */
   guide?:
     | {
         readonly academicYear: string;
@@ -147,6 +150,8 @@ if (guide !== undefined) {
           }),
     href: guide.href,
     external: true,
+    // Madgrades' archived copy: the Guide no longer serves its own PDFs.
+    archived: true,
   });
 }
 

@@ -135,7 +135,7 @@ const classic: ClassicLink | undefined =
       ? { kind: "rollout", href: classicChoice }
       : undefined;
 // The visitor's own feature flags (src/site/flags/): their pages stay out
-// of search results, and the header's Labs pill says how many are on.
+// of search results, and the footer's Labs link says how many are on.
 const flags = Astro.locals.flags;
 const experiments =
   flags.optedIn.length === 0
@@ -546,7 +546,6 @@ const printDate = formatCampusDate(chrome.now);
     <SiteHeader
       welcome={showBetaBanner}
       classic={classic}
-      experiments={experiments}
       active={active}
       search={headerSearch ? chrome.search : undefined}
       bar={searchBar}
@@ -581,6 +580,7 @@ const printDate = formatCampusDate(chrome.now);
       season={season}
       seasonOn={seasonOn}
       classic={classic}
+      experiments={experiments}
     />
     <span id="page-end" hidden></span>
     <script>

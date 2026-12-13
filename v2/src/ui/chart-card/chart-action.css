@@ -1,0 +1,31 @@
+/* A chart card's icon action in its header: the CSV download and Save
+   image. One look, so switching views never shifts the header. */
+.chart-action {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--duration-fast),
+    background var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.chart-action:hover {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.chart-action:active {
+  opacity: 0.7;
+}

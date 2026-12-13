@@ -87,9 +87,9 @@ test.describe("feature flags", { tag: "@journey:flags" }, () => {
     expect(headers["cache-control"]).toBe("private, no-store");
     expect(headers["x-robots-tag"]).toBe("noindex");
     expect(headers.vary).toContain("Cookie");
-    const pill = page.locator("[data-experiments-pill]");
-    await expect(pill).toHaveAccessibleName("Labs 1: 1 experiment on");
-    await expect(pill).toHaveAttribute("href", "/flags");
+    const labsLink = page.locator("[data-experiments-on]");
+    await expect(labsLink).toHaveText("Labs · 1 on");
+    await expect(labsLink).toHaveAttribute("href", "/flags");
 
     // The same link works once.
     await expectNotFound(page, `/flags?token=${token}`);
@@ -98,7 +98,7 @@ test.describe("feature flags", { tag: "@journey:flags" }, () => {
     const other = await browser.newPage({ baseURL: baseURL ?? "" });
     await expectNotFound(other, "/flags/demo");
     await other.goto("/");
-    await expect(other.locator("[data-experiments-pill]")).toHaveCount(0);
+    await expect(other.locator("[data-experiments-on]")).toHaveCount(0);
     await expect(other.locator('meta[name="robots"]')).toHaveCount(0);
     await other.close();
 
@@ -241,7 +241,7 @@ test.describe("key pages with every flag", { tag: "@journey:flags" }, () => {
         const response = await page.goto(path);
         expect(response?.status(), path).toBe(200);
         await expect(page.locator("main#content"), path).toBeVisible();
-        await expect(page.locator("[data-experiments-pill]"), path).toHaveCount(
+        await expect(page.locator("[data-experiments-on]"), path).toHaveCount(
           state === "on" && internalNames.length + labsNames.length > 0 ? 1 : 0,
         );
       }

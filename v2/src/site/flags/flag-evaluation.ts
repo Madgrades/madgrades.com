@@ -44,8 +44,8 @@ export interface FlagState {
   readonly on: ReadonlySet<string>;
   /**
    * The flags on for this visitor alone (internal and labs), sorted. When
-   * any is, the page is theirs: private, noindex and shown with the
-   * header's Labs pill.
+   * any is, the page is theirs: private, noindex and counted on the
+   * footer's Labs link.
    */
   readonly optedIn: readonly string[];
   /** The owner's verified cookie, which opens /flags. */

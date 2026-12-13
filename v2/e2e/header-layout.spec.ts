@@ -39,7 +39,6 @@ const majorPage = "/majors/computer-sciences-bs";
 
 const menu = ".site-header .menu-button";
 const logo = ".site-header a.home";
-const labsLine = ".site-header .labs-pill";
 const searchButton = ".site-header .search-open";
 const searchBox = ".site-header .search-view input[name='query']";
 const shortlistButton = ".site-header .shortlist-phone";
@@ -193,13 +192,10 @@ for (const width of phoneWidths) {
         for (const path of [course, "/", "/subjects"]) {
           await check(path);
         }
-        // With Labs on, the Labs line stays clear of the shortlist button.
+        // Labs on changes none of it.
         await turnOnLabs(page);
         for (const path of [course, "/"]) {
           await check(path);
-          const labs = await box(page, labsLine);
-          const saved = await box(page, shortlistButton);
-          expect(labs.right, path).toBeLessThanOrEqual(saved.left);
         }
       });
 
@@ -230,11 +226,14 @@ for (const width of phoneWidths) {
         const stuck = await box(page, menu);
         expect(stuck.top).toBe(top);
 
-        // The Labs line shows, and nothing moves.
+        // Labs on: the count is in the footer, and nothing moves.
         await turnOnLabs(page);
         for (const [i, path] of [course, search].entries()) {
           const row = await phoneRow(page, path);
-          await expect(page.locator(labsLine)).toBeVisible();
+          await expect(page.locator("[data-experiments-on]")).toHaveText(
+            "Labs · 3 on",
+          );
+          await expect(page.locator(".site-header")).not.toContainText("Labs");
           expect(across(row)).toBe(plain[i]);
         }
         for (const path of [prerequisites, "/majors", majorPage]) {

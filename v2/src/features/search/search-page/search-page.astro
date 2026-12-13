@@ -45,9 +45,11 @@ interface Props {
   query: SearchQuery;
   results: SearchResults;
   matches: Matches;
+  /** Show the majors the words name (Labs, `majors`). */
+  majors?: boolean;
   latestTerm: Term | undefined;
 }
-const { query, results, matches, latestTerm } = Astro.props;
+const { query, results, matches, majors = false, latestTerm } = Astro.props;
 
 const urlFor = (changes: Partial<SearchQuery>) => {
   const next = { ...query, ...changes };
@@ -212,8 +214,11 @@ const kept: readonly (readonly [string, string])[] = [
     ? []
     : [["compareWith", query.compareWith] as const]),
 ];
-// The instructors come with the courses, from ShowSearchPage.
+// The instructors and majors come with the courses, from ShowSearchPage;
+// majors only with their flag, and not while picking a course to compare.
 const resolvedMatches: Matches = {
+  majors:
+    majors && query.compareWith === undefined ? results.majors : undefined,
   subjects: matches.subjects,
   instructors: (results.matchingInstructors ?? []).map((i) => ({
     id: i.id,
@@ -225,7 +230,10 @@ const resolvedMatches: Matches = {
   })),
 };
 const adAfter =
-  resolvedMatches.subjects.length + resolvedMatches.instructors.length > 0
+  resolvedMatches.subjects.length +
+    resolvedMatches.instructors.length +
+    (resolvedMatches.majors?.majors.length ?? 0) >
+  0
     ? 1
     : 2;
 const compareHrefFor = (code: string) =>
@@ -601,11 +609,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     border-radius: 999px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast),
-      transform var(--duration-fast);
+    transition: var(--transition-press);
   }
 
   .quick-filter:not(.filter-pill-active) {

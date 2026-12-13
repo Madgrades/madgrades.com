@@ -13,12 +13,6 @@ export const courseTagsMessages = {
     comment:
       "Note under a course's enrollment rank saying what the rank counts: students enrolled in fall and in spring added together, as counted on the 10th day of classes by UW–Madison's office of Data, Academic Planning & Institutional Research (DAPIR).",
   },
-  savedCopy: /*i18n*/ {
-    id: "courseTags.savedCopy",
-    message: "Archived copy (PDF)",
-    comment:
-      "Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.",
-  },
   rankDocument: /*i18n*/ {
     id: "courseTags.rankDocument",
     message: "UW enrollment report, {year}",

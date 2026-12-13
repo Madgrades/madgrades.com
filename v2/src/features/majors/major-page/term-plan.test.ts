@@ -33,6 +33,7 @@ const group = (
   lines,
   ranges: [],
   pieced,
+  notes: [],
 });
 
 const required = (courseId: string, earlierId: string): CourseLink => ({

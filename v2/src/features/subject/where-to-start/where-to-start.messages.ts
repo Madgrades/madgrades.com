@@ -36,9 +36,4 @@ export const whereToStartMessages = {
     message: "UW's {year} course catalog",
     comment: "Source link to the Guide edition the prerequisites come from",
   },
-  savedCopy: /*i18n*/ {
-    id: "whereToStart.savedCopy",
-    message: "Archived copy (PDF)",
-    comment: "Source link to Madgrades' archived copy of the Guide's PDF",
-  },
 };

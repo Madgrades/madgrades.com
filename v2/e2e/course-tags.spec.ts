@@ -200,17 +200,15 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
         exact: true,
       }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
-    await expect(
-      block.getByRole("link", {
-        name: "From UW's 2026\u2060–\u206027 course catalog, page 3100",
-      }),
-    ).toHaveAttribute(
-      "href",
-      "https://guide.wisc.edu/pdf/courses.pdf#page=3100",
-    );
-    // Madgrades' copy opens inline on the site, at the same page.
-    const saved = block.getByRole("link", { name: "Archived copy (PDF)" });
+    // Madgrades' copy opens inline on the site, at the page: the Guide no
+    // longer serves its own PDFs.
+    const saved = block.getByRole("link", {
+      name: "From UW's 2026\u2060–\u206027 course catalog, page 3100",
+    });
     await expect(saved).toHaveAttribute("href", `${guideCopy}#page=3100`);
+    await expect(
+      block.getByRole("link", { name: "Archived copy (PDF)" }),
+    ).toHaveCount(0);
     await expect(saved).toHaveAttribute(
       "title",
       "Madgrades' archived copy of this document, in case UW's link changes",

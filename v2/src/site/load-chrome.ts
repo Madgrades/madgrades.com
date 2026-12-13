@@ -45,6 +45,7 @@ export function searchBoxLabels(): SearchBoxLabels {
     subjects: t(m.subjects),
     instructors: t(m.instructors),
     designations: t(m.designations),
+    majors: t(m.majors),
     designationName: t(m.designationName, {
       category: "{category}",
       value: "{value}",

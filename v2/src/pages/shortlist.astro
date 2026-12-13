@@ -9,6 +9,7 @@ import { loadShortlistCourses } from "../features/shortlist/load-shortlist.ts";
 import ShortlistPage from "../features/shortlist/shortlist-page/shortlist-page.astro";
 import { shortlistPageMessages as m } from "../features/shortlist/shortlist-page/shortlist-page.messages.ts";
 import { t } from "../i18n/i18n.ts";
+import { isFlagOn } from "../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
@@ -32,6 +33,7 @@ const sharedCourses = isSharedView
       currentYear: chrome.updatedYear,
       timeframe: resolvedTimeframe.timeframe,
       anchorTermCode: chrome.updatedTermCode,
+      catalogTags: isFlagOn(Astro.locals.flags, "catalog-tags"),
     })
   : [];
 const ogImagePath =

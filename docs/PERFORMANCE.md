@@ -158,7 +158,11 @@ search get page methods").
   imports, so it downloads with the page and a hydrating island fetches
   only its own file and the renderer, in parallel. Without it Rolldown
   split that code into five files of 0.3 to 4.6 KB fetched one round after
-  the island's file.
+  the island's file. Domain code no island imports stays out of it, in
+  its page script's chunk (`pageScriptOnlyModules`: the share drawer's QR
+  code and citations, loaded when Share opens, and the directory filter's
+  text matching); `src/island-runtime.test.ts` fails once an
+  island imports one of them.
 - Third parties stay off the critical path (#233, #286). gtag.js loads
   after the load event, then 3 s, then idle (docs/DECISIONS.md, "No
   Cloudflare Zaraz"); its calls queue in `dataLayer` until then. AdSense

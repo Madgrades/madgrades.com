@@ -351,12 +351,6 @@ msgstr "{count, plural, other {# 门选修课}}（{count, plural, one {} other {
 msgid "search.exactFor"
 msgstr "{count, plural, other {“{query}”的精确匹配}}"
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
-
 #. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -408,6 +402,12 @@ msgstr "{count, plural, other {另外 # 门}}"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.groupAll"
 msgstr "{count, plural, other {以下 # 项全部}}"
+
+#. The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labsOn"
+msgstr "{count, plural, other {实验室 · 已开启 # 项}}"
 
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
 #. js-lingui-explicit-id
@@ -483,6 +483,12 @@ msgstr "有 {count} 条建议"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
 msgstr "{course}（{selection}）"
+
+#. Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckedExcluded"
+msgstr "{course} 已不再勾选为已修。"
 
 #. Accessible label for a filled cell in the instructor teaching timeline.
 #. js-lingui-explicit-id
@@ -595,6 +601,12 @@ msgstr "{instructor} 在 {term} 教授了该课程，但没有 A 至 F 成绩记
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.chartTitle"
 msgstr "{instructor}：全部课程"
+
+#. One requirement a course counts toward, in the shortlist's Gen Ed and Breadth row, such as 'Breadth: Humanities'. {label} is the kind, {value} what the catalog prints.
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.genEdItem"
+msgstr "{label}：{value}"
 
 #. Short filter label for a course level group.
 #. js-lingui-explicit-id
@@ -1364,24 +1376,6 @@ msgstr "应用"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.apply"
 msgstr "应用筛选"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.savedCopy"
-msgstr "存档副本（PDF）"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.savedCopy"
-msgstr "存档副本（PDF）"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.savedCopy"
-msgstr "存档副本（PDF）"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2564,6 +2558,12 @@ msgstr "通识教育"
 msgid "courseTags.row.genEd"
 msgstr "通识教育（Gen Ed）"
 
+#. Row label for the general education requirements and breadth a course counts toward, from UW's course catalog (Labs)
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.genEdLabel"
+msgstr "通识教育（Gen Ed）和广度（Breadth）"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.help"
@@ -3111,12 +3111,6 @@ msgstr "保障服务安全与可用，包括限制过高频次的使用。"
 msgid "courseTags.row.lsCredit"
 msgstr "L&S 学分"
 
-#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labs"
-msgstr "实验室"
-
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -3397,6 +3391,18 @@ msgstr "主导航"
 msgid "labsExperiments.majors.title"
 msgstr "专业"
 
+#. Heading of the search suggestions that are undergraduate majors, such as Computer Sciences, BS; each opens the major's page.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.majors"
+msgstr "专业"
+
+#. Label of the links to undergraduate majors a search's words name, such as Computer Sciences, BS, above the search results
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.majors"
+msgstr "专业"
+
 #. Browser tab title of the list of majors
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
@@ -3649,6 +3655,12 @@ msgstr "无学分"
 msgid "nonLetterGrades.definition.N"
 msgstr "无学分：按学分/无学分制未获得学分，不计入 GPA。"
 
+#. Read by screen readers in place of a dash, when UW's course catalog lists no Gen Ed or breadth for a course
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.genEdNone"
+msgstr "课程目录未列出通识教育或广度要求"
+
 #. Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -3709,10 +3721,22 @@ msgstr "Madgrades 上没有成绩"
 msgid "shortlist.noGrades"
 msgstr "暂无成绩记录。"
 
+#. Read by screen readers in place of a dash, when a course has no grades in the shortlist's time range
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.noGradesReported"
+msgstr "暂无成绩记录"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "没有匹配的教师。"
+
+#. Read by screen readers in place of a dash, when a course's number has no level
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.levelUnknown"
+msgstr "无级别"
 
 #. Shown on the list of majors when the filter matches none
 #. js-lingui-explicit-id
@@ -3797,6 +3821,12 @@ msgstr "此链接中未找到有效课程。"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.allOlderNote"
 msgstr "这些课程在 {term} 之后都未再开设。"
+
+#. Read by screen readers in place of a dash, when it isn't known which terms a course is offered in
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.offeringUnknown"
+msgstr "未知"
 
 #. In the enrollment chart's tip and table for a semester the course wasn't offered
 #. js-lingui-explicit-id
@@ -4785,6 +4815,12 @@ msgstr "在学科的课程列表下方查看每个秋季和春季有多少学生
 msgid "labsExperiments.majors.summary"
 msgstr "查看一个专业要求的课程、每门课的成绩，以及一种修课顺序。"
 
+#. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAboveLink"
+msgstr "请看上方的说明。"
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -5693,6 +5729,12 @@ msgstr "开启"
 msgid "comparePicker.hint"
 msgstr "输入学科、课号或课程名称以选择课程。"
 
+#. Button under the warning that a course the student checked as taken keeps them out of this one; unchecks that course everywhere on Madgrades. {course} is a code such as 'CHEM 109'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckExcluded"
+msgstr "取消勾选 {course}"
+
 #. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -6219,6 +6261,12 @@ msgstr "你只能通过 GitHub 登录 API。登录后，我们会接收并保存
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedWarning"
 msgstr "你把 {courses} 勾选为已修，所以不能再修这门课获得学分。"
+
+#. In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAbove"
+msgstr "你勾选的某门课使你不能修这门课。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

@@ -84,13 +84,12 @@ const { subjects, totalSubjects, id } = Astro.props;
   }
 
   .name {
-    overflow: hidden;
     font-family: var(--font-serif);
     font-size: 1.15rem;
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--color-heading);
+    overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
   .count {

@@ -8,6 +8,7 @@ import {
 } from "../../domain/terms/timeframe.ts";
 import { t } from "../../i18n/i18n.ts";
 import { timeframeSwitchHref } from "./timeframe-switch.ts";
+import "../primitives/segmented/segmented.css";
 import { timeframeToggleMessages as m } from "./timeframe-toggle.messages.ts";
 
 interface Props {
@@ -33,16 +34,11 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
 ];
 ---
 
-<div
-  class="timeframe-picker"
-  role="group"
-  aria-label={t(m.groupLabel)}
-  data-segmented
->
+<div class="segmented" role="group" aria-label={t(m.groupLabel)} data-segmented>
   {choices.map((choice) =>
     choice.preset === current ? (
       <span
-        class="timeframe-option current"
+        class="segment"
         data-timeframe-choice={choice.preset}
         aria-current="true"
       >
@@ -50,7 +46,7 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
       </span>
     ) : (
       <a
-        class="timeframe-option"
+        class="segment"
         href={timeframeSwitchHref(choice.preset, Astro.url)}
         data-timeframe-choice={choice.preset}
         rel="nofollow"
@@ -68,57 +64,9 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
 </script>
 
 <style>
-  /* Labels may wrap to balanced lines: an inline-flex picker then stays
-     within its column, and stretch keeps the segments one height. Kept
-     small, as the course page's CSS is at its budget. */
-  .timeframe-picker {
-    display: inline-flex;
-    padding: 2px;
-    background: var(--color-chip-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .timeframe-option {
-    display: inline-flex;
-    align-items: center;
-    text-align: center;
-    text-wrap: balance;
-    min-height: 30px;
-    padding: 0.25rem 0.65rem;
-    font: inherit;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    background: transparent;
-    border: 0;
-    border-radius: calc(var(--radius-md) - 2px);
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  a.timeframe-option:hover {
-    color: var(--color-text);
-  }
-
-  a.timeframe-option:active {
-    opacity: 0.75;
-  }
-
-  .timeframe-option.current {
-    color: var(--color-text);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-subtle);
-  }
-
+  /* On a phone the footer's segments grow to a thumb's height. */
   @media (max-width: 768px) {
-    .timeframe-option {
+    .segment {
       min-height: 40px;
       padding: 0.35rem 0.75rem;
     }

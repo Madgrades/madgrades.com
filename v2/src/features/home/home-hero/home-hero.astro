@@ -369,13 +369,12 @@ const headlineWords = t(m.headline)
 
   .caption-name {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     font-family: var(--font-serif);
     font-size: 1.05rem;
     font-weight: 600;
     font-style: italic;
+    overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
   .caption-meta {

@@ -97,6 +97,14 @@ const baselineSubjectCode =
   selection.termCode === undefined
     ? listings.main.subject
     : undefined;
+// Only browsers with the prerequisites experiment on pay for its call,
+// started here so it runs alongside the calls below.
+const requisitesLoad =
+  second?.kind !== "ready" &&
+  data.view.hasPrerequisitesPage &&
+  isFlagOn(Astro.locals.flags, "prerequisites")
+    ? api.coursePrerequisites(data.course.code)
+    : Promise.resolve(undefined);
 const subjectBaseline =
   baselineSubjectCode === undefined
     ? undefined
@@ -121,13 +129,7 @@ const trend =
   selection.instructorId === undefined
     ? await loadCourseTrend(api, data.view.gpaSeries)
     : undefined;
-// Only browsers with the prerequisites experiment on pay for its call.
-const requisites =
-  second?.kind !== "ready" &&
-  data.view.hasPrerequisitesPage &&
-  isFlagOn(Astro.locals.flags, "prerequisites")
-    ? await api.coursePrerequisites(data.course.code)
-    : undefined;
+const requisites = await requisitesLoad;
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");

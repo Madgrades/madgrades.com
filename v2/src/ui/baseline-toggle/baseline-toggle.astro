@@ -3,6 +3,7 @@
 // grade distribution (e.g. parent subject average or recent 5 years). Plain
 // link so it works with JavaScript off and causes zero layout shift.
 import Icon from "../icon/icon.astro";
+import "../primitives/toggle-pill/toggle-pill.css";
 
 interface Props {
   /** Short label, e.g. "vs. COMP SCI" or "vs. Last 5 yrs". */
@@ -19,7 +20,7 @@ const { label, href, active, activeAriaLabel } = Astro.props;
 ---
 
 <a
-  class:list={["baseline-toggle", { active }]}
+  class="toggle-pill baseline-toggle"
   href={href}
   aria-current={active ? "true" : undefined}
   aria-label={active ? activeAriaLabel : undefined}
@@ -27,53 +28,3 @@ const { label, href, active, activeAriaLabel } = Astro.props;
   <span>{label}</span>
   {active && <Icon name="close" size={14} />}
 </a>
-
-<style>
-  .baseline-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    min-height: 36px;
-    padding: 0.25rem 0.65rem;
-    font: inherit;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-text-muted);
-    background: var(--color-chip-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    white-space: nowrap;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      border-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast),
-      transform var(--duration-fast);
-  }
-
-  .baseline-toggle:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .baseline-toggle:active {
-    transform: scale(0.98);
-  }
-
-  .baseline-toggle.active {
-    color: var(--color-accent-text);
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  .baseline-toggle.active:hover {
-    color: var(--color-accent-text);
-    background: var(--color-accent);
-    opacity: 0.92;
-  }
-</style>

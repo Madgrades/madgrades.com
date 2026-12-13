@@ -241,60 +241,19 @@
   flex-shrink: 0;
 }
 
-.shortlist-view-toggle {
-  display: inline-flex;
-  padding: 2px;
-  background: var(--color-chip-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.shortlist-view-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
+/* The Columns | Cards switch: the shared segmented control, a little taller
+   and wider than the default, with its icons dimmed until chosen. */
+.shortlist-actions .segment {
   min-height: 34px;
   padding: 0.25rem 0.75rem;
-  font: inherit;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--color-text-muted);
-  background: transparent;
-  border: 0;
-  border-radius: calc(var(--radius-md) - 2px);
-  cursor: pointer;
-  text-wrap: balance;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-fast),
-    color var(--duration-fast),
-    opacity var(--duration-fast);
 }
 
 .shortlist-view-icon {
-  flex-shrink: 0;
   opacity: 0.78;
 }
 
-.shortlist-view-btn[aria-pressed="true"] .shortlist-view-icon {
+.segment[aria-pressed="true"] .shortlist-view-icon {
   opacity: 1;
-}
-
-.shortlist-view-btn:hover {
-  color: var(--color-text);
-}
-
-.shortlist-view-btn:active {
-  opacity: 0.75;
-}
-
-.shortlist-view-btn[aria-pressed="true"] {
-  color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-subtle);
 }
 
 .shortlist-table-scroll {
@@ -1123,8 +1082,7 @@
     white-space: nowrap;
   }
 
-  .shortlist-view-btn {
-    min-height: 34px;
+  .shortlist-actions .segment {
     padding: 0.2rem 0.6rem;
   }
 

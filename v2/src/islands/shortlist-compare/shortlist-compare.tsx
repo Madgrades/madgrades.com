@@ -12,10 +12,7 @@ import {
   writeShortlist,
   writeShortlistView,
 } from "../../api/browser/shortlist-storage.ts";
-import {
-  mostCommonGrade,
-  type Offering,
-} from "../../domain/course/course-cues.ts";
+import { type Offering } from "../../domain/course/course-cues.ts";
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
@@ -187,7 +184,6 @@ function SmallGradeChart({
     return <p className="shortlist-no-grades">{labels.noGrades}</p>;
   }
   const shares = sharesOf(course.grades.counts);
-  const topGrade = mostCommonGrade(course.grades);
   return (
     <div className="shortlist-chart-wrap">
       <div className="shortlist-chart" aria-hidden="true">
@@ -211,34 +207,23 @@ function SmallGradeChart({
                       2,
                       Math.round(((entry.share * 100) / sharedMax) * 1000) / 10,
                     );
-              const isPeak = entry.count > 0 && grade === topGrade;
               return (
                 <div className="shortlist-bar-col" key={grade}>
                   <div className="shortlist-track-wrap">
                     <div className="shortlist-track">
                       <span
-                        className={
-                          isPeak ? "shortlist-pct peak" : "shortlist-pct"
-                        }
+                        className="shortlist-pct"
                         style={{ bottom: `${String(heightPct)}%` }}
                       >
                         {formatWholePercent(entry.share, locale)}
                       </span>
                       <div
-                        className={
-                          isPeak ? "shortlist-bar peak" : "shortlist-bar"
-                        }
+                        className="shortlist-bar"
                         style={{ height: `${String(heightPct)}%` }}
                       />
                     </div>
                   </div>
-                  <span
-                    className={
-                      isPeak ? "shortlist-grade peak" : "shortlist-grade"
-                    }
-                  >
-                    {grade}
-                  </span>
+                  <span className="shortlist-grade">{grade}</span>
                 </div>
               );
             })}

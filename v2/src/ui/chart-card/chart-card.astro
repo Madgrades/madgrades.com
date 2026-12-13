@@ -499,7 +499,12 @@ const hasToolbar =
   }
 
   .chart-card[data-view="table"]
-    :global(figure > :not(.visually-hidden):not(figcaption)) {
+    :global(figure > :not(.visually-hidden):not(figcaption):not(.table-note)) {
+    display: none;
+  }
+
+  /* A line about the table, such as what its § marks link to. */
+  .chart-card:not([data-view="table"]) :global(figure > .table-note) {
     display: none;
   }
 

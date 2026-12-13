@@ -47,15 +47,17 @@ msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer
 msgid "nonLetterGrades.codeLabel"
 msgstr "{code}（{name}）"
 
+#. Label of a course card's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabel"
-msgstr "{code} 成绩：最常见 {grade}，占 {count, plural, other {# 个 A 到 F 成绩}}的 {percent}%"
+msgstr "{code} 成绩，{count, plural, other {# 个 A 到 F 成绩}}：{shares}"
 
+#. As prerequisites.barsLabel, for a course with fewer than 30 A to F grades, whose chart is drawn faded.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabelFew"
-msgstr "{code} 成绩：只有 {count, plural, other {# 个 A 到 F 成绩}}，太少，难以说明问题；最常见 {grade}"
+msgstr "{code} 成绩：只有 {count, plural, other {# 个 A 到 F 成绩}}，太少，难以说明问题：{shares}"
 
 #. Browser tab title of a course's requisites page; {code} such as COMP SCI 400, {title} its name. 'Requisites' is the Guide's own label
 #. js-lingui-explicit-id
@@ -671,6 +673,12 @@ msgstr "{name}：{gpa}（{count, plural, other {# 个成绩}}）"
 msgid "gpaChart.tipFewGrades"
 msgstr "{name}：{gpa}（仅 {count, plural, other {# 个成绩}}）"
 
+#. Accessible label of an instructor's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartShares"
+msgstr "{name}：{shares}"
+
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -682,11 +690,6 @@ msgstr "{name}：A 至 F 成绩来自{letter}。A 至 F 以外的成绩来自{no
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGradesNamed"
 msgstr "{name}：成绩数"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsChartLabel"
-msgstr "{name}：最常见成绩 {grade}，占 {percent}%"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -888,6 +891,18 @@ msgstr "{years}年 · {firstYear}至{lastYear}"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courseYearsGrades"
 msgstr "{years}，{few, select, yes {仅 {count} 个成绩} other {{count} 个成绩}}"
+
+#. Line under the GPA by term table saying what the § mark after each term's GPA does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.grades"
+msgstr "§ 链接到该学期的成绩报告和 GPA 计算。"
+
+#. Line under the students enrolled table saying what the § mark after each term's count does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.enrollment"
+msgstr "§ 链接到该学期的教学报告。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2671,17 +2686,23 @@ msgstr "成绩分布"
 msgid "compare.gradeTitle"
 msgstr "成绩分布：{first} vs {second}"
 
-#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. A tiny bar chart of a course's grades; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
-msgid "gradeSpark.label"
-msgstr "成绩分布：最常见的成绩为 {grade}"
+msgid "gradeSpark.shares"
+msgstr "成绩分布：{shares}"
 
-#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. Accessible label on a search result's mini grade distribution; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.gradeDistribution"
+msgstr "成绩分布：{shares}"
+
+#. As gradeSpark.shares, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
 msgid "gradeSpark.labelFew"
-msgstr "成绩分布：最常见的成绩为 {grade}（仅 {count} 个成绩）"
+msgstr "成绩分布：{shares}（仅 {count} 个成绩）"
 
 #. Note on a course the requirement needs a minimum grade in
 #. js-lingui-explicit-id
@@ -3413,12 +3434,6 @@ msgstr "统计方法"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.moreBelow"
 msgstr "下方更多内容"
-
-#. Accessible label on the mini grade distribution preview bars.
-#. js-lingui-explicit-id
-#: src/islands/compare-picker/compare-picker.messages.ts
-msgid "comparePicker.mostCommonGrade"
-msgstr "最常见成绩：{grade}"
 
 #. Sort choice: the subjects that list the most courses, or the instructors who taught the most courses, first.
 #. js-lingui-explicit-id
@@ -4925,12 +4940,6 @@ msgstr "备选清单需要启用 JavaScript 才能读取本浏览器中保存的
 msgid "courseFilters.show"
 msgstr "显示"
 
-#. Button under a Where to start list that shows its other courses
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.showMore"
-msgstr "再显示 {count} 门"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"
@@ -5907,7 +5916,7 @@ msgstr "UW {year} 课程目录"
 msgid "sourceAttribution.guideWithPage"
 msgstr "UW {year} 课程目录，第 {page} 页"
 
-#. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
+#. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.termCiteAria"
@@ -6148,7 +6157,7 @@ msgstr "每个数字的来源"
 msgid "ai.data"
 msgstr "数据来源"
 
-#. Heading of a subject page section listing good first courses
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.heading"

@@ -1,11 +1,13 @@
 ---
 // A course's grades as 7 tiny bars, A to F, each as tall as its share
 // against the biggest: the shape at a glance, without a GPA. Too small for
-// letter labels, so it carries a label naming the most common grade. No
-// grades draws nothing, never empty bars. Under `fewGradesBelow` grades the
-// bars are faded, as GPA by term fades a term's bar (#720), with no grade
-// singled out, and the label says how few (#724).
-import type { Grades } from "../../domain/grades/grades.ts";
+// letter labels, so it carries a label giving each grade's share. No grade
+// is singled out: the most common grade reads as the typical one and
+// conflicts with the average. No grades draws nothing, never empty bars.
+// Under `fewGradesBelow` grades the bars are faded, as GPA by term fades a
+// term's bar (#720), and the label says how few (#724).
+import { sharesOf, type Grades } from "../../domain/grades/grades.ts";
+import { formatList, formatWholePercent } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { coordinate } from "../chart-geometry/chart-geometry.ts";
 import { sparkShape } from "./grade-spark-shape.ts";
@@ -16,12 +18,20 @@ interface Props {
 }
 const { grades } = Astro.props;
 const shape = sparkShape(grades);
+const shares =
+  grades.kind === "none"
+    ? ""
+    : formatList(
+        sharesOf(grades.counts).map(
+          (s) => `${s.grade} ${formatWholePercent(s.share)}`,
+        ),
+      );
 const label =
   shape === undefined
     ? ""
     : shape.few
-      ? t(m.labelFew, { grade: shape.top, count: shape.total })
-      : t(m.label, { grade: shape.top });
+      ? t(m.labelFew, { shares, count: shape.total })
+      : t(m.shares, { shares });
 ---
 
 {shape !== undefined && (
@@ -48,7 +58,6 @@ const label =
         width={shape.barWidth}
         height={coordinate(b.h)}
         rx="1"
-        class:list={{ top: b.grade === shape.top && !shape.few }}
       />
     ))}
   </svg>
@@ -62,10 +71,6 @@ const label =
 
   rect {
     fill: var(--color-chart-hist-bar);
-  }
-
-  rect.top {
-    fill: var(--color-chart-hist-bar-peak);
   }
 
   .few rect {

@@ -3,14 +3,15 @@ import type { AstroIntegration } from "astro";
 /**
  * The browser modules every island loads (Preact, its hooks and JSX
  * runtime, the suggestions client, the ui primitives islands share with
- * server components, such as the overlay controller, and the components
- * islands share, such as the close button) and Vite's preload helper,
- * which the page layout's script imports on every page. Stylesheets stay
+ * server components, such as the overlay controller, the components
+ * islands share, such as the close button and icon, and the number
+ * formats) and Vite's preload helper, which the page layout's script
+ * imports on every page. Stylesheets stay
  * out: one in this chunk would be one more file on every page, while an
  * island's own CSS is written into the page.
  */
 const runtime =
-  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/close-button\/|\/src\/i18n\/format\.ts|vite\/preload-helper)/;
+  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/close-button\/|\/src\/islands\/icon\/|\/src\/i18n\/format\.ts|vite\/preload-helper)/;
 
 /**
  * Puts the code every island shares into one chunk. Rolldown otherwise

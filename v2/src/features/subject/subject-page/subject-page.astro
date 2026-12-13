@@ -47,7 +47,12 @@ import {
 } from "../../../domain/course/enrollment-history.ts";
 import { termSourceMap } from "../../../domain/course/term-source.ts";
 import type { SubjectEnrollment } from "../../../domain/subject/subject-enrollment.ts";
-import type { WhereToStart as WhereToStartView } from "../../../domain/prerequisites/starting-course.ts";
+import {
+  suggestedOnly,
+  type StartingCourse,
+  type WhereToStart as WhereToStartView,
+} from "../../../domain/prerequisites/starting-course.ts";
+import { whereToStartMessages } from "../where-to-start/where-to-start.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import { gpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
@@ -270,8 +275,40 @@ const selectedLevels = showLevelFilters
 const selectedLevelSet = new Set(selectedLevels);
 const activeTermCode = filteringByTerm ? latestTerm.code : undefined;
 const activeSeason = filteringBySeason ? nextSeason : undefined;
+// "Where to start" is a chip of its own: a ranked list that replaces the
+// course list, with no other filter beside it, offered only when some
+// course qualifies.
+const startView =
+  whereToStart === undefined ? undefined : suggestedOnly(whereToStart);
+const startCount =
+  startView === undefined
+    ? 0
+    : startView.starting.length + startView.nextSteps.length;
+const showStartChip = startCount > 0;
+const filteringByStart = query.start && showStartChip;
+const startRow = (course: StartingCourse) => ({
+  course,
+  cues: allRows.find((row) => row.course.code === course.code)?.cues,
+  detail: t(whereToStartMessages.laterCourses, {
+    count: course.laterCount,
+    subjects: course.laterSubjectCount,
+  }),
+});
+const startGroups =
+  startView === undefined
+    ? []
+    : [
+        { heading: undefined, rows: startView.starting.map(startRow) },
+        {
+          heading: t(whereToStartMessages.nextHeading),
+          rows: startView.nextSteps.map(startRow),
+        },
+      ].filter((group) => group.rows.length > 0);
 const hasActiveFilter =
-  filteringByTerm || filteringBySeason || selectedLevels.length > 0;
+  filteringByStart ||
+  filteringByTerm ||
+  filteringBySeason ||
+  selectedLevels.length > 0;
 const termRows = filteringByTerm
   ? filterOfferedInTerm(allRows, latestTerm.code)
   : filteringBySeason
@@ -389,6 +426,7 @@ const baselineToggleHref =
         levels: selectedLevels,
         termCode: activeTermCode,
         season: activeSeason,
+        start: filteringByStart,
         timeframeParams: extraTimeframeParams,
         baseline: baselineControl.active ? undefined : baselineControl.param,
       });
@@ -522,9 +560,16 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       <div class="catalog-bar">
         <div class="catalog-summary">
           <h2>{t(m.courses)}</h2>
-          <p class="count">{t(m.courseCount, { count: listRows.length })}</p>
+          <p class="count">
+            {t(m.courseCount, {
+              count: filteringByStart ? startCount : listRows.length,
+            })}
+          </p>
         </div>
-        {(showOfferedChip || showSeasonChip || showLevelFilters) && (
+        {(showOfferedChip ||
+          showSeasonChip ||
+          showLevelFilters ||
+          showStartChip) && (
           <div class="controls" role="group" aria-label={t(m.filterCourses)}>
             <span class="controls-label" aria-hidden="true">
               <Icon name="sliders" size={14} />
@@ -558,6 +603,26 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               >
                 <Icon name="calendar" size={14} />
                 <span>{t(m.usuallySeasonFilter, { season: nextSeason })}</span>
+              </a>
+            )}
+            {showStartChip && (
+              <a
+                class:list={[
+                  "chip",
+                  "filter-chip",
+                  { active: filteringByStart },
+                ]}
+                href={subjectFilterHref(baseUrl, {
+                  start: !filteringByStart,
+                  timeframeParams: extraTimeframeParams,
+                  baseline: activeBaselineParam,
+                  hash: "courses",
+                })}
+                aria-current={filteringByStart ? "true" : undefined}
+                data-where-to-start-chip
+              >
+                <Icon name="flag" size={14} />
+                <span>{t(whereToStartMessages.chip)}</span>
               </a>
             )}
             {showLevelFilters &&
@@ -596,7 +661,33 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         )}
       </div>
 
-      {groups.length === 0 ? (
+      {filteringByStart ? (
+        <WhereToStart source={startView?.source} report={entityReportBase}>
+          {startGroups.map((group) => (
+            <section class="level-group">
+              {group.heading !== undefined && (
+                <div class="level-head">
+                  <h3>{group.heading}</h3>
+                  <span class="level-count">
+                    {formatCount(group.rows.length)}
+                  </span>
+                </div>
+              )}
+              <div class="course-list">
+                {group.rows.map((row) => (
+                  <CourseCard
+                    title={row.course.title}
+                    codes={row.course.codes}
+                    href={coursePath(row.course)}
+                    cues={row.cues}
+                    detail={row.detail}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </WhereToStart>
+      ) : groups.length === 0 ? (
         <div class="empty-term">
           <p>
             {selectedLevels.length === 0 && latestTerm !== undefined
@@ -712,11 +803,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </>
       )}
     </section>
-  )}
-
-  {/* Below the course list, so a Labs feature never pushes it down. */}
-  {whereToStart !== undefined && (
-    <WhereToStart whereToStart={whereToStart} report={entityReportBase} />
   )}
 
   {scoped.grades.kind === "graded" && gpa.terms.length > 0 && (

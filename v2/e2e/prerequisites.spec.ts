@@ -295,33 +295,61 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     expect((await response?.text()) ?? "").not.toContain("where-to-start");
   });
 
-  test("suggests courses that other courses list as a requisite", async ({
+  test("narrows the course list from a chip, leaving the list alone until then", async ({
     page,
   }) => {
     await turnOn(page, "where-to-start");
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/subjects/600");
-    const section = page.locator("[data-where-to-start]");
-    await expect(section.getByRole("heading", { level: 2 })).toHaveText(
-      "Where to start",
-    );
-    await expect(section).toContainText("MATH 340");
-    await expect(section).toContainText(
-      "Comes before 3 courses in 3 subjects",
-    );
-    // MATH 758 needs graduate/professional standing: never a place to start.
-    await expect(section).not.toContainText("MATH 758");
-    // How it ranks is said in the intro, and where it comes from below.
-    await expect(section).toContainText(
+    // Until it's chosen, only the chip is new: nothing in or after the list.
+    await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
+    const chip = page.locator("[data-where-to-start-chip]");
+    await expect(chip).toHaveText("Where to start");
+    await chip.click();
+    await expect(page).toHaveURL(/[?&]start=1/);
+    await expect(chip).toHaveAttribute("aria-current", "true");
+    const view = page.locator("[data-where-to-start]");
+    await expect(view).toContainText(
       "ranked by how many other courses list them as a requisite or as one option",
     );
-    await expect(section).toContainText("Report a data issue");
-    // PSYCH 202 leads to only one course, too few to suggest.
-    await page.goto("/subjects/820");
-    // No heading, line or empty state: the next section would read as
-    // the place to start.
+    await expect(view).toContainText("MATH 340");
+    await expect(view).toContainText("Comes before 3 courses in 3 subjects");
+    // MATH 758 needs graduate/professional standing: never a place to start.
+    await expect(view).not.toContainText("MATH 758");
+    await expect(view).toContainText("Report a data issue");
+    // The link is shareable, and choosing the chip again shows every course.
+    await chip.click();
+    await expect(page).not.toHaveURL(/start=1/);
     await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", { name: "Where to start" }),
-    ).toHaveCount(0);
+    // PSYCH 202 leads to only one course, too few to suggest: no chip, and
+    // a shared link shows the whole list.
+    await page.goto("/subjects/820?start=1");
+    await expect(page.locator("[data-where-to-start-chip]")).toHaveCount(0);
+    await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
+    await expect(page.getByText("Where to start", { exact: true })).toHaveCount(
+      0,
+    );
   });
+
+  for (const labs of [false, true]) {
+    test(`keeps the chart and the course list on a phone's first screen with Labs ${labs ? "on" : "off"}`, async ({
+      page,
+    }) => {
+      if (labs) {
+        await turnOn(page, "where-to-start");
+      }
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto("/subjects/600");
+      const chart = await page.locator("#grade-chart").boundingBox();
+      expect(chart).not.toBeNull();
+      expect((chart?.y ?? 0) + (chart?.height ?? Infinity)).toBeLessThanOrEqual(
+        812,
+      );
+      // The course list follows the chart directly, with nothing between.
+      const next = await page
+        .locator("#overall-grades")
+        .evaluate((section) => section.nextElementSibling?.id ?? "");
+      expect(next).toBe("courses");
+    });
+  }
 });

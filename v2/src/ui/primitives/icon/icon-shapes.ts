@@ -2,8 +2,17 @@
 // `.icon` style; shapes that fill say so themselves.
 import type { IconName } from "./icon-name.ts";
 
-/** The "x", on its own so islands can draw it without the whole table. */
+// The shapes islands draw are named on their own, so an island imports only
+// those and not the whole table (islands/icon).
+
+/** The "x". */
 export const closeShape = '<path d="M6 6l12 12M18 6 6 18"/>';
+export const chevronDownShape = '<path d="m6 9 6 6 6-6"/>';
+export const plusShape = '<path d="M12 5v14M5 12h14"/>';
+export const bookmarkShape =
+  '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/>';
+export const bookmarkFilledShape =
+  '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" fill="currentColor"/>';
 
 export const iconShapes: Readonly<Record<IconName, string>> = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -32,7 +41,7 @@ export const iconShapes: Readonly<Record<IconName, string>> = {
   "caret-up": '<path d="M6 15h12l-6-7z" fill="currentColor" stroke="none"/>',
   "chevron-left": '<path d="m15 6-6 6 6 6"/>',
   "chevron-right": '<path d="m9 6 6 6-6 6"/>',
-  "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+  "chevron-down": chevronDownShape,
   help: '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01" stroke="var(--color-bg)"/>',
   info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8.25v.01"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/>',
@@ -46,9 +55,9 @@ export const iconShapes: Readonly<Record<IconName, string>> = {
   sliders:
     '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   close: closeShape,
-  bookmark: '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/>',
-  "bookmark-filled":
-    '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" fill="currentColor"/>',
+  bookmark: bookmarkShape,
+  "bookmark-filled": bookmarkFilledShape,
+  plus: plusShape,
   tag: '<path d="M12.5 3H5a2 2 0 0 0-2 2v7.5l8.3 8.3a2 2 0 0 0 2.8 0l6.7-6.7a2 2 0 0 0 0-2.8L12.5 3z"/><circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>',
   swap: '<path d="m7 16-4-4 4-4"/><path d="M3 12h18"/><path d="m17 8 4 4-4 4"/>',
   share:

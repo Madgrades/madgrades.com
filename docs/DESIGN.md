@@ -148,7 +148,7 @@ reference, not a dashboard.
 | Text page hero (h1, subline, main action) and its cards | `ContentHero`, `ContentCard` | `v2/src/ui/content-page/` |
 | Subject and number chip | `SubjectChip` | `v2/src/ui/subject-chip/` |
 | Menu of links ("Explore ▾") | `DropdownMenu` | `v2/src/ui/dropdown-menu/` |
-| Icons | `Icon` (inline SVG) | `v2/src/ui/icon/` |
+| Icons | `Icon` (inline SVG); islands use `islands/icon` with the shapes from `ui/primitives/icon` | `v2/src/ui/icon/` |
 | Ad slot with reserved size (sidebar, or inline after results on phones) | `AdSlot` | `v2/src/ui/ad-slot/` |
 | Removable chips for the filters a page shows (a FilterSheet's summary) | `FilterChips` | `v2/src/ui/filter-chips/` |
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |

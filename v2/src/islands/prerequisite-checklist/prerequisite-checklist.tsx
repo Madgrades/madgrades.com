@@ -25,6 +25,7 @@ import { PrerequisiteCard } from "./prerequisite-card.tsx";
 import { RequirementTree, type TreeContext } from "./requirement-tree.tsx";
 import "../../ui/primitives/segmented/segmented.css";
 import "./prerequisite-checklist.css";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /** How a requirement's open groups read: codes for courses, labels for the rest. */
 function optionLabel(node: Requirement, context: TreeContext): string {
@@ -430,7 +431,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const warning =
     excluded.length === 0
       ? undefined
-      : labels.excluded.replace("{courses}", excluded.join(", "));
+      : fillTemplate(labels.excluded, { courses: excluded.join(", ") });
   return (
     <div className="pq-checklist">
       {props.exclusions.length > 0 ? (

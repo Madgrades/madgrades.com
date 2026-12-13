@@ -8,13 +8,10 @@ import {
   footnoteMarks,
   type FootnoteRef,
 } from "../../domain/share/footnote-mark.ts";
-import {
-  fillCourse,
-  fillScope,
-  footnoteEquationHtml,
-} from "./shortlist-format.ts";
+import { footnoteEquationHtml } from "./shortlist-format.ts";
 import type { Locale } from "../../i18n/locale.ts";
 import "./shortlist-footnotes.css";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 
 export interface ShortlistFootnoteLabels {
   /** The dagger's accessible name, with `{course}`. */
@@ -133,7 +130,7 @@ export function ShortlistFootnotes({
             >
               <h3 className="shortlist-footnote-heading">
                 <span data-footnote-mark>{ref.mark}</span>{" "}
-                {fillScope(labels.gpaHeading, scope)}
+                {fillTemplate(labels.gpaHeading, { scope })}
               </h3>
               <div
                 className="shortlist-footnote-math"
@@ -148,7 +145,7 @@ export function ShortlistFootnotes({
                   course.timeframeFallback !== undefined,
                 )}
               >
-                {fillCourse(labels.reports, course.title)}
+                {fillTemplate(labels.reports, { course: course.title })}
               </a>
             </li>
           );

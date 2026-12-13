@@ -1,6 +1,7 @@
 import { isMet, stillNeeded } from "../../domain/prerequisites/checklist.ts";
 import type { Requirement } from "../../domain/prerequisites/requirement.ts";
 import { shortListings } from "../../domain/prerequisites/requisite-summary.ts";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /**
  * Where a course in "Required for" stands, said in words as well as
@@ -76,7 +77,7 @@ function groupWords(group: readonly Requirement[], words: NeedsWords): string {
   const options = new Intl.ListFormat(words.locale, {
     type: "disjunction",
   }).format(rest === 0 ? kept : [...kept, words.others[rest] ?? ""]);
-  return words.oneOf.replace("{options}", options);
+  return fillTemplate(words.oneOf, { options });
 }
 
 /**

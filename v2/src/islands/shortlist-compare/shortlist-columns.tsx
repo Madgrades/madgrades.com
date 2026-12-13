@@ -10,7 +10,6 @@ import { ShortlistDagger } from "./shortlist-footnotes.tsx";
 import { ShortlistBookmarkButton } from "./shortlist-bookmark-button.tsx";
 import type { ShortlistCompareLabels } from "./shortlist-compare.tsx";
 import { fillTemplate } from "../../i18n/fill-template.ts";
-import { fillCourse, fillLevel } from "./shortlist-format.ts";
 import {
   formatCompactCount,
   formatShortGpa,
@@ -54,7 +53,7 @@ function offeringLabel(
 function formatLevel(level: number, labels: ShortlistCompareLabels): string {
   return level < 100
     ? labels.levelUnder100
-    : fillLevel(labels.levelBand, level);
+    : fillTemplate(labels.levelBand, { level: String(level) });
 }
 
 function CompactGradeChart({
@@ -249,7 +248,9 @@ export function ShortlistColumnsTable({
                     <button
                       type="button"
                       className="shortlist-remove-icon"
-                      aria-label={fillCourse(labels.removeAria, course.title)}
+                      aria-label={fillTemplate(labels.removeAria, {
+                        course: course.title,
+                      })}
                       title={labels.remove}
                       onClick={() => {
                         onRemove(course.code);
@@ -297,10 +298,9 @@ export function ShortlistColumnsTable({
                       {labels.footnotes !== undefined && (
                         <ShortlistDagger
                           footnote={footnoteRefs.get(course.code)}
-                          ariaLabel={fillCourse(
-                            labels.footnotes.daggerAria,
-                            course.title,
-                          )}
+                          ariaLabel={fillTemplate(labels.footnotes.daggerAria, {
+                            course: course.title,
+                          })}
                         />
                       )}
                     </span>

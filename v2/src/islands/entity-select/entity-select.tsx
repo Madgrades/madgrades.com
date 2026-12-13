@@ -8,6 +8,7 @@ import {
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
 import "./entity-select.css";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /** A chosen subject or instructor: its ID for the URL and its name. */
 export interface EntityOption {
@@ -240,7 +241,7 @@ export function EntitySelect(props: EntitySelectProps) {
             {option.label}
             <CloseButton
               size="chip"
-              label={labels.remove.replace("{name}", option.label)}
+              label={fillTemplate(labels.remove, { name: option.label })}
               onClick={() => {
                 change(selected.filter((s) => s.id !== option.id));
               }}

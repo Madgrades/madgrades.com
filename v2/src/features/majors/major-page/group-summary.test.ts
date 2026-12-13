@@ -26,6 +26,7 @@ const group = (
   lines,
   ranges,
   pieced: false,
+  notes: [],
 });
 
 const singles = (count: number) =>

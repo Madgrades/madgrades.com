@@ -1216,4 +1216,39 @@ describe("CoursePage Labs course tags", () => {
     );
     expect(html.match(/\.course-tag-rank\{/g)).toHaveLength(1);
   });
+
+  it("shows both tags under the no-grades note on a course without grades", async () => {
+    const html = await render(
+      unfiltered,
+      {
+        cumulative: { kind: "none" },
+        grades: { kind: "none" },
+        range: undefined,
+        gpaSeries: [],
+        cumulativeGpaSeries: [],
+      },
+      { enrollmentRank, designations },
+    );
+    const note = html.indexOf('class="no-grades"');
+    expect(note).toBeGreaterThan(-1);
+    expect(html).not.toContain('id="grade-chart"');
+    expect(note).toBeLessThan(html.indexOf("data-enrollment-rank"));
+    expect(html.indexOf("data-enrollment-rank")).toBeLessThan(
+      html.indexOf("data-catalog-tags"),
+    );
+    expect(html.match(/\.course-tag-rank\{/g)).toHaveLength(1);
+  });
+
+  it("adds nothing to a course without grades when neither tag is shown", async () => {
+    const html = await render(unfiltered, {
+      cumulative: { kind: "none" },
+      grades: { kind: "none" },
+      range: undefined,
+      gpaSeries: [],
+      cumulativeGpaSeries: [],
+    });
+    expect(html).toContain('class="no-grades"');
+    expect(html).not.toContain('class="course-tag');
+    expect(html).not.toContain(".course-tag-rank{");
+  });
 });

@@ -64,7 +64,7 @@ const meanings = {
 ---
 
 <form class="search-filters" action="/search" method="get">
-  <div class="fields">
+  <div class="fields overlay-sheet-scroll">
     <div class="head">
       <h2>{t(m.title)}</h2>
       {clear !== undefined && (
@@ -318,8 +318,9 @@ const meanings = {
   }
 
   /* In the phone sheet, which has its own title: no outer card, no duplicate heading. */
-  /* The sheet's body is flush (FilterSheet), so the filters scroll in
-     their own box above Apply filters, which never covers them. */
+  /* The sheet's body is flush (FilterSheet), so the fields scroll in their
+     own box (overlay-sheet-scroll) above Apply filters, which never covers
+     them. */
   @media (max-width: 767px) and (scripting: enabled) {
     .search-filters {
       flex: 1 1 auto;
@@ -329,14 +330,6 @@ const meanings = {
       background: none;
       border: 0;
       box-shadow: none;
-    }
-
-    .fields {
-      flex: 1 1 auto;
-      min-height: 0;
-      padding: var(--space-3) var(--space-4) var(--space-5);
-      overflow-y: auto;
-      overscroll-behavior: contain;
     }
 
     h2 {

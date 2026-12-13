@@ -1,6 +1,7 @@
 ---
 // A prerequisites page in the site's frame: title, description, canonical
-// URL and structured data around the page itself.
+// URL and structured data around the page itself. Its trail's structured
+// data comes with the page's breadcrumb.
 import {
   prerequisitesCanonicalPath,
   prerequisitesPath,
@@ -37,26 +38,27 @@ const named =
   active="courses"
   chrome={chrome}
   canonicalPath={prerequisitesCanonicalPath(view.course)}
-  structuredData={coursePrerequisitesData({
-    path: prerequisitesCanonicalPath(view.course),
-    coursePath: courseCanonicalPath(view.course),
-    code,
-    title,
-    text: view.text,
-    named: named.map((listing) => {
-      const course = view.cards.get(listing)?.course;
-      return {
-        code: listing,
-        title: course?.title,
-        path:
-          course === undefined
-            ? undefined
-            : view.cards.get(listing)?.hasPage === true
-              ? prerequisitesPath(course)
-              : coursePath(course),
-      };
+  structuredData={[
+    coursePrerequisitesData({
+      coursePath: courseCanonicalPath(view.course),
+      code,
+      title,
+      text: view.text,
+      named: named.map((listing) => {
+        const course = view.cards.get(listing)?.course;
+        return {
+          code: listing,
+          title: course?.title,
+          path:
+            course === undefined
+              ? undefined
+              : view.cards.get(listing)?.hasPage === true
+                ? prerequisitesPath(course)
+                : coursePath(course),
+        };
+      }),
     }),
-  })}
+  ]}
 >
   <PrerequisitesPage view={view} chain={chain} gradeRange={gradeRange} />
 </PageLayout>

@@ -1,0 +1,118 @@
+---
+// The trail at the top of a page, such as "Subjects / COMP SCI", with the
+// page's actions (share, save) beside it in the default slot. Every page
+// with a place in the site's hierarchy draws its trail here, so all trails
+// look alike, and the BreadcrumbList for search results is built from the
+// same trail, so the two never disagree.
+import {
+  breadcrumbData,
+  jsonLdText,
+  type BreadcrumbTrail,
+} from "../../site/machine-readable/structured-data.ts";
+import { t } from "../../i18n/i18n.ts";
+import { breadcrumbMessages as m } from "./breadcrumb.messages.ts";
+
+interface Props {
+  trail: BreadcrumbTrail;
+}
+const { trail } = Astro.props;
+---
+
+<div class="breadcrumb-row">
+  <nav aria-label={t(m.label)} class="breadcrumb">
+    <ol>
+      {trail.above.map((crumb) => (
+        <li>
+          <a href={crumb.href}>{crumb.label}</a>
+          <span class="breadcrumb-sep" aria-hidden="true">
+            /
+          </span>
+        </li>
+      ))}
+      <li>
+        <span class="breadcrumb-page" aria-current="page">
+          {trail.page.label}
+        </span>
+      </li>
+    </ol>
+  </nav>
+  <slot />
+</div>
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={jsonLdText(breadcrumbData(trail))}
+/>
+<style is:global>
+  /* The trail starts the page, so it holds the page's top margin, and is
+     as tall as the actions beside it (ShareButton, ShortlistSave) with or
+     without them: it sits at the same height on every page. */
+  .breadcrumb-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-height: 36px;
+    padding-top: var(--space-7);
+    box-sizing: content-box;
+  }
+
+  .breadcrumb {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumb li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .breadcrumb a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-link-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .breadcrumb-sep {
+    color: var(--color-text-faint);
+  }
+
+  .breadcrumb-page {
+    color: var(--color-link-accent);
+  }
+
+  @media (max-width: 767px) {
+    .breadcrumb-row {
+      min-height: 44px;
+      padding-top: var(--space-5);
+    }
+  }
+</style>

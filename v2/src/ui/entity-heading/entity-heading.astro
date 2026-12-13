@@ -2,36 +2,28 @@
 // The top of an instructor or subject page: the breadcrumb back to its
 // directory with the share button beside it, the name as the page's h1,
 // the page's facts row (the default slot) and the notice shown when the
-// asked-for timeframe had no grades. The course page draws its own, since
-// its breadcrumb and actions differ.
+// asked-for timeframe had no grades. The course page has its own heading,
+// since its actions and listings differ.
 import type { ComponentProps } from "astro/types";
+import type { BreadcrumbTrail } from "../../site/machine-readable/structured-data.ts";
+import Breadcrumb from "../breadcrumb/breadcrumb.astro";
 import ShareButton from "../share-button/share-button.astro";
 
 interface Props {
   /** The page's name, as its h1. */
   title: string;
-  /** The breadcrumb trail's accessible label. */
-  breadcrumbLabel: string;
-  /** The directory the breadcrumb leads back to. */
-  directory: { readonly label: string; readonly href: string };
+  trail: BreadcrumbTrail;
   share: ComponentProps<typeof ShareButton>;
   /** Says the page fell back to another timeframe. */
   notice?: string | undefined;
 }
-const { title, breadcrumbLabel, directory, share, notice } = Astro.props;
+const { title, trail, share, notice } = Astro.props;
 ---
 
 <header class="entity-heading">
-  <div class="entity-heading-top">
-    <nav aria-label={breadcrumbLabel} class="entity-heading-crumbs">
-      <a href={directory.href}>{directory.label}</a>{" "}
-      <span class="entity-heading-sep" aria-hidden="true">
-        /
-      </span>
-      <slot name="crumb" />
-    </nav>
+  <Breadcrumb trail={trail}>
     <ShareButton {...share} />
-  </div>
+  </Breadcrumb>
   <h1>{title}</h1>
   <slot />
   {notice !== undefined && (
@@ -46,48 +38,6 @@ const { title, breadcrumbLabel, directory, share, notice } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-  }
-
-  .entity-heading-top {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-  }
-
-  .entity-heading-crumbs {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1);
-    min-width: 0;
-    margin: 0;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  .entity-heading-crumbs a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast);
-  }
-
-  .entity-heading-crumbs a:hover {
-    color: var(--color-link-accent);
-    text-decoration-color: currentColor;
-  }
-
-  .entity-heading-sep {
-    color: var(--color-text-faint);
   }
 
   /* No more specific than the page-scoped h1 it replaces, so a theme look

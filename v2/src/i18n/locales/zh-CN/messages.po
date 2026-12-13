@@ -484,6 +484,12 @@ msgstr "有 {count} 条建议"
 msgid "compare.legend"
 msgstr "{course}（{selection}）"
 
+#. Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckedExcluded"
+msgstr "{course} 已不再勾选为已修。"
+
 #. Accessible label for a filled cell in the instructor teaching timeline.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -5740,6 +5746,12 @@ msgstr "开启"
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
 msgstr "输入学科、课号或课程名称以选择课程。"
+
+#. Button under the warning that a course the student checked as taken keeps them out of this one; unchecks that course everywhere on Madgrades. {course} is a code such as 'CHEM 109'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckExcluded"
+msgstr "取消勾选 {course}"
 
 #. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
 #. js-lingui-explicit-id

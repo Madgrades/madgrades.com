@@ -228,6 +228,18 @@ export const prerequisitesPageMessages = {
     comment:
       "Warning on the 'Not open to students with credit for' block when the student marked one of those courses as taken",
   },
+  uncheckExcluded: /*i18n*/ {
+    id: "requisites.uncheckExcluded",
+    message: "Uncheck {course}",
+    comment:
+      "Button under the warning that a course the student checked as taken keeps them out of this one; unchecks that course everywhere on Madgrades. {course} is a code such as 'CHEM 109'",
+  },
+  uncheckedExcluded: /*i18n*/ {
+    id: "requisites.uncheckedExcluded",
+    message: "{course} is no longer checked as taken.",
+    comment:
+      "Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning",
+  },
   exclusionLine: /*i18n*/ {
     id: "requisites.exclusionLine",
     message: "Not open to students with credit for {courses}.",

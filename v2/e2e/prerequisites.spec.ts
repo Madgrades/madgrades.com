@@ -178,6 +178,46 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(clear).toHaveCount(0);
   });
 
+  test("let a student uncheck a course that keeps them out, where the warning says so", async ({
+    page,
+  }) => {
+    await turnOn(page, "prerequisites");
+    await page.goto("/courses/gmup/prerequisites");
+    // MATH 341, checked on another page, keeps a student out of MATH 340.
+    await page.evaluate((key) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify(["listing:MATH 341", "listing:MATH 222"]),
+      );
+    }, storageKey);
+    await page.reload();
+    await hydrated(page);
+    const exclusions = page.locator("[data-prereq-exclusions]");
+    await expect(exclusions).toContainText(
+      "You checked MATH 341 as taken, so you can't also take this course for credit.",
+    );
+    const uncheck = page.getByRole("button", { name: "Uncheck MATH 341" });
+    // Under the warning above the lists and under the result.
+    await expect(uncheck).toHaveCount(2);
+    await uncheck.first().focus();
+    await page.keyboard.press("Enter");
+    await expect(uncheck).toHaveCount(0);
+    await expect(page.getByText("You checked MATH 341")).toHaveCount(0);
+    await expect(exclusions).toBeFocused();
+    await expect(exclusions.getByRole("status")).toHaveText(
+      "MATH 341 is no longer checked as taken.",
+    );
+    // Only that check goes, everywhere: MATH 222 stays checked.
+    const kept: unknown = JSON.parse(
+      (await page.evaluate((key) => localStorage.getItem(key), storageKey)) ??
+        "[]",
+    );
+    expect(kept).toEqual(["listing:MATH 222"]);
+    await expect(
+      page.getByRole("checkbox", { name: /MATH 222/ }),
+    ).toBeChecked();
+  });
+
   test("follow the course route a student has checked", async ({ page }) => {
     // COMP SCI 566 needs COMP SCI 400, a math course and a statistics
     // course, or graduate/professional standing. With only MATH 340

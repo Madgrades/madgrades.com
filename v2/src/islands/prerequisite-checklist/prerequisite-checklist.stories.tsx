@@ -36,6 +36,8 @@ const labels: ChecklistLabels = {
   },
   excluded:
     "You checked {courses} as taken, so you can't also take this course for credit.",
+  uncheckExcluded: "Uncheck {course}",
+  uncheckedExcluded: "{course} is no longer checked as taken.",
   exclusionGloss:
     "If you already have credit for COMP SCI 200, you can't also take this course for credit. They usually cover similar material.",
   laterHeading: "Courses that list COMP SCI 400 as a requisite",

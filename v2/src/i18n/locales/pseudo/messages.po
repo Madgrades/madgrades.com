@@ -348,12 +348,6 @@ msgstr ""
 msgid "search.exactFor"
 msgstr ""
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr ""
-
 #. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -404,6 +398,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.groupAll"
+msgstr ""
+
+#. The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labsOn"
 msgstr ""
 
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
@@ -3130,12 +3130,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.lsCredit"
-msgstr ""
-
-#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labs"
 msgstr ""
 
 #. Footer link to the page of experimental features visitors can turn on

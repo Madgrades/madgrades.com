@@ -80,15 +80,13 @@ test.describe(
       await page.goto(psych403);
       await expect(page.locator("[data-course-requisites]")).toHaveCount(0);
       const off = await tops();
-      await page
-        .context()
-        .addCookies([
-          {
-            name: "mg_labs",
-            value: "enrollment-history_prerequisites",
-            url: baseURL ?? "",
-          },
-        ]);
+      await page.context().addCookies([
+        {
+          name: "mg_labs",
+          value: "enrollment-history_prerequisites",
+          url: baseURL ?? "",
+        },
+      ]);
       await page.goto(psych403);
       await expect(page.locator("[data-course-requisites]")).toHaveCount(1);
       const on = await tops();
@@ -204,92 +202,31 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
       await page.setViewportSize({ width, height });
       await page.goto(computerEngineering);
-      await expect(page.locator("[data-experiments-pill]")).toHaveCount(0);
+      await expect(page.locator("[data-experiments-on]")).toHaveCount(0);
       const off = await headerAndHeadingY(page);
 
       await context.addCookies([
         { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
       ]);
       await page.goto(computerEngineering);
-      const pill = page.getByRole("link", {
-        name: `Labs ${labsNames.length}: ${labsNames.length} experiment${labsNames.length === 1 ? "" : "s"} on`,
-      });
-      await expect(pill).toBeVisible();
-      await expect(pill).toHaveAttribute("href", "/labs");
+      // The count is in the footer's Labs link, never the header.
+      const labsLink = page.locator("footer [data-experiments-on]");
+      await expect(labsLink).toHaveText(
+        `Labs · ${String(labsNames.length)} on`,
+      );
+      await expect(labsLink).toHaveAttribute("href", "/labs");
+      await expect(page.locator("header.site-header")).not.toContainText(
+        "Labs",
+      );
       const on = await headerAndHeadingY(page);
 
       expect(Math.abs(on.header - off.header)).toBeLessThanOrEqual(2);
       expect(Math.abs(on.heading - off.heading)).toBeLessThanOrEqual(2);
-
-      // The line sits under the wordmark, and its tap target runs from the
-      // line to the header's bottom edge, at least 24px, clear of the logo
-      // and the wordmark, so tapping the name or the logo goes home.
-      const home = page.locator("header.site-header .home");
-      const wordmark = await home.locator(".wordmark").boundingBox();
-      const logo = await home.locator("svg").first().boundingBox();
-      const text = await pill.locator(".labs-pill-inner").boundingBox();
-      const target = await pill.boundingBox();
-      const header = await page.locator("header.site-header").boundingBox();
-      if (!wordmark || !logo || !text || !target || !header) {
-        throw new Error("header, logo or Labs line not laid out");
-      }
-      expect(text.y).toBeGreaterThanOrEqual(wordmark.y + wordmark.height);
-      expect(Math.abs(text.x - wordmark.x)).toBeLessThanOrEqual(2);
-      expect(target.height).toBeGreaterThanOrEqual(24);
-      expect(target.y).toBeGreaterThanOrEqual(
-        wordmark.y + wordmark.height - 0.5,
-      );
-      expect(target.x).toBeGreaterThanOrEqual(logo.x + logo.width);
-      expect(target.y + target.height).toBeLessThanOrEqual(
-        header.y + header.height + 0.5,
-      );
-      // What a tap actually hits: the wordmark's bottom corners and the
-      // logo's bottom go home, the line goes to Labs.
-      const hits = await page.evaluate(
-        (points) =>
-          points.map(([x, y]) =>
-            document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href"),
-          ),
-        [
-          [wordmark.x + 2, wordmark.y + wordmark.height - 1],
-          [wordmark.x + wordmark.width - 2, wordmark.y + wordmark.height - 1],
-          [logo.x + logo.width / 2, logo.y + logo.height - 1],
-          [text.x + text.width / 2, text.y + text.height / 2],
-        ] as const,
-      );
-      expect(hits).toEqual(["/", "/", "/", "/labs"]);
     });
   }
 
-  // The search page hides the wordmark on phones; the line sits under the
-  // logo there, and the two links must not cover each other.
-  test("on the phone search page the Labs line leaves the logo link clear", async ({
-    page,
-    context,
-    baseURL,
-  }) => {
-    expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
-    await page.setViewportSize({ width: 375, height: 812 });
-    await context.addCookies([
-      { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
-    ]);
-    await page.goto("/search?query=calculus");
-    const home = await page.locator("header.site-header .home").boundingBox();
-    const target = await page.locator("[data-experiments-pill]").boundingBox();
-    const header = await page.locator("header.site-header").boundingBox();
-    if (!home || !target || !header) {
-      throw new Error("header, logo link or Labs line not laid out");
-    }
-    expect(header.height).toBe(60);
-    expect(target.y).toBeGreaterThanOrEqual(home.y + home.height - 0.5);
-    expect(target.height).toBeGreaterThanOrEqual(24);
-    expect(target.y + target.height).toBeLessThanOrEqual(
-      header.y + header.height + 0.5,
-    );
-  });
-
-  // Between the phone layout and 1200px the desktop bar is tight; the Labs
-  // line must never add sideways scroll there (#745 tracks what's left).
+  // Between the phone layout and 1200px the desktop bar is tight; turning
+  // Labs on must never add sideways scroll there (#745 tracks what's left).
   for (const width of [1024, 1180]) {
     test(`turning Labs on adds no sideways scroll at ${String(width)}px`, async ({
       page,
@@ -307,7 +244,7 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
         { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
       ]);
       await page.goto(computerEngineering);
-      await expect(page.locator("[data-experiments-pill]")).toBeVisible();
+      await expect(page.locator("[data-experiments-on]")).toBeAttached();
       expect(await scrollWidth()).toBeLessThanOrEqual(off);
     });
   }

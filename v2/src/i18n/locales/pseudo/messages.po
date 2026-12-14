@@ -2979,18 +2979,6 @@ msgstr ""
 msgid "sourceAttribution.rowInstructionalPdfWithPages"
 msgstr ""
 
-#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.countsStart"
-msgstr ""
-
-#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.reportsStart"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.instructorLabel"

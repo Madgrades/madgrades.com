@@ -103,6 +103,7 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-pill: 999px;
   /* Only things that float over the page (menus, sheets) cast a shadow. */
   --shadow-raised: 0 12px 32px rgba(31, 28, 23, 0.14);
   --shadow-subtle: none;

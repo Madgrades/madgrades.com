@@ -538,7 +538,7 @@
 .search-box-skel-chip {
   width: 4.5rem;
   height: 1.25rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .search-box-skel-bar {

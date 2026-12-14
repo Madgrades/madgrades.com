@@ -32,7 +32,7 @@
   font-weight: 700;
   color: var(--color-chip-text);
   background: var(--color-chip-bg);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -87,7 +87,7 @@
   color: var(--color-header-input-text);
   background: var(--color-header-input-bg);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   appearance: none;
   transition:
     background-color var(--duration-fast),
@@ -171,7 +171,7 @@
   color: var(--color-text);
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   box-shadow: 0 1px 0 rgba(31, 28, 23, 0.04);
 }
 

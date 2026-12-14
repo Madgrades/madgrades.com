@@ -85,20 +85,6 @@ export const enrollmentHistoryMessages = {
     comment:
       "Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it",
   },
-  reportsStart: /*i18n*/ {
-    id: "enrollmentHistory.reportsStart",
-    message:
-      "Instructional Reports start in {reportsFirst}; GPA by term above starts in {gpaFirst}.",
-    comment:
-      "Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'",
-  },
-  countsStart: /*i18n*/ {
-    id: "enrollmentHistory.countsStart",
-    message:
-      "Instructional Reports first count this course's students in {first}; GPA by term above starts in {gpaFirst}.",
-    comment:
-      "Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'",
-  },
   term: /*i18n*/ {
     id: "enrollmentHistory.term",
     message: "Term",

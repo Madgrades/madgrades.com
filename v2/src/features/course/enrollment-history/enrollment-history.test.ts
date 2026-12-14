@@ -48,7 +48,6 @@ async function render(
   shown: readonly EnrollmentPoint[] = points,
   locale: RenderLocale = "en",
   sourcesByTerm: ReadonlyMap<number, TermSource> = sources,
-  gpaFirstTerm?: Term,
   of: "course" | "subject" = "course",
 ): Promise<string> {
   const container = await AstroContainer.create();
@@ -60,7 +59,6 @@ async function render(
         downloadName: "comp-sci-577-students-enrolled",
         imageTitle: "Introduction to Algorithms: Students enrolled each term",
         sources: sourcesByTerm,
-        gpaFirstTerm,
         report: {
           entityKind: "course",
           entityName: "COMP SCI 577: Introduction to Algorithms",
@@ -200,7 +198,7 @@ describe("EnrollmentHistory", () => {
   });
 
   it("says why it starts later than GPA by term, and only then", async () => {
-    const same = await render(points, "en", sources, term(1244));
+    const same = await render(points, "en", sources);
     expect(same).not.toContain("GPA by term above");
     // A term in progress at the end is the "so far" key's to explain.
     const inProgress = await render(
@@ -210,25 +208,8 @@ describe("EnrollmentHistory", () => {
       ],
       "en",
       sources,
-      term(1262),
     );
     expect(inProgress).not.toContain("GPA by term above");
-    // Before Fall 2006 there are no Instructional Reports.
-    const fromReports = await render(
-      [{ term: term(1072), students: 300, soFar: false }, ...points],
-      "en",
-      sources,
-      term(972),
-    );
-    expect(fromReports).toContain(
-      "Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.",
-    );
-    // Later, the reports just have no count for the course yet.
-    const noCount = await render(points, "en", sources, term(1222));
-    expect(noCount).toContain(
-      "Instructional Reports first count this course&#39;s students in Spring 2024; GPA by term above starts in Fall 2021.",
-    );
-    expect(noCount).not.toMatch(/(\w+ \d{4}) to \1/);
   });
 
   it("names a subject's courses in its notes on a subject page", async () => {
@@ -237,7 +218,7 @@ describe("EnrollmentHistory", () => {
       { term: term(1252), students: undefined, missing: "not-offered" },
       { term: term(1254), students: 2806, soFar: false },
     ];
-    const html = await render(gaps, "en", sources, undefined, "subject");
+    const html = await render(gaps, "en", sources, "subject");
     expect(html).toContain(
       "Students in this subject&#39;s courses each fall and spring, from the Registrar&#39;s Departmental Instructional Reports.",
     );

@@ -1663,6 +1663,12 @@ msgstr "引用此页面"
 msgid "betaBanner.classicSiteShort"
 msgstr "经典版"
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.classicThemeTitle"
+msgstr "经典主题"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
@@ -2109,6 +2115,12 @@ msgstr "获学分：按学分/无学分制获得学分，不计入 GPA。"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.kindCredits"
 msgstr "学分"
+
+#. One line on the Labs page saying what the Classic theme experiment changes
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.classicThemeSummary"
+msgstr "纯净白色浅色模式、纯黑深色模式以及更利落的直角风格。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

@@ -5,7 +5,9 @@
 import serifFontUrl from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
+import classicLook from "../../theme/classic.css?url";
 import cleanLook from "../../theme/clean.css?url";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import {
   ANALYTICS,
   GA4_ID,
@@ -101,9 +103,13 @@ const fullTitle =
 const canonical = canonicalUrl(canonicalPath ?? Astro.url.pathname);
 const ogImage =
   ogImagePath === undefined ? undefined : canonicalUrl(ogImagePath);
-// The clean look's stylesheet loads only when it's picked, so visitors on
-// the default look never download it.
+// Alternate look stylesheets load only when picked, so visitors on
+// the default look never download them.
 const clean = Astro.locals.look === "clean";
+const classicTheme = !clean && isFlagOn(Astro.locals.flags, "classic-theme");
+const look = clean ? "clean" : classicTheme ? "classic" : undefined;
+const themeLight = classicTheme ? "#ffffff" : "#f7f5f0";
+const themeDark = classicTheme ? "#000000" : "#14120f";
 const seasonParam = Astro.url.searchParams.get("season");
 const season = resolveSeason(chrome.now, seasonParam);
 // Winter snow stays off until SNOWFALL_DEFAULT_ON is set (docs/DEPLOYMENT.md);
@@ -160,7 +166,7 @@ const printDate = formatCampusDate(chrome.now);
 ---
 
 <!doctype html>
-<html lang={htmlLang()} data-look={clean ? "clean" : undefined}>
+<html lang={htmlLang()} data-look={look}>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -201,19 +207,19 @@ const printDate = formatCampusDate(chrome.now);
     {/* The browser bar matches the page: --color-bg in each theme. */}
     <meta
       name="theme-color"
-      content="#f7f5f0"
+      content={themeLight}
       media="(prefers-color-scheme: light)"
-      data-light="#f7f5f0"
-      data-dark="#14120f"
+      data-light={themeLight}
+      data-dark={themeDark}
       data-light-more="#ffffff"
       data-dark-more="#000000"
     />
     <meta
       name="theme-color"
-      content="#14120f"
+      content={themeDark}
       media="(prefers-color-scheme: dark)"
-      data-light="#f7f5f0"
-      data-dark="#14120f"
+      data-light={themeLight}
+      data-dark={themeDark}
       data-light-more="#ffffff"
       data-dark-more="#000000"
     />
@@ -230,6 +236,7 @@ const printDate = formatCampusDate(chrome.now);
       />
     ))}
     {clean && <link rel="stylesheet" href={cleanLook} />}
+    {classicTheme && <link rel="stylesheet" href={classicLook} />}
     {classic !== undefined && <script
       is:inline
       define:vars={{ key: barHiddenKey, ms: barHiddenMs }}

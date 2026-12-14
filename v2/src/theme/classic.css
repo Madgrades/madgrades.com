@@ -57,3 +57,16 @@
 [data-look="classic"] .search-box-hero .search-box-input {
   border-radius: var(--radius-lg);
 }
+
+/* Calmer input focus border instead of bright accent red. */
+[data-look="classic"] .search-box-input:focus,
+[data-look="classic"] input:focus,
+[data-look="classic"] select:focus {
+  border-color: #6b7280;
+}
+
+[data-look="classic"][data-theme="dark"] .search-box-input:focus,
+[data-look="classic"][data-theme="dark"] input:focus,
+[data-look="classic"][data-theme="dark"] select:focus {
+  border-color: #8f1d22;
+}

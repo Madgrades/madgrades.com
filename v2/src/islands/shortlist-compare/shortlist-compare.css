@@ -686,7 +686,6 @@
   border: 0;
   border-radius: var(--radius-pill);
   cursor: pointer;
-  touch-action: manipulation;
   transition:
     background-color var(--duration-fast),
     color var(--duration-fast),

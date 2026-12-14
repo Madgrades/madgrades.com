@@ -225,7 +225,7 @@
   font-weight: 600;
   color: var(--color-text-muted);
   background: var(--color-tint);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .button.shortlist-btn {
@@ -684,9 +684,8 @@
   color: var(--color-text-muted);
   background: var(--color-tint);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  touch-action: manipulation;
   transition:
     background-color var(--duration-fast),
     color var(--duration-fast),

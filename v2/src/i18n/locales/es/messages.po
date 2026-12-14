@@ -1663,12 +1663,6 @@ msgstr "Citar esta página"
 msgid "betaBanner.classicSiteShort"
 msgstr "Clásico"
 
-#. Name of an experiment on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.classicThemeTitle"
-msgstr "Tema clásico"
-
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
@@ -2115,12 +2109,6 @@ msgstr "Crédito: crédito obtenido en modalidad crédito/sin crédito, sin impa
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.kindCredits"
 msgstr "Créditos"
-
-#. One line on the Labs page saying what the Classic theme experiment changes
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.classicThemeSummary"
-msgstr "Páginas blancas nítidas, modo oscuro negro puro y esquinas más rectas en todo el sitio."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -2981,18 +2969,6 @@ msgstr "Informe de instrucción"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rowInstructionalPdfWithPages"
 msgstr "Informe de instrucción {pages}"
-
-#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.countsStart"
-msgstr "Los Informes de instrucción cuentan por primera vez a los estudiantes de este curso en {first}; el GPA por semestre de arriba empieza en {gpaFirst}."
-
-#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.reportsStart"
-msgstr "Los Informes de instrucción empiezan en {reportsFirst}; el GPA por semestre de arriba empieza en {gpaFirst}."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -6032,6 +6008,18 @@ msgstr "vs. Últimos 5 años"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.compareToLast5Years"
 msgstr "vs. Últimos 5 años"
+
+#. One line on the Labs page saying what the Warm paper theme experiment changes
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.warmThemeSummary"
+msgstr "Páginas en tono papel cálido, modo oscuro más suave y botones redondeados en todo el sitio."
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.warmThemeTitle"
+msgstr "Tema papel cálido"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts

@@ -1210,7 +1210,6 @@ const tagsReport: DataIssueContext = {
             <EnrollmentHistory
               of="course"
               points={enrollmentShown}
-              gpaFirstTerm={gpa.terms[0]}
               downloadName={buildDownloadStem([
                 courseListings.main.label,
                 "students-enrolled",
@@ -1433,7 +1432,7 @@ const tagsReport: DataIssueContext = {
     color: var(--color-info-text);
     background: var(--color-surface);
     border: 1px solid var(--color-info-border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -1492,7 +1491,7 @@ const tagsReport: DataIssueContext = {
       max-width: 100%;
       font-size: 0.75rem;
       font-weight: 600;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
     }
 
     .course-page .quick-pill {
@@ -1521,11 +1520,11 @@ const tagsReport: DataIssueContext = {
     /* No overflow clip: it cut the clear button's 44px target and its
        focus ring. Each half rounds its own outer end instead. */
     .quick-pill-group .quick-pill-main {
-      border-radius: 999px 0 0 999px;
+      border-radius: var(--radius-pill) 0 0 var(--radius-pill);
     }
 
     .quick-pill-group .quick-pill-clear {
-      border-radius: 0 999px 999px 0;
+      border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
     }
 
     .quick-pill-main {

@@ -5,7 +5,7 @@
 import serifFontUrl from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
-import classicLook from "../../theme/classic.css?url";
+import warmLook from "../../theme/warm.css?url";
 import cleanLook from "../../theme/clean.css?url";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import {
@@ -106,10 +106,10 @@ const ogImage =
 // Alternate look stylesheets load only when picked, so visitors on
 // the default look never download them.
 const clean = Astro.locals.look === "clean";
-const classicTheme = !clean && isFlagOn(Astro.locals.flags, "classic-theme");
-const look = clean ? "clean" : classicTheme ? "classic" : undefined;
-const themeLight = classicTheme ? "#ffffff" : "#f7f5f0";
-const themeDark = classicTheme ? "#000000" : "#14120f";
+const warmTheme = !clean && isFlagOn(Astro.locals.flags, "warm-theme");
+const look = clean ? "clean" : warmTheme ? "warm" : undefined;
+const themeLight = warmTheme ? "#f7f5f0" : "#ffffff";
+const themeDark = warmTheme ? "#14120f" : "#000000";
 const seasonParam = Astro.url.searchParams.get("season");
 const season = resolveSeason(chrome.now, seasonParam);
 // Winter snow stays off until SNOWFALL_DEFAULT_ON is set (docs/DEPLOYMENT.md);
@@ -236,7 +236,7 @@ const printDate = formatCampusDate(chrome.now);
       />
     ))}
     {clean && <link rel="stylesheet" href={cleanLook} />}
-    {classicTheme && <link rel="stylesheet" href={classicLook} />}
+    {warmTheme && <link rel="stylesheet" href={warmLook} />}
     {classic !== undefined && <script
       is:inline
       define:vars={{ key: barHiddenKey, ms: barHiddenMs }}

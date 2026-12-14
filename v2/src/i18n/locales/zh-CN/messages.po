@@ -1663,12 +1663,6 @@ msgstr "引用此页面"
 msgid "betaBanner.classicSiteShort"
 msgstr "经典版"
 
-#. Name of an experiment on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.classicThemeTitle"
-msgstr "经典主题"
-
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
@@ -2115,12 +2109,6 @@ msgstr "获学分：按学分/无学分制获得学分，不计入 GPA。"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.kindCredits"
 msgstr "学分"
-
-#. One line on the Labs page saying what the Classic theme experiment changes
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.classicThemeSummary"
-msgstr "纯净白色浅色模式、纯黑深色模式以及更利落的直角风格。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -2981,18 +2969,6 @@ msgstr "教学报告"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rowInstructionalPdfWithPages"
 msgstr "教学报告 {pages}"
-
-#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.countsStart"
-msgstr "教学报告从 {first} 起才统计本课程的学生；上方的每学期 GPA 从 {gpaFirst} 开始。"
-
-#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.reportsStart"
-msgstr "教学报告从 {reportsFirst} 开始；上方的每学期 GPA 从 {gpaFirst} 开始。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -6032,6 +6008,18 @@ msgstr "vs. 近 5 年"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.compareToLast5Years"
 msgstr "vs. 近 5 年"
+
+#. One line on the Labs page saying what the Warm paper theme experiment changes
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.warmThemeSummary"
+msgstr "暖纸色浅色模式、柔和深色模式以及圆角胶囊按钮风格。"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.warmThemeTitle"
+msgstr "暖纸主题"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts

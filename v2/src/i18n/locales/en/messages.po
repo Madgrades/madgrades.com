@@ -1660,6 +1660,12 @@ msgstr "Cite this page"
 msgid "betaBanner.classicSiteShort"
 msgstr "Classic"
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.classicThemeTitle"
+msgstr "Classic theme"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
@@ -2106,6 +2112,12 @@ msgstr "Credit: credit earned on a credit/no-credit basis, does not affect GPA."
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.kindCredits"
 msgstr "Credits"
+
+#. One line on the Labs page saying what the Classic theme experiment changes
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.classicThemeSummary"
+msgstr "Crisp white pages, pitch black dark mode, and tighter corners across the site."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

@@ -106,10 +106,10 @@ describe("PageLayout for crawlers and assistants", () => {
   it("colours the browser bar like the page in each theme", async () => {
     const html = await render("en");
     expect(html).toMatch(
-      /<meta name="theme-color" content="#f7f5f0" media="\(prefers-color-scheme: light\)"/,
+      /<meta name="theme-color" content="#ffffff" media="\(prefers-color-scheme: light\)"/,
     );
     expect(html).toMatch(
-      /<meta name="theme-color" content="#14120f" media="\(prefers-color-scheme: dark\)"/,
+      /<meta name="theme-color" content="#000000" media="\(prefers-color-scheme: dark\)"/,
     );
     expect(html).toContain('data-light-more="#ffffff"');
     expect(html).toContain('data-dark-more="#000000"');

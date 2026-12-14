@@ -233,7 +233,7 @@ select.field-input {
   line-height: 1.4;
   color: var(--color-accent-text);
   background: var(--color-accent);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 
 .card-badge.is-ok {
@@ -259,7 +259,7 @@ select.field-input {
   color: var(--color-button-text);
   background: var(--color-button-bg);
   border: 1px solid var(--control-border, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   transition:
     background-color var(--duration-fast),
@@ -545,4 +545,9 @@ p a:hover,
     color: HighlightText;
     border-color: Highlight;
   }
+}
+
+input:focus,
+select:focus {
+  border-color: var(--color-input-focus);
 }

@@ -53,16 +53,16 @@ export const flagRegistryMessages = {
       "Small course cards showing how many courses each one comes before",
     comment: "Description of the experiment's screenshot on the Labs page",
   },
-  classicThemeTitle: /*i18n*/ {
-    id: "flagRegistry.classicThemeTitle",
-    message: "Classic theme",
+  warmThemeTitle: /*i18n*/ {
+    id: "flagRegistry.warmThemeTitle",
+    message: "Warm paper theme",
     comment: "Name of an experiment on the Labs page",
   },
-  classicThemeSummary: /*i18n*/ {
-    id: "flagRegistry.classicThemeSummary",
+  warmThemeSummary: /*i18n*/ {
+    id: "flagRegistry.warmThemeSummary",
     message:
-      "Crisp white pages, pitch black dark mode, and tighter corners across the site.",
+      "Warm paper pages, softer dark mode, and rounded pill buttons across the site.",
     comment:
-      "One line on the Labs page saying what the Classic theme experiment changes",
+      "One line on the Labs page saying what the Warm paper theme experiment changes",
   },
 };

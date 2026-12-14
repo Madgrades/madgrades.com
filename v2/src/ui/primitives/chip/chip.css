@@ -26,7 +26,7 @@
   color: var(--color-text);
   text-decoration: none;
   background: var(--color-tint);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   -webkit-tap-highlight-color: transparent;
   transition-property: background-color, opacity;
   transition-duration: var(--duration-fast);

@@ -172,18 +172,18 @@ export const flagRegistry = [
       "Delete with VisitorApi.subjectEnrollment, src/domain/subject/subject-enrollment.ts and the subject page's enrollment prop once it launches.",
   },
   {
-    name: "classic-theme",
+    name: "warm-theme",
     description:
-      "Switches the site to crisp white light mode, pitch #000000 black dark mode, neutral grays, and tighter 2px/4px/6px corners.",
+      "Switches the site to the warm paper light mode, warm charcoal dark mode, and rounded pill controls.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
-      title: m.classicThemeTitle,
-      summary: m.classicThemeSummary,
+      title: m.warmThemeTitle,
+      summary: m.warmThemeSummary,
     },
     added: "2026-12-13",
     removal:
-      "Fold src/theme/classic.css into src/theme/tokens.css and drop the flag check in src/ui/page-layout/page-layout.astro if it ships, or delete src/theme/classic.css and the flag check if dropped.",
+      "Delete src/theme/warm.css and the flag check in src/ui/page-layout/page-layout.astro once theme experiments wrap up.",
   },
 ] as const satisfies readonly FlagDefinition[];
 

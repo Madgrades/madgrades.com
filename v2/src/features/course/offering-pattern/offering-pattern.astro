@@ -68,7 +68,10 @@ const seasons = [
   <section class="offering-pattern">
     <div class="op-head">
       <SectionHeader title={t(m.title)} class="op-title">
-        <HelpTip slot="tip" text={t(m.cadenceHelp)} />
+        <HelpTip
+          slot="tip"
+          text={t(m.cadenceHelp, { years: summary.years.length })}
+        />
       </SectionHeader>
       {summary.cadence !== undefined ? (
         <span class="op-cadence">

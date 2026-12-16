@@ -916,6 +916,12 @@ msgstr "{timeframe}, todos los profesores"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Help tooltip beside When it's offered explaining how many academic years of course schedules are shown.
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringCadenceHelp"
+msgstr "{years, plural, one {Basado en los horarios del último año académico.} other {Basado en los horarios de los últimos # años académicos.}}"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1433,12 +1439,6 @@ msgstr "Barras"
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.whenOfferedHelp"
-msgstr "Basado en los horarios de los últimos 3 años académicos."
-
-#. Help tooltip explaining how the course offering cadence label is computed.
-#. js-lingui-explicit-id
-#: src/features/course/offering-pattern/offering-pattern.messages.ts
-msgid "course.offeringCadenceHelp"
 msgstr "Basado en los horarios de los últimos 3 años académicos."
 
 #. js-lingui-explicit-id

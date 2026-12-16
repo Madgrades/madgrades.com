@@ -16,9 +16,10 @@ export const offeringPatternMessages = {
   },
   cadenceHelp: /*i18n*/ {
     id: "course.offeringCadenceHelp",
-    message: "Based on the last 3 academic years of course schedules.",
+    message:
+      "{years, plural, one {Based on the last academic year of course schedules.} other {Based on the last # academic years of course schedules.}}",
     comment:
-      "Help tooltip explaining how the course offering cadence label is computed.",
+      "Help tooltip beside When it's offered explaining how many academic years of course schedules are shown.",
   },
   spring: /*i18n*/ { id: "course.offeringSpring", message: "Spring" },
   summer: /*i18n*/ { id: "course.offeringSummer", message: "Summer" },

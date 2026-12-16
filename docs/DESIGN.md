@@ -17,7 +17,10 @@ Every v2 page follows these. The first one wins any conflict.
 2. **The main thing first, above the fold.** On a 375x812 phone and a
    1366x768 laptop, a page's main thing (a course's name, GPA and grade
    chart; search results) is visible without scrolling. Secondary content
-   goes below. An e2e spec checks the box against the first viewport.
+   goes below. An e2e spec checks the box against the first viewport. On a
+   course page nothing new goes between the title and the GPA or above the
+   grade chart: new features, tags and their notes go below the chart, and
+   the GPA and chart stay in the same place with Labs flags on or off.
 3. **Filters on phones: chips plus a sheet.** A summary line or chips and a
    Filters button with a count badge, opening `FilterSheet`
    (`v2/src/ui/filter-sheet/`, a native `<dialog>` bottom sheet). Without
@@ -37,7 +40,7 @@ Every v2 page follows these. The first one wins any conflict.
    native chrome or bottom tab bar.
 7. **Search everywhere.** A box in the header on desktop, an icon opening
    a full-screen search on phones.
-8. **Every GPA says where it sits on UW's scale.** Beside the number,
+8. **Every GPA says where it sits on UW-Madison's scale.** Beside the number,
    quietly and once per page, in the heading: "between B and AB", or
    "≈ AB" within 0.1 of a letter
    (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0), with a help tip
@@ -117,6 +120,11 @@ reference, not a dashboard.
   sit on the page without borders or shadows; a section is a serif heading
   and its content. A hairline (`--color-divider`) separates rows only
   where a list needs it.
+- No divider lines between sections. Spacing and headings already
+  separate them, and extra lines add clutter without meaning. The one
+  exception is a single rule before appendix-style material at the end of
+  a page, such as "† Sources & calculation", which marks where the
+  reference notes start.
 - Red is for data. Badger red (`--color-accent`, `#c5050c`) marks the
   thing that matters: the selected series, the GPA line, the selection,
   the hovered link, focus rings. Plain bars are a muted warm grey, links
@@ -139,6 +147,7 @@ reference, not a dashboard.
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
 | Public beta preview bar (`beta.madgrades.com`) | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
+| Breadcrumb at the top of a page (owner, 2026-12-13: the subject page's look on every page): small capitals, muted steps, a faint "/", the page itself in the accent colour, actions beside it; labels are the header's section names | `Breadcrumb` | `v2/src/ui/breadcrumb/` |
 | Section heading with optional subtitle, help tip and trailing action link; every section's heading, chart cards included (owner, 2026-12-12): left-aligned serif, one size, muted subtitle below | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Folded corner in the header's top right that peels back to the latest What's new entries (and the one-time beta welcome) | `PageCorner` | `v2/src/ui/page-corner/` |
@@ -177,6 +186,14 @@ reference, not a dashboard.
   control itself confirms in-place actions ("Copied"); a banner for a state
   that lasts; inline errors under the field.
 - Rows: the whole row is the target.
+- One shared component per UI pattern (breadcrumbs, close buttons, chips,
+  section headers and the like). A second look for the same pattern is a
+  bug even when it looks close: readers learn one pattern, and a fix in
+  the shared component reaches every page. `npm run check` fails on copies
+  (CLAUDE.md, UI rule 13); a new pattern gets its guard when its shared
+  component lands.
+- Labels wrap, never overlap or truncate: chart labels, chips and headings
+  get room for two lines at 375px and in the longest translation.
 
 ## 5. Patterns
 
@@ -419,7 +436,9 @@ parts.
 
 ## 6. Copy voice
 
-- Plain words that say what the tap does. Sentence case.
+- Plain words that say what a control does. Sentence case.
+- Never "tap": many readers use a mouse, a keyboard or a screen reader.
+  Name the action instead ("Show all terms", "Select a semester").
 - No em-dashes; use a period or a colon.
 - Numbers and names over adjectives.
 - Keep the school name "UW-Madison" untranslated in localized catalogs (such as `zh-CN`).
@@ -469,6 +488,16 @@ Writing rules:
 - Explain an unavoidable term once, nearby or linked: GPA's letter scale
   sits in the GPA help tip; "Degree Audit (DARS)" says what it is the
   first time it appears.
+- Use UW-Madison's own terms, not invented ones. Students meet the Guide,
+  DARS, Course Search & Enroll and "requisites" elsewhere, so the site
+  uses those words, checked against the archived catalog, with a plain
+  one-line gloss the first time. Where UW-Madison has no term, describe
+  the thing literally, without metaphors ("unlocks", "leads to").
+- No internal jargon: names we use in code or planning (such as "the
+  order" for a suggested plan) never reach the page.
+- Disclaimers say exactly what to do: "Not official, and may be wrong or
+  out of date. Check X and confirm with Y", never a soft line such as
+  "your audit decides".
 - Sentence case for labels and buttons; title case only for page titles
   kept for v1 parity.
 - Sentence case for every heading and chart title too (owner,
@@ -480,14 +509,19 @@ Writing rules:
   "seamless", "leverage").
 - Check the longest translation at a phone width (375px): labels may
   wrap to two lines, never truncate.
-- UW's course catalog (owner, 2026-12-12). Students don't recognize "the
-  Guide", UW-Madison's name for its catalog (guide.wisc.edu). The first
-  mention on a page says "UW-Madison's course catalog (the Guide)", or
-  "UW's course catalog" in tight places such as headings, chips and short
-  labels; later mentions say "the catalog". A source link reads "UW's
-  2026-27 course catalog, page 412" after "Source:". Never "the Guide" on
-  its own. Spanish: "el catálogo de cursos de UW-Madison (la Guía)", then
-  "el catálogo". Chinese: "威斯康星大学麦迪逊分校课程目录（Guide）", then "课程目录".
+- The school is always "UW-Madison" or "UW-Madison's", never "UW" or
+  "UW's" on its own: other UW campuses exist, and readers from search
+  results may not know which one we mean.
+- UW-Madison's course catalog. Students don't recognize "the Guide",
+  UW-Madison's name for its catalog (guide.wisc.edu). The first mention on
+  a page says "UW-Madison's course catalog (the Guide)"; later mentions
+  say "the catalog". Never "the Guide" on its own. Spanish: "el catálogo
+  de cursos de UW-Madison (la Guía)", then "el catálogo". Chinese:
+  "威斯康星大学麦迪逊分校课程目录（Guide）", then "课程目录".
+- A source link says what the reader finds there, then the source: "This
+  course's listing: 2026–27 course catalog, page 3100"; "What these tags
+  mean: 2026–27 course catalog, pages 4–6". Page ranges use an en dash
+  ("pages 4–6"). No "From UW's ..." lead-in.
 
 Before and after, from the 2026-12-11 copy audit (#695):
 
@@ -582,5 +616,5 @@ Before adding any UI:
 10. A chart or statistic: follow "Charts and statistics" and "Chart cards:
     the standard parts" in section 5, and tick the pull request checklist.
 11. Add the back-contract row, run the guards, screenshot light and dark at
-    a phone viewport. A new or changed component gets its stories and
-    baselines.
+    a phone viewport, and check desktop at 1440px and about 2000px. A new
+    or changed component gets its stories and baselines.

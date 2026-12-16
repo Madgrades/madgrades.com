@@ -9,7 +9,7 @@ export const majorPageMessages = {
   description: /*i18n*/ {
     id: "majorPage.description",
     message:
-      "The courses {major} asks for at UW-Madison, with each course's grades and one possible order to take them in.",
+      "The courses you need for {major} at UW-Madison, with grades for each one and an order you could take them in.",
     comment: "Search engine description of a major's page",
   },
   subtitle: /*i18n*/ {
@@ -25,13 +25,13 @@ export const majorPageMessages = {
   noticeBody: /*i18n*/ {
     id: "majorPage.noticeBody",
     message:
-      "Check the <0>course catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2>.",
+      "Check the <0>course catalog</0> and your <1>Degree Audit (DARS)</1>, and ask your <2>academic advisor</2>.",
     comment:
       "Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
   },
   overviewHeading: /*i18n*/ {
     id: "majorPage.overviewHeading",
-    message: "What this major asks for",
+    message: "What you need",
     comment:
       "Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below",
   },
@@ -50,7 +50,7 @@ export const majorPageMessages = {
   summaryAllLines: /*i18n*/ {
     id: "majorPage.summaryAllLines",
     message:
-      "{count, plural, =2 {Both parts, with a choice} other {All # parts, with a choice}}",
+      "{count, plural, =2 {Both parts, some with a choice of course} other {All # parts, some with a choice of course}}",
     comment:
       "Overview rule for a requirement whose every part is needed, where some parts let you choose a course",
   },
@@ -82,20 +82,20 @@ export const majorPageMessages = {
   summaryUnstated: /*i18n*/ {
     id: "majorPage.summaryUnstated",
     message:
-      "{count, plural, one {# course listed, rule unclear} other {# courses listed, rule unclear}}",
+      "{count, plural, one {# course, check the catalog for what you need} other {# courses, check the catalog for how many you need}}",
     comment:
-      "Overview line for a requirement where the catalog's wording didn't say how many of its courses are needed",
+      "Overview line for a requirement where the catalog gives no number of courses or credits needed",
   },
   orderHeading: /*i18n*/ {
     id: "majorPage.orderHeading",
-    message: "One possible order",
+    message: "One order you could follow",
     comment:
       "Heading of the section that lays a major's courses out semester by semester",
   },
   orderScope: /*i18n*/ {
     id: "majorPage.orderScope",
     message:
-      "Only this major's courses, and only the requisites between them. Your degree also needs general education and other requirements; see your <0>Degree Audit (DARS)</0>.",
+      "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements. Your <0>Degree Audit (DARS)</0> lists them all.",
     comment:
       "Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page",
   },
@@ -154,16 +154,10 @@ export const majorPageMessages = {
   },
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",
-    message: "We couldn't tell how many of these you need. Check the catalog.",
-    comment:
-      "Shown on a requirement group when the Guide's wording didn't say how many are needed",
-  },
-  unstatedHelp: /*i18n*/ {
-    id: "majorPage.unstatedHelp",
     message:
-      "The catalog's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order.",
+      "The catalog doesn't give a number for this list, so we don't count it as required. Check <0>UW-Madison's course catalog (the Guide)</0> for what you need.",
     comment:
-      "Small note at the top of the folded courses of a group marked 'We couldn't tell how many of these you need'",
+      "Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major",
   },
   oneOfThese: /*i18n*/ {
     id: "majorPage.oneOfThese",
@@ -211,15 +205,10 @@ export const majorPageMessages = {
     comment:
       "Opens the courses of a requirement group whose rule we couldn't read; they start folded",
   },
-  allMajors: /*i18n*/ {
-    id: "majorPage.allMajors",
-    message: "All majors",
-    comment: "Link from a major's page to the list of majors",
-  },
   noRequirements: /*i18n*/ {
     id: "majorPage.noRequirements",
     message:
-      "We couldn't read this major's requirements from the catalog. <0>See its catalog page.</0>",
+      "We don't have this major's requirements yet. <0>See them in the catalog.</0>",
     comment:
       "Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide",
   },

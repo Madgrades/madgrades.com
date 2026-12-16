@@ -5,7 +5,9 @@
 import serifFontUrl from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
+import warmLook from "../../theme/warm.css?url";
 import cleanLook from "../../theme/clean.css?url";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import {
   ANALYTICS,
   GA4_ID,
@@ -14,6 +16,7 @@ import {
   WEB_VITALS_SAMPLE,
 } from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
+import { madisonHasSnowed } from "../../api/server/madison-snow.ts";
 import {
   ambianceDefaultOn,
   parseSeasonOverride,
@@ -101,15 +104,19 @@ const fullTitle =
 const canonical = canonicalUrl(canonicalPath ?? Astro.url.pathname);
 const ogImage =
   ogImagePath === undefined ? undefined : canonicalUrl(ogImagePath);
-// The clean look's stylesheet loads only when it's picked, so visitors on
-// the default look never download it.
+// Alternate look stylesheets load only when picked, so visitors on
+// the default look never download them.
 const clean = Astro.locals.look === "clean";
+const warmTheme = !clean && isFlagOn(Astro.locals.flags, "warm-theme");
+const look = clean ? "clean" : warmTheme ? "warm" : undefined;
+const themeLight = warmTheme ? "#f7f5f0" : "#ffffff";
+const themeDark = warmTheme ? "#14120f" : "#000000";
 const seasonParam = Astro.url.searchParams.get("season");
 const season = resolveSeason(chrome.now, seasonParam);
-// Winter snow stays off until SNOWFALL_DEFAULT_ON is set (docs/DEPLOYMENT.md);
-// a visitor's footer choice always wins.
+// Winter snow starts on once Madison has its first snowfall of the season
+// (or when SNOWFALL_DEFAULT_ON is set); a visitor's footer choice always wins.
 const seasonOn = ambianceDefaultOn(season, {
-  snowfallDefaultOn: SNOWFALL_DEFAULT_ON,
+  snowfallDefaultOn: SNOWFALL_DEFAULT_ON || madisonHasSnowed(chrome.now),
   previewed: parseSeasonOverride(seasonParam) !== undefined,
 });
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
@@ -160,7 +167,7 @@ const printDate = formatCampusDate(chrome.now);
 ---
 
 <!doctype html>
-<html lang={htmlLang()} data-look={clean ? "clean" : undefined}>
+<html lang={htmlLang()} data-look={look}>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -201,19 +208,19 @@ const printDate = formatCampusDate(chrome.now);
     {/* The browser bar matches the page: --color-bg in each theme. */}
     <meta
       name="theme-color"
-      content="#f7f5f0"
+      content={themeLight}
       media="(prefers-color-scheme: light)"
-      data-light="#f7f5f0"
-      data-dark="#14120f"
+      data-light={themeLight}
+      data-dark={themeDark}
       data-light-more="#ffffff"
       data-dark-more="#000000"
     />
     <meta
       name="theme-color"
-      content="#14120f"
+      content={themeDark}
       media="(prefers-color-scheme: dark)"
-      data-light="#f7f5f0"
-      data-dark="#14120f"
+      data-light={themeLight}
+      data-dark={themeDark}
       data-light-more="#ffffff"
       data-dark-more="#000000"
     />
@@ -230,6 +237,7 @@ const printDate = formatCampusDate(chrome.now);
       />
     ))}
     {clean && <link rel="stylesheet" href={cleanLook} />}
+    {warmTheme && <link rel="stylesheet" href={warmLook} />}
     {classic !== undefined && <script
       is:inline
       define:vars={{ key: barHiddenKey, ms: barHiddenMs }}

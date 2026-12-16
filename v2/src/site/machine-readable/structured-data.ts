@@ -47,10 +47,9 @@ export function courseData(course: {
 
 /**
  * A course's prerequisites page: the course with the Guide's wording and
- * each course it names, and the trail back to the course page.
+ * each course it names. Its trail comes from the page's breadcrumb.
  */
 export function coursePrerequisitesData(course: {
-  readonly path: string;
   readonly coursePath: string;
   readonly code: string;
   readonly title: string;
@@ -61,46 +60,54 @@ export function coursePrerequisitesData(course: {
     readonly title: string | undefined;
     readonly path: string | undefined;
   }[];
-}): readonly StructuredData[] {
-  return [
-    {
-      "@context": "https://schema.org",
-      "@type": "Course",
-      name: course.title,
-      courseCode: course.code,
-      url: canonicalUrl(course.coursePath),
-      provider: university,
-      coursePrerequisites: [
-        ...(course.text === "" ? [] : [course.text]),
-        ...course.named.map((named) => ({
-          "@type": "Course",
-          courseCode: named.code,
-          ...(named.title === undefined ? {} : { name: named.title }),
-          ...(named.path === undefined
-            ? {}
-            : { url: canonicalUrl(named.path) }),
-        })),
-      ],
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: `${course.code}: ${course.title}`,
-          item: canonicalUrl(course.coursePath),
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Prerequisites",
-          item: canonicalUrl(course.path),
-        },
-      ],
-    },
-  ];
+}): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.title,
+    courseCode: course.code,
+    url: canonicalUrl(course.coursePath),
+    provider: university,
+    coursePrerequisites: [
+      ...(course.text === "" ? [] : [course.text]),
+      ...course.named.map((named) => ({
+        "@type": "Course",
+        courseCode: named.code,
+        ...(named.title === undefined ? {} : { name: named.title }),
+        ...(named.path === undefined ? {} : { url: canonicalUrl(named.path) }),
+      })),
+    ],
+  };
+}
+
+/** One step of a breadcrumb trail: what it says and where it leads. */
+export interface Crumb {
+  readonly label: string;
+  /** A site path, such as `/subjects`. */
+  readonly href: string;
+}
+
+/**
+ * Where a page sits in the site: the sections above it, top first, and the
+ * page itself. A page with no section above it has no trail.
+ */
+export interface BreadcrumbTrail {
+  readonly above: readonly [Crumb, ...Crumb[]];
+  readonly page: Crumb;
+}
+
+/** A page's trail as schema.org's BreadcrumbList, for search results. */
+export function breadcrumbData(trail: BreadcrumbTrail): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [...trail.above, trail.page].map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.label,
+      item: canonicalUrl(crumb.href),
+    })),
+  };
 }
 
 /** An instructor page: the person and where they taught. */

@@ -454,8 +454,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 >
   <EntityHeading
     title={displayName}
-    breadcrumbLabel={t(m.breadcrumb)}
-    directory={{ label: t(header.subjects), href: "/subjects" }}
+    trail={{
+      above: [{ label: t(header.subjects), href: "/subjects" }],
+      page: { label: subject.abbreviation, href: baseUrl },
+    }}
     share={{
       title: displayName,
       timeframe: effectiveTimeframe,
@@ -467,9 +469,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     }}
     notice={fallbackNotice}
   >
-    <span slot="crumb" class="abbr course-code">
-      {subject.abbreviation}
-    </span>
     <GpaFacts
       counts={
         scoped.grades.kind === "graded" ? scoped.grades.counts : undefined
@@ -832,7 +831,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    padding-top: var(--space-7);
     padding-bottom: var(--space-8);
   }
 
@@ -850,11 +848,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     margin-inline-start: var(--space-2);
   }
 
-  .abbr {
-    margin: 0;
-    color: var(--color-link-accent);
-  }
-
   .overall-grades {
     display: flex;
     flex-direction: column;
@@ -866,7 +859,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     flex-direction: column;
     gap: var(--space-5);
     padding-top: var(--space-6);
-    border-top: 1px solid var(--color-divider);
     scroll-margin-top: calc(var(--header-height) + var(--space-2));
   }
 
@@ -912,7 +904,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     color: var(--color-text);
     white-space: nowrap;
     background: var(--color-tint);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -1049,7 +1041,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     display: flex;
     flex-direction: column;
     padding-top: var(--space-6);
-    border-top: 1px solid var(--color-divider);
   }
 
   .no-grades {
@@ -1064,7 +1055,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
     .subject-page {
       gap: var(--space-5);
-      padding-top: var(--space-5);
     }
 
     .catalog {

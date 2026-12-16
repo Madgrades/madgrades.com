@@ -25,7 +25,11 @@ import {
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
-import { coursePath, instructorPath } from "../../../domain/url/entity-path.ts";
+import {
+  coursePath,
+  instructorCanonicalPath,
+  instructorPath,
+} from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
@@ -199,8 +203,10 @@ const courseDetail = (c: InstructorCourse) => {
 >
   <EntityHeading
     title={name}
-    breadcrumbLabel={t(m.breadcrumb)}
-    directory={{ label: t(header.instructors), href: "/instructors" }}
+    trail={{
+      above: [{ label: t(header.instructors), href: "/instructors" }],
+      page: { label: name, href: instructorCanonicalPath(view.instructor) },
+    }}
     share={{
       title: name,
       timeframe: scoped.effectiveTimeframe,
@@ -343,7 +349,6 @@ const courseDetail = (c: InstructorCourse) => {
     flex-direction: column;
     gap: var(--space-6);
     min-width: 0;
-    padding-top: var(--space-7);
     padding-bottom: var(--space-8);
   }
 
@@ -405,7 +410,6 @@ const courseDetail = (c: InstructorCourse) => {
   @media (max-width: 767px) {
     .instructor-page {
       gap: var(--space-5);
-      padding-top: var(--space-5);
     }
   }
 </style>

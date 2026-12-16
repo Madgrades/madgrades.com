@@ -1,10 +1,4 @@
 export const instructorPageMessages = {
-  breadcrumb: /*i18n*/ {
-    id: "instructor.breadcrumb",
-    message: "Breadcrumb",
-    comment:
-      "Accessible label for the breadcrumb trail above an instructor heading.",
-  },
   description: /*i18n*/ {
     id: "instructor.description",
     message:

@@ -7,16 +7,12 @@
 // them (the course page's CSS is near its budget).
 import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
-import {
-  INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE,
-  type EnrollmentPoint,
-} from "../../../domain/course/enrollment-history.ts";
+import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import {
   buildTermCitations,
   termCitationId,
 } from "../../../domain/course/term-citations.ts";
 import type { TermSource } from "../../../domain/course/term-source.ts";
-import { termFromCode, type Term } from "../../../domain/terms/term.ts";
 import { termFootnoteMark } from "../../../domain/share/footnote-mark.ts";
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -57,12 +53,10 @@ interface Props {
    * with why, beside the chart. A subject's chart leaves it out: its term
    * span already says where it starts.
    */
-  gpaFirstTerm?: Term | undefined;
   /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
   imageTitle: string;
 }
-const { of, points, downloadName, report, imageTitle, sources, gpaFirstTerm } =
-  Astro.props;
+const { of, points, downloadName, report, imageTitle, sources } = Astro.props;
 // The lines that name what is counted: a course's sections, or the
 // sections of a subject's courses.
 const copy =
@@ -120,26 +114,6 @@ const soFarIndex = points.findIndex(
   (point) => point.students !== undefined && point.soFar,
 );
 const soFarTerm = soFarIndex === -1 ? undefined : names[soFarIndex];
-// GPA by term can start years earlier: the Instructional Reports start in
-// Fall 2006, and some courses have no count in their early reports. Its end
-// differs only by a term in progress, which the "so far" key explains.
-const firstCode = points[0]?.term.code;
-const reportsFirst = termFromCode(INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE);
-const startNote =
-  gpaFirstTerm === undefined ||
-  firstCode === undefined ||
-  gpaFirstTerm.code >= firstCode
-    ? undefined
-    : firstCode === INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE &&
-        reportsFirst !== undefined
-      ? t(m.reportsStart, {
-          reportsFirst: termName(reportsFirst),
-          gpaFirst: termName(gpaFirstTerm),
-        })
-      : t(m.countsStart, {
-          first: names[0] ?? "",
-          gpaFirst: termName(gpaFirstTerm),
-        });
 // Each term's column is a keyboard stop named by its tip, as GPA by term's.
 const tipIdPrefix = `eh-${crypto.randomUUID().slice(0, 8)}`;
 // Each term's Departmental Instructional Report, cited as the grade charts
@@ -374,7 +348,6 @@ const minified = minifyCss(enrollmentHistoryCss);
           {t(m.soFarKey, { term: soFarTerm })}
         </p>
       )}
-      {startNote !== undefined && <p>{startNote}</p>}
     </div>
     <SourceAttribution
       slot="footer"

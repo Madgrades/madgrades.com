@@ -43,13 +43,12 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(psych403Prerequisites);
     await expect(page.locator("h1")).toHaveText("Requisites for PSYCH 403");
     // The breadcrumb leads back, and one Back returns to the course page.
-    await expect(page.locator("[data-prereq-crumbs]")).toContainText(
-      "PSYCH 403",
-    );
+    const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(breadcrumb).toContainText("PSYCH 403");
     await page.goBack();
     await expect(page).toHaveURL(psych403);
     await page.goForward();
-    await page.locator("[data-prereq-crumbs] a").click();
+    await breadcrumb.getByRole("link", { name: "PSYCH 403" }).click();
     await expect(page).toHaveURL(psych403);
     await page.goBack();
     await expect(page.locator("[data-prereq-notice]")).toHaveText(

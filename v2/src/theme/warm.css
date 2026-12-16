@@ -1,0 +1,55 @@
+/*
+ * The "warm" look, kept behind the warm-theme Labs flag so visitors can
+ * compare warm paper and rounded pills against the default crisp white and
+ * pitch black theme, and so future theme trials share the same slot.
+ */
+:root[data-look="warm"] {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}
+
+:root[data-look="warm"]:not([data-theme="dark"]):not([data-contrast="more"]) {
+  --color-bg: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-tint: #eeeae1;
+  --color-surface-hover: #ebe6dc;
+  --color-text: #1f1c17;
+  --color-text-muted: #645d52;
+  --color-text-faint: #6e675b;
+  --color-heading: #15130f;
+  --color-accent-soft: #f6e0dd;
+  --color-border: #ddd7cb;
+  --color-divider: rgba(31, 28, 23, 0.09);
+  --color-chip-text: #3e3830;
+  --color-button-hover: #e3ddd1;
+  --color-chart-bar: #a39a8b;
+  --color-chart-grid: #e6e1d6;
+  --color-input-focus: var(--color-accent);
+  --shadow-raised: 0 12px 32px rgba(31, 28, 23, 0.14);
+}
+
+:root[data-look="warm"][data-theme="dark"]:not([data-contrast="more"]) {
+  --color-bg: #14120f;
+  --color-surface: #1e1b17;
+  --color-tint: #26231e;
+  --color-surface-hover: #302c26;
+  --color-text: #ece6da;
+  --color-text-muted: #a69e90;
+  --color-text-faint: #948c7e;
+  --color-heading: #f5f0e6;
+  --color-accent-soft: #3a1e1c;
+  --color-border: #3a352d;
+  --color-divider: rgba(236, 230, 218, 0.08);
+  --color-chip-text: #d6cfc2;
+  --color-button-hover: #302c26;
+  --color-chart-bar: #7d7568;
+  --color-chart-grid: #2c2823;
+  --color-input-focus: var(--color-accent);
+}
+
+[data-look="warm"] .card-badge,
+[data-look="warm"] .search-box-hero .search-box-input {
+  border-radius: var(--radius-pill);
+}

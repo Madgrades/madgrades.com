@@ -32,7 +32,7 @@
   font-weight: 700;
   color: var(--color-chip-text);
   background: var(--color-chip-bg);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -87,7 +87,7 @@
   color: var(--color-header-input-text);
   background: var(--color-header-input-bg);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   appearance: none;
   transition:
     background-color var(--duration-fast),
@@ -96,7 +96,7 @@
 
 .search-box-input:focus {
   background: var(--color-surface);
-  border-color: var(--color-accent);
+  border-color: var(--color-input-focus);
 }
 
 .search-box-input:focus-visible {
@@ -171,13 +171,13 @@
   color: var(--color-text);
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 1px 0 rgba(31, 28, 23, 0.04);
 }
 
 .search-box-hero .search-box-input:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .search-box-hero .search-box-submit {

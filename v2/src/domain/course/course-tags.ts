@@ -162,6 +162,9 @@ export function guideCourseUrl(catalogCode: string): string {
   return `https://guide.wisc.edu/search/?P=${encodeURIComponent(catalogCode)}`;
 }
 
+/** The Guide's course catalog index, for pages citing multiple courses. */
+export const guideCoursesUrl = "https://guide.wisc.edu/courses/";
+
 /** The Registrar's page on the Degree Audit Reporting System. */
 export const darsUrl = "https://registrar.wisc.edu/dars/";
 

@@ -80,6 +80,8 @@ import { Icon } from "../icon/icon.tsx";
 import {
   GenEdCell,
   LevelCell,
+  ShortlistCatalogAttribution,
+  type ShortlistCatalogAttributionLabels,
   type ShortlistDetailLabels,
 } from "./shortlist-details.tsx";
 import "../../ui/primitives/segmented/segmented.css";
@@ -138,6 +140,8 @@ export interface ShortlistCompareLabels
   readonly offeringUnknown: string;
   /** Each GPA's dagger and the footnotes at the bottom of the list. */
   readonly footnotes?: ShortlistFootnoteLabels | undefined;
+  /** Catalog disclaimer and Guide citations when catalog tags are shown. */
+  readonly catalogAttribution?: ShortlistCatalogAttributionLabels | undefined;
 }
 
 export interface ShortlistCompareProps {
@@ -790,6 +794,12 @@ export function ShortlistCompare({
             </article>
           ))}
         </div>
+      )}
+      {labels.catalogAttribution !== undefined && (
+        <ShortlistCatalogAttribution
+          courses={courses}
+          labels={labels.catalogAttribution}
+        />
       )}
       {labels.footnotes !== undefined && (
         <ShortlistFootnotes

@@ -68,6 +68,14 @@ export interface ShortlistDesignation {
   readonly href: string | undefined;
 }
 
+/** The Guide edition and page a shortlisted course's catalog tags come from. */
+export interface ShortlistCatalogSource {
+  /** Labelled edition and page in the page's language, e.g. "UW's 2026–27 course catalog, page 811". */
+  readonly label: string;
+  /** Madgrades' archived copy of the Guide PDF, opened at the page when known. */
+  readonly href: string;
+}
+
 /** Everything the /shortlist comparison view renders for one saved course. */
 export interface ShortlistCourse {
   readonly code: string;
@@ -99,6 +107,11 @@ export interface ShortlistCourse {
    * `catalog-tags`); absent when the flag is off or the Guide prints none.
    */
   readonly catalogLevel?: string | undefined;
+  /**
+   * The Guide edition and page backing `genEd` and `catalogLevel` (Labs
+   * `catalog-tags`); absent when the flag is off or no catalog tags are shown.
+   */
+  readonly catalogSource?: ShortlistCatalogSource | undefined;
 }
 
 const courseCodePattern = /^[a-z0-9-]+$/i;

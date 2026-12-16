@@ -82,6 +82,14 @@ const labels: ShortlistCompareLabels = {
   genEdNone: "No Gen Ed or breadth in the course catalog",
   noGradesReported: "No grades reported",
   offeringUnknown: "Not known",
+  catalogAttribution: {
+    disclaimer:
+      "Not official, and may be wrong or out of date. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>.",
+    sourceLabel: "Source:",
+    sourceItem: "{course}: {source}",
+    archivedCopyTitle:
+      "Madgrades' archived copy of this document, in case UW's link changes",
+  },
 };
 
 const sampleSuggestions: readonly CourseSuggestion[] = [
@@ -641,5 +649,93 @@ describe("ShortlistCompare", () => {
     fireEvent.input(input, { target: { value: "" } });
     expect(container.querySelector(".shortlist-add-spinner")).toBeNull();
     expect(container.querySelector(".shortlist-add-skel-row")).toBeNull();
+  });
+
+  it("shows catalog disclaimer and Guide citations when catalog tags are present", () => {
+    const [firstCourse, secondCourse] = sampleCourses;
+    if (firstCourse === undefined || secondCourse === undefined) {
+      throw new Error("missing fixture");
+    }
+    const taggedFirst: ShortlistCourse = {
+      ...firstCourse,
+      catalogLevel: "Advanced",
+      catalogSource: {
+        label: "UW's 2026\u2060–\u206027 course catalog, page 811",
+        href: "/sources/guide/abc.pdf#page=811",
+      },
+    };
+    const taggedSecond: ShortlistCourse = {
+      ...secondCourse,
+      catalogLevel: "Intermediate",
+      catalogSource: {
+        label: "UW's 2026\u2060–\u206027 course catalog, page 2145",
+        href: "/sources/guide/abc.pdf#page=2145",
+      },
+    };
+
+    const { unmount } = render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        sharedCourses={[taggedFirst, secondCourse]}
+      />,
+    );
+    expect(screen.getByText(/Not official/)).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "course catalog (the Guide)" })
+        .getAttribute("href"),
+    ).toBe("https://guide.wisc.edu/courses/");
+    expect(
+      screen
+        .getByRole("link", { name: "Degree Audit (DARS)" })
+        .getAttribute("href"),
+    ).toBe("https://registrar.wisc.edu/dars/");
+    expect(
+      screen
+        .getByRole("link", {
+          name: /UW's 2026\u2060–\u206027 course catalog, page 811/,
+        })
+        .getAttribute("href"),
+    ).toBe("/sources/guide/abc.pdf#page=811");
+    unmount();
+
+    // Multiple cited courses identify each course's page, in both views.
+    render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        initialView="cards"
+        sharedCourses={[taggedFirst, taggedSecond]}
+      />,
+    );
+    expect(
+      screen
+        .getByRole("link", {
+          name: /COMP SCI 577: UW's 2026\u2060–\u206027 course catalog, page 811/,
+        })
+        .getAttribute("href"),
+    ).toBe("/sources/guide/abc.pdf#page=811");
+    expect(
+      screen
+        .getByRole("link", {
+          name: /MATH 340: UW's 2026\u2060–\u206027 course catalog, page 2145/,
+        })
+        .getAttribute("href"),
+    ).toBe("/sources/guide/abc.pdf#page=2145");
+  });
+
+  it("omits catalog disclaimer and Guide citations when no course has catalogSource", () => {
+    const { container } = render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        sharedCourses={sampleCourses}
+      />,
+    );
+    expect(container.querySelector(".shortlist-catalog-source")).toBeNull();
   });
 });

@@ -519,6 +519,12 @@ msgstr "{course}: {selection}"
 msgid "compare.sourcesScope"
 msgstr "{course}: {selection}"
 
+#. One course's Guide citation in the shortlist's catalog source line when more than one course is cited, such as 'COMP SCI 577: UW's 2026–27 course catalog, page 811'. {course} is the course code, {source} the Guide edition and page.
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.catalogSourceItem"
+msgstr "{course}: {source}"
+
 #. Decade jump link label, such as 2020s.
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts

@@ -161,7 +161,14 @@ function toShortlistCourse(
     ...(timeframeFallback === undefined ? {} : { timeframeFallback }),
     timeframeAvailability: scoped.availability,
     offering: summary.cadence,
-    recentYears: summary.years.slice(0, 3),
+    recentYears: summary.years
+      .slice(0, 3)
+      .map(({ year, spring, summer, fall }) => ({
+        year,
+        spring: spring.status === "offered",
+        summer: summer.status === "offered",
+        fall: fall.status === "offered",
+      })),
     gradedPerYear: gradedPerYearOf(entry),
     lastTaught,
     level,

@@ -1,5 +1,6 @@
 ---
 import type { Offering } from "../../../domain/course/course-cues.ts";
+import type { Term } from "../../../domain/terms/term.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import HelpTip from "../../../ui/help-tip/help-tip.astro";
@@ -13,6 +14,8 @@ import { offeringPatternMessages as m } from "./offering-pattern.messages.ts";
 
 interface Props {
   terms: readonly OfferingTermInput[];
+  /** Known dataset terms; cells absent from this list are shown as missing data. */
+  knownTerms?: readonly Pick<Term, "season" | "year">[] | undefined;
   /** Latest catalog year used to anchor the 3-year cadence window. */
   currentYear?: number | undefined;
   /** Course base path; when provided, offered term cells link to ?termCode=... */
@@ -24,13 +27,14 @@ interface Props {
 }
 const {
   terms,
+  knownTerms,
   currentYear,
   courseUrl,
   selectedTermCode,
   instructorId,
   extraParams,
 } = Astro.props;
-const summary = summarizeOfferings(terms, currentYear);
+const summary = summarizeOfferings(terms, currentYear, knownTerms);
 const selectKey: Readonly<Record<Offering, string>> = {
   "every-term": "every",
   fall: "fall",
@@ -92,37 +96,51 @@ const seasons = [
           <span class="op-year">{row.year}</span>
           <div class="op-terms">
             {seasons.map(({ key, label }) => {
-              const offered = row[key];
-              const code =
-                key === "spring"
-                  ? row.springCode
-                  : key === "summer"
-                    ? row.summerCode
-                    : row.fallCode;
-              const active = code !== undefined && selectedTermCode === code;
-              if (offered && courseUrl !== undefined && code !== undefined) {
+              const cell = row[key];
+              if (cell.status === "offered") {
+                const { code } = cell;
+                const active = code !== undefined && selectedTermCode === code;
+                if (courseUrl !== undefined && code !== undefined) {
+                  const fullTerm = termName({ season: key, year: row.year });
+                  return (
+                    <a
+                      class:list={["op-term", "offered", "op-link", { active }]}
+                      href={termFilterHref(code)}
+                      aria-label={
+                        active
+                          ? t(m.clearTerm, { term: fullTerm })
+                          : t(m.filterTerm, { term: fullTerm })
+                      }
+                      aria-current={active ? "true" : undefined}
+                    >
+                      {label}
+                    </a>
+                  );
+                }
+                return <span class="op-term offered">{label}</span>;
+              }
+              if (cell.status === "missing") {
                 const fullTerm = termName({ season: key, year: row.year });
+                const missingLabel = t(m.missingTerm, { term: fullTerm });
                 return (
-                  <a
-                    class:list={["op-term", "offered", "op-link", { active }]}
-                    href={termFilterHref(code)}
-                    aria-label={
-                      active
-                        ? t(m.clearTerm, { term: fullTerm })
-                        : t(m.filterTerm, { term: fullTerm })
-                    }
-                    aria-current={active ? "true" : undefined}
-                  >
-                    {label}
-                  </a>
+                  <span class="op-term missing" title={missingLabel}>
+                    <span aria-hidden="true">{label}</span>
+                    <span class="visually-hidden">{missingLabel}</span>
+                  </span>
                 );
               }
-              return <span class:list={["op-term", { offered }]}>{label}</span>;
+              return <span class="op-term">{label}</span>;
             })}
           </div>
         </div>
       ))}
     </div>
+    {summary.hasMissingData && (
+      <p class="op-legend">
+        <span class="op-swatch" aria-hidden="true" />
+        <span>{t(m.missingLegend)}</span>
+      </p>
+    )}
   </section>
 )}
 
@@ -203,6 +221,41 @@ const seasons = [
     font-weight: 700;
     color: var(--color-link-accent);
     background: var(--color-accent-soft);
+  }
+
+  .op-term.missing,
+  .op-swatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--color-text) 10%, transparent) 4px 5.5px
+    );
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-text) 14%, transparent);
+  }
+
+  .op-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .op-swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (forced-colors: active) {
+    .op-term.missing,
+    .op-swatch {
+      border: 1px dashed GrayText;
+      box-shadow: none;
+    }
   }
 
   .op-link {

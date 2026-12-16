@@ -16,6 +16,7 @@ import {
   WEB_VITALS_SAMPLE,
 } from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
+import { madisonHasSnowed } from "../../api/server/madison-snow.ts";
 import {
   ambianceDefaultOn,
   parseSeasonOverride,
@@ -112,10 +113,10 @@ const themeLight = warmTheme ? "#f7f5f0" : "#ffffff";
 const themeDark = warmTheme ? "#14120f" : "#000000";
 const seasonParam = Astro.url.searchParams.get("season");
 const season = resolveSeason(chrome.now, seasonParam);
-// Winter snow stays off until SNOWFALL_DEFAULT_ON is set (docs/DEPLOYMENT.md);
-// a visitor's footer choice always wins.
+// Winter snow starts on once Madison has its first snowfall of the season
+// (or when SNOWFALL_DEFAULT_ON is set); a visitor's footer choice always wins.
 const seasonOn = ambianceDefaultOn(season, {
-  snowfallDefaultOn: SNOWFALL_DEFAULT_ON,
+  snowfallDefaultOn: SNOWFALL_DEFAULT_ON || madisonHasSnowed(chrome.now),
   previewed: parseSeasonOverride(seasonParam) !== undefined,
 });
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);

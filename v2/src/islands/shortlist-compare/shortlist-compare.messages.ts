@@ -262,6 +262,12 @@ export const shortlistCompareMessages = {
       "Read by screen readers in place of a dash, when UW's course catalog lists no Gen Ed or breadth for a course",
     message: "No Gen Ed or breadth in the course catalog",
   },
+  catalogSourceItem: /*i18n*/ {
+    id: "shortlist.catalogSourceItem",
+    comment:
+      "One course's Guide citation in the shortlist's catalog source line when more than one course is cited, such as 'COMP SCI 577: UW's 2026–27 course catalog, page 811'. {course} is the course code, {source} the Guide edition and page.",
+    message: "{course}: {source}",
+  },
   levelUnder100: /*i18n*/ {
     id: "shortlist.levelUnder100",
     comment: "Course level band for numbers below 100",

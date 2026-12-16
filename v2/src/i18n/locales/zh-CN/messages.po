@@ -283,6 +283,12 @@ msgstr "{count, plural, other {其他 # 门课程}}"
 msgid "requisites.others"
 msgstr "{count, plural, other {另外 # 门}}"
 
+#. Beside a collapsible group of catalog tag checkboxes, such as Breadth, saying how many of its boxes are checked, such as '2 selected'.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.catalogTagsSelected"
+msgstr "{count, plural, other {已选 # 项}}"
+
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -554,7 +560,7 @@ msgstr "{first} 至 {last}"
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.yearsTaught"
-msgstr "{first}–{last}"
+msgstr "{first}⁠–⁠{last}"
 
 #. Quiet clickable note beside the all-time GPA when the 5-year GPA differs noticeably, such as '3.35 last 5 yrs'.
 #. js-lingui-explicit-id
@@ -1372,6 +1378,12 @@ msgstr "应用"
 msgid "searchFilters.apply"
 msgstr "应用筛选"
 
+#. One line under the 'Breadth' group of search filters saying what breadth designations are for.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.breadth"
+msgstr "部分学院要求涵盖的学习领域"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
@@ -1792,6 +1804,12 @@ msgstr "沟通"
 msgid "prerequisites.communicationA"
 msgstr "沟通 A"
 
+#. Name of a group of catalog tag filters holding UW-Madison's Communication A and B and Quantitative Reasoning A and B requirements, which the course catalog lists under one category.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.group.commQr"
+msgstr "Communication 和 Quantitative Reasoning"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.communicationB"
@@ -1973,6 +1991,12 @@ msgstr "人数"
 msgid "courseTags.lsCreditValue"
 msgstr "计入文理学分"
 
+#. One line under the 'Graduate work' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.graduate"
+msgstr "计入 Graduate School 的 50% 研究生课程规定"
+
 #. What UW's course catalog says the course designation 'Counts toward 50% graduate coursework requirement' (Grad 50%) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
@@ -1984,6 +2008,12 @@ msgstr "计入研究生院“50% 研究生课程”的规定"
 msgid "instructorTimeline.courseColumn"
 msgstr "课程"
 
+#. Heading of a group of search filters for the labels UW-Madison's course catalog (the Guide) gives courses, such as Gen Ed, Breadth and Level, each a collapsible list of checkboxes.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.catalogTags"
+msgstr "课程目录标签"
+
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.text"
@@ -1994,6 +2024,12 @@ msgstr "课程数据暂时无法获取，请稍后再试。"
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.sectionTitle"
 msgstr "课程详情"
+
+#. Heading of the search filter that picks courses by the hundreds of their number: 100s, 200s and so on up to 700+. Not the catalog's Level (Elementary, Intermediate, Advanced).
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.courseNumber"
+msgstr "课程编号"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
@@ -2026,6 +2062,12 @@ msgstr "课程"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.courses"
 msgstr "课程"
+
+#. One line under the 'Language' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.language"
+msgstr "以英语以外语言授课的课程，按学习学期划分"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -2839,6 +2881,12 @@ msgstr "高对比度"
 msgid "courseTags.row.honors"
 msgstr "荣誉课程"
 
+#. One line under the catalog's 'Level' group of search filters (Elementary, Intermediate, Advanced), which is not the course number.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.level"
+msgstr "课程的难度，由 College of Letters & Science 评定"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"
@@ -3203,10 +3251,11 @@ msgstr "级别"
 msgid "courseTags.row.level"
 msgstr "级别"
 
+#. One line under the 'L&S credit' group of search filters saying what L&S stands for.
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.level"
-msgstr "课程级别"
+msgid "searchFilters.groupGloss.lsCredit"
+msgstr "College of Letters & Science 的文理学分"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -3217,6 +3266,12 @@ msgstr "浅色"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsText"
 msgstr "与大多数网站一样，我们的服务器在每次请求时会自动接收技术信息，例如你的 IP 地址以及请求的页面或查询内容。我们使用这些信息维持服务运行，并防止单个访客造成服务过载。"
+
+#. One line under the 'Workplace' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.workplace"
+msgstr "将工作经验与学术项目中的学习联系起来"
 
 #. What UW's course catalog says the course designation 'Workplace Experience' (Workplace) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -4421,6 +4476,12 @@ msgstr "作为先修要求"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.requiredForTab"
 msgstr "作为先修要求（{count}）"
+
+#. One line under the 'Communication and Quantitative Reasoning' group of search filters saying what the requirements are.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.commQr"
+msgstr "写作和口语，以及数学、统计或逻辑方面的要求"
 
 #. Column heading in the graph
 #. js-lingui-explicit-id
@@ -6099,6 +6160,12 @@ msgstr "说明 Madgrades 在网站、API 和 AI 助手连接器中收集哪些�
 msgid "privacy.intro"
 msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，我们收集哪些信息、如何使用这些信息以及你拥有的选择。"
 
+#. Source link under the catalog tag filters, opening Madgrades' archived copy of UW-Madison's course catalog (the Guide) PDF at the pages that define the tags, such as 'What these tags mean: 2026–27 course catalog, pages 4–6'. {year} is an academic year; {first} and {last} are page numbers.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.catalogTagsMeanings"
+msgstr "这些标签的含义：{year} 课程目录，第 {first}⁠–⁠{last} 页"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionAi"
@@ -6187,6 +6254,12 @@ msgstr "数据来源"
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.whereToStartTitle"
 msgstr "学科入门课程"
+
+#. One line under the 'Honors' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.honors"
+msgstr "课程是否以及如何给予荣誉学分"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts

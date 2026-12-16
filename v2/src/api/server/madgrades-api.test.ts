@@ -211,6 +211,16 @@ function fakeApi(version: () => Promise<string>, buildRevision = "") {
             value: "Social & Behavioral Science",
             courseCount: 691,
           })),
+          allDesignations: request.listDesignations
+            ? [
+                {
+                  slug: "level/advanced",
+                  category: "Level",
+                  value: "Advanced",
+                  courseCount: 1500,
+                },
+              ]
+            : [],
         };
       },
     });
@@ -539,6 +549,7 @@ describe("MadgradesApi page methods", () => {
       correctedQuery: "theatre",
       matchingInstructors: [],
       designations: [],
+      allDesignations: [],
     });
     expect(exact.correctedQuery).toBeUndefined();
   });
@@ -567,6 +578,33 @@ describe("MadgradesApi page methods", () => {
         category: "Core GenEd",
         value: "Social & Behavioral Science",
         courseCount: 691,
+      },
+    ]);
+    expect(view?.allDesignations).toEqual([]);
+  });
+
+  it("asks for every designation for the filter's choices", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+    const view = await api.searchPage({
+      query: "",
+      subjects: [],
+      instructors: [],
+      sort: "relevance",
+      page: 1,
+      compareWith: undefined,
+      listDesignations: true,
+    });
+    expect(fake.pageRequests[0]).toMatchObject({ listDesignations: true });
+    expect(view.allDesignations).toEqual([
+      {
+        slug: "level/advanced",
+        category: "Level",
+        value: "Advanced",
+        courseCount: 1500,
       },
     ]);
   });

@@ -523,6 +523,7 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
       matchingInstructorFromWire,
     ),
     designations: page.designations.map(designationListFromWire),
+    allDesignations: page.allDesignations.map(designationListFromWire),
     majors: majorMatchesFromWire(page.matchingPrograms),
   };
 }

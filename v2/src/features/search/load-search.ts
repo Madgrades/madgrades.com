@@ -39,6 +39,10 @@ function prioritizeActiveGraded(
 export async function loadSearch(
   api: Pick<VisitorApi, "searchPage">,
   query: SearchQuery,
+  options: {
+    /** Also read every designation, for the filter's choices. */
+    readonly listDesignations: boolean;
+  } = { listDesignations: false },
 ): Promise<SearchResults | undefined> {
   const defaultBrowse = query.query === "" && query.sort === "relevance";
   const result = await api.searchPage({
@@ -52,6 +56,7 @@ export async function loadSearch(
     offeringPattern: query.offering,
     levels: query.levels,
     designations: query.designations,
+    listDesignations: options.listDesignations,
   });
   if (result === undefined) {
     return undefined;

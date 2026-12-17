@@ -1009,6 +1009,7 @@ export class VisitorApi {
       levels: request.levels === undefined ? [] : [...request.levels],
       designations:
         request.designations === undefined ? [] : [...request.designations],
+      listDesignations: request.listDesignations === true,
     };
     return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
       this.#api.clients.searchPages

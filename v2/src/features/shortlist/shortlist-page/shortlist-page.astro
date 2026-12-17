@@ -27,7 +27,9 @@ import ShareDrawer from "../../../ui/share-button/share-drawer.astro";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { sourcesCalculationMessages as sc } from "../../../ui/sources-calculation/sources-calculation.messages.ts";
+import { sourceAttributionMessages as sa } from "../../../ui/source-attribution/source-attribution.messages.ts";
 import { gpaEquationMessages as em } from "../../../ui/gpa-equation/gpa-equation.messages.ts";
+import { courseTagsMessages as ct } from "../../course/course-tags/course-tags.messages.ts";
 import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
 
 interface Props {
@@ -115,6 +117,15 @@ const labels: ShortlistCompareLabels = {
       total: "{total}",
       gpa: "{gpa}",
     }),
+  },
+  catalogAttribution: {
+    disclaimer: t(ct.disclaimer),
+    sourceLabel: t(sa.label),
+    sourceItem: t(cm.catalogSourceItem, {
+      course: "{course}",
+      source: "{source}",
+    }),
+    archivedCopyTitle: t(sa.archivedCopyTitle),
   },
 };
 ---

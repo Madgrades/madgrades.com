@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/preact";
+import { act, fireEvent, render, screen } from "@testing-library/preact";
 import { matches, OptionSelect, readOptions } from "./option-select.tsx";
 
 // jsdom doesn't lay out, so it has no scrollIntoView.
@@ -132,6 +132,22 @@ describe("OptionSelect", () => {
     expect(fireEvent.keyDown(box, { key: "Escape" })).toBe(false);
     expect(sheet.open).toBe(false);
     sheet.remove();
+  });
+
+  it("keeps focus and label on Escape and excludes the listbox from Tab order", async () => {
+    renderInForm("1");
+    const box = await screen.findByRole("combobox", { name: "Instructors" });
+    await act(() => {
+      box.focus();
+    });
+    expect(box).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("listbox")).toHaveAttribute("tabindex", "-1");
+
+    fireEvent.input(box, { target: { value: "zed" } });
+    expect(fireEvent.keyDown(box, { key: "Escape" })).toBe(false);
+    expect(box).toHaveAttribute("aria-expanded", "false");
+    expect(box).toHaveValue("ANN SMITH");
+    expect(document.activeElement).toBe(box);
   });
 
   it("opens from the arrow beside the field", async () => {

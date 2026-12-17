@@ -42,6 +42,7 @@ describe("EntitySelect", () => {
     const box = screen.getByRole("combobox", { name: "Filter subjects" });
     fireEvent.focus(box);
     expect(box).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("listbox")).toHaveAttribute("tabindex", "-1");
     expect(
       screen.getByText("Start typing to see results."),
     ).toBeInTheDocument();

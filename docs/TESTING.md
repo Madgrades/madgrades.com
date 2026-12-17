@@ -178,13 +178,16 @@ required check pending and the pull request unmergeable.
 - `check`: `npm ci`, then `npm run check`: `npm audit` (production, high
   and up), typecheck, lint, `npm test`, build, `npm run budgets`. Run
   `npm run check` in `v2/` before pushing; it is exactly the CI job.
-- `e2e`: the whole Playwright suite, desktop and Pixel 7, on the hermetic
-  stack (`npm run e2e:hermetic`), on a GitHub-hosted runner (free for this
-  public repository; docs/DECISIONS.md). Playwright's browsers are cached
-  by version. A failed run uploads the HTML report and the traces as the
-  `playwright-report` artifact: download it and run `npx playwright
-  show-report` or `npx playwright show-trace <trace.zip>`. The job takes
-  about 3 minutes, the suite itself under a minute, so it is not sharded.
+- `e2e`: the whole Playwright suite, desktop and Pixel 7, sharded across 4
+  parallel `e2e-shard` jobs (`npm run e2e:hermetic -- --shard=i/4`, 12-minute
+  timeout per shard) on GitHub-hosted runners (free for this public
+  repository; docs/DECISIONS.md), summarized by one required `End-to-end`
+  aggregator job. Playwright's browsers are cached by version, and
+  third-party Microsoft/Azure apt lists are removed before `apt-get update`
+  so hosted-runner apt flakes cannot block the install. A failed shard
+  uploads its HTML report and traces as `playwright-report-shard-<i>`:
+  download it and run `npx playwright show-report` or `npx playwright
+  show-trace <trace.zip>`.
 - `docker`: builds and boots the image; main pushes it, and moves `latest`
   only while the commit is still main's tip.
 - `perf`: `npm run perf` on the self-hosted runner (docs/PERFORMANCE.md,

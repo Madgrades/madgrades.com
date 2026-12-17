@@ -32,4 +32,16 @@ export const offeringPatternMessages = {
     id: "course.offeringClearTerm",
     message: "Showing {term}, clear term filter",
   },
+  missingTerm: /*i18n*/ {
+    id: "course.offeringMissingTerm",
+    message: "{term}: no data",
+    comment:
+      "Accessible label and tooltip for a term in the offering grid with no dataset records.",
+  },
+  missingLegend: /*i18n*/ {
+    id: "course.offeringMissingLegend",
+    message: "No data for shaded terms",
+    comment:
+      "Single-line legend under the offering grid explaining hatched term cells.",
+  },
 };

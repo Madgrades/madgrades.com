@@ -22,10 +22,11 @@ describe("summarizeOfferings", () => {
     expect(summary.years).toHaveLength(5);
     expect(summary.years[0]).toEqual({
       year: 2026,
-      spring: true,
-      summer: false,
-      fall: false,
+      spring: { status: "offered" },
+      summer: { status: "not-offered" },
+      fall: { status: "not-offered" },
     });
+    expect(summary.hasMissingData).toBe(false);
     expect(summary.cadence).toBe("every-term");
   });
 
@@ -176,5 +177,57 @@ describe("summarizeOfferings", () => {
     expect(html).toContain('aria-current="true"');
     // Summer 2025 was not offered and remains a non-interactive span.
     expect(html).toMatch(/<span class="op-term[ "][^>]*>\s*Summer\s*<\/span>/);
+  });
+
+  it("marks terms absent from knownTerms as missing and shows the legend", async () => {
+    const terms = [
+      { code: 1264, season: "spring" as const, year: 2026 },
+      { code: 1272, season: "fall" as const, year: 2026 },
+      { code: 1254, season: "spring" as const, year: 2025 },
+      { code: 1262, season: "fall" as const, year: 2025 },
+    ];
+    // Summer 2026 is known (course not offered), while Summer 2025 is missing from the dataset.
+    const knownTerms = [
+      { season: "spring" as const, year: 2026 },
+      { season: "summer" as const, year: 2026 },
+      { season: "fall" as const, year: 2026 },
+      { season: "spring" as const, year: 2025 },
+      { season: "fall" as const, year: 2025 },
+    ];
+    const summary = summarizeOfferings(terms, 2026, knownTerms);
+    expect(summary.hasMissingData).toBe(true);
+    expect(summary.years[0]?.summer).toEqual({ status: "not-offered" });
+    expect(summary.years[1]?.summer).toEqual({ status: "missing" });
+
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(OfferingPattern, {
+      props: { terms, knownTerms, currentYear: 2026 },
+    });
+    expect(html).toContain('class="op-term missing');
+    expect(html).toContain('title="Summer 2025: no data"');
+    expect(html).toContain("Summer 2025: no data");
+    expect(html).toContain("No data for shaded terms");
+  });
+
+  it("omits the missing-data legend when every displayed term is in knownTerms", async () => {
+    const terms = [
+      { code: 1254, season: "spring" as const, year: 2025 },
+      { code: 1262, season: "fall" as const, year: 2025 },
+    ];
+    const knownTerms = [
+      { season: "spring" as const, year: 2025 },
+      { season: "summer" as const, year: 2025 },
+      { season: "fall" as const, year: 2025 },
+    ];
+    const summary = summarizeOfferings(terms, 2026, knownTerms);
+    expect(summary.hasMissingData).toBe(false);
+    expect(summary.years[0]?.summer).toEqual({ status: "not-offered" });
+
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(OfferingPattern, {
+      props: { terms, knownTerms, currentYear: 2026 },
+    });
+    expect(html).not.toContain("op-term missing");
+    expect(html).not.toContain("No data for shaded terms");
   });
 });

@@ -126,6 +126,8 @@ interface Props {
   subjectBaseline?: SubjectView | undefined;
   currentYear?: number | undefined;
   latestTermCode?: number | undefined;
+  /** Known dataset terms for marking missing-data cells in the offering grid. */
+  knownTerms?: readonly Pick<Term, "season" | "year">[] | undefined;
   timeframe?: Timeframe | undefined;
   timeframeSource?: TimeframeSource | undefined;
   hasNonDefaultCookie?: boolean | undefined;
@@ -153,6 +155,7 @@ const {
   subjectBaseline,
   currentYear,
   latestTermCode,
+  knownTerms,
   timeframe = defaultTimeframe,
   timeframeSource = "default",
   hasNonDefaultCookie = false,
@@ -1264,6 +1267,7 @@ const tagsReport: DataIssueContext = {
           <div class="rail-section">
             <OfferingPattern
               terms={allCourseTerms}
+              knownTerms={knownTerms}
               currentYear={currentYear}
               courseUrl={courseUrl}
               selectedTermCode={view.selection.termCode}

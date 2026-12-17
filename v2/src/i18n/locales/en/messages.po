@@ -896,6 +896,12 @@ msgstr "{term}, all instructors"
 msgid "enrollmentHistory.termSoFar"
 msgstr "{term}, so far"
 
+#. Accessible label and tooltip for a term in the offering grid with no dataset records.
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringMissingTerm"
+msgstr "{term}: no data"
+
 #. The 'Size' row's value in a course's details, for UW's 100 largest courses, such as '#2 at UW by fall and spring enrollment in 2025–26', or 'Tied for #30 at UW by fall and spring enrollment in 2025–26' when another course has the same enrollment and so the same rank. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
@@ -3671,6 +3677,12 @@ msgstr "No Credit"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.N"
 msgstr "No Credit: no credit earned on a credit/no-credit basis, does not affect GPA."
+
+#. Single-line legend under the offering grid explaining hatched term cells.
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringMissingLegend"
+msgstr "No data for shaded terms"
 
 #. Read by screen readers in place of a dash, when UW's course catalog lists no Gen Ed or breadth for a course
 #. js-lingui-explicit-id

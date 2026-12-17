@@ -259,3 +259,81 @@ for (const { browserName, device } of browsers) {
     );
   }
 }
+
+test.describe(
+  "slow-load phone search races",
+  { tag: "@journey:search" },
+  () => {
+    test("text typed into the home box before hydration opens the phone sheet", async ({
+      page,
+    }) => {
+      await skipWelcome(page);
+      let releaseScripts!: () => void;
+      const scriptsHeld = new Promise<void>((resolve) => {
+        releaseScripts = resolve;
+      });
+      await page.route(/\/_astro\/.*\.js(\?|$)/, async (route) => {
+        await scriptsHeld;
+        await route.continue();
+      });
+
+      await page.goto("/?beta=1", { waitUntil: "commit" });
+      await expect(
+        page.locator("astro-island[ssr] .search-box-hero"),
+      ).toBeAttached();
+
+      const box = page.locator(".search-box-hero .search-box-input");
+      await box.tap();
+      await box.pressSequentially("algorithms");
+
+      releaseScripts();
+      await expect(
+        page.locator("astro-island:not([ssr]) .search-box-hero"),
+      ).toBeAttached();
+      await expect(page.getByRole("option").first()).toBeVisible();
+      await expect(page.locator(".search-box-hero")).toHaveClass(/is-focused/);
+
+      const bar = ".search-box-hero .search-box-bar";
+      expectBoxOnTop(
+        await layoutOf(page, ".search-box-hero"),
+        await barBottom(page, bar),
+      );
+    });
+
+    test("the beta welcome does not open over the phone search sheet on a slow first load", async ({
+      page,
+    }) => {
+      await page.addInitScript(() => {
+        localStorage.removeItem("madgrades.betaWelcome.v1");
+      });
+      let releaseScripts!: () => void;
+      const scriptsHeld = new Promise<void>((resolve) => {
+        releaseScripts = resolve;
+      });
+      await page.route(/\/_astro\/.*\.js(\?|$)/, async (route) => {
+        await scriptsHeld;
+        await route.continue();
+      });
+
+      await page.goto("/?beta=1", { waitUntil: "commit" });
+      const box = page.locator(".search-box-hero .search-box-input");
+      await expect(box).toBeVisible();
+      await box.tap();
+
+      releaseScripts();
+      // Both the page-corner controller and the search island finish loading.
+      await expect(page.locator("a[data-page-corner]")).toBeVisible();
+      await expect(
+        page.locator("astro-island:not([ssr]) .search-box-hero"),
+      ).toBeAttached();
+
+      await expect(page.locator("dialog[data-peel]")).toBeHidden();
+      await expect(page.locator(".search-box-hero")).toHaveClass(/is-focused/);
+      expect(
+        await page.evaluate(() =>
+          localStorage.getItem("madgrades.betaWelcome.v1"),
+        ),
+      ).toBeNull();
+    });
+  },
+);

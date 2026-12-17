@@ -89,7 +89,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-          filter: blob:none
       - id: changes
         uses: ./.github/actions/v2-changed
       - if: steps.changes.outputs.v2 == 'true'
@@ -107,19 +106,22 @@ jobs:
         env:
           PUBLIC_GIT_REV: ${{ github.sha }}
 
-  e2e:
-    name: End-to-end
-    # The Playwright suite, desktop and Pixel 7, against the production
-    # build and the pinned api-v2 serving the committed course-db fixture
-    # (v2/e2e/fixture/), never a release download, staging or production.
-    # The browser resolves only the site's address; analytics and ads are
-    # off (scripts/e2e.ts). This repository is public, so hosted runners
-    # cost nothing (docs/DECISIONS.md).
+  e2e-shard:
+    name: End-to-end (${{ matrix.shard }}/6)
+    # The Playwright suite, desktop and Pixel 7, sharded across 6 parallel
+    # runners against the production build and the pinned api-v2 serving the
+    # committed course-db fixture (v2/e2e/fixture/), never a release download,
+    # staging or production. The browser resolves only the site's address;
+    # analytics and ads are off (scripts/e2e.ts). This repository is public,
+    # so hosted runners cost nothing (docs/DECISIONS.md).
     needs: queued
     if: ${{ !cancelled() && needs.queued.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
-    # The suite took 13.9 min on 2026-12-12; sharding it is #852.
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     defaults:
       run:
         working-directory: v2
@@ -150,13 +152,17 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      # The runner image's apt mirror sometimes lists no Ubuntu packages
-      # ("Unable to locate package fonts-unifont"), which fails the install
-      # before any test runs. That is the runner, not the change, so the
-      # system packages get three tries on a fresh package list.
+      # Third-party Microsoft/Azure apt repos on hosted runners periodically
+      # return HTTP 403 or hang during apt-get update (#669), and Playwright
+      # only needs Ubuntu's own packages. Drop them before updating, with three
+      # tries in case an Ubuntu mirror blips.
       - name: Install the browser's system packages
         if: steps.changes.outputs.v2 == 'true'
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-*.list \
+            /etc/apt/sources.list.d/microsoft-*.sources \
+            /etc/apt/sources.list.d/azure-cli*.list \
+            /etc/apt/sources.list.d/azure-cli*.sources
           for attempt in 1 2 3; do
             if sudo apt-get update && npx playwright install-deps chromium webkit; then
               exit 0
@@ -175,16 +181,32 @@ jobs:
           PUBLIC_GIT_REV: ${{ github.sha }}
       - name: Run the suite on the hermetic stack
         if: steps.changes.outputs.v2 == 'true'
-        run: npm run e2e:hermetic
+        run: npm run e2e:hermetic -- --shard=${{ matrix.shard }}/6
       - name: Keep the report and traces of a failed run
         if: failure() && steps.changes.outputs.v2 == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-shard-${{ matrix.shard }}
           path: |
             v2/playwright-report/
             v2/test-results/
           retention-days: 14
+
+  e2e:
+    name: End-to-end
+    # Single required status check summarizing all e2e-shard runs (#852), so
+    # branch protection, the merge queue check and the pin job keep one name.
+    needs: [queued, e2e-shard]
+    if: ${{ !cancelled() && needs.queued.outputs.passed != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all shards passed
+        env:
+          SHARD_RESULT: ${{ needs.e2e-shard.result }}
+        run: |
+          echo "e2e-shard result: $SHARD_RESULT"
+          test "$SHARD_RESULT" = "success"
 
   perf:
     name: Server render times

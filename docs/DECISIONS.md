@@ -40,10 +40,14 @@ a new entry, not an edit.
   conflict on it. A percentage threshold was rejected too: it allows a new
   fork whenever other code grows. Source: `jscpd --help`
   (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
-- **End-to-end gets 25 minutes, not 15** (2026-12-12, #852). The suite
-  passed all 1,381 tests in 13.9 minutes and was still cancelled at 15
-  with setup, which dropped #836 from the merge queue. Sharding the suite
-  across jobs is the follow-up (#852).
+- **End-to-end runs across 6 parallel shards with a 15-minute per-shard limit**
+  (2026-12-16, #852, #669). Previously a single runner took 14 to 17 minutes
+  and risked timing out or failing on third-party `packages.microsoft.com`
+  HTTP 403 apt errors. Sharding with Playwright `--shard=i/6` cuts wall time
+  to a few minutes per shard while a lightweight `End-to-end` aggregator job
+  keeps one required check name for branch protection and the merge queue;
+  removing Microsoft/Azure apt source lists before `apt-get update` eliminates
+  the 403 flake.
 - **Islands only where the page is dynamic in the browser; everything else
   is server-rendered Astro** (2026-12-08, coordinator rule). The islands are
   the search box (`client:idle` in the header, suggestions as you type) and

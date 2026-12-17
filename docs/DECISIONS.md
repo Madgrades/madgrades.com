@@ -40,10 +40,10 @@ a new entry, not an edit.
   conflict on it. A percentage threshold was rejected too: it allows a new
   fork whenever other code grows. Source: `jscpd --help`
   (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
-- **End-to-end runs across 4 parallel shards with a 12-minute per-shard limit**
+- **End-to-end runs across 6 parallel shards with a 15-minute per-shard limit**
   (2026-12-16, #852, #669). Previously a single runner took 14 to 17 minutes
   and risked timing out or failing on third-party `packages.microsoft.com`
-  HTTP 403 apt errors. Sharding with Playwright `--shard=i/4` cuts wall time
+  HTTP 403 apt errors. Sharding with Playwright `--shard=i/6` cuts wall time
   to a few minutes per shard while a lightweight `End-to-end` aggregator job
   keeps one required check name for branch protection and the merge queue;
   removing Microsoft/Azure apt source lists before `apt-get update` eliminates

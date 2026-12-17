@@ -178,8 +178,8 @@ required check pending and the pull request unmergeable.
 - `check`: `npm ci`, then `npm run check`: `npm audit` (production, high
   and up), typecheck, lint, `npm test`, build, `npm run budgets`. Run
   `npm run check` in `v2/` before pushing; it is exactly the CI job.
-- `e2e`: the whole Playwright suite, desktop and Pixel 7, sharded across 4
-  parallel `e2e-shard` jobs (`npm run e2e:hermetic -- --shard=i/4`, 12-minute
+- `e2e`: the whole Playwright suite, desktop and Pixel 7, sharded across 6
+  parallel `e2e-shard` jobs (`npm run e2e:hermetic -- --shard=i/6`, 15-minute
   timeout per shard) on GitHub-hosted runners (free for this public
   repository; docs/DECISIONS.md), summarized by one required `End-to-end`
   aggregator job. Playwright's browsers are cached by version, and

@@ -362,6 +362,50 @@ function drawGradeChart(
   drawLegend(context, chart.series, colors, width, bottom + 54);
 }
 
+interface PlotArea {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+function drawPlotFrame(
+  context: CanvasRenderingContext2D,
+  chart: {
+    readonly credit: string;
+    readonly title: string;
+    readonly subtitle?: string | undefined;
+  },
+  colors: ChartColors,
+  width: number,
+  height: number,
+  left: number,
+  bottomMargin: number,
+): PlotArea {
+  const top =
+    drawFrame(
+      context,
+      chart.credit,
+      chart.title,
+      chart.subtitle,
+      colors,
+      width,
+      height,
+    ) + 10;
+  const right = width - 32;
+  const bottom = height - bottomMargin;
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
 function drawGpaChart(
   context: CanvasRenderingContext2D,
   chart: GpaChartImage,
@@ -370,22 +414,23 @@ function drawGpaChart(
   height: number,
   mode: "bars" | "dots",
 ): void {
-  const top = drawFrame(
+  const paired = chart.series.length > 1;
+  const {
+    left,
+    right,
+    top: plotTop,
+    bottom,
+    width: plotWidth,
+    height: plotHeight,
+  } = drawPlotFrame(
     context,
-    chart.credit,
-    chart.title,
-    chart.subtitle,
+    chart,
     colors,
     width,
     height,
+    64,
+    paired ? 96 : 74,
   );
-  const paired = chart.series.length > 1;
-  const left = 64;
-  const right = width - 32;
-  const bottom = height - (paired ? 96 : 74);
-  const plotTop = top + 10;
-  const plotHeight = bottom - plotTop;
-  const plotWidth = right - left;
 
   const axis =
     mode === "dots"
@@ -502,20 +547,14 @@ function drawCountChart(
   height: number,
   mode: "bars" | "dots",
 ): void {
-  const top = drawFrame(
-    context,
-    chart.credit,
-    chart.title,
-    chart.subtitle,
-    colors,
-    width,
-    height,
-  );
-  const left = 72;
-  const right = width - 32;
-  const bottom = height - 74;
-  const plotTop = top + 10;
-  const plotHeight = bottom - plotTop;
+  const {
+    left,
+    right,
+    top: plotTop,
+    bottom,
+    width: plotWidth,
+    height: plotHeight,
+  } = drawPlotFrame(context, chart, colors, width, height, 72, 74);
   const dots = mode === "dots" ? chart.dots : undefined;
   const axis = dots ?? { min: 0, max: chart.max, ticks: chart.ticks };
   const yOf = (value: number) =>
@@ -533,7 +572,7 @@ function drawCountChart(
   );
   drawAxisLabel(context, colors, chart.axisLabel, plotTop, plotHeight);
 
-  const slotWidth = (right - left) / Math.max(chart.terms.length, 1);
+  const slotWidth = plotWidth / Math.max(chart.terms.length, 1);
   const barW = Math.min(26, Math.max(3, slotWidth * 0.66));
   chart.values.forEach((value, index) => {
     if (value === null) {

@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { gradesFromCounts, noGrades } from "../../domain/grades/grades.ts";
 import type { Term } from "../../domain/terms/term.ts";
+import { withLocale } from "../../i18n/i18n.ts";
 import CourseCues from "./course-cues.astro";
 
 const term = (code: number, season: Term["season"], year: number): Term => ({
@@ -142,5 +143,64 @@ describe("CourseCues", () => {
       },
     });
     expect(html).not.toContain("<li");
+  });
+
+  it("translates the last term name in Spanish and Simplified Chinese", async () => {
+    const container = await AstroContainer.create();
+    const activeProps = {
+      cues: {
+        grades: noGrades,
+        lastTerm: term(1272, "fall", 2026),
+        recentTerms: [
+          term(1252, "fall", 2024),
+          term(1254, "spring", 2025),
+          term(1262, "fall", 2025),
+          term(1264, "spring", 2026),
+        ],
+        gradedPerYear: 200,
+      },
+    };
+    const dormantProps = {
+      cues: {
+        grades: noGrades,
+        lastTerm: term(1192, "fall", 2018),
+        recentTerms: [],
+        gradedPerYear: 0,
+      },
+    };
+
+    const esActive = await withLocale("es", () =>
+      container.renderToString(CourseCues, { props: activeProps }),
+    );
+    expect(esActive).toContain(
+      'title="Impartido por última vez en Otoño 2026"',
+    );
+    expect(esActive).toContain(">Otoño 2026<");
+    expect(esActive).not.toContain("Fall 2026");
+
+    const zhActive = await withLocale("zh-CN", () =>
+      container.renderToString(CourseCues, { props: activeProps }),
+    );
+    expect(zhActive).toContain('title="最近开课：2026年秋季"');
+    expect(zhActive).toContain(">2026年秋季<");
+    expect(zhActive).not.toContain("Fall 2026");
+
+    const esDormant = await withLocale("es", () =>
+      container.renderToString(CourseCues, { props: dormantProps }),
+    );
+    expect(esDormant).toContain(
+      'title="Impartido por última vez en Otoño 2018"',
+    );
+    expect(esDormant).toContain("No se ofrece desde Otoño 2018");
+    expect(esDormant).not.toContain("Fall 2018");
+
+    const zhDormant = await withLocale("zh-CN", () =>
+      container.renderToString(CourseCues, {
+        props: { ...dormantProps, lastTaughtCue: true },
+      }),
+    );
+    expect(zhDormant).toContain('title="最近开课：2018年秋季"');
+    expect(zhDormant).toContain("最近开课：2018年秋季");
+    expect(zhDormant).not.toContain("Fall 2018");
   });
 });

@@ -550,6 +550,7 @@ function courseSuggestionFromWire(course: SearchPageCourse): CourseSuggestion {
     codes: card.codes,
     title: card.title,
     grades: card.cues.grades,
+    lastTerm: card.cues.lastTerm,
     lastTermLabel: card.cues.lastTerm?.label,
     offering: offeringOf(card.cues.recentTerms),
     gradedPerYear: card.cues.gradedPerYear,

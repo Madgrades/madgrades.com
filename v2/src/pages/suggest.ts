@@ -6,10 +6,12 @@ import {
   parseTimeframePreset,
   type TimeframePreset,
 } from "../domain/terms/timeframe.ts";
+import { localizeCourseSuggestions } from "../features/search/course-suggestions.ts";
 import {
   suggestionsFor,
   wantedGroups,
 } from "../features/search/labs-suggestions.ts";
+import { currentLocale } from "../i18n/i18n.ts";
 import { noStoreCacheControl } from "../site/cache-control.ts";
 import { scopeSuggestPreview } from "../site/suggest-timeframe.ts";
 
@@ -49,11 +51,16 @@ export const GET: APIRoute = async ({
     query === ""
       ? { courses: [], subjects: [], instructors: [], designations: [] }
       : await api.suggest(query, limit);
-  const found = suggestionsFor(
+  const filtered = suggestionsFor(
     await scopeSuggestPreview(api, raw, preset),
     wantedGroups(url.searchParams),
   );
-  const cookieDriven = urlRange === undefined && preset !== "all";
+  const found: SuggestResult = {
+    ...filtered,
+    courses: localizeCourseSuggestions(filtered.courses),
+  };
+  const cookieDriven =
+    (urlRange === undefined && preset !== "all") || currentLocale() !== "en";
   return new Response(JSON.stringify(found), {
     headers: {
       "content-type": "application/json",

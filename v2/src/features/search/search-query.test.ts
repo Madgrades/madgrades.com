@@ -67,16 +67,16 @@ describe("searchQueryFromUrl", () => {
     ).toBe("a b c d e f g h i j");
   });
 
-  it("takes at most five designations", () => {
+  it("takes at most 40 designations, more than the catalog has", () => {
     const params = new URLSearchParams(
       Array.from(
-        { length: 8 },
+        { length: 45 },
         (_, i) => `designation=level/l${String(i)}`,
       ).join("&"),
     );
     expect(
       searchQueryFromUrl(params, { designations: true }).designations,
-    ).toHaveLength(5);
+    ).toHaveLength(40);
   });
 
   it("parses single and multiple level, term and offering facets and ignores invalid values", () => {

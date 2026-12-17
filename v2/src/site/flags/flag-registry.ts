@@ -94,7 +94,7 @@ export const flagRegistry = [
   {
     name: "catalog-tags",
     description:
-      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831).",
+      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831), which the search page's filter panel offers as checkboxes by category.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -109,7 +109,7 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete its rows, disclaimer and links in src/features/course/course-tags/course-tags.astro, designation-rows.ts and its messages, the course page's designations prop and public/labs/catalog-tags.webp, and the search page's designation parameter (src/pages/search.astro, search-query.ts) and src/features/search/designation-list/.",
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete its rows, disclaimer and links in src/features/course/course-tags/course-tags.astro, designation-rows.ts and its messages, the course page's designations prop and public/labs/catalog-tags.webp, the search page's designation parameter (src/pages/search.astro, search-query.ts), its filter panel's catalog tag groups (search-filters/designation-groups.ts, the designationGroups prop) and src/features/search/designation-list/.",
   },
   {
     name: "prerequisites",

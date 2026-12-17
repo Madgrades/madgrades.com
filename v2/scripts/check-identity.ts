@@ -2,8 +2,9 @@
 // staging cookie, so the beta serves them instead of sending them to
 // madgrades.com, and the check key, sent in the check cookie, so the API
 // counts a check's calls apart from the visitors on the same network
-// (docs/TESTING.md, Checks against the beta). Every script that loads a
-// deployed site's pages uses it.
+// (docs/TESTING.md, Checks against the beta). The check cookie also marks
+// the run as ours, so the rollout report leaves it out, so it is sent even
+// without a key. Every script that loads a deployed site's pages uses it.
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -23,6 +24,17 @@ export function checkKey(): string | undefined {
     : undefined;
 }
 
+/** A word that marks a run as ours when it has no check key to send. */
+const unkeyedCheck = "agent";
+
+/**
+ * The check cookie's value: the key, or a word that marks the run as ours
+ * without one (the API treats it as an ordinary visitor).
+ */
+export function checkCookieValue(key: string | undefined): string {
+  return key ?? unkeyedCheck;
+}
+
 /**
  * The cookie that keeps a browser on the beta: without it, the beta's
  * front door sends every request to the same page on madgrades.com.
@@ -35,21 +47,16 @@ export const stagingCookieHeader = `${stagingCookie.name}=${stagingCookie.value}
 
 /** Headers for a `fetch` of a deployed site's page, as a check. */
 export function checkHeaders(): Record<string, string> {
-  const key = checkKey();
   return {
-    cookie:
-      key === undefined
-        ? stagingCookieHeader
-        : `${stagingCookieHeader}; ${checkCookie}=${key}`,
+    cookie: `${stagingCookieHeader}; ${checkCookie}=${checkCookieValue(checkKey())}`,
   };
 }
 
 /**
- * The staging cookie and, with a key, the check cookie for a browser on
- * `baseUrl`, for Playwright's storageState. None for a local server.
+ * The staging and check cookies for a browser on `baseUrl`, for
+ * Playwright's storageState. None for a local server.
  */
 export function checkCookies(baseUrl: string) {
-  const key = checkKey();
   const { hostname, protocol } = new URL(baseUrl);
   if (hostname === "localhost" || hostname === "127.0.0.1") {
     return [];
@@ -66,6 +73,6 @@ export function checkCookies(baseUrl: string) {
   });
   return [
     cookie(stagingCookie.name, stagingCookie.value),
-    ...(key === undefined ? [] : [cookie(checkCookie, key)]),
+    cookie(checkCookie, checkCookieValue(checkKey())),
   ];
 }

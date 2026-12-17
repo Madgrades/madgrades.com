@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkCookies, checkHeaders } from "./check-identity.ts";
+import {
+  checkCookieValue,
+  checkCookies,
+  checkHeaders,
+} from "./check-identity.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -11,6 +15,13 @@ describe("checkHeaders", () => {
     expect(checkHeaders()).toEqual({
       cookie: "mg_staging=1; madgrades_check=k3y",
     });
+  });
+});
+
+describe("checkCookieValue", () => {
+  it("is the key, or a word that marks the run as ours without one", () => {
+    expect(checkCookieValue("k3y")).toBe("k3y");
+    expect(checkCookieValue(undefined)).toBe("agent");
   });
 });
 

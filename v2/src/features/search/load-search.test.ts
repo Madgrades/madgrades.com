@@ -61,9 +61,25 @@ describe("loadSearch", () => {
         offeringPattern: undefined,
         levels: [],
         designations: [],
+        listDesignations: false,
       },
     ]);
     expect(results).toBe(view);
+  });
+
+  it("asks for every designation for the filter when told to", async () => {
+    const requests: SearchRequest[] = [];
+    await loadSearch(
+      {
+        searchPage: (request) => {
+          requests.push(request);
+          return Promise.resolve(view);
+        },
+      },
+      searchQueryFromUrl(new URLSearchParams("")),
+      { listDesignations: true },
+    );
+    expect(requests[0]?.listDesignations).toBe(true);
   });
 
   it("uses default graded-volume sort for queryless browsing and forwards term/offering", async () => {

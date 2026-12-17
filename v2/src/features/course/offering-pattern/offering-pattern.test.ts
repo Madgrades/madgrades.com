@@ -29,22 +29,42 @@ describe("summarizeOfferings", () => {
     expect(summary.cadence).toBe("every-term");
   });
 
-  it("renders a five-year grid without GPA numbers", async () => {
+  it("renders a five-year grid without GPA numbers and matches tooltip year count", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(OfferingPattern, {
       props: {
         terms: [
+          { season: "spring", year: 2026 },
           { season: "fall", year: 2025 },
           { season: "spring", year: 2025 },
           { season: "fall", year: 2024 },
           { season: "spring", year: 2024 },
+          { season: "fall", year: 2023 },
+          { season: "fall", year: 2022 },
+          { season: "fall", year: 2021 },
         ],
       },
     });
     expect(html).toContain("When it&#39;s offered");
     expect(html).toContain("Fall &amp; Spring");
+    expect(html).toContain(
+      "Based on the last 5 academic years of course schedules.",
+    );
     expect(html).not.toContain("Fall and Spring terms");
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
+  });
+
+  it("uses singular year wording in the tooltip when only one year is shown", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(OfferingPattern, {
+      props: {
+        terms: [{ season: "fall", year: 2025 }],
+        currentYear: 2026,
+      },
+    });
+    expect(html).toContain(
+      "Based on the last academic year of course schedules.",
+    );
   });
 
   it("shows Not offered recently with last term when a dormant course has 0 offerings in the last 3 catalog years", async () => {

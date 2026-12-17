@@ -78,7 +78,10 @@
   }
 }
 
-.overlay-sheet[open] .overlay-sheet-body {
+/* A flush body's scrolling part, such as a form's fields above its fixed
+   buttons, scrolls as a padded body does. */
+.overlay-sheet[open] .overlay-sheet-body,
+.overlay-sheet-flush[open] .overlay-sheet-scroll {
   flex: 1 1 auto;
   min-height: 0;
   padding: var(--space-3) var(--space-4) var(--space-5);

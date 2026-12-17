@@ -3,7 +3,10 @@ import type {
   VisitorApi,
 } from "../../api/server/madgrades-api.ts";
 import type { Subject } from "../../domain/course/course.ts";
-import type { CatalogDesignations } from "../../domain/course/course-tags.ts";
+import {
+  guidePdfHref,
+  type CatalogDesignations,
+} from "../../domain/course/course-tags.ts";
 import { levelOf, roughly } from "../../domain/course/course-cues.ts";
 import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
 import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
@@ -19,6 +22,7 @@ import { coursePath } from "../../domain/url/entity-path.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
 import { gpaScaleMessages } from "../../ui/gpa-scale/gpa-scale.messages.ts";
+import { formatGuideCitation } from "../../ui/source-attribution/guide-citation.ts";
 import { timeframePopoverMessages as pm } from "../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { headingListings } from "../course/course-page/course-labels.ts";
 import { coursePageMessages } from "../course/course-page/course-page.messages.ts";
@@ -66,18 +70,30 @@ const genEdCategories: ReadonlySet<string> = new Set([
 /** The Gen Ed and Level cells of a course's designations, in plain words. */
 function catalogCells(
   designations: CatalogDesignations | undefined,
-): Pick<ShortlistCourse, "genEd" | "catalogLevel"> {
+): Pick<ShortlistCourse, "genEd" | "catalogLevel" | "catalogSource"> {
   const printed = designations?.designations ?? [];
   const genEd = printed
     .filter((designation) => genEdCategories.has(designation.category))
     .map(designationRow)
     .map(({ label, value, href }) => ({ label, value, href }));
   const level = printed.find((designation) => designation.category === "Level");
+  const hasTags = genEd.length > 0 || level !== undefined;
   return {
     ...(genEd.length === 0 ? {} : { genEd }),
     ...(level === undefined
       ? {}
       : { catalogLevel: designationRow(level).value }),
+    ...(hasTags && designations !== undefined
+      ? {
+          catalogSource: {
+            label: formatGuideCitation(
+              designations.academicYear,
+              designations.page,
+            ),
+            href: guidePdfHref(designations),
+          },
+        }
+      : {}),
   };
 }
 

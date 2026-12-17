@@ -129,44 +129,45 @@ describe("loadShortlistCourses", () => {
   });
 
   describe("with the catalog-tags flag", () => {
+    const taggedDesignations = {
+      designations: [
+        {
+          category: "Core GenEd",
+          value: "Quantitative Reasoning Part B",
+          someSections: false,
+          slug: undefined,
+        },
+        {
+          category: "Breadth",
+          value: "Natural Science",
+          someSections: false,
+          slug: "breadth/natural-science",
+        },
+        {
+          category: "Level",
+          value: "Advanced",
+          someSections: false,
+          slug: "level/advanced",
+        },
+        {
+          category: "L&S Credit",
+          value: "Counts as Liberal Arts and Science credit in L&S",
+          someSections: false,
+          slug: undefined,
+        },
+      ],
+      catalogCode: "COMP SCI 577",
+      academicYear: "2026-27",
+      archiveUrl: "https://example.org/courses.pdf",
+      page: 1,
+    };
     const tagged: CoursePage = {
       ...samplePage,
       course: {
         ...samplePage.course,
         view: {
           ...samplePage.course.view,
-          designations: {
-            designations: [
-              {
-                category: "Core GenEd",
-                value: "Quantitative Reasoning Part B",
-                someSections: false,
-                slug: undefined,
-              },
-              {
-                category: "Breadth",
-                value: "Natural Science",
-                someSections: false,
-                slug: "breadth/natural-science",
-              },
-              {
-                category: "Level",
-                value: "Advanced",
-                someSections: false,
-                slug: "level/advanced",
-              },
-              {
-                category: "L&S Credit",
-                value: "Counts as Liberal Arts and Science credit in L&S",
-                someSections: false,
-                slug: undefined,
-              },
-            ],
-            catalogCode: "COMP SCI 577",
-            academicYear: "2026-27",
-            archiveUrl: "https://example.org/courses.pdf",
-            page: 1,
-          },
+          designations: taggedDesignations,
         },
       },
     };
@@ -192,12 +193,48 @@ describe("loadShortlistCourses", () => {
         },
       ]);
       expect(course?.catalogLevel).toBe("Advanced");
+      expect(course?.catalogSource).toEqual({
+        label: "UW's 2026\u2060–\u206027 course catalog, page 1",
+        href: "https://example.org/courses.pdf",
+      });
     });
 
     it("leaves them out with the flag off", async () => {
       const [course] = await loadShortlistCourses(api, ["gxsj"]);
       expect(course).not.toHaveProperty("genEd");
       expect(course).not.toHaveProperty("catalogLevel");
+      expect(course).not.toHaveProperty("catalogSource");
+    });
+
+    it("omits catalogSource when designations have no Gen Ed or Level", async () => {
+      const noShownTags: CoursePage = {
+        ...tagged,
+        course: {
+          ...tagged.course,
+          view: {
+            ...tagged.course.view,
+            designations: {
+              ...taggedDesignations,
+              designations: [
+                {
+                  category: "L&S Credit",
+                  value: "Counts as Liberal Arts and Science credit in L&S",
+                  someSections: false,
+                  slug: undefined,
+                },
+              ],
+            },
+          },
+        },
+      };
+      const noTagsApi = {
+        subjects: vi.fn().mockResolvedValue(new Map()),
+        coursePage: vi.fn(() => Promise.resolve(noShownTags)),
+      };
+      const [course] = await loadShortlistCourses(noTagsApi, ["gxsj"], {
+        catalogTags: true,
+      });
+      expect(course).not.toHaveProperty("catalogSource");
     });
   });
 

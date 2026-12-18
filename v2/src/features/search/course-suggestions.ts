@@ -4,6 +4,7 @@ import type {
   CourseCardView,
   SearchView,
 } from "../../domain/listing/list-views.ts";
+import { termName } from "../../i18n/term-name.ts";
 
 /**
  * The search boxes' course suggestions from a search page: the courses a
@@ -32,9 +33,26 @@ function suggestion(
     codes: card.codes,
     title: card.title,
     grades: card.cues.grades,
-    lastTermLabel: card.cues.lastTerm?.label,
+    lastTermLabel:
+      card.cues.lastTerm === undefined
+        ? undefined
+        : termName(card.cues.lastTerm),
     offering: offeringOf(card.cues.recentTerms),
     gradedPerYear: card.cues.gradedPerYear,
     exactMatch,
   };
+}
+
+/**
+ * Translates each cached suggestion's last term into the request's language
+ * and drops the raw term object before the JSON goes to the browser.
+ */
+export function localizeCourseSuggestions(
+  courses: readonly CourseSuggestion[],
+): readonly CourseSuggestion[] {
+  return courses.map(({ lastTerm, ...course }) => ({
+    ...course,
+    lastTermLabel:
+      lastTerm === undefined ? course.lastTermLabel : termName(lastTerm),
+  }));
 }

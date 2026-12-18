@@ -1,6 +1,7 @@
 import type { Grades } from "../grades/grades.ts";
 import type { NonLetterGrades } from "../grades/non-letter-grades.ts";
 import type { MajorMatches } from "../program/major.ts";
+import type { Term } from "../terms/term.ts";
 import type { TimeframePreset } from "../terms/timeframe.ts";
 import type { Offering } from "./course-cues.ts";
 import type { DesignationList } from "./course-tags.ts";
@@ -34,6 +35,7 @@ export interface CourseSuggestion {
   readonly codes?: readonly string[];
   readonly grades?: Grades;
   readonly gradesTimeframe?: TimeframePreset | undefined;
+  readonly lastTerm?: Term | undefined;
   readonly lastTermLabel?: string | undefined;
   readonly offering?: Offering | undefined;
   readonly gradedPerYear?: number | undefined;

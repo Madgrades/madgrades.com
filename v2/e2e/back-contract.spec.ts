@@ -515,4 +515,32 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/about$/);
   });
+
+  // A quick second tap on a popup's close button after the sheet has closed
+  // must not tap through to a search result sitting underneath it (#897).
+  test("a second tap where the search filters close button sat does not tap through", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/search?query=calculus");
+    const url = page.url();
+    await page
+      .locator("[data-opens-sheet='search-filters']:visible")
+      .first()
+      .click();
+    const sheet = page.locator("dialog#search-filters");
+    const closeButton = sheet.locator("[data-closes-sheet]");
+    await closeButton.hover();
+    const box = await closeButton.boundingBox();
+    expect(box).not.toBeNull();
+    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+
+    await closeButton.click();
+    await expect(sheet).toBeHidden();
+    // Simulate a double tap whose second click arrives right after the sheet closes.
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(100);
+    expect(page.url()).toBe(url);
+  });
 });

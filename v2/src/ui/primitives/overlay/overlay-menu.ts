@@ -10,6 +10,7 @@
  */
 import {
   ensureSheetStyles,
+  guardCloseTap,
   isPageLoad,
   overlayEntryOnTop,
   pushOverlayEntry,
@@ -101,6 +102,7 @@ export function watchOverlayMenu(
       return;
     }
     if (target.closest("[data-closes-sheet]") !== null) {
+      guardCloseTap(event);
       close(menu);
       return;
     }

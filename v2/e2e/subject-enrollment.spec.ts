@@ -50,11 +50,13 @@ test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
     await expect(history.locator(".eh-notes")).not.toContainText(
       "Instructional Reports start",
     );
-    // Bars only: the plot's one path is its grid (docs/DESIGN.md, Charts).
+    // Dots and Bars: no line joins terms, so the plot's only paths are the
+    // two views' grids (docs/DESIGN.md, Charts).
     const plot = history.locator(".eh-plot svg");
+    expect(await history.locator(".eh-mark").count()).toBeGreaterThan(20);
     expect(await plot.locator("rect.eh-bar").count()).toBeGreaterThan(20);
-    await expect(plot.locator("path")).toHaveCount(1);
-    await expect(plot.locator("path.eh-grid")).toHaveCount(1);
+    await expect(plot.locator("path:not(.eh-grid)")).toHaveCount(0);
+    await expect(plot.locator("path.eh-grid")).toHaveCount(2);
     await expect(plot.locator("polyline, line")).toHaveCount(0);
 
     // Each term cites the subject's own pages of its Instructional Report.
@@ -88,7 +90,6 @@ test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
       has: page.locator("th", { hasText: /^Spring 2026$/ }),
     });
     await expect(row.locator("td").first()).toHaveText(/^1,550/);
-
   });
 
   test("leaves a gap for a term with no courses offered", async ({ page }) => {

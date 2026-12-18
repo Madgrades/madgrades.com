@@ -586,7 +586,7 @@ describe("SubjectPage students enrolled each term (Labs)", () => {
       "Students in this subject&#39;s courses each fall and spring",
     );
     expect(html).not.toContain("Instructional Reports start");
-    expect(html.match(/class="eh-bar/g)).toHaveLength(2);
+    expect(html.match(/<rect class="eh-bar/g)).toHaveLength(2);
     expect(html).toContain(
       'data-csv-filename="computer-sciences-students-enrolled"',
     );

@@ -1,4 +1,8 @@
-import { countAxis, labelledIndexes } from "./enrollment-axis.ts";
+import {
+  countAxis,
+  labelledIndexes,
+  zoomedCountAxis,
+} from "./enrollment-axis.ts";
 
 describe("countAxis", () => {
   it("fits the largest count with round steps", () => {
@@ -13,6 +17,42 @@ describe("countAxis", () => {
 
   it("has a scale with nobody enrolled", () => {
     expect(countAxis(0)).toEqual({ max: 1, ticks: [0, 1] });
+  });
+});
+
+describe("zoomedCountAxis", () => {
+  it("zooms to the counts on round steps", () => {
+    expect(zoomedCountAxis([1180, 1234, undefined, 1302])).toEqual({
+      min: 1000,
+      max: 1400,
+      ticks: [1000, 1200, 1400],
+    });
+  });
+
+  it("spans at least a quarter of the bars' axis", () => {
+    // Bars run to 150, so a few students' wobble keeps 40 of room.
+    expect(zoomedCountAxis([100, 105, 110])).toEqual({
+      min: 100,
+      max: 140,
+      ticks: [100, 120, 140],
+    });
+    expect(zoomedCountAxis([5])).toEqual({ min: 5, max: 7, ticks: [5, 6, 7] });
+  });
+
+  it("reaches 0 when the counts do", () => {
+    expect(zoomedCountAxis([20, 300])).toEqual({
+      min: 0,
+      ...countAxis(300),
+    });
+  });
+
+  it("falls back to the bars' axis without counts", () => {
+    expect(zoomedCountAxis([undefined])).toEqual({
+      min: 0,
+      max: 1,
+      ticks: [0, 1],
+    });
+    expect(zoomedCountAxis([0, 0])).toEqual({ min: 0, max: 1, ticks: [0, 1] });
   });
 });
 

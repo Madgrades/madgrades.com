@@ -214,12 +214,30 @@ export function SearchBox(props: SearchBoxProps) {
   useEffect(() => {
     // The box is server-rendered and hydrates when the page is idle; keep
     // anything typed before then instead of resetting it.
-    const typed = inputRef.current?.value ?? "";
-    if (typed !== "" && typed !== (props.initialQuery ?? "")) {
+    const input = inputRef.current;
+    const typed = input?.value ?? "";
+    const hasPreHydrationInput =
+      typed !== "" && typed !== (props.initialQuery ?? "");
+    const inputFocused = input !== null && document.activeElement === input;
+    if (hasPreHydrationInput) {
       setTimeout(() => {
+        if (
+          variant === "hero" ||
+          (inputFocused && isInOpenDialog(formRef.current))
+        ) {
+          setFocused(true);
+        }
         setQuery(typed);
         search(typed, 0);
       });
+    } else if (
+      variant === "hero" &&
+      inputFocused &&
+      (isPhoneViewport() || isCoarsePointer())
+    ) {
+      // If the visitor tapped the home search box on a phone before hydration
+      // finished, enter focus mode so the full-screen sheet opens.
+      setFocused(true);
     } else if (
       variant === "hero" &&
       props.autoFocus === true &&
@@ -230,11 +248,11 @@ export function SearchBox(props: SearchBoxProps) {
     ) {
       // Focus the home hero box on desktop only after hydration so phones never
       // flash a pre-hydration focus ring from an SSR autofocus attribute.
-      inputRef.current?.focus({ preventScroll: true });
+      input?.focus({ preventScroll: true });
     } else if (
       variant === "header" &&
       isInOpenDialog(formRef.current) &&
-      document.activeElement === inputRef.current
+      inputFocused
     ) {
       // If the visitor tapped the mobile search icon before hydration finished,
       // sync focused state without stealing focus from the active input.

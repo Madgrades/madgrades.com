@@ -29,12 +29,10 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(description).toContain("COMP SCI 577");
   });
 
-  test("draws every shared chart part and icon it references", async ({
-    page,
-  }) => {
-    // Instructor tiles' axes and rows' report icons are defined once and
-    // drawn with <use> (docs/PERFORMANCE.md, "Page weight"); a reference
-    // to nothing would draw nothing.
+  test("draws every shared chart part it references", async ({ page }) => {
+    // Instructor tiles' axes are defined once and drawn with <use>
+    // (docs/PERFORMANCE.md, "Page weight"); a reference to nothing would
+    // draw nothing.
     await page.goto("/courses/ngri/introduction-to-psychology");
     const refs = await page.evaluate(() =>
       [...document.querySelectorAll("use")].map(

@@ -41,7 +41,8 @@ const warmupHeader = "madgrades-warmup";
 
 /** Renders a page through this server, as a visitor's request would. */
 async function renderHere(path: string, signal: AbortSignal): Promise<void> {
-  const port = process.env.PORT ?? "8080";
+  // A worker's own port when SITE_WORKERS runs several (src/site/worker-pool.ts).
+  const port = process.env.WARMUP_PORT ?? process.env.PORT ?? "8080";
   const response = await fetch(`http://127.0.0.1:${port}${path}`, {
     signal,
     headers: {

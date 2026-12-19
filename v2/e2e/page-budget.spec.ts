@@ -21,8 +21,9 @@ const pages = [
     // page and CSV lines, as a release does, so every term has a citation
     // row. 705 KB on 2026-12-13, once the enrollment rank, students enrolled
     // each term (a bar per term, its table and per-term sources) and the
-    // GPA trend went on for everyone.
-    maxRawKb: 740,
+    // GPA trend went on for everyone. 682 KB on 2026-12-19, once each term
+    // row's report flag became a CSS mask instead of an <svg> (#955).
+    maxRawKb: 716,
     maxRenderMs: 25,
   },
   {
@@ -32,8 +33,9 @@ const pages = [
     // calculation as MathML (#671); gzipped, that added about 2 KB. 541 KB
     // on 2026-12-12 with students enrolled each term, which went on for
     // everyone on 2026-12-18: its table and citation list add about 2.4 KB
-    // per term over its 41 terms, as the course chart's do.
-    maxRawKb: 570,
+    // per term over its 41 terms, as the course chart's do. 513 KB on
+    // 2026-12-19, once each term row's report flag became a CSS mask (#955).
+    maxRawKb: 539,
     maxRenderMs: 16,
   },
   {

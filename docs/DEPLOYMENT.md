@@ -374,10 +374,20 @@ service). Neither site knows about the rollout.
   the percent is 100, so search engines see one variant. Both variants'
   canonical URLs are madgrades.com's.
 - If the split service or the site doesn't answer, Caddy serves classic.
-- Pages answer `Vary: Cookie` and a private Cache-Control, so neither the
-  browser's shared caches nor Cloudflare share a page across variants.
-  Cloudflare caches no HTML on madgrades.com; keep it that way while both
-  variants serve it.
+- Pages both variants serve answer `Vary: Cookie` and a private
+  Cache-Control, so no shared cache hands one visitor's variant to another.
+- Course, subject and instructor pages exist only in new, so Caddy keeps the
+  site's own `public, s-maxage=300` on them (Madgrades/dockerfiles#410), and
+  the Cloudflare Cache Rule "madgrades.com v2-only pages edge cache" caches
+  them for up to 5 minutes. The rule skips the cache for the check cookie,
+  the `lang`, `mg_range`, `mg_labs` and `mg_flags` cookies, Chinese or
+  Spanish Accept-Language, `Accept: text/markdown`, and `?variant=` or
+  `?staging=`; Caddy keeps the same requests, first visits that set the
+  visitor cookie, and degraded pages private. Its Browser TTL is "Respect
+  origin", so browsers still revalidate (`max-age=0`). Cached hits never
+  reach Caddy, so the split log counts fewer of these pages, and a cached
+  page outlives `ROLLOUT_FORCE=classic` by up to about 6 minutes. No other
+  HTML on madgrades.com is cached.
 - Every hit in GA4 carries `experiment: v2_rollout` and `variant`
   (`classic` or `new`), as params and user properties, and each variant
   sends one `experiment_exposure` per session (docs/ANALYTICS.md). Caddy

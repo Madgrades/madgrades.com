@@ -17,6 +17,7 @@ import {
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
+import { optionalSection } from "../../site/optional-section.ts";
 
 // `/subjects/<code>/<slug>`: only the code is looked up; bare codes and stale
 // slugs 301-redirect to the canonical path.
@@ -55,12 +56,21 @@ if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
 // The enrollment chart's call and "Where to start"'s, made at once. Only
-// browsers with the "Where to start" experiment on pay for its call.
+// browsers with the "Where to start" experiment on pay for its call. The
+// page renders without either section when its call fails.
 const [whereToStart, enrollment] = await Promise.all([
   isFlagOn(Astro.locals.flags, "where-to-start")
-    ? api.subjectWhereToStart(view.subject.code)
+    ? optionalSection(
+        Astro.response,
+        "Where to start",
+        api.subjectWhereToStart(view.subject.code),
+      )
     : undefined,
-  api.subjectEnrollment(view.subject.code),
+  optionalSection(
+    Astro.response,
+    "Subject enrollment",
+    api.subjectEnrollment(view.subject.code),
+  ),
 ]);
 const resolvedTimeframe = resolveTimeframe(
   Astro.url.searchParams,

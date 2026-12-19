@@ -103,6 +103,7 @@ checks against `env-schema.txt` there before every deploy.
 | `SNOWFALL_DEFAULT_ON` | Optional (`false`) | .env |
 | `MADGRADES_FLAG_KEY` | Feature: signs the owner's feature-flag cookie and links, 32 characters or more (docs/FEATURE-FLAGS.md) | .env |
 | `MADGRADES_FLAGS_OFF` | Optional: the feature-flag kill switch, flag names or `*` | .env |
+| `SITE_WORKERS` | Optional (1): Node workers sharing the port, 1 to 8 (`v2/src/site/worker-pool.ts`) | stack (production pins 2) |
 | `HOST`, `PORT`, `NODE_ENV` | Optional | `v2/Dockerfile` |
 | `PUBLIC_GIT_REV` | Optional, at build time | the `v2` workflow |
 | `E2E_HERMETIC` | Tests only | `v2/scripts/e2e.ts` |

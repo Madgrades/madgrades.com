@@ -304,12 +304,13 @@ jobs:
       # The server loads every route before it listens, so a missing
       # production dependency crashes it at startup (#209). Boot the exact
       # image with dummy settings and check it answers /lang, which needs
-      # no API, before anything is pushed.
+      # no API, before anything is pushed. With 2 workers, as production
+      # runs (#953).
       - name: Boot the image and check it serves a page
         if: steps.changes.outputs.v2 == 'true'
         run: |
           docker run -d --name site-smoke -p 8080:8080 \
-            -e API_URL=http://127.0.0.1:1 -e SITE_KEY=smoke \
+            -e API_URL=http://127.0.0.1:1 -e SITE_KEY=smoke -e SITE_WORKERS=2 \
             -e SITE_ORIGIN=http://localhost:8080 \
             ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
           status=""

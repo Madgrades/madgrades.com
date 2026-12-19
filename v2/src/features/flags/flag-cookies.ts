@@ -87,14 +87,17 @@ export async function saveLabsChange(
  * browser the owner's cookie for 30 days, keeping the flags it had on.
  * False for anything else, which the route answers with 404.
  */
-export function redeemOwnerLink(
+export async function redeemOwnerLink(
   token: string,
   cookies: AstroCookies,
   owner: OwnerSession | undefined,
   now: Date,
-): boolean {
+): Promise<boolean> {
   const key = flagSettings.key;
-  if (key === undefined || !usedTokens.redeem(key, token, nowSeconds(now))) {
+  if (
+    key === undefined ||
+    !(await usedTokens.redeem(key, token, nowSeconds(now)))
+  ) {
     return false;
   }
   const expires = nowSeconds(now) + ownerCookieSeconds;

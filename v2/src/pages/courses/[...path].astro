@@ -1,4 +1,5 @@
 ---
+import { optionalSection } from "../../api/server/optional-section.ts";
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { enrollmentByTerm } from "../../domain/course/enrollment-history.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
@@ -102,24 +103,36 @@ const baselineSubjectCode =
 // The page's other calls, made at once. Only browsers with the
 // prerequisites experiment on pay for its call. A comparison shows no
 // enrollment history and no trend, and the trend describes the whole
-// course, so it's left off a page about one instructor's GPA too.
+// course, so it's left off a page about one instructor's GPA too. Each is a
+// section the page renders without when its call fails.
 const [subjectBaseline, enrollmentOfferings, trend, requisites] =
   await Promise.all([
     baselineSubjectCode === undefined
       ? undefined
-      : api.subjectPage(baselineSubjectCode, {
-          orderBy: "",
-          offset: 0,
-          pageSize: 1,
-        }),
-    second?.kind !== "ready" ? api.courseEnrollment(data.course.id) : undefined,
+      : optionalSection(
+          "Subject GPA baseline",
+          api.subjectPage(baselineSubjectCode, {
+            orderBy: "",
+            offset: 0,
+            pageSize: 1,
+          }),
+        ),
+    second?.kind !== "ready"
+      ? optionalSection(
+          "Course enrollment",
+          api.courseEnrollment(data.course.id),
+        )
+      : undefined,
     second?.kind !== "ready" && selection.instructorId === undefined
-      ? loadCourseTrend(api, data.view.gpaSeries)
+      ? optionalSection("GPA trend", loadCourseTrend(api, data.view.gpaSeries))
       : undefined,
     second?.kind !== "ready" &&
     data.view.hasPrerequisitesPage &&
     isFlagOn(Astro.locals.flags, "prerequisites")
-      ? api.coursePrerequisites(data.course.code)
+      ? optionalSection(
+          "Prerequisites",
+          api.coursePrerequisites(data.course.code),
+        )
       : undefined,
   ]);
 const enrollment =

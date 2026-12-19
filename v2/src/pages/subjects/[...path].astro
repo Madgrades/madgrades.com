@@ -1,4 +1,5 @@
 ---
+import { optionalSection } from "../../api/server/optional-section.ts";
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
 import { subjectCodePath, subjectPath } from "../../domain/url/entity-path.ts";
@@ -55,12 +56,19 @@ if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
 // The enrollment chart's call and "Where to start"'s, made at once. Only
-// browsers with the "Where to start" experiment on pay for its call.
+// browsers with the "Where to start" experiment on pay for its call. The
+// page renders without either section when its call fails.
 const [whereToStart, enrollment] = await Promise.all([
   isFlagOn(Astro.locals.flags, "where-to-start")
-    ? api.subjectWhereToStart(view.subject.code)
+    ? optionalSection(
+        "Where to start",
+        api.subjectWhereToStart(view.subject.code),
+      )
     : undefined,
-  api.subjectEnrollment(view.subject.code),
+  optionalSection(
+    "Subject enrollment",
+    api.subjectEnrollment(view.subject.code),
+  ),
 ]);
 const resolvedTimeframe = resolveTimeframe(
   Astro.url.searchParams,

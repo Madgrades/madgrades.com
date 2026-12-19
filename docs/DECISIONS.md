@@ -1179,3 +1179,23 @@ a new entry, not an edit.
   people who want the full list aren't distracted. The bottom section is
   removed rather than kept as a link, and a subject with no qualifying
   course shows no chip.
+- **Production serves pages from 2 Node workers** (2026-12-19, #953).
+  Renders are CPU-bound on one event loop, so a page waited for any other
+  in flight: in an hour of production's log, course, subject and
+  instructor pages with no other site request in flight took p50 33 ms,
+  p90 80 ms; with one, p90 319 ms; with six or more, p90 766 ms. With
+  `SITE_WORKERS` above 1, `dist/server/start.mjs` is a primary that keeps
+  that many workers on the port with Node's `cluster` module
+  (`src/site/worker-pool.ts`): it starts a new worker when one dies, stops
+  if one dies before it serves, and on SIGTERM passes the signal on and
+  waits for the workers' own graceful stop. Each worker's heap is capped at
+  half its share of the container's memory, since Node sizes each heap from
+  the whole limit. Each worker keeps its own API cache (a second copy, and
+  one extra api-v2 call of about 2 ms per cold miss) and warms it through a
+  loopback port of its own, since a render through the shared port would
+  fill whichever worker took it. A /flags link still works once per
+  server: the primary holds the claims (`src/site/worker-claims.ts`). The
+  container, Caddy, the zero-downtime rollout and the split are unchanged,
+  which is why this beat two site containers behind Caddy: those need two
+  services or replicas in the rollout, upstream config in Caddy and twice
+  the per-container overhead.

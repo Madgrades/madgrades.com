@@ -80,6 +80,9 @@ try {
     ANALYTICS: "off",
     // Specs see the cache their own requests fill, as before.
     CACHE_WARMUP: "false",
+    // As production runs (src/site/worker-pool.ts), so the specs cover
+    // requests landing on different workers.
+    SITE_WORKERS: "2",
     // A flag key for this run only, which e2e/flags.spec.ts signs with.
     MADGRADES_FLAG_KEY: randomBytes(32).toString("base64url"),
   };

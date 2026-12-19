@@ -1,5 +1,4 @@
 ---
-import { optionalSection } from "../../api/server/optional-section.ts";
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
 import { subjectCodePath, subjectPath } from "../../domain/url/entity-path.ts";
@@ -18,6 +17,7 @@ import {
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
+import { optionalSection } from "../../site/optional-section.ts";
 
 // `/subjects/<code>/<slug>`: only the code is looked up; bare codes and stale
 // slugs 301-redirect to the canonical path.
@@ -61,11 +61,13 @@ if (moved !== undefined) {
 const [whereToStart, enrollment] = await Promise.all([
   isFlagOn(Astro.locals.flags, "where-to-start")
     ? optionalSection(
+        Astro.response,
         "Where to start",
         api.subjectWhereToStart(view.subject.code),
       )
     : undefined,
   optionalSection(
+    Astro.response,
     "Subject enrollment",
     api.subjectEnrollment(view.subject.code),
   ),

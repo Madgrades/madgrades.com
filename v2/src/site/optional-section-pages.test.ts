@@ -17,6 +17,7 @@ import { SubjectService } from "../gen/madgrades/v2/subject_pb.ts";
 import { SubjectPageService } from "../gen/madgrades/v2/subject_page_pb.ts";
 import { Term_Season, TermService } from "../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../gen/madgrades/v2/version_pb.ts";
+import { noStoreCacheControl } from "./cache-control.ts";
 import { noFlags } from "./flags/flag-evaluation.ts";
 import CourseRoute from "../pages/courses/[...path].astro";
 import SubjectRoute from "../pages/subjects/[...path].astro";
@@ -45,6 +46,8 @@ vi.mock("../api/server/site-api.ts", () => ({
 interface Failures {
   subjectPage?: Code;
   subjectEnrollment?: Code;
+  /** The subject's one-row page, the course page's subject GPA baseline. */
+  subjectBaseline?: Code;
   coursePage?: Code;
   courseEnrollment?: Code;
 }
@@ -111,6 +114,10 @@ function fakeApi(failures: Failures): MadgradesApi {
             })),
           };
         }
+        if (request.pageSize === 1) {
+          fail(failures.subjectBaseline);
+          return { subject };
+        }
         fail(failures.subjectPage);
         return { subject, courses: [course], totalSize: 1 };
       },
@@ -140,7 +147,7 @@ async function render(
   const response = await container.renderToResponse(route, {
     partial: false,
     request: new Request(`http://localhost:4321${path}`),
-    params: { path: path.split("/").slice(2).join("/") },
+    params: { path: path.split("?")[0]?.split("/").slice(2).join("/") },
     locals: { look: "parity", apiTiming: new ApiTiming(), flags: noFlags },
   });
   return { response, html: await response.text() };
@@ -169,6 +176,7 @@ describe("the subject page", () => {
     const { response, html } = await render(SubjectRoute, subjectPath);
     expect(response.status).toBe(200);
     expect(html).toContain(chartTitle);
+    expect(response.headers.has("cache-control")).toBe(false);
     expect(errorLog).not.toHaveBeenCalled();
   });
 
@@ -185,6 +193,8 @@ describe("the subject page", () => {
       expect(response.status).toBe(200);
       expect(html).toContain("Computer Sciences");
       expect(html).not.toContain(chartTitle);
+      // Not kept by Cloudflare, so the chart is back once the API is.
+      expect(response.headers.get("cache-control")).toBe(noStoreCacheControl);
       expect(errorLog).toHaveBeenCalledOnce();
       expect(errorLog).toHaveBeenCalledWith(
         "Subject enrollment left off the page",
@@ -205,19 +215,40 @@ describe("the course page", () => {
     const { response, html } = await render(CourseRoute, coursePath);
     expect(response.status).toBe(200);
     expect(html).toContain(chartTitle);
+    expect(response.headers.has("cache-control")).toBe(false);
     expect(errorLog).not.toHaveBeenCalled();
   });
 
   it("renders without the chart when its call fails", async () => {
-    const { response, html } = await render(CourseRoute, coursePath, {
-      courseEnrollment: Code.Unavailable,
-    });
+    for (const code of [Code.Unavailable, Code.ResourceExhausted]) {
+      errorLog.mockClear();
+      const { response, html } = await render(CourseRoute, coursePath, {
+        courseEnrollment: code,
+      });
+      expect(response.status).toBe(200);
+      expect(html).toContain("Introduction to Algorithms");
+      expect(html).not.toContain(chartTitle);
+      expect(response.headers.get("cache-control")).toBe(noStoreCacheControl);
+      expect(errorLog).toHaveBeenCalledOnce();
+      expect(errorLog).toHaveBeenCalledWith(
+        "Course enrollment left off the page",
+        expect.any(ConnectError),
+      );
+    }
+  });
+
+  it("renders without the subject GPA baseline when its call fails", async () => {
+    const { response, html } = await render(
+      CourseRoute,
+      `${coursePath}?baseline=subject`,
+      { subjectBaseline: Code.Unavailable },
+    );
     expect(response.status).toBe(200);
-    expect(html).toContain("Introduction to Algorithms");
-    expect(html).not.toContain(chartTitle);
+    expect(html).toContain(chartTitle);
+    expect(response.headers.get("cache-control")).toBe(noStoreCacheControl);
     expect(errorLog).toHaveBeenCalledOnce();
     expect(errorLog).toHaveBeenCalledWith(
-      "Course enrollment left off the page",
+      "Subject GPA baseline left off the page",
       expect.any(ConnectError),
     );
   });

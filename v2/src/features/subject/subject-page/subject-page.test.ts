@@ -559,7 +559,7 @@ describe("SubjectPage GPA by term citations (#592)", () => {
   });
 });
 
-describe("SubjectPage students enrolled each term (Labs)", () => {
+describe("SubjectPage students enrolled each term", () => {
   const enrollment: SubjectEnrollment = {
     terms: [
       { termCode: 1252, students: 2864 },
@@ -568,7 +568,7 @@ describe("SubjectPage students enrolled each term (Labs)", () => {
     sources: [],
   };
 
-  it("adds nothing without the flag's data", async () => {
+  it("adds nothing without enrollment data", async () => {
     const html = await render({ view });
     expect(html).not.toContain("data-enrollment-history");
     expect(html).not.toContain("Students enrolled");

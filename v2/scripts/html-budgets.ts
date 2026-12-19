@@ -29,7 +29,9 @@ export const htmlBudgets: readonly {
   { name: "instructors", path: "/instructors", budgetKb: 28.0 },
   { name: "search", path: "/search?query=psych", budgetKb: 30.1 },
   { name: "about", path: "/about", budgetKb: 25.5 },
-  { name: "subject COMP SCI", path: "/subjects/266", budgetKb: 54.8 },
+  // 63.7 KB on 2026-12-18 plus 5%, once students enrolled each term (its
+  // table and per-term sources) went on for everyone.
+  { name: "subject COMP SCI", path: "/subjects/266", budgetKb: 66.9 },
   {
     name: "instructor Marc Renault",
     path: "/instructors/vzghw",

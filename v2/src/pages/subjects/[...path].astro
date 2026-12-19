@@ -54,15 +54,13 @@ const moved = movedSubjectUrl(
 if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
-// Only browsers with "Where to start" or the enrollment chart on pay for
-// their calls, made at once.
+// The enrollment chart's call, made alongside "Where to start", which only
+// browsers with that experiment on pay for.
 const [whereToStart, enrollment] = await Promise.all([
   isFlagOn(Astro.locals.flags, "where-to-start")
     ? api.subjectWhereToStart(view.subject.code)
     : undefined,
-  isFlagOn(Astro.locals.flags, "subject-enrollment")
-    ? api.subjectEnrollment(view.subject.code)
-    : undefined,
+  api.subjectEnrollment(view.subject.code),
 ]);
 const resolvedTimeframe = resolveTimeframe(
   Astro.url.searchParams,

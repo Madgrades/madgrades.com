@@ -14,6 +14,10 @@ import { answerClaims } from "./worker-claims.ts";
 
 /** The most workers SITE_WORKERS may ask for. */
 const maxWorkers = 8;
+/** About the heap one worker fills in production, for the warning below. */
+const lowHeapMiB = 200;
+/** The pause before a worker that died after serving is replaced. */
+const restartDelayMs = 1_000;
 
 /**
  * How many server processes SITE_WORKERS asks for: 1 when unset, otherwise a
@@ -70,25 +74,33 @@ export interface PoolOptions {
 
 /**
  * Runs this process as the primary: starts `workers` workers, starts a new
- * one when one dies, and on SIGTERM or SIGINT passes SIGTERM on to every
- * worker (Docker signals only PID 1), waits for them to finish their
+ * one a second after one dies, and on SIGTERM or SIGINT passes SIGTERM on to
+ * every worker (Docker signals only PID 1), waits for them to finish their
  * requests and exits. It also answers the workers' claims
- * (src/site/worker-claims.ts). A worker that dies before it serves the port, such as
- * on a bad setting, stops the whole server, as a single process would, so
- * a broken image fails its health check instead of restarting forever.
+ * (src/site/worker-claims.ts). A first worker that dies before it serves the
+ * port, such as on a bad setting, stops the whole server, as a single
+ * process would, so a broken image fails its health check instead of
+ * restarting forever.
  */
 export function superviseWorkers(options: PoolOptions): void {
+  const heapMiB = workerHeapMiB(availableMemory(), options.workers);
   const execArgv = hasHeapLimit()
     ? process.execArgv
-    : [
-        ...process.execArgv,
-        `--max-old-space-size=${String(workerHeapMiB(availableMemory(), options.workers))}`,
-      ];
+    : [...process.execArgv, `--max-old-space-size=${String(heapMiB)}`];
+  if (!hasHeapLimit() && heapMiB < lowHeapMiB) {
+    console.error(
+      `Each worker's heap is capped at ${String(heapMiB)} MiB, below the ${String(lowHeapMiB)} MiB one worker uses; raise the memory limit or use fewer workers`,
+    );
+  }
   cluster.setupPrimary({ execArgv });
   answerClaims();
 
   let stopping = false;
   let exitCode = 0;
+  // Until every first worker has served, a worker that dies before serving
+  // means a broken image or setting; after, a replacement gets retried.
+  let firstServed = 0;
+  let started = false;
   // Its own count: cluster.workers may still list a worker at its "exit".
   const running = new Set<Worker>();
 
@@ -119,9 +131,15 @@ export function superviseWorkers(options: PoolOptions): void {
     const pid = String(worker.process.pid);
     let serving = false;
     worker.on("listening", (address) => {
-      if (address.port === options.port) {
+      if (address.port === options.port && !serving) {
         serving = true;
+        if (!started && ++firstServed === options.workers) {
+          started = true;
+        }
       }
+    });
+    worker.on("error", (error) => {
+      console.error(`Worker ${pid}:`, error);
     });
     worker.once("exit", (code, signal) => {
       running.delete(worker);
@@ -131,14 +149,20 @@ export function superviseWorkers(options: PoolOptions): void {
         if (running.size === 0) {
           process.exit(exitCode);
         }
-      } else if (!serving) {
+      } else if (!started) {
         console.error(
-          `Worker ${pid} exited (${how}) before it served; stopping`,
+          `Worker ${pid} exited (${how}) before the server started; stopping`,
         );
         stop(1);
       } else {
+        // The pause keeps a worker that keeps crashing from taking the CPU
+        // the others serve with, since each start loads every page.
         console.error(`Worker ${pid} exited (${how}); starting another`);
-        start();
+        setTimeout(() => {
+          if (!stopping) {
+            start();
+          }
+        }, restartDelayMs);
       }
     });
   };
@@ -153,7 +177,8 @@ export function superviseWorkers(options: PoolOptions): void {
     start();
   }
   console.log(
-    `Primary ${String(process.pid)} started ${String(options.workers)} workers`,
+    `Primary ${String(process.pid)} started ${String(options.workers)} workers` +
+      (hasHeapLimit() ? "" : `, heap ${String(heapMiB)} MiB each`),
   );
 }
 

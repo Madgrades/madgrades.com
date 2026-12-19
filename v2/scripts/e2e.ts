@@ -78,7 +78,8 @@ try {
     SITE_ORIGIN: origin,
     TRUSTED_PROXY: "false",
     ANALYTICS: "off",
-    // Specs see the cache their own requests fill, as before.
+    // Specs see the cache their own requests fill (in whichever worker
+    // takes each request).
     CACHE_WARMUP: "false",
     // As production runs (src/site/worker-pool.ts), so the specs cover
     // requests landing on different workers.

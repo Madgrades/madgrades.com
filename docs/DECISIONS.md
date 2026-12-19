@@ -1193,7 +1193,10 @@ a new entry, not an edit.
   the whole limit. Each worker keeps its own API cache (a second copy, and
   one extra api-v2 call of about 2 ms per cold miss) and warms it through a
   loopback port of its own, since a render through the shared port would
-  fill whichever worker took it. A /flags link still works once per
+  fill whichever worker took it. Each worker checks the data version on
+  its own, so for a minute or two after a release one may serve the new
+  data while the other still serves the old, and each warms its own cache
+  (twice the warm-up's api-v2 calls). A /flags link still works once per
   server: the primary holds the claims (`src/site/worker-claims.ts`). The
   container, Caddy, the zero-downtime rollout and the split are unchanged,
   which is why this beat two site containers behind Caddy: those need two

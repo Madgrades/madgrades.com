@@ -167,6 +167,6 @@ describe("superviseWorkers", () => {
     const pool = await startPool({ FIXTURE_FAIL: "1" });
     running = pool.child;
     expect(await exitOf(pool.child)).toBe(1);
-    expect(pool.output()).toContain("before it served");
+    expect(pool.output()).toContain("before the server started");
   }, 20_000);
 });

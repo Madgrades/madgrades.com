@@ -70,7 +70,15 @@ export function answerClaims(): void {
         request: message.request,
         first: claims.claim(message.id, message.expires, nowSeconds()),
       };
-      worker.send(reply);
+      // A worker can die before its answer goes out; the send then fails
+      // with an error that would otherwise stop the primary.
+      if (worker.isConnected()) {
+        worker.send(reply, (error: Error | null) => {
+          if (error !== null) {
+            console.error("A claim's answer was lost", error);
+          }
+        });
+      }
     }
   });
 }
@@ -79,6 +87,7 @@ const ownClaims = new OnceClaims();
 const waiting = new Map<number, (first: boolean) => void>();
 let nextRequest = 0;
 let hearingReplies = false;
+const claimTimeoutMs = 5_000;
 
 /**
  * True the first time any process of this server claims `id` before
@@ -108,5 +117,12 @@ export function claimOnce(id: string, expires: number): Promise<boolean> {
   return new Promise((resolve) => {
     waiting.set(request.request, resolve);
     send(request);
+    // An answer that never comes counts as already claimed, so a request
+    // can't hang on it.
+    setTimeout(() => {
+      if (waiting.delete(request.request)) {
+        resolve(false);
+      }
+    }, claimTimeoutMs).unref();
   });
 }

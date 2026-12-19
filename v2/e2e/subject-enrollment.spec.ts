@@ -5,8 +5,19 @@ import { expect, test } from "@playwright/test";
 // courses with terms it offered none.
 const compSci = "/subjects/266/computer-sciences";
 const asian = "/subjects/185";
+// The fixture has no enrollment counts for STAT.
+const noCounts = "/subjects/932/statistics";
 
 test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
+  test("leaves the chart out of a subject with no counts", async ({ page }) => {
+    const response = await page.goto(noCounts);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Statistics",
+    );
+    await expect(page.locator("[data-enrollment-history]")).toHaveCount(0);
+  });
+
   test("shows a chart of the subject's students each term below its courses", async ({
     page,
   }) => {

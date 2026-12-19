@@ -1,0 +1,26 @@
+/* Each term row's report link draws its flag as a box on the link, filled
+   with the link's colour through a mask of `iconShapes.flag`
+   (term-report-link.test.ts keeps the two the same). A page repeats it
+   hundreds of times; one rule here is lighter to parse and lay out than an
+   <svg> in every row. */
+[data-term-report]::before {
+  content: "";
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  width: 13px;
+  height: 13px;
+  background-color: currentColor;
+  -webkit-mask: var(--term-report-flag) no-repeat;
+  mask: var(--term-report-flag) no-repeat;
+  --term-report-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4v17'/%3E%3Cpath d='M5 4h12l-2 4.5L17 13H5'/%3E%3C/svg%3E");
+}
+
+/* Forced colours would paint the box with the page's background, hiding
+   the flag; draw it in the link colour, as the <svg> icon was. */
+@media (forced-colors: active) {
+  [data-term-report]::before {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+}

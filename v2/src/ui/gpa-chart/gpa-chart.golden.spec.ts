@@ -52,10 +52,21 @@ test.describe("gpa-chart table source cell", () => {
             .click();
           const row = card.locator("table tbody tr").first();
 
-          const icon = row.locator(".source-report-btn svg");
-          const iconBox = await icon.boundingBox();
-          expect(iconBox?.width).toBeLessThanOrEqual(16);
-          expect(iconBox?.height).toBeLessThanOrEqual(16);
+          // The flag is the link's ::before (term-report-flag.css).
+          const flag = await row
+            .locator(".source-report-btn")
+            .evaluate((link) => {
+              const style = getComputedStyle(link, "::before");
+              return {
+                width: parseFloat(style.width),
+                height: parseFloat(style.height),
+                mask: style.maskImage,
+              };
+            });
+          expect(flag.width).toBeGreaterThan(0);
+          expect(flag.width).toBeLessThanOrEqual(16);
+          expect(flag.height).toBeLessThanOrEqual(16);
+          expect(flag.mask).toContain("data:image/svg+xml");
           const rowBox = await row.boundingBox();
           expect(rowBox?.height).toBeLessThanOrEqual(80);
         });

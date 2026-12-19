@@ -293,14 +293,17 @@ same specificity, so the cascade is unchanged. Icons come from `iconMarkup`
 (`src/ui/icon/icon-markup.ts`), so rows built as strings draw the same
 icons as `Icon`.
 
-What every row draws the same is defined once and drawn by reference
-with `<use>`, so a row carries a reference, not the shapes (#753):
+What every row draws the same is defined once, so a row carries no copy
+of it:
 
-- an icon in each of hundreds of rows (the report flag) is a symbol in the
-  page layout's sprite (`iconSpriteMarkup`), drawn with `iconUseMarkup`;
-  add an icon to `spriteIconNames` only when rows repeat it;
+- an icon in each of hundreds of rows (the report flag) is a CSS mask on
+  the row's link, one rule for the page
+  (`src/ui/term-report-link/term-report-flag.css`, #955), so the link
+  holds no element. It is filled with the link's colour, and with
+  `LinkText` in forced colours; a test keeps its data URL the same shapes
+  as the icon;
 - each instructor tile's midline, baseline and grade labels are one `<g>`,
-  drawn by every tile; the tile adds only its bars.
+  drawn by every tile with `<use>`; the tile adds only its bars (#753).
 
 The defining `<svg>` has `style="display:none"`: the `hidden` attribute does
 not hide SVG, and an undrawn SVG still takes 300 by 150 pixels.

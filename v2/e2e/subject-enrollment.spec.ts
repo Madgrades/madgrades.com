@@ -1,30 +1,26 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-// The subject enrollment Labs experiment on subject pages. In the e2e
-// fixture COMP SCI has counts every fall and spring since Fall 2006, and
-// ASIAN has a few courses with terms it offered none.
+// Students enrolled each term on subject pages. In the e2e fixture COMP SCI
+// has counts every fall and spring since Fall 2006, and ASIAN has a few
+// courses with terms it offered none.
 const compSci = "/subjects/266/computer-sciences";
 const asian = "/subjects/185";
-
-async function turnOn(page: Page): Promise<void> {
-  await page.goto("/labs");
-  const row = page.locator("[data-flag='subject-enrollment']");
-  await row.getByRole("button", { name: "Turn on" }).click();
-  await expect(row).toHaveAttribute("data-flag-on", "");
-}
+// The fixture has no enrollment counts for STAT.
+const noCounts = "/subjects/932/statistics";
 
 test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
-  test("is absent from the subject page while off", async ({ page }) => {
-    const response = await page.goto(compSci);
-    const html = (await response?.text()) ?? "";
-    expect(html).not.toContain("enrollment-history");
+  test("leaves the chart out of a subject with no counts", async ({ page }) => {
+    const response = await page.goto(noCounts);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Statistics",
+    );
     await expect(page.locator("[data-enrollment-history]")).toHaveCount(0);
   });
 
   test("shows a chart of the subject's students each term below its courses", async ({
     page,
   }) => {
-    await turnOn(page);
     await page.goto(compSci);
     const history = page.locator("[data-enrollment-history]");
     await expect(history).toHaveCount(1);
@@ -93,7 +89,6 @@ test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
   });
 
   test("leaves a gap for a term with no courses offered", async ({ page }) => {
-    await turnOn(page);
     await page.goto(asian);
     const history = page.locator("[data-enrollment-history]");
     await history.getByRole("button", { name: "Table", exact: true }).click();
@@ -109,54 +104,30 @@ test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
 });
 
 // The subject's main things, its name, GPA and grade chart, stay on the
-// first screen and don't move when the experiment is on (docs/DESIGN.md,
-// Redesign rule 2; Labs features sit below the core content).
+// first screen with the enrollment chart below them (docs/DESIGN.md,
+// Redesign rule 2).
 test.describe("subject above the fold", { tag: "@journey:subject" }, () => {
   for (const [name, width, height] of [
     ["375x812", 375, 812],
     ["1366x768", 1366, 768],
   ] as const) {
-    test(`the name, GPA and grade chart fit the first ${name} screen, with the enrollment chart on or off`, async ({
-      browser,
-      baseURL,
+    test(`the name, GPA and grade chart fit the first ${name} screen`, async ({
+      page,
     }) => {
-      async function tops(labs: string): Promise<number[]> {
-        const context = await browser.newContext({
-          viewport: { width, height },
-        });
-        if (labs !== "") {
-          await context.addCookies([
-            { name: "mg_labs", value: labs, url: baseURL ?? "" },
-          ]);
-        }
-        const page = await context.newPage();
-        await page.goto(`${compSci}?rollout=1`);
-        await expect(page.locator("[data-enrollment-history]")).toHaveCount(
-          labs === "" ? 0 : 1,
+      await page.setViewportSize({ width, height });
+      await page.goto(`${compSci}?rollout=1`);
+      await expect(page.locator("[data-enrollment-history]")).toHaveCount(1);
+      for (const locator of [
+        page.getByRole("heading", { level: 1 }),
+        page.locator(".entity-heading .gpa"),
+        page.locator("#overall-grades figure.grade-chart").first(),
+      ]) {
+        const box = await locator.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+        expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
+          height,
         );
-        const boxes = await Promise.all(
-          [
-            page.getByRole("heading", { level: 1 }),
-            page.locator(".entity-heading .gpa"),
-            page.locator("#overall-grades figure.grade-chart").first(),
-          ].map((locator) => locator.boundingBox()),
-        );
-        for (const box of boxes) {
-          expect(box).not.toBeNull();
-          expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
-          expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
-            height,
-          );
-        }
-        const courses =
-          (await page.locator("#courses h2").first().boundingBox())?.y ?? -1;
-        await context.close();
-        return [...boxes.map((box) => box?.y ?? -1), courses];
-      }
-      const off = await tops("");
-      const on = await tops("subject-enrollment");
-      for (const [index, y] of on.entries()) {
-        expect(Math.abs(y - (off[index] ?? Infinity))).toBeLessThanOrEqual(4);
       }
     });
   }

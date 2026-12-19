@@ -1018,12 +1018,6 @@ msgstr "1 suggestion available"
 msgid "search.level.grad"
 msgstr "700+"
 
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.subjectEnrollmentAlt"
-msgstr "A bar chart of students enrolled in a subject's courses each term"
-
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -4838,12 +4832,6 @@ msgstr "See all updates"
 msgid "whatsNew.grades.summary"
 msgstr "See how every course did in {term}."
 
-#. One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.subjectEnrollmentSummary"
-msgstr "See how many students took a subject's courses each fall and spring, below its course list."
-
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
@@ -5289,12 +5277,6 @@ msgstr "Students enrolled"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.title"
 msgstr "Students enrolled each term"
-
-#. Name of an experiment on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.subjectEnrollmentTitle"
-msgstr "Students enrolled in a subject"
 
 #. One line under the enrollment chart saying what it counts
 #. js-lingui-explicit-id

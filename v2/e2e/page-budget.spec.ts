@@ -29,17 +29,10 @@ const pages = [
     name: "subject COMP SCI",
     path: "/subjects/266/computer-sciences",
     // 444 KB on 2026-12-11, once each of its 59 term rows typeset its GPA
-    // calculation as MathML (#671); gzipped, that added about 2 KB.
-    maxRawKb: 490,
-    maxRenderMs: 16,
-  },
-  {
-    name: "subject COMP SCI with students enrolled each term (Labs)",
-    path: "/subjects/266/computer-sciences",
-    // 541 KB on 2026-12-12 (62.6 KB gzipped): the chart's table and
-    // citation list add about 2.4 KB per term over its 41 terms, as the
-    // course chart's do.
-    labs: "subject-enrollment",
+    // calculation as MathML (#671); gzipped, that added about 2 KB. 541 KB
+    // on 2026-12-12 with students enrolled each term, which went on for
+    // everyone on 2026-12-18: its table and citation list add about 2.4 KB
+    // per term over its 41 terms, as the course chart's do.
     maxRawKb: 570,
     maxRenderMs: 16,
   },
@@ -52,8 +45,6 @@ const pages = [
 ] as const satisfies readonly {
   name: string;
   path: string;
-  /** Labs experiments turned on, as the `mg_labs` cookie carries them. */
-  labs?: string;
   maxRawKb: number;
   maxRenderMs: number;
 }[];
@@ -71,16 +62,14 @@ test.describe("page budgets", { tag: "@journey:course" }, () => {
     test(`${page.name} stays within its HTML and render budget`, async ({
       request,
     }) => {
-      const headers: Record<string, string> =
-        "labs" in page ? { cookie: `mg_labs=${page.labs}` } : {};
       for (let i = 0; i < warmups; i++) {
-        expect((await request.get(page.path, { headers })).status()).toBe(200);
+        expect((await request.get(page.path)).status()).toBe(200);
       }
       const times: number[] = [];
       let bytes = 0;
       for (let i = 0; i < runs; i++) {
         const started = performance.now();
-        const response = await request.get(page.path, { headers });
+        const response = await request.get(page.path);
         bytes = (await response.body()).length;
         times.push(performance.now() - started);
       }

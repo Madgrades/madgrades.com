@@ -1,36 +1,23 @@
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { defineGolden } from "../../../../e2e/golden.ts";
 
-// COMP SCI's students enrolled each term, with the Labs experiment
-// turned on first.
-async function open(page: Page): Promise<void> {
-  const row = page.locator("[data-flag='subject-enrollment']");
-  await row.getByRole("button", { name: "Turn on" }).click();
-  await expect(row).toHaveAttribute("data-flag-on", "");
-  await page.goto("/subjects/266/computer-sciences", {
-    waitUntil: "networkidle",
-  });
+// COMP SCI's students enrolled each term.
+async function settle(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
 }
 
 defineGolden({
   name: "subject-enrollment",
-  path: "/labs",
+  path: "/subjects/266/computer-sciences",
   selector: "[data-enrollment-history]",
-  prepare: open,
+  prepare: settle,
 });
 
 // A small subject's chart, with terms it offered no courses.
 defineGolden({
   name: "subject-enrollment-gaps",
-  path: "/labs",
+  path: "/subjects/185",
   selector: "[data-enrollment-history]",
   projects: ["phone"],
-  prepare: async (page) => {
-    const row = page.locator("[data-flag='subject-enrollment']");
-    await row.getByRole("button", { name: "Turn on" }).click();
-    await expect(row).toHaveAttribute("data-flag-on", "");
-    await page.goto("/subjects/185", { waitUntil: "networkidle" });
-    await page.mouse.move(0, 0);
-  },
+  prepare: settle,
 });

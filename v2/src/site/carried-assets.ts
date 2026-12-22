@@ -1,7 +1,7 @@
 /**
  * Which fingerprinted assets a new image keeps from the one before it.
- * Cloudflare may serve HTML rendered by the previous deploy for up to 6
- * minutes after a deploy (s-maxage plus stale-while-revalidate), and that
+ * Cloudflare may serve HTML rendered by the previous deploy for up to 2
+ * hours after a deploy (s-maxage plus stale-while-revalidate), and that
  * HTML names the previous build's `/_astro/` files, so each image carries
  * the previous image's files forward for a week. The ages file records when
  * each file was first built, so files from older builds drop out.

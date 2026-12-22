@@ -32,17 +32,20 @@ describe("offersClassic", () => {
 });
 
 describe("classicChoiceHref", () => {
-  it("adds variant=classic and keeps the page's own parameters", () => {
+  const courseUuid = "1f36cc02-0eee-3fcf-be09-1ad17aecf83c";
+
+  it("links to classic.madgrades.com and keeps the page's own parameters", () => {
     expect(
       classicChoiceHref(new URL("http://localhost/search?query=math&page=2")),
-    ).toBe("/search?query=math&page=2&variant=classic");
+    ).toBe("https://classic.madgrades.com/search?query=math&page=2");
   });
 
-  it("replaces an earlier variant and drops the local preview switch", () => {
+  it("maps course pages to their legacy UUID and drops rollout and variant params", () => {
     expect(
       classicChoiceHref(
         new URL("http://localhost/courses/gxsj?rollout=1&variant=new"),
+        { courseUuid },
       ),
-    ).toBe("/courses/gxsj?variant=classic");
+    ).toBe(`https://classic.madgrades.com/courses/${courseUuid}`);
   });
 });

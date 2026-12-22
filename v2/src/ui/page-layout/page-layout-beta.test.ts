@@ -120,12 +120,12 @@ describe("PageLayout's beta preview", () => {
     );
   });
 
-  it("shows the rollout bar instead on madgrades.com, linking to the same page as classic", async () => {
+  it("shows the rollout bar instead on madgrades.com, linking to the same page on classic.madgrades.com", async () => {
     const html = await render("https://madgrades.com", "/search?query=calc");
     expect(html).toMatch(/<aside[^>]*data-rollout-banner/);
     expect(html).not.toContain("data-beta-banner");
     expect(html).toMatch(
-      /<a[^>]*href="\/search\?query=calc&amp;variant=classic"[^>]*data-rollout-classic/,
+      /<a[^>]*href="https:\/\/classic\.madgrades\.com\/search\?query=calc"[^>]*data-rollout-classic/,
     );
     expect(html).not.toMatch(noindexPattern);
   });

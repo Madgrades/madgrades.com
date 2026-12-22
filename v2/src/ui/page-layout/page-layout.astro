@@ -130,7 +130,7 @@ const classicHref = showBetaBanner
   ? classicSiteUrl(pageUrl, classicCourse)
   : undefined;
 const classicChoice = offersClassic(SITE_ORIGIN, Astro.url, import.meta.env.DEV)
-  ? classicChoiceHref(pageUrl)
+  ? classicChoiceHref(pageUrl, classicCourse)
   : undefined;
 // The way back to classic, for the header menu and the footer, which keep
 // it once the bar above the header is hidden.

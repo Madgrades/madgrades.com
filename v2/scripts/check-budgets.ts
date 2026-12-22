@@ -136,11 +136,16 @@ for (const island of islands) {
 }
 
 /**
- * Each page route's inline CSS, read from the server build's manifest, where
- * `build.inlineStylesheets: "always"` puts it. Rollup may put the manifest
- * in the entry or in a shared chunk, so both are read.
+ * Each page route's CSS (inline blocks and external `/_astro/*.css` files),
+ * read from the server build's manifest. Rollup may put the manifest in the
+ * entry or in a shared chunk, so both are read.
  */
-function inlineCssByRoute(): Map<string, string> {
+interface RouteCss {
+  readonly inline: string;
+  readonly files: readonly string[];
+}
+
+function cssByRoute(): Map<string, RouteCss> {
   const chunks = "dist/server/chunks";
   const entry = [
     "dist/server/entry.mjs",
@@ -150,7 +155,7 @@ function inlineCssByRoute(): Map<string, string> {
   ]
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");
-  const byRoute = new Map<string, string>();
+  const byRoute = new Map<string, RouteCss>();
   const stylesKey = '"styles":';
   for (let at = entry.indexOf(stylesKey); at !== -1;) {
     const start = at + stylesKey.length;
@@ -158,13 +163,19 @@ function inlineCssByRoute(): Map<string, string> {
     const styles = JSON.parse(entry.slice(start, end)) as {
       type: string;
       content?: string;
+      src?: string;
     }[];
     const route = /^,"routeData":\{[^}]*?"route":"([^"]+)"/.exec(
       entry.slice(end, end + 200),
     )?.[1];
     const inline = styles.map((s) => s.content ?? "").join("");
-    if (route !== undefined && inline !== "") {
-      byRoute.set(route, inline);
+    const routeFiles = styles.flatMap((s) =>
+      s.type === "external" && s.src !== undefined
+        ? [s.src.replace(/^\/?_astro\//, "")]
+        : [],
+    );
+    if (route !== undefined && (inline !== "" || routeFiles.length > 0)) {
+      byRoute.set(route, { inline, files: routeFiles });
     }
     at = entry.indexOf(stylesKey, end);
   }
@@ -197,21 +208,20 @@ function jsonEnd(text: string, start: number): number {
   throw new Error(`unterminated JSON at ${String(start)}`);
 }
 
-// Stylesheet files left in the build (the development-only clean look)
-// count against every page, as if each page loaded them.
-const cssFiles = files.filter((f) => f.endsWith(".css"));
-const cssFileSize = cssFiles.reduce((sum, f) => sum + gzipped(f), 0);
-const inlineCss = inlineCssByRoute();
-if (inlineCss.size === 0) {
-  console.error("✘ CSS: no inline styles found in the server build");
+const routeCss = cssByRoute();
+if (routeCss.size === 0) {
+  console.error("✘ CSS: no styles found in the server build");
   failed = true;
 }
-for (const [route, css] of inlineCss) {
-  const size = gzipSync(css, { level: 9 }).length + cssFileSize;
+for (const [route, css] of routeCss) {
+  const inlineSize =
+    css.inline === "" ? 0 : gzipSync(css.inline, { level: 9 }).length;
+  const externalSize = css.files.reduce((sum, f) => sum + gzipped(f), 0);
+  const size = inlineSize + externalSize;
   const ok = size <= cssBudget;
   failed ||= !ok;
   console.log(
-    `${sizeMark(`CSS ${route}`, size, cssBudget)} CSS ${route}: ${kb(size)} gzipped, inline plus ${String(cssFiles.length)} files (budget ${kb(cssBudget)})`,
+    `${sizeMark(`CSS ${route}`, size, cssBudget)} CSS ${route}: ${kb(size)} gzipped across ${String(css.files.length)} files${inlineSize > 0 ? " + inline" : ""} (budget ${kb(cssBudget)})`,
   );
 }
 

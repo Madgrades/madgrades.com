@@ -365,30 +365,30 @@ jobs:
           fi
 
   deploy:
-    name: Deploy to chicago
-    # Continuous deployment: once main's checks, end-to-end suite and image
-    # all pass (or the merge queue passed this commit), pull the latest web
-    # image on chicago and restart it via ~/madgrades/deploy.sh.
+    name: Deploy over SSH
+    # Optional push-based deploy: runs only when DEPLOY_HOST is configured as a
+    # repository variable (hosts using Watchtower leave it unset).
     needs: [check, e2e, docker]
     # check and End-to-end are skipped when the merge queue passed this
     # commit; any failure stops the deploy.
     if: >-
       !cancelled() && github.event_name == 'push' &&
+      vars.DEPLOY_HOST != '' &&
       needs.docker.outputs.image != '' &&
       !contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # One deploy at a time, newest last, so two quick merges can't race.
     concurrency:
-      group: deploy-web-chicago
+      group: deploy-web
       cancel-in-progress: false
     steps:
-      - name: Deploy web container on chicago
+      - name: Deploy web container over SSH
         env:
           SSH_KEY: ${{ secrets.CHICAGO_SSH_KEY }}
           HOST_KEY: ${{ secrets.CHICAGO_SSH_KNOWN_HOSTS }}
-          HOST: ${{ vars.CHICAGO_HOST || '108.61.202.55' }}
-          USER: ${{ vars.CHICAGO_USER || 'madgrades' }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          USER: ${{ vars.DEPLOY_USER || 'madgrades' }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh

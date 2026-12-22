@@ -364,36 +364,3 @@ jobs:
             echo "main moved on to $tip; leaving latest to its run"
           fi
 
-  deploy:
-    name: Deploy over SSH
-    # Optional push-based deploy: runs only when DEPLOY_HOST is configured as a
-    # repository variable (hosts using Watchtower leave it unset).
-    needs: [check, e2e, docker]
-    # check and End-to-end are skipped when the merge queue passed this
-    # commit; any failure stops the deploy.
-    if: >-
-      !cancelled() && github.event_name == 'push' &&
-      vars.DEPLOY_HOST != '' &&
-      needs.docker.outputs.image != '' &&
-      !contains(needs.*.result, 'failure')
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # One deploy at a time, newest last, so two quick merges can't race.
-    concurrency:
-      group: deploy-web
-      cancel-in-progress: false
-    steps:
-      - name: Deploy web container over SSH
-        env:
-          SSH_KEY: ${{ secrets.CHICAGO_SSH_KEY }}
-          HOST_KEY: ${{ secrets.CHICAGO_SSH_KNOWN_HOSTS }}
-          HOST: ${{ vars.DEPLOY_HOST }}
-          USER: ${{ vars.DEPLOY_USER || 'madgrades' }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
-          ssh "$USER@$HOST" "~/madgrades/deploy.sh web"

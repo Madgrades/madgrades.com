@@ -164,4 +164,58 @@ describe("CourseInstructors", () => {
     // No grades renders no SVG chart.
     expect(html).not.toContain("<svg");
   });
+
+  it("defers tiles past the first 6 behind data-lazy-html when moreHref is provided and none past 6 is selected", async () => {
+    const container = await AstroContainer.create();
+    const instructors = Array.from({ length: 8 }, (_, index) => ({
+      id: `00${String(index + 1)}`,
+      name: `Instructor ${String(index + 1)}`,
+      years: { first: 2020, last: 2025 },
+      termCount: 2,
+      grades:
+        index === 7
+          ? gradesFromCounts({
+              A: 20,
+              AB: 10,
+              B: 5,
+              BC: 0,
+              C: 0,
+              D: 0,
+              F: 0,
+            })
+          : ({ kind: "none" } as const),
+    }));
+    const deferred = await withLocale("en", () =>
+      container.renderToString(CourseInstructors, {
+        props: {
+          courseUrl: "/courses/gxsj/introduction-to-algorithms",
+          selectedId: undefined,
+          instructors,
+          moreHref: "/courses/gxsj/instructors.json?offset=6",
+        },
+      }),
+    );
+    expect(deferred).toContain(
+      'data-lazy-html="/courses/gxsj/instructors.json?offset=6"',
+    );
+    expect(deferred).toContain("Show all 8 instructors");
+    expect(deferred).toContain("Instructor 6");
+    expect(deferred).not.toContain("Instructor 7");
+    // Shared axis defs still render when only a deferred instructor has grades.
+    expect(deferred).toContain('id="ci-axis"');
+
+    // When an instructor past the first 6 is selected, render all inline.
+    const expanded = await withLocale("en", () =>
+      container.renderToString(CourseInstructors, {
+        props: {
+          courseUrl: "/courses/gxsj/introduction-to-algorithms",
+          selectedId: "008",
+          instructors,
+          moreHref: "/courses/gxsj/instructors.json?offset=6",
+        },
+      }),
+    );
+    expect(expanded).not.toContain("data-lazy-html");
+    expect(expanded).toContain("Instructor 8");
+  });
 });

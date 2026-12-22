@@ -58,6 +58,21 @@ test.describe("footnotes", { tag: "@journey:course" }, () => {
       if (path.startsWith("/shortlist")) {
         await expect(page.locator("[data-footnote]").first()).toBeAttached();
       }
+      // Open any deferred citation disclosures so every § row loads before we
+      // check that every mark resolves to a matching footnote below it.
+      const lazyDisclosures = page.locator(
+        "details[data-citation-prefix]:has([data-lazy-html])",
+      );
+      if ((await lazyDisclosures.count()) > 0) {
+        await lazyDisclosures.evaluateAll((list) => {
+          for (const el of list) {
+            (el as HTMLDetailsElement).open = true;
+          }
+        });
+        await expect(
+          page.locator("details[data-citation-prefix] [data-lazy-html]"),
+        ).toHaveCount(0);
+      }
       const found = await daggers(page);
       expect(found.length).toBeGreaterThan(0);
       for (const dagger of found) {
@@ -127,6 +142,28 @@ test.describe("footnotes", { tag: "@journey:course" }, () => {
     const row = page.locator(`[id="${href.slice(1)}"]`);
     await expect(row).toBeFocused();
     await expect(row.locator("[data-footnote-mark]")).toHaveText("§");
+    await page.goBack();
+    await expect(dagger).toBeFocused();
+  });
+
+  test("a course page GPA by term table dagger lazy-loads its term's footnote and Back returns to it", async ({
+    page,
+  }) => {
+    await page.goto("/courses/gxsj/introduction-to-algorithms");
+    const card = page.locator("#gpa-by-term");
+    await expect(
+      card.locator(".citations-list[data-lazy-html]"),
+    ).toBeAttached();
+    await card.getByRole("button", { name: "Table", exact: true }).click();
+    const dagger = card.locator("a.term-cite").first();
+    await expect(dagger).toHaveText("§");
+    const href = (await dagger.getAttribute("href")) ?? "";
+    await dagger.click();
+    const row = page.locator(`[id="${href.slice(1)}"]`);
+    await expect(row).toBeVisible();
+    await expect(row).toBeFocused();
+    await expect(row.locator("[data-footnote-mark]")).toHaveText("§");
+    await expect(row.locator(".citation-gpa math")).toBeVisible();
     await page.goBack();
     await expect(dagger).toBeFocused();
   });

@@ -142,7 +142,9 @@ describe("SourcesCalculation", () => {
         html,
       )?.[0] ?? "";
     const cumulative = /id="sources-cumulative"[\s\S]*$/.exec(html)?.[0] ?? "";
-    expect(selection).toContain("GPA calculation (DENISE RATTERMAN, Spring 2026)");
+    expect(selection).toContain(
+      "GPA calculation (DENISE RATTERMAN, Spring 2026)",
+    );
     expect(selection).toContain('<mn class="math-result">4.00</mn>');
     expect(selection).toContain("grade reports (1)");
     expect(selection).not.toContain("1252.pdf");
@@ -212,5 +214,44 @@ describe("SourcesCalculation", () => {
     expect(html).toContain("/sources/pdf/1262.pdf#page=241");
     expect(html).toContain("1262.csv?plain=1#L5399");
     expect(html).toContain("2 grade reports");
+  });
+
+  it("defers citation rows behind data-lazy-html while keeping the headline MathML equation inline", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourcesCalculation, {
+      props: {
+        id: "sources",
+        blocks: [
+          {
+            mark: "†",
+            grades: gradesFromCounts({
+              A: 10,
+              AB: 0,
+              B: 0,
+              BC: 0,
+              C: 0,
+              D: 0,
+              F: 0,
+            }),
+            citations: [
+              {
+                termCode: 1264,
+                termLabel: "Spring 2026",
+                highlighted: false,
+                pdfHref: "/sources/pdf/1264.pdf#page=110",
+                pdfPages: "p. 110",
+              },
+            ],
+            citationsHref: "/courses/gxsj/citations.json?kind=sources&block=0",
+          },
+        ],
+      },
+    });
+    expect(html).toContain("1 grade report");
+    expect(html).toContain('<mn class="math-result">4.00</mn>');
+    expect(html).toContain(
+      'data-lazy-html="/courses/gxsj/citations.json?kind=sources&amp;block=0"',
+    );
+    expect(html).not.toContain("/sources/pdf/1264.pdf#page=110");
   });
 });

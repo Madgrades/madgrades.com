@@ -10,10 +10,11 @@
 import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
+import { termCitationId } from "../../../domain/course/term-citations.ts";
 import {
-  buildTermCitations,
-  termCitationId,
-} from "../../../domain/course/term-citations.ts";
+  buildEnrollmentCitations,
+  enrollmentCitationIdPrefix,
+} from "../course-page/course-citations.ts";
 import type { TermSource } from "../../../domain/course/term-source.ts";
 import { termFootnoteMark } from "../../../domain/share/footnote-mark.ts";
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
@@ -61,8 +62,11 @@ interface Props {
    */
   /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
   imageTitle: string;
+  /** Optional JSON endpoint to defer the per-term citation rows until opened. */
+  citationsHref?: string | undefined;
 }
-const { of, points, downloadName, report, imageTitle, sources } = Astro.props;
+const { of, points, downloadName, report, imageTitle, sources, citationsHref } =
+  Astro.props;
 // The lines that name what is counted: a course's sections, or the
 // sections of a subject's courses.
 const copy =
@@ -128,17 +132,8 @@ const soFarTerm = soFarIndex === -1 ? undefined : names[soFarIndex];
 const tipIdPrefix = `eh-${crypto.randomUUID().slice(0, 8)}`;
 // Each term's Departmental Instructional Report, cited as the grade charts
 // cite their grade reports; a table count's § links to its term's row.
-const citationIdPrefix = "enrollment-term";
-const citations = buildTermCitations({
-  terms: points.flatMap((point, index) =>
-    point.students === undefined
-      ? []
-      : [{ termCode: point.term.code, termLabel: names[index] ?? "" }],
-  ),
-  sources,
-  reportable: true,
-  report: "instructional",
-});
+const citationIdPrefix = enrollmentCitationIdPrefix;
+const citations = buildEnrollmentCitations(points, sources);
 const hasSources = citations.length > 0;
 const citationOf = new Map(
   citations.map((citation) => [citation.termCode, citation]),
@@ -396,6 +391,7 @@ const minified = minifyCss(enrollmentHistoryCss);
       slot="footer"
       termCitations={citations}
       citationIdPrefix={citationIdPrefix}
+      citationsHref={citationsHref}
       citedReport="instructional"
       report={report}
     />

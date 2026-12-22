@@ -364,49 +364,36 @@ jobs:
             echo "main moved on to $tip; leaving latest to its run"
           fi
 
-  pin:
-    name: Pin on the beta and production
+  deploy:
+    name: Deploy to chicago
     # Continuous deployment: once main's checks, end-to-end suite and image
-    # all pass (or the merge queue passed this commit), open a Madgrades/dockerfiles PR pinning the image in
-    # compose.beta.yml and compose.production.yml, with auto-merge on. Its
-    # checks take about a minute; the deployer on each host rolls it out at
-    # its next pull, and rolls it back by itself if the site turns unready
-    # or answers 5xx (dockerfiles README, "Continuous deployment").
+    # all pass (or the merge queue passed this commit), pull the latest web
+    # image on chicago and restart it via ~/madgrades/deploy.sh.
     needs: [check, e2e, docker]
     # check and End-to-end are skipped when the merge queue passed this
-    # commit; any failure stops the pin.
+    # commit; any failure stops the deploy.
     if: >-
       !cancelled() && github.event_name == 'push' &&
       needs.docker.outputs.image != '' &&
       !contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # One pin at a time, newest last, so two quick merges can't race.
+    # One deploy at a time, newest last, so two quick merges can't race.
     concurrency:
-      group: pin-site-v2
+      group: deploy-web-chicago
       cancel-in-progress: false
     steps:
-      # The madgrades-automator app, installed on the org: a pull request it
-      # opens runs its checks and can auto-merge, which one opened with this
-      # workflow's GITHUB_TOKEN would not.
-      - name: Get a token for Madgrades/dockerfiles
-        id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          app-id: ${{ secrets.MADGRADES_AUTOMATOR_APP_ID }}
-          private-key: ${{ secrets.MADGRADES_AUTOMATOR_PRIVATE_KEY }}
-          owner: Madgrades
-          repositories: dockerfiles
-      - name: Checkout Madgrades/dockerfiles
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: Madgrades/dockerfiles
-          token: ${{ steps.token.outputs.token }}
-          path: dockerfiles
-      - name: Open the pin PR with auto-merge
-        working-directory: dockerfiles
+      - name: Deploy web container on chicago
         env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
-          IMAGE: ${{ needs.docker.outputs.image }}
-          SHA: ${{ github.sha }}
-        run: scripts/pin-site-v2 "$IMAGE" "$SHA"
+          SSH_KEY: ${{ secrets.CHICAGO_SSH_KEY }}
+          HOST_KEY: ${{ secrets.CHICAGO_SSH_KNOWN_HOSTS }}
+          HOST: ${{ vars.CHICAGO_HOST || '108.61.202.55' }}
+          USER: ${{ vars.CHICAGO_USER || 'madgrades' }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          ssh "$USER@$HOST" "~/madgrades/deploy.sh web"

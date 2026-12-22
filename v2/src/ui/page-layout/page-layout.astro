@@ -594,6 +594,7 @@ const printDate = formatCampusDate(chrome.now);
       import { loadOnPress } from "../../site/load-on-press.ts";
       import { trackLinkClicks } from "../../site/analytics-clicks.ts";
       import { printExpand } from "../../site/print-expand.ts";
+      import { watchLazyHtml } from "../../site/lazy-html.ts";
       import { footnoteLinks } from "../../site/footnote-links.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
       dropCampaignParamsFromAddressBar();
@@ -601,6 +602,7 @@ const printDate = formatCampusDate(chrome.now);
       trackLinkClicks();
       loadOnPress();
       printExpand(window);
+      watchLazyHtml(window);
       footnoteLinks(window);
     </script>
   </body>

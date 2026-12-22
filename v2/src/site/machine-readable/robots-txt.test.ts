@@ -74,6 +74,8 @@ describe("robotsTxt", () => {
       "CCBot",
       "Bytespider",
       "meta-externalagent",
+      "Meta-ExternalFetcher",
+      "Amazonbot",
     ]) {
       expect(training?.agents).toContain(bot);
       expect(namedCrawlers).not.toContain(bot);
@@ -86,12 +88,16 @@ describe("robotsTxt", () => {
     );
   });
 
-  it("disallows non-page paths and instructor pages", () => {
+  it("disallows non-page paths, instructor pages, and filter/rollout query traps", () => {
     const disallowed = groups(text)[0]?.rules.filter(([f]) => f === "disallow");
     expect(disallowed?.map(([, path]) => path)).toEqual([...disallowedPaths]);
     expect(
       disallowed?.some(([, path]) => "/instructors/1".startsWith(path)),
     ).toBe(true);
+    expect(disallowed?.map(([, path]) => path)).toContain("/*?variant=");
+    expect(disallowed?.map(([, path]) => path)).toContain("/*?instructorId=");
+    expect(disallowed?.map(([, path]) => path)).toContain("/*?termCode=");
+    expect(disallowed?.map(([, path]) => path)).toContain("/*?compare=");
     for (const page of [
       "/",
       "/courses/x",

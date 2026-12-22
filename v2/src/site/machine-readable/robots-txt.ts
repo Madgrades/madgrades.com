@@ -33,14 +33,38 @@ export const trainingCrawlers = [
   "CCBot",
   "Bytespider",
   "meta-externalagent",
+  "Meta-ExternalFetcher",
+  "FacebookBot",
+  "Amazonbot",
+  "Diffbot",
+  "PetalBot",
+  "cohere-ai",
+  "cohere-training-data-crawler",
+  "AI2Bot",
+  "Timpibot",
+  "Omgilibot",
 ] as const;
 
 /**
- * Paths that are excluded from crawlers: the language switch sets a cookie
- * and redirects, search suggestions are JSON for the browser, and
- * instructor pages are excluded from indexing.
+ * Paths that are excluded from crawlers: preference switches set a cookie
+ * and redirect, search suggestions are JSON for the browser, instructor
+ * pages are excluded from indexing, and rollout/filter/compare query params
+ * would otherwise create a combinatorial spider trap on every course page.
  */
-export const disallowedPaths = ["/lang", "/suggest/", "/instructors/"] as const;
+export const disallowedPaths = [
+  "/lang",
+  "/timeframe",
+  "/suggest/",
+  "/instructors/",
+  "/*?variant=",
+  "/*&variant=",
+  "/*?instructorId=",
+  "/*&instructorId=",
+  "/*?termCode=",
+  "/*&termCode=",
+  "/*?compare=",
+  "/*&compare=",
+] as const;
 
 /**
  * The site's robots.txt: every page is open to search engines and AI

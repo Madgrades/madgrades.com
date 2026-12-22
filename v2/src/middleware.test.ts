@@ -61,7 +61,7 @@ describe("onRequest", () => {
   it("lets the edge share English pages only", async () => {
     const english = await request({ "accept-language": "en-US,en;q=0.9" });
     expect(english.headers.get("cache-control")).toBe(
-      "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
+      "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
     );
     expect(english.headers.get("vary")).toBe("Accept, Accept-Language, Cookie");
     expect(await english.text()).toBe("Courses");

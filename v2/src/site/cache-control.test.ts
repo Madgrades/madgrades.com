@@ -21,9 +21,9 @@ function valueFor(changes: Partial<CacheInput>): string | undefined {
 }
 
 describe("cacheControlFor", () => {
-  it("lets the edge keep English pages for 5 minutes", () => {
+  it("lets the edge keep English pages for 1 hour", () => {
     expect(sharedPageCacheControl).toBe(
-      "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
+      "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
     );
     for (const path of ["/", "/courses/abc", "/explore/subjects", "/about"]) {
       expect(cacheControlFor({ ...englishPage, path })).toEqual({

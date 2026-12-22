@@ -174,6 +174,15 @@ export interface ApiVersion {
   readonly buildRevision: string | undefined;
 }
 
+/**
+ * Maximum entries kept in each worker's query cache. Each cached course page
+ * takes ~150 KB in V8 old-space, so 5,000 entries blew past the 256 MiB
+ * per-worker heap cap (`worker-pool.ts`) under crawler sweeps (#958). 300 keeps
+ * the warm-up set (40 pages) plus hot traffic in memory while staying ~45 MiB
+ * typical (~90 MiB worst-case) inside the cap.
+ */
+export const defaultQueryCacheSize = 300;
+
 export class MadgradesApi {
   readonly #metadataCache = new ResponseCache(500);
   readonly #queryCache: ResponseCache;
@@ -203,7 +212,7 @@ export class MadgradesApi {
   constructor(
     transport: Transport,
     now: () => number = Date.now,
-    queryCacheSize = 5_000,
+    queryCacheSize = defaultQueryCacheSize,
   ) {
     this.#now = now;
     this.#queryCache = new ResponseCache(queryCacheSize);

@@ -21,7 +21,7 @@ const now = new Date();
 const owner = Astro.locals.flags.owner;
 const token = Astro.url.searchParams.get("token");
 if (token !== null) {
-  return redeemOwnerLink(token, Astro.cookies, owner, now)
+  return (await redeemOwnerLink(token, Astro.cookies, owner, now))
     ? Astro.redirect("/flags", 303)
     : Astro.rewrite("/404");
 }

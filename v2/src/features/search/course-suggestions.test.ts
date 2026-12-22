@@ -4,7 +4,11 @@ import type {
   CourseCardView,
   SearchView,
 } from "../../domain/listing/list-views.ts";
-import { courseSuggestions } from "./course-suggestions.ts";
+import {
+  courseSuggestions,
+  localizeCourseSuggestions,
+} from "./course-suggestions.ts";
+import { withLocale } from "../../i18n/i18n.ts";
 
 function card(id: string, code: string, title: string): CourseCardView {
   return {
@@ -81,5 +85,45 @@ describe("courseSuggestions", () => {
     );
 
     expect(found.map((c) => c.id)).toEqual(["a", "b"]);
+  });
+
+  it("translates lastTermLabel in Spanish and Simplified Chinese", () => {
+    const search = view(
+      [],
+      [card("c202", "PSYCH 202", "Introduction to Psychology")],
+    );
+
+    const es = withLocale("es", () => courseSuggestions(search, 8));
+    expect(es[0]?.lastTermLabel).toBe("Otoño 2026");
+
+    const zh = withLocale("zh-CN", () => courseSuggestions(search, 8));
+    expect(zh[0]?.lastTermLabel).toBe("2026年秋季");
+  });
+
+  it("localizes cached suggest results and omits the raw term object", () => {
+    const cached = [
+      {
+        id: "c202",
+        code: "c202",
+        number: "202",
+        subjectCodes: [],
+        title: "Introduction to Psychology",
+        lastTerm: {
+          code: 1264,
+          season: "spring" as const,
+          year: 2026,
+          label: "Spring 2026",
+        },
+        lastTermLabel: "Spring 2026",
+      },
+    ];
+
+    const es = withLocale("es", () => localizeCourseSuggestions(cached));
+    expect(es[0]?.lastTermLabel).toBe("Primavera 2026");
+    expect("lastTerm" in (es[0] ?? {})).toBe(false);
+
+    const zh = withLocale("zh-CN", () => localizeCourseSuggestions(cached));
+    expect(zh[0]?.lastTermLabel).toBe("2026年春季");
+    expect("lastTerm" in (zh[0] ?? {})).toBe(false);
   });
 });

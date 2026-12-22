@@ -5,7 +5,6 @@
 // Registrar with an expandable per-term citation list; cumulative fallback
 // links to the Registrar archive repositories. A page quoting the Guide
 // links to its edition's page instead.
-import { formatAcademicYear } from "../../i18n/format.ts";
 import {
   buildDataIssueLinks,
   type DataIssueContext,
@@ -28,6 +27,7 @@ import OverlayMenuHead from "../overlay-sheet/overlay-menu-head.astro";
 import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import { citationRowsMarkup } from "./citation-rows.ts";
+import { formatGuideCitation } from "./guide-citation.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
 interface Props {
@@ -145,13 +145,7 @@ if (termSource !== undefined && termLabel !== undefined) {
 
 if (guide !== undefined) {
   singleTermLinks.push({
-    label:
-      guide.page === undefined
-        ? t(m.guide, { year: formatAcademicYear(guide.academicYear) })
-        : t(m.guideWithPage, {
-            year: formatAcademicYear(guide.academicYear),
-            page: String(guide.page),
-          }),
+    label: formatGuideCitation(guide.academicYear, guide.page),
     href: guide.href,
     external: true,
     // Madgrades' archived copy: the Guide no longer serves its own PDFs.

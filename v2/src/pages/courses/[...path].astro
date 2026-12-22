@@ -32,6 +32,7 @@ import { courseData } from "../../site/machine-readable/structured-data.ts";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
+import { optionalSection } from "../../site/optional-section.ts";
 
 // `/courses/<code>/<title-label>`: only the code is looked up.
 const [segment = "", ...rest] = (Astro.params.path ?? "").split("/");
@@ -61,8 +62,9 @@ const selection = selectionFromUrl(params);
 const baseline = baselineFromUrl(params);
 // One call loads the course and the one it's compared with; a compared
 // course that doesn't exist leaves the first on its own.
-const [chrome, { first: data, second }] = await Promise.all([
+const [chrome, termsMap, { first: data, second }] = await Promise.all([
   loadChrome(api),
+  api.terms(),
   loadCourse(
     api,
     id,
@@ -72,6 +74,7 @@ const [chrome, { first: data, second }] = await Promise.all([
       : { id: compareWith, selection: selectionFromUrl(params, "course2") },
   ),
 ]);
+const knownTerms = [...termsMap.values()];
 if (data.kind !== "ready") {
   return Astro.rewrite("/404");
 }
@@ -100,24 +103,43 @@ const baselineSubjectCode =
 // The page's other calls, made at once. Only browsers with the
 // prerequisites experiment on pay for its call. A comparison shows no
 // enrollment history and no trend, and the trend describes the whole
-// course, so it's left off a page about one instructor's GPA too.
+// course, so it's left off a page about one instructor's GPA too. Each is a
+// section the page renders without when its call fails.
 const [subjectBaseline, enrollmentOfferings, trend, requisites] =
   await Promise.all([
     baselineSubjectCode === undefined
       ? undefined
-      : api.subjectPage(baselineSubjectCode, {
-          orderBy: "",
-          offset: 0,
-          pageSize: 1,
-        }),
-    second?.kind !== "ready" ? api.courseEnrollment(data.course.id) : undefined,
+      : optionalSection(
+          Astro.response,
+          "Subject GPA baseline",
+          api.subjectPage(baselineSubjectCode, {
+            orderBy: "",
+            offset: 0,
+            pageSize: 1,
+          }),
+        ),
+    second?.kind !== "ready"
+      ? optionalSection(
+          Astro.response,
+          "Course enrollment",
+          api.courseEnrollment(data.course.id),
+        )
+      : undefined,
     second?.kind !== "ready" && selection.instructorId === undefined
-      ? loadCourseTrend(api, data.view.gpaSeries)
+      ? optionalSection(
+          Astro.response,
+          "GPA trend",
+          loadCourseTrend(api, data.view.gpaSeries),
+        )
       : undefined,
     second?.kind !== "ready" &&
     data.view.hasPrerequisitesPage &&
     isFlagOn(Astro.locals.flags, "prerequisites")
-      ? api.coursePrerequisites(data.course.code)
+      ? optionalSection(
+          Astro.response,
+          "Prerequisites",
+          api.coursePrerequisites(data.course.code),
+        )
       : undefined,
   ]);
 const enrollment =
@@ -172,6 +194,7 @@ const classicCourse = {
       subjectBaseline={subjectBaseline}
       currentYear={chrome.updatedYear}
       latestTermCode={chrome.updatedTermCode}
+      knownTerms={knownTerms}
       timeframe={resolvedTimeframe.timeframe}
       timeframeSource={resolvedTimeframe.source}
       hasNonDefaultCookie={hasNonDefaultCookie}

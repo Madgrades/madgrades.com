@@ -39,11 +39,16 @@ import {
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
-import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
+import {
+  courseCanonicalPath,
+  coursePath,
+  subjectPath,
+} from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import {
@@ -121,6 +126,8 @@ interface Props {
   subjectBaseline?: SubjectView | undefined;
   currentYear?: number | undefined;
   latestTermCode?: number | undefined;
+  /** Known dataset terms for marking missing-data cells in the offering grid. */
+  knownTerms?: readonly Pick<Term, "season" | "year">[] | undefined;
   timeframe?: Timeframe | undefined;
   timeframeSource?: TimeframeSource | undefined;
   hasNonDefaultCookie?: boolean | undefined;
@@ -148,6 +155,7 @@ const {
   subjectBaseline,
   currentYear,
   latestTermCode,
+  knownTerms,
   timeframe = defaultTimeframe,
   timeframeSource = "default",
   hasNonDefaultCookie = false,
@@ -869,6 +877,13 @@ const tagsReport: DataIssueContext = {
       Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
     title={title}
+    trail={{
+      above: [{ label: t(header.courses), href: "/search" }],
+      page: {
+        label: courseListings.main.label,
+        href: courseCanonicalPath(course),
+      },
+    }}
     listings={courseListings}
     grades={headlineIsSelection ? scoped.grades : scoped.cumulative}
     timeframe={effectiveTimeframe}
@@ -1198,7 +1213,6 @@ const tagsReport: DataIssueContext = {
             <EnrollmentHistory
               of="course"
               points={enrollmentShown}
-              gpaFirstTerm={gpa.terms[0]}
               downloadName={buildDownloadStem([
                 courseListings.main.label,
                 "students-enrolled",
@@ -1253,6 +1267,7 @@ const tagsReport: DataIssueContext = {
           <div class="rail-section">
             <OfferingPattern
               terms={allCourseTerms}
+              knownTerms={knownTerms}
               currentYear={currentYear}
               courseUrl={courseUrl}
               selectedTermCode={view.selection.termCode}
@@ -1315,7 +1330,6 @@ const tagsReport: DataIssueContext = {
   .course-page {
     gap: var(--space-6);
     min-width: 0;
-    padding-top: var(--space-7);
     padding-bottom: var(--space-8);
   }
 
@@ -1422,7 +1436,7 @@ const tagsReport: DataIssueContext = {
     color: var(--color-info-text);
     background: var(--color-surface);
     border: 1px solid var(--color-info-border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -1457,7 +1471,6 @@ const tagsReport: DataIssueContext = {
   @media (max-width: 767px) {
     .course-page {
       gap: var(--space-4);
-      padding-top: var(--space-5);
     }
 
     .course-page .quick-pills {
@@ -1482,7 +1495,7 @@ const tagsReport: DataIssueContext = {
       max-width: 100%;
       font-size: 0.75rem;
       font-weight: 600;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
     }
 
     .course-page .quick-pill {
@@ -1511,11 +1524,11 @@ const tagsReport: DataIssueContext = {
     /* No overflow clip: it cut the clear button's 44px target and its
        focus ring. Each half rounds its own outer end instead. */
     .quick-pill-group .quick-pill-main {
-      border-radius: 999px 0 0 999px;
+      border-radius: var(--radius-pill) 0 0 var(--radius-pill);
     }
 
     .quick-pill-group .quick-pill-clear {
-      border-radius: 0 999px 999px 0;
+      border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
     }
 
     .quick-pill-main {

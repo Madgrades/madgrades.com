@@ -18,7 +18,7 @@
   color: var(--color-text-muted);
   background-color: var(--color-tint);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;

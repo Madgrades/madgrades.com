@@ -32,7 +32,7 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
     const classic = banner.locator("[data-beta-classic]");
     await expect(classic).toHaveAttribute(
       "href",
-      "https://madgrades.com/courses/1f36cc02-0eee-3fcf-be09-1ad17aecf83c?variant=classic",
+      "https://classic.madgrades.com/courses/1f36cc02-0eee-3fcf-be09-1ad17aecf83c",
     );
 
     const feedback = banner.locator("[data-beta-feedback]");
@@ -75,7 +75,7 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
       expect(response?.status()).toBe(200);
       await expect(
         page.locator("[data-beta-banner] [data-beta-classic]"),
-      ).toHaveAttribute("href", "https://madgrades.com/?variant=classic");
+      ).toHaveAttribute("href", "https://classic.madgrades.com/");
     }
   });
 
@@ -89,7 +89,7 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
       page.locator("[data-beta-banner] [data-beta-classic]"),
     ).toHaveAttribute(
       "href",
-      "https://madgrades.com/search?query=calculus&variant=classic",
+      "https://classic.madgrades.com/search?query=calculus",
     );
   });
 
@@ -131,7 +131,7 @@ test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
     await expect(bar).toBeVisible();
     await expect(bar.locator("[data-rollout-classic]")).toHaveAttribute(
       "href",
-      "/search?query=calc&variant=classic",
+      "https://classic.madgrades.com/search?query=calc",
     );
     await expect(bar).toContainText("You're trying the new Madgrades");
     await expect(bar.locator("[data-rollout-classic]")).toContainText(
@@ -145,7 +145,7 @@ test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
     // The footer keeps its own link back.
     await expect(page.locator("footer [data-classic-choice]")).toHaveAttribute(
       "href",
-      "/search?query=calc&variant=classic",
+      "https://classic.madgrades.com/search?query=calc",
     );
   });
 

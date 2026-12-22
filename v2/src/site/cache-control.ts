@@ -3,14 +3,14 @@ import type { RenderLocale } from "../i18n/i18n.ts";
 
 /**
  * English pages that every visitor sees the same: browsers revalidate each
- * time, and Cloudflare keeps a copy for 5 minutes (plus a minute served
- * stale while it refetches). Pages render in English or Chinese at the same
- * URL and Cloudflare ignores `Vary`, so only English is ever shared, and the
+ * time, and Cloudflare keeps a copy for 1 hour (plus 1 hour served stale
+ * while it refetches). Pages render in English or Chinese at the same URL
+ * and Cloudflare ignores `Vary`, so only English is ever shared, and the
  * zone's cache rule skips every request that could render Chinese
  * (docs/DEPLOYMENT.md, "Edge cache").
  */
 export const sharedPageCacheControl =
-  "public, max-age=0, s-maxage=300, stale-while-revalidate=60";
+  "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600";
 
 /**
  * Never stored anywhere: errors, cookies, Chinese pages, /lang, and every

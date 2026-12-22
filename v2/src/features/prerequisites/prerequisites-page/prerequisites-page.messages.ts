@@ -21,12 +21,7 @@ export const prerequisitesPageMessages = {
     id: "requisites.crumb",
     message: "Requisites",
     comment:
-      "Last step of the breadcrumb 'COMP SCI 540 > Requisites' at the top of a course's requisites page",
-  },
-  back: /*i18n*/ {
-    id: "requisites.backTo",
-    message: "Back to {code}",
-    comment: "Accessible name of the breadcrumb's link back to the course page",
+      "Last step of the breadcrumb 'Courses / COMP SCI 540 / Requisites' at the top of a course's requisites page",
   },
   requiredForTab: /*i18n*/ {
     id: "requisites.requiredForTab",

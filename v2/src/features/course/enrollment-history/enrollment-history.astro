@@ -1,22 +1,20 @@
 ---
 // Students enrolled in a course, or in a subject's courses, each fall and
-// spring, as one bar per term, a section of its own below the grade content,
-// shown directly like every section there. Terms are discrete,
+// spring, as one dot per term on an axis zoomed to the counts or one bar per
+// term from 0, with the same Dots, Bars and Table views as GPA by term, a
+// section of its own below the grade content, shown directly like every
+// section there. Terms are discrete,
 // so no line joins them (docs/DESIGN.md, Charts); a term with no count has
-// no bar. Its rules ride inline with it, so only pages that show it pay for
+// no mark. Its rules ride inline with it, so only pages that show it pay for
 // them (the course page's CSS is near its budget).
 import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
-import {
-  INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE,
-  type EnrollmentPoint,
-} from "../../../domain/course/enrollment-history.ts";
+import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import {
   buildTermCitations,
   termCitationId,
 } from "../../../domain/course/term-citations.ts";
 import type { TermSource } from "../../../domain/course/term-source.ts";
-import { termFromCode, type Term } from "../../../domain/terms/term.ts";
 import { termFootnoteMark } from "../../../domain/share/footnote-mark.ts";
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -34,7 +32,11 @@ import { sourceAttributionMessages as sm } from "../../../ui/source-attribution/
 import TermCiteKey from "../../../ui/term-cite-key/term-cite-key.astro";
 import TermReportScript from "../../../ui/term-report-link/term-report-script.astro";
 import { termSourceLinksMarkup } from "../../../ui/term-report-link/term-source-links.ts";
-import { countAxis, labelledIndexes } from "./enrollment-axis.ts";
+import {
+  countAxis,
+  labelledIndexes,
+  zoomedCountAxis,
+} from "./enrollment-axis.ts";
 import { enrollmentHistoryCss } from "./enrollment-history-css.ts";
 import { enrollmentHistoryMessages as m } from "./enrollment-history.messages.ts";
 
@@ -57,12 +59,10 @@ interface Props {
    * with why, beside the chart. A subject's chart leaves it out: its term
    * span already says where it starts.
    */
-  gpaFirstTerm?: Term | undefined;
   /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
   imageTitle: string;
 }
-const { of, points, downloadName, report, imageTitle, sources, gpaFirstTerm } =
-  Astro.props;
+const { of, points, downloadName, report, imageTitle, sources } = Astro.props;
 // The lines that name what is counted: a course's sections, or the
 // sections of a subject's courses.
 const copy =
@@ -86,6 +86,10 @@ const axis = countAxis(
 const step = 1 / Math.max(points.length, 1);
 const xOf = (index: number) => (index + 0.5) * step;
 const yOf = (students: number) => 1 - students / axis.max;
+// The Dots view's axis zooms to the counts, as GPA by term's does.
+const dotsAxis = zoomedCountAxis(points.map((point) => point.students));
+const yDotsOf = (students: number) =>
+  1 - (students - dotsAxis.min) / (dotsAxis.max - dotsAxis.min);
 // One bar per term with a count, centred in its slot, as wide as the GPA
 // chart's bars at most.
 const slotWidth = width * step;
@@ -120,26 +124,6 @@ const soFarIndex = points.findIndex(
   (point) => point.students !== undefined && point.soFar,
 );
 const soFarTerm = soFarIndex === -1 ? undefined : names[soFarIndex];
-// GPA by term can start years earlier: the Instructional Reports start in
-// Fall 2006, and some courses have no count in their early reports. Its end
-// differs only by a term in progress, which the "so far" key explains.
-const firstCode = points[0]?.term.code;
-const reportsFirst = termFromCode(INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE);
-const startNote =
-  gpaFirstTerm === undefined ||
-  firstCode === undefined ||
-  gpaFirstTerm.code >= firstCode
-    ? undefined
-    : firstCode === INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE &&
-        reportsFirst !== undefined
-      ? t(m.reportsStart, {
-          reportsFirst: termName(reportsFirst),
-          gpaFirst: termName(gpaFirstTerm),
-        })
-      : t(m.countsStart, {
-          first: names[0] ?? "",
-          gpaFirst: termName(gpaFirstTerm),
-        });
 // Each term's column is a keyboard stop named by its tip, as GPA by term's.
 const tipIdPrefix = `eh-${crypto.randomUUID().slice(0, 8)}`;
 // Each term's Departmental Instructional Report, cited as the grade charts
@@ -197,6 +181,7 @@ const minified = minifyCss(enrollmentHistoryCss);
     subtitle={span}
     downloadName={downloadName}
     csvSource={t(m.csvSource)}
+    dotsToggle
   >
     <SaveImage
       slot="action"
@@ -213,14 +198,29 @@ const minified = minifyCss(enrollmentHistoryCss);
         value: tick,
         label: formatCompactCount(tick),
       }))}
+      dots={{
+        min: dotsAxis.min,
+        max: dotsAxis.max,
+        ticks: dotsAxis.ticks.map((tick) => ({
+          value: tick,
+          label: formatCompactCount(tick),
+        })),
+      }}
     />
     <figure class="eh-chart">
       <div class="eh-axis-title" aria-hidden="true">
         {t(m.axis)}
       </div>
-      <div class="eh-y-ticks" aria-hidden="true">
+      <div class="eh-y-ticks eh-bars-ticks" aria-hidden="true">
         {axis.ticks.map((tick) => (
           <span style={`top:${percent(yOf(tick))}`}>
+            {formatCompactCount(tick)}
+          </span>
+        ))}
+      </div>
+      <div class="eh-y-ticks eh-dots-ticks" aria-hidden="true">
+        {dotsAxis.ticks.map((tick) => (
+          <span style={`top:${percent(yDotsOf(tick))}`}>
             {formatCompactCount(tick)}
           </span>
         ))}
@@ -232,22 +232,33 @@ const minified = minifyCss(enrollmentHistoryCss);
           role="img"
           aria-label={summary}
         >
-          <path
-            class="eh-grid"
-            d={gridPath(
-              axis.ticks.map((tick) => yOf(tick) * height),
-              width,
-            )}
-          />
-          {bars.map((bar) => (
-            <rect
-              class:list={["eh-bar", { "eh-so-far": bar.soFar }]}
-              x={bar.x}
-              y={bar.y}
-              width={bar.width}
-              height={bar.height}
+          <g class="eh-bars-layer">
+            <path
+              class="eh-grid"
+              d={gridPath(
+                axis.ticks.map((tick) => yOf(tick) * height),
+                width,
+              )}
             />
-          ))}
+            {bars.map((bar) => (
+              <rect
+                class:list={["eh-bar", { "eh-so-far": bar.soFar }]}
+                x={bar.x}
+                y={bar.y}
+                width={bar.width}
+                height={bar.height}
+              />
+            ))}
+          </g>
+          <g class="eh-dots-layer">
+            <path
+              class="eh-grid"
+              d={gridPath(
+                dotsAxis.ticks.map((tick) => yDotsOf(tick) * height),
+                width,
+              )}
+            />
+          </g>
         </svg>
         <div class="eh-columns">
           {points.map((point, index) => (
@@ -261,6 +272,12 @@ const minified = minifyCss(enrollmentHistoryCss);
               tabindex={index === 0 ? "0" : "-1"}
               aria-labelledby={`${tipIdPrefix}-${String(index)}`}
             >
+              {point.students !== undefined && (
+                <span
+                  class:list={["eh-mark", { "eh-so-far": point.soFar }]}
+                  style={`top:${percent(yDotsOf(point.students))}`}
+                />
+              )}
               <span class="eh-tip" id={`${tipIdPrefix}-${String(index)}`}>
                 <strong>{labels[index]}</strong>
                 {point.students === undefined
@@ -374,7 +391,6 @@ const minified = minifyCss(enrollmentHistoryCss);
           {t(m.soFarKey, { term: soFarTerm })}
         </p>
       )}
-      {startNote !== undefined && <p>{startNote}</p>}
     </div>
     <SourceAttribution
       slot="footer"

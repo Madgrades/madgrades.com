@@ -1,5 +1,5 @@
-// Fails when src/ gains a copy-pasted block that main doesn't have
-// (CLAUDE.md, UI rule 13). jscpd scans this tree and main's (extracted
+// Fails when src/ gains a copy-pasted block that main doesn't have.
+// jscpd scans this tree and main's (extracted
 // with `git archive`) with the same settings, and new-clones.ts compares
 // them per file pair, so a clone main already has may move or change a
 // little without failing. There is no baseline file to keep up to date or
@@ -85,7 +85,7 @@ try {
       );
     }
     console.error(
-      "Reuse the shared component or function instead of copying it (CLAUDE.md, UI rule 13).",
+      "Reuse the shared component or function instead of copying it.",
     );
     process.exitCode = 1;
   }

@@ -28,6 +28,31 @@ function isModifiedClick(event: MouseEvent): boolean {
 }
 
 /**
+ * Whether the visitor has already opened a popup or tapped into search
+ * before the welcome script ran (for example on a slow first load).
+ */
+function isBusyForWelcome(): boolean {
+  if (
+    document.querySelector(
+      "dialog[open], details[data-header-menu][open], .search-box-hero.is-focused",
+    ) !== null
+  ) {
+    return true;
+  }
+  const active = document.activeElement;
+  if (
+    !(active instanceof HTMLInputElement) ||
+    active.closest(".search-box") === null
+  ) {
+    return false;
+  }
+  const isPhone =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(max-width: 767px)").matches;
+  return isPhone || active.value !== active.defaultValue;
+}
+
+/**
  * Wires the page corner: the unseen dot, opening the peel on a click, and
  * the one-time beta welcome. The peel draws its own frame (a page turning
  * from the corner), but opens, closes and takes its one history entry
@@ -113,7 +138,8 @@ export function watchPageCorner(): void {
     shouldWelcome(
       peel.dataset.welcome !== undefined,
       readStored(betaWelcomeKey),
-    )
+    ) &&
+    !isBusyForWelcome()
   ) {
     // Remembered as soon as it shows, so it never opens a second time even
     // if the visitor leaves without closing it.

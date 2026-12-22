@@ -19,7 +19,9 @@ import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
+import Breadcrumb from "../../../ui/breadcrumb/breadcrumb.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
+import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
@@ -78,15 +80,15 @@ const hasSourcesDisclosure =
   class="container term-detail"
   {...reportEntityAttributes(entityReportBase)}
 >
-  <div class="crumb">
-    <a class="back-link" href="/terms">
-      <Icon name="chevron-left" size={16} />
-      <span>{t(m.allSemesters)}</span>
-    </a>
-    <ShareButton title={label} citation={{ kind: "semester", term: label }} />
-  </div>
-
   <header class="head">
+    <Breadcrumb
+      trail={{
+        above: [{ label: t(header.semesters), href: "/terms" }],
+        page: { label, href: entityReportBase.pagePath },
+      }}
+    >
+      <ShareButton title={label} citation={{ kind: "semester", term: label }} />
+    </Breadcrumb>
     <div class="title-row">
       <h1>{label}</h1>
       <StatusPill
@@ -243,36 +245,11 @@ const hasSourcesDisclosure =
 
 <style>
   .term-detail {
-    padding-top: var(--space-5);
     padding-bottom: var(--space-8);
   }
 
-  .crumb {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
+  .head :global(.breadcrumb-row) {
     margin-bottom: var(--space-2);
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: 44px;
-    margin-left: calc(-1 * var(--space-1));
-    padding: 0 var(--space-1);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: color var(--duration-fast);
-  }
-
-  .back-link:hover,
-  .back-link:active {
-    color: var(--color-accent);
   }
 
   .head {
@@ -421,10 +398,6 @@ const hasSourcesDisclosure =
   }
 
   @media (max-width: 767px) {
-    .term-detail {
-      padding-top: var(--space-3);
-    }
-
     h1 {
       font-size: var(--font-size-xl);
     }

@@ -8,7 +8,7 @@
  */
 
 export const betaHostname = "beta.madgrades.com";
-export const classicOrigin = "https://madgrades.com";
+export const classicOrigin = "https://classic.madgrades.com";
 export const betaFeedbackHref =
   "mailto:hello@madgrades.com?subject=Madgrades%20Beta%20Feedback";
 
@@ -49,23 +49,15 @@ export interface ClassicUrlOptions {
 }
 
 /**
- * The equivalent URL on classic `madgrades.com` for the current page, with
- * `variant=classic`: madgrades.com's front door would otherwise serve the
- * new variant to a visitor who opted in, so the parameter switches their
- * choice to classic before the page loads (docs/DEPLOYMENT.md).
+ * The equivalent URL on `classic.madgrades.com` for the current page.
  *
  * Classic v1 only serves `/`, `/search`, `/explore`, `/about`, and
  * `/courses/<uuid>`. Course pages map to the course's legacy UUID (or fall
  * back to `/` when none is available); v2-only routes such as `/terms`,
  * `/shortlist`, `/subjects`, `/instructors`, and `/privacy` fall back to `/`.
  */
-export function classicSiteUrl(
-  url: URL,
-  options?: ClassicUrlOptions,
-): string {
-  const target = new URL(classicPage(url, options));
-  target.searchParams.set("variant", "classic");
-  return target.href;
+export function classicSiteUrl(url: URL, options?: ClassicUrlOptions): string {
+  return classicPage(url, options);
 }
 
 function classicPage(url: URL, options?: ClassicUrlOptions): string {
@@ -80,6 +72,8 @@ function classicPage(url: URL, options?: ClassicUrlOptions): string {
   ) {
     const target = new URL(pathname + url.search, classicOrigin);
     target.searchParams.delete("beta");
+    target.searchParams.delete("rollout");
+    target.searchParams.delete("variant");
     return target.href;
   }
 
@@ -96,6 +90,8 @@ function classicPage(url: URL, options?: ClassicUrlOptions): string {
     }
     const target = new URL(`/courses/${uuid}${url.search}`, classicOrigin);
     target.searchParams.delete("beta");
+    target.searchParams.delete("rollout");
+    target.searchParams.delete("variant");
     if (target.searchParams.has("compareWith")) {
       if (
         options?.compareWithUuid !== undefined &&
@@ -105,7 +101,9 @@ function classicPage(url: URL, options?: ClassicUrlOptions): string {
           "compareWith",
           options.compareWithUuid.toLowerCase(),
         );
-      } else if (!uuidPattern.test(target.searchParams.get("compareWith") ?? "")) {
+      } else if (
+        !uuidPattern.test(target.searchParams.get("compareWith") ?? "")
+      ) {
         target.searchParams.delete("compareWith");
       }
     }

@@ -40,10 +40,14 @@ a new entry, not an edit.
   conflict on it. A percentage threshold was rejected too: it allows a new
   fork whenever other code grows. Source: `jscpd --help`
   (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
-- **End-to-end gets 25 minutes, not 15** (2026-12-12, #852). The suite
-  passed all 1,381 tests in 13.9 minutes and was still cancelled at 15
-  with setup, which dropped #836 from the merge queue. Sharding the suite
-  across jobs is the follow-up (#852).
+- **End-to-end runs across 6 parallel shards with a 15-minute per-shard limit**
+  (2026-12-16, #852, #669). Previously a single runner took 14 to 17 minutes
+  and risked timing out or failing on third-party `packages.microsoft.com`
+  HTTP 403 apt errors. Sharding with Playwright `--shard=i/6` cuts wall time
+  to a few minutes per shard while a lightweight `End-to-end` aggregator job
+  keeps one required check name for branch protection and the merge queue;
+  removing Microsoft/Azure apt source lists before `apt-get update` eliminates
+  the 403 flake.
 - **Islands only where the page is dynamic in the browser; everything else
   is server-rendered Astro** (2026-12-08, coordinator rule). The islands are
   the search box (`client:idle` in the header, suggestions as you type) and
@@ -1175,3 +1179,26 @@ a new entry, not an edit.
   people who want the full list aren't distracted. The bottom section is
   removed rather than kept as a link, and a subject with no qualifying
   course shows no chip.
+- **Production serves pages from 2 Node workers** (2026-12-19, #953).
+  Renders are CPU-bound on one event loop, so a page waited for any other
+  in flight: in an hour of production's log, course, subject and
+  instructor pages with no other site request in flight took p50 33 ms,
+  p90 80 ms; with one, p90 319 ms; with six or more, p90 766 ms. With
+  `SITE_WORKERS` above 1, `dist/server/start.mjs` is a primary that keeps
+  that many workers on the port with Node's `cluster` module
+  (`src/site/worker-pool.ts`): it starts a new worker when one dies, stops
+  if one dies before it serves, and on SIGTERM passes the signal on and
+  waits for the workers' own graceful stop. Each worker's heap is capped at
+  half its share of the container's memory, since Node sizes each heap from
+  the whole limit. Each worker keeps its own API cache (a second copy, and
+  one extra api-v2 call of about 2 ms per cold miss) and warms it through a
+  loopback port of its own, since a render through the shared port would
+  fill whichever worker took it. Each worker checks the data version on
+  its own, so for a minute or two after a release one may serve the new
+  data while the other still serves the old, and each warms its own cache
+  (twice the warm-up's api-v2 calls). A /flags link still works once per
+  server: the primary holds the claims (`src/site/worker-claims.ts`). The
+  container, Caddy, the zero-downtime rollout and the split are unchanged,
+  which is why this beat two site containers behind Caddy: those need two
+  services or replicas in the rollout, upstream config in Caddy and twice
+  the per-container overhead.

@@ -31,6 +31,7 @@ import { designationName } from "../designation-list/designation-list-name.ts";
 import EntityMatches from "../entity-matches/entity-matches.astro";
 import type { EntityMatches as Matches } from "../load-matches.ts";
 import type { SearchResults } from "../load-search.ts";
+import { designationGroups } from "../search-filters/designation-groups.ts";
 import SearchFilters from "../search-filters/search-filters.astro";
 import {
   courseLevels,
@@ -207,9 +208,20 @@ const clearHref =
         sort: "relevance",
         page: 1,
       });
+// With every designation listed (Labs, `catalog-tags`), the form's
+// checkboxes carry them; otherwise links' designations ride along hidden.
+const tagGroups = designationGroups(
+  results.allDesignations ?? [],
+  query.designations,
+);
+const tagSlugs = new Set(
+  tagGroups.flatMap((group) => group.options.map((option) => option.value)),
+);
 // The filter form changes the filters it shows and keeps these as they are.
 const kept: readonly (readonly [string, string])[] = [
-  ...query.designations.map((slug) => ["designation", slug] as const),
+  ...query.designations
+    .filter((slug) => !tagSlugs.has(slug))
+    .map((slug) => ["designation", slug] as const),
   ...(query.compareWith === undefined
     ? []
     : [["compareWith", query.compareWith] as const]),
@@ -352,7 +364,12 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
   )}
   <div class="columns">
     <aside class="filters">
-      <FilterSheet id="search-filters" active={activeCount} bar={false}>
+      <FilterSheet
+        id="search-filters"
+        active={activeCount}
+        bar={false}
+        body="flush"
+      >
         <SearchFilters
           query={query.query}
           sorts={sorts.map((s) => ({
@@ -364,6 +381,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           offerings={offerings}
           subjects={validSubjects}
           instructors={results.instructors}
+          designationGroups={tagGroups}
           hidden={kept}
           clear={
             clearHref === undefined
@@ -546,14 +564,14 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
   }
 
   .search-page {
-    padding-top: var(--space-6);
+    padding-top: var(--space-4);
     padding-bottom: var(--space-8);
   }
 
   .columns {
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr);
-    gap: var(--space-8);
+    gap: var(--space-6);
   }
 
   .filters {
@@ -606,7 +624,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     padding: 0 var(--space-3);
     font-size: var(--font-size-sm);
     white-space: nowrap;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     transition: var(--transition-press);

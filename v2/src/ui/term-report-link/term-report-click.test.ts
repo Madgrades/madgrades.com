@@ -15,13 +15,9 @@ describe("fillTermReport", () => {
     const link = page(
       `<a href="/sources/pdf/1264.pdf#page=110">Grade Report pp. 110–111</a>
        <a href="https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421-L424">CSV</a>
-       <a href="mailto:hello@madgrades.com?subject=Data%20issue" data-term-report="Spring 2026" data-gpa="3.31" data-pages="pp. 110–111" data-lines="L421-L424"><svg><path></path></svg></a>`,
+       <a href="mailto:hello@madgrades.com?subject=Data%20issue" data-term-report="Spring 2026" data-gpa="3.31" data-pages="pp. 110–111" data-lines="L421-L424"></a>`,
     );
-    const icon = link.querySelector("path");
-    if (icon === null) {
-      throw new Error("no icon");
-    }
-    fillTermReport({ target: icon } as unknown as Event);
+    fillTermReport({ target: link } as unknown as Event);
     const url = new URL(link.href);
     expect(url.searchParams.get("subject")).toBe(
       "Data issue: COMP SCI 577: Introduction to Algorithms (Spring 2026)",

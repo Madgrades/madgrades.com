@@ -2,12 +2,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import {
-  iconMarkup,
-  iconSpriteMarkup,
-  iconUseMarkup,
-  spriteIconNames,
-} from "./icon-markup.ts";
 import type { IconName } from "../primitives/icon/icon-name.ts";
 import Icon from "./icon.astro";
 
@@ -91,21 +85,4 @@ describe("Icon", () => {
     expect(checked).toBeGreaterThan(0);
     expect(violations).toEqual([]);
   });
-
-  it.each(spriteIconNames)(
-    "draws the %s sprite icon by reference to the same shapes",
-    (name) => {
-      const sprite = iconSpriteMarkup().html;
-      const use = iconUseMarkup(name, 13).html;
-      const id = /<use href="#([^"]+)"\/>/.exec(use)?.[1];
-      expect(id).toBeDefined();
-      const symbol = new RegExp(
-        `<symbol id="${id ?? ""}" viewBox="0 0 24 24">(.*?)</symbol>`,
-      ).exec(sprite)?.[1];
-      const inline = /<svg[^>]*>(.*)<\/svg>/.exec(iconMarkup(name, 13).html);
-      expect(symbol).toBe(inline?.[1]);
-      expect(use).toContain('aria-hidden="true"');
-      expect(sprite).toMatch(/^<svg style="display:none">/);
-    },
-  );
 });

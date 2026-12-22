@@ -14,6 +14,7 @@ import {
   guidePdfHref,
   type CatalogDesignations,
   type EnrollmentRank,
+  glossSource,
 } from "../../../domain/course/course-tags.ts";
 import { enrollmentReportHref } from "../../../domain/course/enrollment-report-archive.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
@@ -22,11 +23,7 @@ import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import EnrollmentRankTag from "./enrollment-rank-tag.astro";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
-import {
-  designationRows,
-  glossSource,
-  hasGlosses,
-} from "./designation-rows.ts";
+import { designationRows, hasGlosses } from "./designation-rows.ts";
 
 interface Props {
   rank?: EnrollmentRank | undefined;

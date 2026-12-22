@@ -367,6 +367,51 @@ describe("drawChart", () => {
     expect(mock.lineDashes.at(-1)).toEqual([]);
   });
 
+  it("draws the Dots view as one dot per counted term on its zoomed axis", () => {
+    const chart: CountChartImage = {
+      kind: "counts",
+      credit: CREDIT,
+      title: "Students enrolled each term",
+      axisLabel: "Students",
+      terms: ["Spring 2025", "Fall 2025", "Spring 2026", "Fall 2026, so far"],
+      values: [400, 380, null, 120],
+      soFar: [false, false, false, true],
+      max: 600,
+      ticks: [
+        { value: 0, label: "0" },
+        { value: 600, label: "600" },
+      ],
+      dots: {
+        min: 100,
+        max: 500,
+        ticks: [
+          { value: 100, label: "100" },
+          { value: 300, label: "300" },
+          { value: 500, label: "500" },
+        ],
+      },
+    };
+    const mock = mockContext();
+    drawChart(mock.ctx, chart, colors, 900, 520, "dots");
+    // The zoomed axis's ticks, not the bars' 0 to 600.
+    expect(mock.texts).toContain("100");
+    expect(mock.texts).toContain("500");
+    expect(mock.texts).not.toContain("600");
+    // Three dots, none for the term with no count, and no bars.
+    expect(mock.arcs).toHaveLength(3);
+    expect(mock.rects).toHaveLength(1);
+    // Three gridlines and the term in progress's dashed ring: no line
+    // joins the dots.
+    expect(mock.strokes).toHaveLength(4);
+    expect(mock.lineDashes).toContainEqual([2, 2]);
+
+    // Saved from the Bars view, the same chart draws bars from 0.
+    const bars = mockContext();
+    drawChart(bars.ctx, chart, colors, 900, 520, "bars");
+    expect(bars.arcs).toHaveLength(0);
+    expect(bars.texts).toContain("600");
+  });
+
   it("fits the last x label, so far included, inside the image", () => {
     const terms = Array.from({ length: 42 }, (_, i) =>
       i === 41 ? "Fall 2026, so far" : `Fall ${String(2000 + i)}`,

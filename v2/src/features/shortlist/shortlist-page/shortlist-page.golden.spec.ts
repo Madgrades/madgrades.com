@@ -48,3 +48,23 @@ defineGolden({
     await expect(page.locator(".shortlist-col-head")).toHaveCount(7);
   },
 });
+
+// Shared shortlist with Labs catalog-tags on: shows Gen Ed/Breadth, Level,
+// the catalog disclaimer, and Guide PDF citations.
+defineGolden({
+  name: "shortlist-page-catalog",
+  path: "/shortlist?courses=ngri,gxsj",
+  selector: ".shortlist-page",
+  prepare: async (page) => {
+    await page.context().addCookies([
+      {
+        name: "mg_labs",
+        value: "catalog-tags",
+        url: page.url(),
+      },
+    ]);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator(".shortlist-catalog-source")).toBeVisible();
+  },
+});

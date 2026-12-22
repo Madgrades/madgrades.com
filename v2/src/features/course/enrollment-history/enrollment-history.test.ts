@@ -48,7 +48,6 @@ async function render(
   shown: readonly EnrollmentPoint[] = points,
   locale: RenderLocale = "en",
   sourcesByTerm: ReadonlyMap<number, TermSource> = sources,
-  gpaFirstTerm?: Term,
   of: "course" | "subject" = "course",
 ): Promise<string> {
   const container = await AstroContainer.create();
@@ -60,7 +59,6 @@ async function render(
         downloadName: "comp-sci-577-students-enrolled",
         imageTitle: "Introduction to Algorithms: Students enrolled each term",
         sources: sourcesByTerm,
-        gpaFirstTerm,
         report: {
           entityKind: "course",
           entityName: "COMP SCI 577: Introduction to Algorithms",
@@ -87,10 +85,52 @@ describe("EnrollmentHistory", () => {
     const plot = /<svg[^>]*role="img"[^>]*>(.*?)<\/svg>/s.exec(html)?.[1] ?? "";
     // Three counts, so three bars; Spring 2025 has none.
     expect(plot.match(/<rect class="eh-bar"/g)).toHaveLength(3);
-    // The only path is the grid: per-term counts are discrete.
-    expect(plot.match(/<path/g)).toHaveLength(1);
-    expect(plot).toMatch(/<path class="eh-grid"/);
-    expect(plot).not.toMatch(/<polyline/);
+    // The only paths are the two views' grids: per-term counts are
+    // discrete, so no line joins them.
+    expect(plot.match(/<path/g)).toHaveLength(2);
+    expect(plot.match(/<path class="eh-grid"/g)).toHaveLength(2);
+    expect(plot).not.toMatch(/<(polyline|line)\b/);
+  });
+
+  it("offers GPA by term's Dots, Bars and Table views, Dots first", async () => {
+    const html = await render();
+    expect(html).toMatch(
+      /<section[^>]*class="chart-card[^"]*"[^>]*data-view="dots"/,
+    );
+    const views = [...html.matchAll(/data-chart-view="(\w+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(views).toEqual(["dots", "chart", "table"]);
+    expect(html).toMatch(
+      /data-chart-view="dots" aria-pressed="true"[\s\S]*?<span[^>]*>Dots<\/span>/,
+    );
+  });
+
+  it("draws a dot per term with a count on an axis zoomed to the counts", async () => {
+    const html = await render();
+    // Three counts, so three dots; Spring 2025 has none, a gap.
+    const marks = [
+      ...html.matchAll(/<span class="eh-mark[^"]*" style="top:([\d.]+)%"/g),
+    ].map((match) => Number(match[1]));
+    expect(marks).toHaveLength(3);
+    // 1,180 to 1,302 on 1,000 to 1,400: none at the axis's ends.
+    expect(marks[0]).toBeCloseTo(55);
+    expect(marks[2]).toBeCloseTo(24.5);
+    const dotsTicks =
+      /<div class="eh-y-ticks eh-dots-ticks"[^>]*>(.*?)<\/div>/s.exec(
+        html,
+      )?.[1] ?? "";
+    expect(
+      [...dotsTicks.matchAll(/>([^<]+)<\/span>/g)].map((m) => m[1]?.trim()),
+    ).toEqual(["1K", "1.2K", "1.4K"]);
+  });
+
+  it("marks a term in progress's dot as it marks its bar", async () => {
+    const html = await render([
+      { term: term(1252), students: 400, soFar: false },
+      { term: term(1254), students: 120, soFar: true },
+    ]);
+    expect(html).toContain('<span class="eh-mark eh-so-far"');
   });
 
   it("tips each term with its count, or says it has none", async () => {
@@ -200,7 +240,7 @@ describe("EnrollmentHistory", () => {
   });
 
   it("says why it starts later than GPA by term, and only then", async () => {
-    const same = await render(points, "en", sources, term(1244));
+    const same = await render(points, "en", sources);
     expect(same).not.toContain("GPA by term above");
     // A term in progress at the end is the "so far" key's to explain.
     const inProgress = await render(
@@ -210,25 +250,8 @@ describe("EnrollmentHistory", () => {
       ],
       "en",
       sources,
-      term(1262),
     );
     expect(inProgress).not.toContain("GPA by term above");
-    // Before Fall 2006 there are no Instructional Reports.
-    const fromReports = await render(
-      [{ term: term(1072), students: 300, soFar: false }, ...points],
-      "en",
-      sources,
-      term(972),
-    );
-    expect(fromReports).toContain(
-      "Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.",
-    );
-    // Later, the reports just have no count for the course yet.
-    const noCount = await render(points, "en", sources, term(1222));
-    expect(noCount).toContain(
-      "Instructional Reports first count this course&#39;s students in Spring 2024; GPA by term above starts in Fall 2021.",
-    );
-    expect(noCount).not.toMatch(/(\w+ \d{4}) to \1/);
   });
 
   it("names a subject's courses in its notes on a subject page", async () => {
@@ -237,7 +260,7 @@ describe("EnrollmentHistory", () => {
       { term: term(1252), students: undefined, missing: "not-offered" },
       { term: term(1254), students: 2806, soFar: false },
     ];
-    const html = await render(gaps, "en", sources, undefined, "subject");
+    const html = await render(gaps, "en", sources, "subject");
     expect(html).toContain(
       "Students in this subject&#39;s courses each fall and spring, from the Registrar&#39;s Departmental Instructional Reports.",
     );

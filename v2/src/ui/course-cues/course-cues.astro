@@ -10,6 +10,7 @@ import {
 } from "../../domain/course/course-cues.ts";
 import { gradedTotal } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
+import { termName } from "../../i18n/term-name.ts";
 import Icon from "../icon/icon.astro";
 import { courseCuesMessages as m } from "./course-cues.messages.ts";
 
@@ -35,6 +36,8 @@ const selectKey: Readonly<Record<Offering, string>> = {
   occasionally: "other",
 };
 const offering = offeringOf(cues.recentTerms);
+const lastTerm =
+  cues.lastTerm === undefined ? undefined : termName(cues.lastTerm);
 const perYear = roughly(cues.gradedPerYear);
 // A course not given lately has no yearly figure, so the row says how many
 // grades its spark rests on instead (#724). A term page's count says
@@ -54,24 +57,24 @@ const total =
           <span>{t(m.offering, { offering: selectKey[offering] })}</span>
         </span>
       </li>
-      {cues.lastTerm !== undefined && (
-        <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
-          <span aria-hidden="true">{cues.lastTerm.label}</span>
+      {lastTerm !== undefined && (
+        <li title={t(m.lastTaught, { term: lastTerm })}>
+          <span aria-hidden="true">{lastTerm}</span>
           <span class="visually-hidden">
-            {t(m.lastTaught, { term: cues.lastTerm.label })}
+            {t(m.lastTaught, { term: lastTerm })}
           </span>
         </li>
       )}
     </>
   ) : (
-    cues.lastTerm !== undefined && (
-      <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
+    lastTerm !== undefined && (
+      <li title={t(m.lastTaught, { term: lastTerm })}>
         <span class="cue">
           <Icon name="calendar" size={13} />
           <span>
             {lastTaughtCue
-              ? t(m.lastTaught, { term: cues.lastTerm.label })
-              : t(m.notOfferedRecently, { term: cues.lastTerm.label })}
+              ? t(m.lastTaught, { term: lastTerm })
+              : t(m.notOfferedRecently, { term: lastTerm })}
           </span>
         </span>
       </li>

@@ -24,6 +24,6 @@ defineGolden({
   path: "/courses/qtum",
   selector: "header.course-heading",
   prepare: async (page) => {
-    await page.locator("header.course-heading summary").first().click();
+    await page.locator("header.course-heading .listings-more-toggle").click();
   },
 });

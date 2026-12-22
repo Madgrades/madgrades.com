@@ -67,6 +67,7 @@ export function trackPopup(popup: TrackedPopup): void {
  * two never stack (one Back closes one popup, and none is left behind).
  */
 export function pushOverlayEntry(id: string): void {
+  recentCloseTap = undefined;
   if (backPending) {
     // A closed popup's Back hasn't landed yet: push once it has, or the
     // Back would take this popup's entry instead.
@@ -352,12 +353,61 @@ export function formSubmissionUrl(form: HTMLFormElement): string {
 
 let pageWatched = false;
 
+const doubleTapWindowMs = 400;
+const doubleTapRadiusPx = 24;
+
+interface CloseTap {
+  readonly x: number;
+  readonly y: number;
+  readonly until: number;
+}
+
+let recentCloseTap: CloseTap | undefined;
+
+/**
+ * Remembers the pointer click that closed a popup so a stray second tap
+ * on the same spot (a double tap on the close button or backdrop) cannot
+ * fall through to whatever sits underneath once the popup is gone.
+ */
+export function guardCloseTap(event: MouseEvent): void {
+  if (event.detail === 0) {
+    return;
+  }
+  recentCloseTap = {
+    x: event.clientX,
+    y: event.clientY,
+    until: Date.now() + doubleTapWindowMs,
+  };
+}
+
+function consumeStrayCloseTap(event: MouseEvent): void {
+  if (recentCloseTap === undefined || event.detail === 0) {
+    return;
+  }
+  if (Date.now() > recentCloseTap.until) {
+    recentCloseTap = undefined;
+    return;
+  }
+  if (
+    Math.hypot(
+      event.clientX - recentCloseTap.x,
+      event.clientY - recentCloseTap.y,
+    ) <= doubleTapRadiusPx
+  ) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  recentCloseTap = undefined;
+}
+
 /** The listeners every page with popups needs once. */
 function watchPage(): void {
   if (pageWatched) {
     return;
   }
   pageWatched = true;
+  document.addEventListener("click", consumeStrayCloseTap, { capture: true });
   // A reload on a popup's entry starts with it closed; drop the stale
   // entry's state so opening it again pushes one fresh entry.
   if (overlayInState(history.state) !== undefined) {
@@ -434,7 +484,8 @@ export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
   for (const button of sheet.querySelectorAll<HTMLButtonElement>(
     "[data-closes-sheet]",
   )) {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      guardCloseTap(event);
       requestOverlayClose(sheet);
     });
   }
@@ -457,6 +508,7 @@ export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
       event.clientY < box.top ||
       event.clientY > box.bottom
     ) {
+      guardCloseTap(event);
       requestOverlayClose(sheet);
     }
   });

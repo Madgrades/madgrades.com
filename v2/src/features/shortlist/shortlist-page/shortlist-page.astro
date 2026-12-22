@@ -27,7 +27,9 @@ import ShareDrawer from "../../../ui/share-button/share-drawer.astro";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { sourcesCalculationMessages as sc } from "../../../ui/sources-calculation/sources-calculation.messages.ts";
+import { sourceAttributionMessages as sa } from "../../../ui/source-attribution/source-attribution.messages.ts";
 import { gpaEquationMessages as em } from "../../../ui/gpa-equation/gpa-equation.messages.ts";
+import { courseTagsMessages as ct } from "../../course/course-tags/course-tags.messages.ts";
 import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
 
 interface Props {
@@ -116,6 +118,15 @@ const labels: ShortlistCompareLabels = {
       gpa: "{gpa}",
     }),
   },
+  catalogAttribution: {
+    disclaimer: t(ct.disclaimer),
+    sourceLabel: t(sa.label),
+    sourceItem: t(cm.catalogSourceItem, {
+      course: "{course}",
+      source: "{source}",
+    }),
+    archivedCopyTitle: t(sa.archivedCopyTitle),
+  },
 };
 ---
 
@@ -157,7 +168,7 @@ const labels: ShortlistCompareLabels = {
 
 <style>
   .shortlist-page {
-    padding-top: var(--space-7);
+    padding-top: var(--space-4);
     padding-bottom: var(--space-8);
   }
 
@@ -200,7 +211,7 @@ const labels: ShortlistCompareLabels = {
 
   @media (max-width: 767px) {
     .shortlist-page {
-      padding-top: var(--space-5);
+      padding-top: var(--space-4);
     }
   }
 </style>

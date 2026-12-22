@@ -298,7 +298,7 @@ export const courseComparisonCss = `
     white-space: nowrap;
     background: var(--color-tint);
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     cursor: pointer;
   }
 

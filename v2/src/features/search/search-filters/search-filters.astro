@@ -1,24 +1,27 @@
 ---
 // The search page's filters and sort options: a card titled Filters with form
-// controls for sort, subjects, instructors, course levels, and when offered.
+// controls for sort, subjects, instructors, course levels, when offered and,
+// with the Labs `catalog-tags` flag, the course catalog's tags.
 // A GET form keeps filters in the URL and submits all selections together when
 // Apply filters is pressed.
 import {
   EntitySelect,
   type EntityOption,
 } from "../../../islands/entity-select/entity-select.tsx";
+import { glossSource } from "../../../domain/course/course-tags.ts";
+import { currentGuideCoursesHref } from "../../../domain/course/guide-archive.ts";
+import { formatAcademicYear } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
 import ClearLink from "../../../ui/clear-link/clear-link.astro";
 import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import Icon from "../../../ui/icon/icon.astro";
+import ChoiceList, { type FilterOption } from "./choice-list.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import type { DesignationGroup } from "./designation-groups.ts";
 import { searchFiltersMessages as m } from "./search-filters.messages.ts";
 
-export interface FilterOption {
-  readonly label: string;
-  readonly value: string;
-  readonly selected: boolean;
-}
+export type { FilterOption };
 
 interface Props {
   query: string;
@@ -27,6 +30,11 @@ interface Props {
   offerings: readonly FilterOption[];
   subjects: readonly EntityOption[];
   instructors: readonly EntityOption[];
+  /**
+   * The course catalog's designations, by category (Labs, `catalog-tags`);
+   * empty hides them.
+   */
+  designationGroups?: readonly DesignationGroup[];
   /** Parameters the form keeps as they are, in order; a name may repeat. */
   hidden: readonly (readonly [string, string])[];
   /** Empties every filter; how many are set. */
@@ -39,111 +47,105 @@ const {
   offerings,
   subjects,
   instructors,
+  designationGroups = [],
   hidden,
   clear,
 } = Astro.props;
+const meanings = {
+  label: t(m.catalogTagsMeanings, {
+    year: formatAcademicYear(glossSource.academicYear),
+    first: String(glossSource.firstPage),
+    last: String(glossSource.lastPage),
+  }),
+  href: `${currentGuideCoursesHref}#page=${String(glossSource.firstPage)}`,
+  external: true,
+  archived: true,
+};
 ---
 
 <form class="search-filters" action="/search" method="get">
-  <div class="head">
-    <h2>{t(m.title)}</h2>
-    {clear !== undefined && (
-      <ClearLink
-        href={clear.href}
-        action={{ kind: "clear", count: clear.count }}
+  <div class="fields overlay-sheet-scroll">
+    <div class="head">
+      <h2>{t(m.title)}</h2>
+      {clear !== undefined && (
+        <ClearLink
+          href={clear.href}
+          action={{ kind: "clear", count: clear.count }}
+        />
+      )}
+    </div>
+    {query !== "" && <input type="hidden" name="query" value={query} />}
+    {hidden.map(([key, value]) => (
+      <input type="hidden" name={key} value={value} />
+    ))}
+    <fieldset class="field">
+      <legend class="field-label">{t(m.sortBy)}</legend>
+      <ChoiceList type="radio" name="sort" choices={sorts} />
+    </fieldset>
+    <div class="field">
+      <span class="field-label">{t(m.subjects)}</span>
+      <EntitySelect
+        client:visible
+        kind="subject"
+        name="subjects"
+        selected={subjects}
+        labels={entitySelectLabels("subject", t(m.subjects))}
       />
+    </div>
+    <div class="field">
+      <span class="field-label">{t(m.instructors)}</span>
+      <EntitySelect
+        client:visible
+        kind="instructor"
+        name="instructors"
+        selected={instructors}
+        labels={entitySelectLabels("instructor", t(m.instructors))}
+      />
+    </div>
+    <fieldset class="field">
+      <legend class="field-label">{t(m.courseNumber)}</legend>
+      <ChoiceList type="checkbox" name="level" choices={levels} look="pills" />
+    </fieldset>
+    <fieldset class="field">
+      <legend class="field-label field-label-tip">
+        <span>{t(m.whenOffered)}</span>
+        <HelpTip text={t(m.whenOfferedHelp)} align="start" />
+      </legend>
+      <ChoiceList type="radio" name="offering" choices={offerings} />
+    </fieldset>
+    {designationGroups.length > 0 && (
+      <fieldset class="field catalog-tags">
+        <legend class="field-label">{t(m.catalogTags)}</legend>
+        <div class="tag-groups">
+          {designationGroups.map((group) => (
+            <details class="tag-group" open={group.selected > 0}>
+              <summary class="tag-group-head">
+                <span class="choice-text">{group.label}</span>
+                {group.selected > 0 && (
+                  <span class="tag-group-count">
+                    {t(m.catalogTagsSelected, { count: group.selected })}
+                  </span>
+                )}
+                <span class="tag-group-chevron" aria-hidden="true">
+                  <Icon name="chevron-down" size={16} />
+                </span>
+              </summary>
+              {group.gloss !== undefined && (
+                <p class="tag-group-gloss">{group.gloss}</p>
+              )}
+              <ChoiceList
+                type="checkbox"
+                name="designation"
+                choices={group.options}
+                wrap
+              />
+            </details>
+          ))}
+        </div>
+        <SourceAttribution links={[meanings]} />
+      </fieldset>
     )}
   </div>
-  {query !== "" && <input type="hidden" name="query" value={query} />}
-  {hidden.map(([key, value]) => (
-    <input type="hidden" name={key} value={value} />
-  ))}
-  <fieldset class="field">
-    <legend class="field-label">{t(m.sortBy)}</legend>
-    <ul class="sort-list">
-      {sorts.map((choice) => (
-        <li>
-          <label class="sort-choice">
-            <input
-              class="visually-hidden choice-input"
-              type="radio"
-              name="sort"
-              value={choice.value}
-              checked={choice.selected}
-            />
-            <span class="choice-text">{choice.label}</span>
-            <span class="choice-check" aria-hidden="true">
-              <Icon name="check" size={16} />
-            </span>
-          </label>
-        </li>
-      ))}
-    </ul>
-  </fieldset>
-  <div class="field">
-    <span class="field-label">{t(m.subjects)}</span>
-    <EntitySelect
-      client:visible
-      kind="subject"
-      name="subjects"
-      selected={subjects}
-      labels={entitySelectLabels("subject", t(m.subjects))}
-    />
-  </div>
-  <div class="field">
-    <span class="field-label">{t(m.instructors)}</span>
-    <EntitySelect
-      client:visible
-      kind="instructor"
-      name="instructors"
-      selected={instructors}
-      labels={entitySelectLabels("instructor", t(m.instructors))}
-    />
-  </div>
-  <fieldset class="field">
-    <legend class="field-label">{t(m.level)}</legend>
-    <ul class="level-list">
-      {levels.map((choice) => (
-        <li>
-          <label class="level-choice">
-            <input
-              class="visually-hidden choice-input"
-              type="checkbox"
-              name="level"
-              value={choice.value}
-              checked={choice.selected}
-            />
-            <span>{choice.label}</span>
-          </label>
-        </li>
-      ))}
-    </ul>
-  </fieldset>
-  <fieldset class="field">
-    <legend class="field-label field-label-tip">
-      <span>{t(m.whenOffered)}</span>
-      <HelpTip text={t(m.whenOfferedHelp)} align="start" />
-    </legend>
-    <ul class="sort-list">
-      {offerings.map((choice) => (
-        <li>
-          <label class="sort-choice">
-            <input
-              class="visually-hidden choice-input"
-              type="radio"
-              name="offering"
-              value={choice.value}
-              checked={choice.selected}
-            />
-            <span class="choice-text">{choice.label}</span>
-            <span class="choice-check" aria-hidden="true">
-              <Icon name="check" size={16} />
-            </span>
-          </label>
-        </li>
-      ))}
-    </ul>
-  </fieldset>
   <div class="actions">
     <button class="button button-primary apply" type="submit">
       {t(m.apply)}
@@ -157,10 +159,14 @@ const {
 </script>
 
 <style>
-  .search-filters {
+  .search-filters,
+  .fields {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+
+  .search-filters {
     padding: var(--space-4);
     background: var(--color-tint);
     border-radius: var(--radius-lg);
@@ -196,100 +202,87 @@ const {
     width: 100%;
   }
 
-  .sort-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-radius: var(--radius-md);
-    overflow: hidden;
+  .tag-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
   }
 
-  .sort-choice {
-    position: relative;
+  /* A group's name is a row like a sort choice, with a chevron for open. */
+  .tag-group-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-2);
     min-height: 40px;
-    padding: 0 var(--space-3);
+    padding: var(--space-2) var(--space-3);
     font-size: var(--font-size-sm);
+    font-weight: 600;
     color: var(--color-text);
     background: var(--color-surface);
+    border-radius: var(--radius-md);
+    list-style: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     transition: background-color var(--duration-fast);
   }
 
-  .sort-choice:hover,
-  .sort-choice:active {
-    color: var(--color-text);
+  .tag-group-head::-webkit-details-marker {
+    display: none;
+  }
+
+  .tag-group-head:hover {
     background: var(--color-surface-hover);
   }
 
-  .sort-choice:has(.choice-input:checked) {
-    font-weight: 700;
-    color: var(--color-heading);
-    background: var(--color-accent-soft);
-  }
-
-  .sort-choice:has(.choice-input:focus-visible) {
+  .tag-group-head:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
   }
 
-  .choice-check {
+  .tag-group-head .choice-text {
+    flex: 1;
+  }
+
+  .tag-group-count {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .tag-group-chevron {
     display: inline-flex;
-    align-items: center;
-    opacity: 0;
-    color: var(--color-link-accent);
+    color: var(--color-text-muted);
+    transition: transform var(--duration-fast);
   }
 
-  .choice-input:checked ~ .choice-check {
-    opacity: 1;
+  .tag-group[open] .tag-group-chevron {
+    transform: rotate(180deg);
   }
 
-  .level-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
+  .tag-group[open] .tag-group-head {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .tag-group[open] :global(.sort-list) {
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  .tag-group-gloss {
     margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .level-choice {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 36px;
-    padding: 0 var(--space-3);
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
+    padding: 0 var(--space-3) var(--space-2);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
     background: var(--color-surface);
-    border-radius: 999px;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    transition: background-color var(--duration-fast);
   }
 
-  .level-choice:hover,
-  .level-choice:active {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
+  .catalog-tags :global(.source-attribution) {
+    margin-top: var(--space-2);
   }
 
-  .level-choice:has(.choice-input:checked) {
-    font-weight: 700;
-    color: var(--color-heading);
-    background: var(--color-accent-soft);
-  }
-
-  .level-choice:has(.choice-input:focus-visible) {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+  @media (prefers-reduced-motion: reduce) {
+    .tag-group-chevron {
+      transition: none;
+    }
   }
 
   .actions {
@@ -306,17 +299,11 @@ const {
   }
 
   @media (min-width: 768px) {
+    /* In the panel's flow, after every filter: nothing sits on the lists. */
     .actions {
-      position: sticky;
-      bottom: 0;
-      z-index: 2;
       margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
       padding: var(--space-3) var(--space-4) var(--space-4);
-      background: var(--color-tint);
       border-top: 1px solid var(--color-divider);
-      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-      box-shadow: 0 -4px 10px -6px rgb(0 0 0 / 0.1);
-      transition: box-shadow var(--duration-fast);
     }
 
     .search-filters[data-dirty="false"] .apply {
@@ -328,15 +315,17 @@ const {
     .search-filters[data-dirty="false"] .apply:hover {
       background: var(--color-surface-hover);
     }
-
-    .search-filters[data-dirty="true"] .actions {
-      box-shadow: 0 -6px 16px -6px rgb(0 0 0 / 0.14);
-    }
   }
 
   /* In the phone sheet, which has its own title: no outer card, no duplicate heading. */
+  /* The sheet's body is flush (FilterSheet), so the fields scroll in their
+     own box (overlay-sheet-scroll) above Apply filters, which never covers
+     them. */
   @media (max-width: 767px) and (scripting: enabled) {
     .search-filters {
+      flex: 1 1 auto;
+      gap: 0;
+      min-height: 0;
       padding: 0;
       background: none;
       border: 0;
@@ -351,25 +340,19 @@ const {
       display: none;
     }
 
-    .sort-choice {
+    .tag-group-head {
       min-height: 48px;
     }
 
-    .level-list {
-      gap: var(--space-2);
-    }
-
-    .level-choice {
-      min-height: 44px;
+    .tag-group-head,
+    .tag-group-gloss {
       background: var(--color-tint);
     }
 
     .actions {
-      position: sticky;
-      bottom: calc(var(--space-5) * -1);
-      z-index: 1;
-      margin: var(--space-2) calc(var(--space-4) * -1) calc(var(--space-5) * -1);
-      padding: var(--space-3) var(--space-4) var(--space-4);
+      flex-shrink: 0;
+      padding: var(--space-3) var(--space-4)
+        calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
       background: var(--color-surface);
       border-top: 1px solid var(--color-divider);
     }

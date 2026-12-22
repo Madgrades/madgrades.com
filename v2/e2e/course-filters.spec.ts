@@ -294,6 +294,51 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(page).not.toHaveURL(/instructorId=/);
   });
 
+  test("Escape closes a course filter picker with aria-expanded=false and Tab moves straight to the next control", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop sidebar only");
+    await page.goto(physics104Url);
+    const instructor = picker(page, "Instructor");
+    const semester = semesters(page);
+    await expect(instructor).toBeVisible();
+    await expect(semester).toBeVisible();
+
+    // Open Instructor, press Escape: list closes, aria-expanded is false,
+    // label stays intact, and focus stays on the combobox.
+    await instructor.focus();
+    await expect(instructor).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(instructor).toHaveAttribute("aria-expanded", "false");
+    await expect(instructor).toHaveValue("All instructors");
+    await expect(instructor).toBeFocused();
+
+    // One Tab moves straight to the Semesters picker, not document.body.
+    await page.keyboard.press("Tab");
+    await expect(semester).toBeFocused();
+    await expect(semester).toHaveAttribute("aria-expanded", "true");
+
+    // Escape closes Semesters with aria-expanded=false, and one Tab moves to
+    // the next interactive control rather than stopping on document.body.
+    await page.keyboard.press("Escape");
+    await expect(semester).toHaveAttribute("aria-expanded", "false");
+    await expect(semester).toHaveValue("All semesters");
+    await expect(semester).toBeFocused();
+    await page.keyboard.press("Tab");
+    const activeTagAfterEscape = await page.evaluate(
+      () => document.activeElement?.tagName ?? "",
+    );
+    expect(activeTagAfterEscape).not.toBe("BODY");
+
+    // Tabbing directly out of an open picker also skips the scrollable listbox
+    // instead of blurring into it and dropping focus onto document.body.
+    await instructor.focus();
+    await expect(instructor).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await expect(semester).toBeFocused();
+    await expect(instructor).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("mobile quick-action row keeps Semester, Instructor, and Compare on one row and opens Instructor picker in Filters sheet", async ({
     page,
   }, info) => {

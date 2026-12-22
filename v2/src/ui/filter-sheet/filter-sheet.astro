@@ -17,8 +17,13 @@ interface Props {
   active: number;
   /** Whether to draw the summary line and its Filters button. */
   bar?: boolean;
+  /**
+   * "flush" when the filters scroll their own parts in the phone sheet,
+   * such as a list above a fixed Apply button (OverlaySheet's `body`).
+   */
+  body?: "padded" | "flush";
 }
-const { id, active, bar = true } = Astro.props;
+const { id, active, bar = true, body = "padded" } = Astro.props;
 ---
 
 <div class="filter-sheet">
@@ -35,6 +40,7 @@ const { id, active, bar = true } = Astro.props;
     title={t(m.open)}
     closeLabel={t(m.close)}
     wide="inline"
+    body={body}
     data-filter-sheet=""
   >
     <slot />

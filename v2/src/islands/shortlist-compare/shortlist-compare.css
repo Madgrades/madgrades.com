@@ -225,7 +225,7 @@
   font-weight: 600;
   color: var(--color-text-muted);
   background: var(--color-tint);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .button.shortlist-btn {
@@ -684,9 +684,8 @@
   color: var(--color-text-muted);
   background: var(--color-tint);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  touch-action: manipulation;
   transition:
     background-color var(--duration-fast),
     color var(--duration-fast),
@@ -1195,4 +1194,47 @@
 
 .shortlist-details dd {
   margin: 0;
+}
+
+/* Catalog disclaimer and Guide citations under the comparison (shortlist-details.tsx). */
+.shortlist-catalog-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.shortlist-catalog-note,
+.shortlist-catalog-citations {
+  margin: 0;
+}
+
+.shortlist-catalog-citations {
+  line-height: calc(24px + var(--space-1));
+}
+
+.shortlist-catalog-citations a {
+  display: inline;
+  padding-block: 5px;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 2px;
+}
+
+.shortlist-catalog-citations a:hover {
+  color: var(--color-link-hover);
+  text-decoration-color: currentColor;
+}
+
+.shortlist-catalog-ext {
+  margin-inline-start: 0.25rem;
+}
+
+.shortlist-catalog-sep {
+  color: var(--color-text-faint);
+  user-select: none;
 }

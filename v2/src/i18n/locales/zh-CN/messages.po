@@ -2321,7 +2321,7 @@ msgstr "请勿利用 Madgrades 骚扰或威胁任何人。"
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.useBulk"
-msgstr "请勿使用软件批量复制页面，或访问我们的 <0>robots.txt</0> 文件禁止访问的页面。请改用<1>免费数据下载</1>或 <2>API</2>。"
+msgstr "请勿使用软件批量复制页面，或访问我们的 <0>robots.txt</0> 文件禁止访问的页面。请改用<1>免费数据下载</1>或 <2>API</2>。欢迎遵守 robots.txt 的搜索引擎和 AI 助手访问。"
 
 #. Chip on a group the student's marked courses meet
 #. js-lingui-explicit-id

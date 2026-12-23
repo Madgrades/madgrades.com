@@ -3012,7 +3012,7 @@ msgstr "识别你的 API 账号，并在必要时就 API 重要变更与你联�
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.instructorsFix"
-msgstr "如果有关你或你课程的页面看起来有误，请发邮件至 <0>hello@madgrades.com</0>，附上页面链接并说明问题。我们会与 registrar 的报告核对，并更正我们的错误。如果报告本身有误，我们会告诉你，以便你请 registrar 更正。"
+msgstr "如果有关你或你课程的页面看起来有误，请发邮件至 <0>hello@madgrades.com</0>，附上页面链接并说明问题。我们会与教务处的报告核对，并更正我们的错误。如果报告本身有误，我们会告诉你，以便你请教务处更正。"
 
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
@@ -3479,7 +3479,7 @@ msgstr "Madgrades 与 UW-Madison 无隶属关系。"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.unofficial"
-msgstr "Madgrades 并非官方网站，成绩可能有误。在依赖这些数据之前，请查阅 <0>registrar 的报告</0>。<1>如何更正错误</1>。"
+msgstr "Madgrades 并非官方网站，成绩可能有误。在依赖这些数据之前，请查阅<0>教务处的报告</0>。<1>如何更正错误</1>。"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5651,7 +5651,7 @@ msgstr "UW-Madison {major} 要求的课程，以及每门课的成绩和一种�
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.summary2"
-msgstr "数据可能有误。在用于任何重要事项之前，请查阅 registrar 的官方报告。"
+msgstr "数据可能有误。在用于任何重要事项之前，请查阅教务处的官方报告。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5671,7 +5671,7 @@ msgstr "Madgrades 上的成绩数据均为公开数据，来自学校教务处�
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.accuracySource"
-msgstr "成绩来自 UW-Madison Office of the Registrar 公开的<0>成绩分布报告</0>，由我们的软件自动读取。"
+msgstr "成绩来自 UW-Madison 教务处公开的<0>成绩分布报告</0>，由我们的软件自动读取。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

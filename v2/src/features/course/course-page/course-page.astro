@@ -837,6 +837,10 @@ const tagsReport: DataIssueContext = {
   entityKind: "course",
   ...entityReportBase,
 };
+const accuracyLinks = [
+  { href: "https://registrar.wisc.edu/grade-reports/", external: true },
+  { href: "/terms-of-use#corrections" },
+];
 ---
 
 <div
@@ -894,6 +898,7 @@ const tagsReport: DataIssueContext = {
           report={tagsReport}
         />
       )}
+      <AccuracyNote message={t(m.unofficial)} links={accuracyLinks} />
     </>
   ) : (
     <>
@@ -1252,13 +1257,7 @@ const tagsReport: DataIssueContext = {
           </div>
         </aside>
       </div>
-      <AccuracyNote
-        message={t(m.unofficial)}
-        links={[
-          { href: "https://registrar.wisc.edu/grade-reports/", external: true },
-          { href: "/terms-of-use#corrections" },
-        ]}
-      />
+      <AccuracyNote message={t(m.unofficial)} links={accuracyLinks} />
       {hasSourcesDisclosure && (
         <SourcesCalculation
           id={sourcesAnchors.disclosure}

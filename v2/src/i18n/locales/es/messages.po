@@ -3012,7 +3012,7 @@ msgstr "Identificar tu cuenta de la API y, si es necesario, avisarte sobre cambi
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.instructorsFix"
-msgstr "Si una página sobre ti o tu curso parece incorrecta, escribe a <0>hello@madgrades.com</0> con un enlace a la página y lo que está mal. La compararemos con el informe del registrar y corregiremos nuestros errores. Si el error está en el propio informe, te lo diremos para que puedas pedir al registrar que lo corrija."
+msgstr "Si una página sobre ti o tu curso parece incorrecta, escribe a <0>hello@madgrades.com</0> con un enlace a la página y lo que está mal. La compararemos con el informe de la Oficina de Registro y corregiremos nuestros errores. Si el error está en el propio informe, te lo diremos para que puedas pedir a la Oficina de Registro que lo corrija."
 
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
@@ -3479,7 +3479,7 @@ msgstr "Madgrades no está afiliado con UW-Madison."
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.unofficial"
-msgstr "Madgrades no es oficial y las calificaciones pueden tener errores. Consulta los <0>informes del registrar</0> antes de basarte en ellas. <1>Cómo pedir una corrección</1>."
+msgstr "Madgrades no es oficial y las calificaciones pueden tener errores. Consulta los <0>informes de la Oficina de Registro</0> antes de basarte en ellas. <1>Cómo pedir una corrección</1>."
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5651,7 +5651,7 @@ msgstr "Los cursos que pide {major} en UW-Madison, con las calificaciones de cad
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.summary2"
-msgstr "Los datos pueden tener errores. Consulta los informes oficiales del registrar antes de basarte en ellos para algo importante."
+msgstr "Los datos pueden tener errores. Consulta los informes oficiales de la Oficina de Registro antes de basarte en ellos para algo importante."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5671,7 +5671,7 @@ msgstr "Los datos de calificaciones en Madgrades son públicos. Provienen de los
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.accuracySource"
-msgstr "Las calificaciones provienen de los <0>informes públicos de distribución de calificaciones</0> de la UW-Madison Office of the Registrar, que nuestro software lee automáticamente."
+msgstr "Las calificaciones provienen de los <0>informes públicos de distribución de calificaciones</0> de la Oficina de Registro de UW-Madison, que nuestro software lee automáticamente."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

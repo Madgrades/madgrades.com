@@ -158,3 +158,37 @@ test.describe("page width on tablets", { tag: "@journey:page-width" }, () => {
     await expect(nav.getByRole("link", { name: "Semesters" })).toBeVisible();
   });
 });
+
+test.describe(
+  "instructor timeline sticky column",
+  { tag: "@journey:page-width" },
+  () => {
+    test("sticky course column stays flush with the scroll edge when scrolled", async ({
+      page,
+    }) => {
+      const response = await page.goto("/instructors/kvme/jeff-henriques");
+      expect(response?.status()).toBe(200);
+      const scrollRegion = page.locator(".timeline-scroll");
+      await expect(scrollRegion).toBeVisible();
+      const metrics = await scrollRegion.evaluate((el) => {
+        el.scrollLeft = el.scrollWidth;
+        const scrollRect = el.getBoundingClientRect();
+        const cornerRect = el
+          .querySelector(".course-col.corner")
+          ?.getBoundingClientRect();
+        const rowRect = el
+          .querySelector("tbody .course-col")
+          ?.getBoundingClientRect();
+        return {
+          scrollLeft: el.scrollLeft,
+          scrollLeftEdge: scrollRect.left,
+          cornerLeft: cornerRect?.left ?? -1,
+          rowLeft: rowRect?.left ?? -1,
+        };
+      });
+      expect(metrics.scrollLeft).toBeGreaterThan(0);
+      expect(metrics.cornerLeft).toBeCloseTo(metrics.scrollLeftEdge, 0);
+      expect(metrics.rowLeft).toBeCloseTo(metrics.scrollLeftEdge, 0);
+    });
+  },
+);

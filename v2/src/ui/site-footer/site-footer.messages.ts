@@ -19,9 +19,22 @@ export const siteFooterMessages = {
   labs: /*i18n*/ {
     id: "footer.labs",
     message: "Labs",
-    comment: "Footer link to the page of experimental features visitors can turn on",
+    comment:
+      "Footer link to the page of experimental features visitors can turn on",
+  },
+  labsOn: /*i18n*/ {
+    id: "footer.labsOn",
+    message: "{count, plural, other {Labs · # on}}",
+    comment:
+      "The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.",
   },
   privacy: /*i18n*/ { id: "footer.privacy", message: "Privacy" },
+  termsOfUse: /*i18n*/ {
+    id: "footer.termsOfUse",
+    message: "Terms of use",
+    comment:
+      "Footer link to the legal terms for using the site, not to academic terms (semesters).",
+  },
   useClassic: /*i18n*/ {
     id: "footer.useClassic",
     message: "Use classic Madgrades",

@@ -293,6 +293,7 @@ export function EntitySelect(props: EntitySelectProps) {
         className="entity-select-list"
         id={`${id}-list`}
         role="listbox"
+        tabIndex={-1}
         hidden={!open}
         aria-busy={options.kind === "loading"}
       >

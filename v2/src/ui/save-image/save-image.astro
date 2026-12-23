@@ -16,7 +16,7 @@ import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import Icon from "../icon/icon.astro";
 import { buildDownloadStem } from "../chart-card/download-filename.ts";
 import { gradeChartMessages } from "../grade-chart/grade-chart.messages.ts";
-import type { ChartImage } from "./chart-image.ts";
+import type { ChartImage, CountChartImage } from "./chart-image.ts";
 import { saveImageMessages as m } from "./save-image.messages.ts";
 
 type Props =
@@ -51,6 +51,8 @@ type Props =
       /** The axis top and its ticks from 0, labels already formatted. */
       max: number;
       ticks: readonly { value: number; label: string }[];
+      /** The Dots view's zoomed axis, for an image saved from that view. */
+      dots?: CountChartImage["dots"];
     };
 
 const props = Astro.props;
@@ -76,6 +78,7 @@ const chart: ChartImage =
         soFar: props.soFar,
         max: props.max,
         ticks: props.ticks,
+        dots: props.dots,
       }
     : props.kind === "gpa"
       ? {

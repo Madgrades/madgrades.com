@@ -1,8 +1,8 @@
-// The Labs "Course details" section's layout (course-tags.astro), written
+// The "Course details" section's layout (course-tags.astro), written
 // into the page only where it renders (course-tags-style.astro), like
 // gpa-equation-css.ts: the course page's CSS is near its budget, and
-// visitors without the experiments pay nothing. The section borrows the
-// page's .course-details divider and padding, and global h2 type.
+// pages without the section pay nothing. The section borrows the
+// page's .course-details padding, and global h2 type.
 export const courseTagsCss = `
 .course-tags {
   gap: var(--space-3);

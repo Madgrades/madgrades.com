@@ -16,6 +16,7 @@ export const searchBoxLabels: SearchBoxLabels = {
   subjects: "Subjects",
   instructors: "Instructors",
   designations: "Lists from the course catalog",
+  majors: "Majors",
   designationName: "{category}: {value}",
   designationTexts: {
     genEd: "Gen Ed",

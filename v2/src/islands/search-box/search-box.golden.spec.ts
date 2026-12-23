@@ -53,7 +53,10 @@ defineGolden({
   },
 });
 
-// A catalog designation list among the suggestions (Labs, `catalog-tags`).
+// A catalog designation list leading the suggestions (Labs, `catalog-tags`).
+// "humanities" names the list but matches no fixture course, even with typos,
+// so only "gen" and "ed" rank the courses and the shot holds still when the
+// API retunes how it counts typo and partial matches.
 defineGolden({
   name: "search-box-designation",
   path: "/",
@@ -69,7 +72,7 @@ defineGolden({
       ]);
     await page.reload({ waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
-    await page.getByRole("combobox").fill("gen ed social");
+    await page.getByRole("combobox").fill("gen ed humanities");
     await page
       .getByRole("group", { name: "Lists from the course catalog" })
       .waitFor({ state: "visible" });

@@ -22,12 +22,13 @@ const api = apiForRequest(
 );
 // Lists of courses by catalog designation are a Labs experiment; without
 // the flag, `designation` is ignored.
+const catalogTags = isFlagOn(Astro.locals.flags, "catalog-tags");
 const asked = searchQueryFromUrl(Astro.url.searchParams, {
-  designations: isFlagOn(Astro.locals.flags, "catalog-tags"),
+  designations: catalogTags,
 });
 const [chrome, results, matches, terms] = await Promise.all([
   loadChrome(api),
-  loadSearch(api, asked),
+  loadSearch(api, asked, { listDesignations: catalogTags }),
   loadMatches(api, asked),
   api.terms(),
 ]);
@@ -99,6 +100,7 @@ const searchBar = {
       query={query}
       results={results}
       matches={matches}
+      majors={isFlagOn(Astro.locals.flags, "majors")}
       latestTerm={latestTerm}
     />
   )}

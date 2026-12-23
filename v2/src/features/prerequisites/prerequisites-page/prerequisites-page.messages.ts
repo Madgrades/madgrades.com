@@ -21,12 +21,7 @@ export const prerequisitesPageMessages = {
     id: "requisites.crumb",
     message: "Requisites",
     comment:
-      "Last step of the breadcrumb 'COMP SCI 540 > Requisites' at the top of a course's requisites page",
-  },
-  back: /*i18n*/ {
-    id: "requisites.backTo",
-    message: "Back to {code}",
-    comment: "Accessible name of the breadcrumb's link back to the course page",
+      "Last step of the breadcrumb 'Courses / COMP SCI 540 / Requisites' at the top of a course's requisites page",
   },
   requiredForTab: /*i18n*/ {
     id: "requisites.requiredForTab",
@@ -228,6 +223,30 @@ export const prerequisitesPageMessages = {
     comment:
       "Warning on the 'Not open to students with credit for' block when the student marked one of those courses as taken",
   },
+  excludedAbove: /*i18n*/ {
+    id: "requisites.excludedAbove",
+    message: "You checked a course that rules this one out.",
+    comment:
+      "In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows",
+  },
+  excludedAboveLink: /*i18n*/ {
+    id: "requisites.excludedAboveLink",
+    message: "See the note above.",
+    comment:
+      "Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it",
+  },
+  uncheckExcluded: /*i18n*/ {
+    id: "requisites.uncheckExcluded",
+    message: "Uncheck {course}",
+    comment:
+      "Button under the warning that a course the student checked as taken keeps them out of this one; unchecks that course everywhere on Madgrades. {course} is a code such as 'CHEM 109'",
+  },
+  uncheckedExcluded: /*i18n*/ {
+    id: "requisites.uncheckedExcluded",
+    message: "{course} is no longer checked as taken.",
+    comment:
+      "Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning",
+  },
   exclusionLine: /*i18n*/ {
     id: "requisites.exclusionLine",
     message: "Not open to students with credit for {courses}.",
@@ -322,11 +341,6 @@ export const prerequisitesPageMessages = {
     id: "requisites.citationNoPage",
     message: "From UW's {year} course catalog",
     comment: "Source link to the Guide's PDF when its page is unknown",
-  },
-  savedCopy: /*i18n*/ {
-    id: "prerequisites.savedCopy",
-    message: "Archived copy (PDF)",
-    comment: "Source link to Madgrades' archived copy of the Guide's PDF",
   },
   footer: /*i18n*/ {
     id: "requisites.footer",

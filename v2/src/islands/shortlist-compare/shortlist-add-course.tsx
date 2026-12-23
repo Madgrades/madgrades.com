@@ -1,11 +1,9 @@
 import type { TargetedKeyboardEvent } from "preact";
-import { useEffect, useId, useRef, useState } from "preact/hooks";
-import {
-  createBrowserApi,
-  type BrowserApi,
-} from "../../api/browser/browser-api.ts";
+import { useId, useRef, useState } from "preact/hooks";
+import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 import { plusShape } from "../../ui/primitives/icon/icon-shapes.ts";
+import { useCourseSuggestions } from "../course-suggestions/use-course-suggestions.ts";
 import { Icon } from "../icon/icon.tsx";
 
 export interface ShortlistAddCourseLabels {
@@ -23,13 +21,6 @@ export interface ShortlistAddCourseProps {
   readonly client?: BrowserApi | undefined;
 }
 
-type PickerState =
-  | { readonly kind: "closed" }
-  | { readonly kind: "loading" }
-  | { readonly kind: "ready"; readonly courses: readonly CourseSuggestion[] }
-  | { readonly kind: "failed" };
-
-const debounceMs = 80;
 const pickerLimit = 6;
 
 function courseCodeLabel(course: CourseSuggestion): string {
@@ -48,68 +39,42 @@ export function ShortlistAddCourse({
 }: ShortlistAddCourseProps) {
   const id = useId();
   const [query, setQuery] = useState("");
-  const [state, setState] = useState<PickerState>({ kind: "closed" });
   const [active, setActive] = useState(-1);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const requestRef = useRef<AbortController | undefined>(undefined);
-  const clientRef = useRef<BrowserApi | undefined>(client);
+  const {
+    state,
+    search: searchCourses,
+    reset,
+  } = useCourseSuggestions({
+    limit: pickerLimit,
+    client,
+    onSettle: (found) => {
+      if (found !== undefined) {
+        setActive(-1);
+      }
+    },
+  });
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    return () => {
-      clearTimeout(timerRef.current);
-      requestRef.current?.abort();
-    };
-  }, []);
-
   const courses = state.kind === "ready" ? state.courses : [];
-  const open = state.kind !== "closed";
+  const open = state.kind !== "idle";
   const listId = `${id}-list`;
   const optionId = (index: number) => `${id}-opt-${String(index)}`;
 
   function search(text: string) {
-    clearTimeout(timerRef.current);
-    requestRef.current?.abort();
-    const trimmed = text.trim();
-    if (trimmed === "") {
-      setState({ kind: "closed" });
+    searchCourses(text);
+    if (text.trim() === "") {
       setActive(-1);
-      return;
     }
-    setState({ kind: "loading" });
-    timerRef.current = setTimeout(() => {
-      const controller = new AbortController();
-      requestRef.current = controller;
-      clientRef.current ??= createBrowserApi();
-      void clientRef.current
-        .suggest(trimmed, controller.signal, pickerLimit)
-        .then(
-          (result) => {
-            if (controller.signal.aborted) {
-              return;
-            }
-            setState({ kind: "ready", courses: result.courses });
-            setActive(-1);
-          },
-          () => {
-            if (!controller.signal.aborted) {
-              setState({ kind: "failed" });
-            }
-          },
-        );
-    }, debounceMs);
   }
 
   function pick(course: CourseSuggestion) {
     if (existingCodes.includes(course.code)) {
       return;
     }
-    clearTimeout(timerRef.current);
-    requestRef.current?.abort();
     onAdd(course.code);
     setQuery("");
-    setState({ kind: "closed" });
+    reset();
     setActive(-1);
   }
 
@@ -121,7 +86,7 @@ export function ShortlistAddCourse({
       event.preventDefault();
       setActive((current) => (current <= 0 ? courses.length - 1 : current - 1));
     } else if (event.key === "Escape") {
-      setState({ kind: "closed" });
+      reset();
       setActive(-1);
     } else if (event.key === "Enter" && courses.length > 0) {
       event.preventDefault();
@@ -144,7 +109,7 @@ export function ShortlistAddCourse({
         if (next instanceof Node && wrapRef.current?.contains(next) === true) {
           return;
         }
-        setState({ kind: "closed" });
+        reset();
         setActive(-1);
       }}
     >
@@ -177,7 +142,7 @@ export function ShortlistAddCourse({
             search(value);
           }}
           onFocus={() => {
-            if (state.kind === "closed" && query.trim() !== "") {
+            if (state.kind === "idle" && query.trim() !== "") {
               search(query);
             }
           }}

@@ -281,6 +281,7 @@ export function OptionSelect(props: OptionSelectProps) {
         className="entity-select-list"
         id={`${id}-list`}
         role="listbox"
+        tabIndex={-1}
         ref={listRef}
         hidden={!open}
       >

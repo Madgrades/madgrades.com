@@ -4,6 +4,7 @@ import type {
   Subject,
 } from "../../domain/course/course.ts";
 import type { DesignationList } from "../../domain/course/course-tags.ts";
+import type { MajorMatches } from "../../domain/program/major.ts";
 import type { SuggestionKind } from "../../api/browser/analytics-events.ts";
 import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 
@@ -18,6 +19,8 @@ export type Suggestions =
       readonly subjects: readonly Subject[];
       readonly instructors: readonly Instructor[];
       readonly designations: readonly DesignationList[];
+      /** Majors, when the box shows them and some match. */
+      readonly majors: MajorMatches | undefined;
     }
   | { readonly kind: "failed"; readonly query: string };
 
@@ -85,6 +88,7 @@ export interface CachedSuggestions {
   readonly subjects: readonly Subject[];
   readonly instructors: readonly Instructor[];
   readonly designations: readonly DesignationList[];
+  readonly majors: MajorMatches | undefined;
 }
 
 const maxSuggestionCache = 50;

@@ -3,6 +3,10 @@ import type {
   VisitorApi,
 } from "../../api/server/madgrades-api.ts";
 import type { Subject } from "../../domain/course/course.ts";
+import {
+  guidePdfHref,
+  type CatalogDesignations,
+} from "../../domain/course/course-tags.ts";
 import { levelOf, roughly } from "../../domain/course/course-cues.ts";
 import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
 import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
@@ -18,9 +22,11 @@ import { coursePath } from "../../domain/url/entity-path.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
 import { gpaScaleMessages } from "../../ui/gpa-scale/gpa-scale.messages.ts";
+import { formatGuideCitation } from "../../ui/source-attribution/guide-citation.ts";
 import { timeframePopoverMessages as pm } from "../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { headingListings } from "../course/course-page/course-labels.ts";
 import { coursePageMessages } from "../course/course-page/course-page.messages.ts";
+import { designationRow } from "../course/course-tags/designation-rows.ts";
 import { scopeCourseToTimeframe } from "../course/course-page/course-timeframe.ts";
 import { summarizeOfferings } from "../course/offering-pattern/offering-pattern.ts";
 
@@ -49,8 +55,52 @@ function gradedPerYearOf(entry: CoursePageCourse): number {
   return roughly(Math.round(total / 3));
 }
 
+/**
+ * The Course Designation categories the shortlist's Gen Ed and Breadth row
+ * shows, as the Guide prints them: the university's Gen Eds (Core GenEd,
+ * Communication and Quantitative Reasoning, Ethnic Studies) and breadth.
+ */
+const genEdCategories: ReadonlySet<string> = new Set([
+  "Core GenEd",
+  "Comm QR",
+  "Ethnic St",
+  "Breadth",
+]);
+
+/** The Gen Ed and Level cells of a course's designations, in plain words. */
+function catalogCells(
+  designations: CatalogDesignations | undefined,
+): Pick<ShortlistCourse, "genEd" | "catalogLevel" | "catalogSource"> {
+  const printed = designations?.designations ?? [];
+  const genEd = printed
+    .filter((designation) => genEdCategories.has(designation.category))
+    .map(designationRow)
+    .map(({ label, value, href }) => ({ label, value, href }));
+  const level = printed.find((designation) => designation.category === "Level");
+  const hasTags = genEd.length > 0 || level !== undefined;
+  return {
+    ...(genEd.length === 0 ? {} : { genEd }),
+    ...(level === undefined
+      ? {}
+      : { catalogLevel: designationRow(level).value }),
+    ...(hasTags && designations !== undefined
+      ? {
+          catalogSource: {
+            label: formatGuideCitation(
+              designations.academicYear,
+              designations.page,
+            ),
+            href: guidePdfHref(designations),
+          },
+        }
+      : {}),
+  };
+}
+
 export interface ShortlistLoadOptions {
   readonly currentYear?: number | undefined;
+  /** Whether the Labs `catalog-tags` flag is on: it adds the Guide's labels. */
+  readonly catalogTags?: boolean | undefined;
   readonly timeframe?: Timeframe | undefined;
   readonly anchorTermCode?: number | undefined;
 }
@@ -127,10 +177,18 @@ function toShortlistCourse(
     ...(timeframeFallback === undefined ? {} : { timeframeFallback }),
     timeframeAvailability: scoped.availability,
     offering: summary.cadence,
-    recentYears: summary.years.slice(0, 3),
+    recentYears: summary.years
+      .slice(0, 3)
+      .map(({ year, spring, summer, fall }) => ({
+        year,
+        spring: spring.status === "offered",
+        summer: summer.status === "offered",
+        fall: fall.status === "offered",
+      })),
     gradedPerYear: gradedPerYearOf(entry),
     lastTaught,
     level,
+    ...(options.catalogTags === true ? catalogCells(view.designations) : {}),
   };
 }
 

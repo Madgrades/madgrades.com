@@ -61,7 +61,11 @@ const rendered = blocks.map((block) => {
     scopeText,
     equation,
     citations: block.citations,
-    citationRows: citationRowsMarkup(block.citations, "sources"),
+    citationsHref: block.citationsHref,
+    citationRows:
+      block.citationsHref === undefined
+        ? citationRowsMarkup(block.citations, "sources")
+        : undefined,
   };
 });
 
@@ -196,7 +200,11 @@ const hasReportLinks = blocks.some((block) =>
               <h4 class="sc-minorhead">
                 {t(m.sourcesHeading, { count: block.citations.length })}
               </h4>
-              <ul class="citations-list" set:html={block.citationRows.html} />
+              <ul
+                class="citations-list"
+                data-lazy-html={block.citationsHref}
+                set:html={block.citationRows?.html}
+              />
             </div>
           )}
         </section>

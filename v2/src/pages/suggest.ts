@@ -6,10 +6,12 @@ import {
   parseTimeframePreset,
   type TimeframePreset,
 } from "../domain/terms/timeframe.ts";
+import { localizeCourseSuggestions } from "../features/search/course-suggestions.ts";
 import {
-  suggestionsWithDesignations,
-  wantsDesignations,
-} from "../features/search/designation-list/designation-suggestions.ts";
+  suggestionsFor,
+  wantedGroups,
+} from "../features/search/labs-suggestions.ts";
+import { currentLocale } from "../i18n/i18n.ts";
 import { noStoreCacheControl } from "../site/cache-control.ts";
 import { scopeSuggestPreview } from "../site/suggest-timeframe.ts";
 
@@ -28,7 +30,8 @@ function parseLimit(raw: string | null): number {
 
 /**
  * Combined autocomplete suggestions (courses, subjects, instructors, and
- * catalog designation lists for boxes that ask, which only Labs boxes do) in
+ * catalog designation lists and majors for boxes that ask, which only Labs
+ * boxes do) in
  * one round-trip, backed by SearchPageService.Suggest. Scopes the top course's
  * preview histogram to the active timeframe preference (`?range=` or
  * `mg_range` cookie) with graceful all-time fallback for retired courses.
@@ -48,11 +51,16 @@ export const GET: APIRoute = async ({
     query === ""
       ? { courses: [], subjects: [], instructors: [], designations: [] }
       : await api.suggest(query, limit);
-  const found = suggestionsWithDesignations(
+  const filtered = suggestionsFor(
     await scopeSuggestPreview(api, raw, preset),
-    wantsDesignations(url.searchParams),
+    wantedGroups(url.searchParams),
   );
-  const cookieDriven = urlRange === undefined && preset !== "all";
+  const found: SuggestResult = {
+    ...filtered,
+    courses: localizeCourseSuggestions(filtered.courses),
+  };
+  const cookieDriven =
+    (urlRange === undefined && preset !== "all") || currentLocale() !== "en";
   return new Response(JSON.stringify(found), {
     headers: {
       "content-type": "application/json",

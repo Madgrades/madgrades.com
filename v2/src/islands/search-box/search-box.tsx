@@ -23,14 +23,20 @@ import {
   coursePath,
   designationListPath,
   instructorPath,
+  majorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import { roughly, type Offering } from "../../domain/course/course-cues.ts";
+import {
+  offeringLabel,
+  roughly,
+  type OfferingLabels,
+} from "../../domain/course/course-cues.ts";
 import {
   DesignationOptions,
   type DesignationLabels,
 } from "./designation-options.tsx";
 import { designationsLead } from "./designation-lead.ts";
+import { MajorOptions, type MajorLabels } from "./major-options.tsx";
 import {
   loadExamples,
   loadSubjectNames,
@@ -89,7 +95,8 @@ if (typeof document !== "undefined") {
 }
 
 /** The box's text, translated on the server so the island ships no catalog. */
-export interface SearchBoxLabels extends DesignationLabels {
+export interface SearchBoxLabels
+  extends DesignationLabels, MajorLabels, OfferingLabels {
   readonly label: string;
   readonly placeholder: string;
   readonly submit: string;
@@ -108,11 +115,6 @@ export interface SearchBoxLabels extends DesignationLabels {
   readonly tryLabel: string;
   readonly quickPicks: string;
   readonly gradesCount: string;
-  readonly everyTerm: string;
-  readonly fallOnly: string;
-  readonly springOnly: string;
-  readonly summerOnly: string;
-  readonly occasionally: string;
   readonly perYear: string;
   readonly previewChart: string;
   readonly oneResult: string;
@@ -146,6 +148,8 @@ export interface SearchBoxProps {
   readonly keep?: readonly (readonly [string, string])[];
   /** Suggest lists of courses by catalog designation (Labs, `catalog-tags`). */
   readonly designations?: boolean;
+  /** Suggest majors (Labs, `majors`). */
+  readonly majors?: boolean;
   /** For tests and stories: the API to call instead of the real one. */
   readonly client?: BrowserApi;
 }
@@ -157,21 +161,6 @@ const debounceMs = 80;
  * hears one count when they pause instead of one per letter.
  */
 const announceDelayMs = 500;
-
-function offeringLabel(offering: Offering, labels: SearchBoxLabels): string {
-  switch (offering) {
-    case "every-term":
-      return labels.everyTerm;
-    case "fall":
-      return labels.fallOnly;
-    case "spring":
-      return labels.springOnly;
-    case "summer":
-      return labels.summerOnly;
-    case "occasionally":
-      return labels.occasionally;
-  }
-}
 
 function timeframeLabel(
   preset: TimeframePreset | undefined,
@@ -225,12 +214,30 @@ export function SearchBox(props: SearchBoxProps) {
   useEffect(() => {
     // The box is server-rendered and hydrates when the page is idle; keep
     // anything typed before then instead of resetting it.
-    const typed = inputRef.current?.value ?? "";
-    if (typed !== "" && typed !== (props.initialQuery ?? "")) {
+    const input = inputRef.current;
+    const typed = input?.value ?? "";
+    const hasPreHydrationInput =
+      typed !== "" && typed !== (props.initialQuery ?? "");
+    const inputFocused = input !== null && document.activeElement === input;
+    if (hasPreHydrationInput) {
       setTimeout(() => {
+        if (
+          variant === "hero" ||
+          (inputFocused && isInOpenDialog(formRef.current))
+        ) {
+          setFocused(true);
+        }
         setQuery(typed);
         search(typed, 0);
       });
+    } else if (
+      variant === "hero" &&
+      inputFocused &&
+      (isPhoneViewport() || isCoarsePointer())
+    ) {
+      // If the visitor tapped the home search box on a phone before hydration
+      // finished, enter focus mode so the full-screen sheet opens.
+      setFocused(true);
     } else if (
       variant === "hero" &&
       props.autoFocus === true &&
@@ -241,11 +248,11 @@ export function SearchBox(props: SearchBoxProps) {
     ) {
       // Focus the home hero box on desktop only after hydration so phones never
       // flash a pre-hydration focus ring from an SSR autofocus attribute.
-      inputRef.current?.focus({ preventScroll: true });
+      input?.focus({ preventScroll: true });
     } else if (
       variant === "header" &&
       isInOpenDialog(formRef.current) &&
-      document.activeElement === inputRef.current
+      inputFocused
     ) {
       // If the visitor tapped the mobile search icon before hydration finished,
       // sync focused state without stealing focus from the active input.
@@ -348,7 +355,10 @@ export function SearchBox(props: SearchBoxProps) {
         controller.signal,
         undefined,
         props.timeframe,
-        props.designations === true,
+        {
+          designations: props.designations === true,
+          majors: props.majors === true,
+        },
       );
       const namesPromise = loadSubjectNames(props.subjectNamesUrl);
 
@@ -370,6 +380,10 @@ export function SearchBox(props: SearchBoxProps) {
             props.compareWith === undefined && props.designations === true
               ? result.designations.slice(0, entitySuggestionCount)
               : [];
+          const nextMajors =
+            props.compareWith === undefined && props.majors === true
+              ? result.majors
+              : undefined;
           setPreviewId(result.courses[0]?.id);
           setHoverPreviewId(undefined);
           setCachedSuggestions(
@@ -380,6 +394,7 @@ export function SearchBox(props: SearchBoxProps) {
               subjects: nextSubjects,
               instructors: nextInstructors,
               designations: nextDesignations,
+              majors: nextMajors,
             },
             props.timeframe,
           );
@@ -390,6 +405,7 @@ export function SearchBox(props: SearchBoxProps) {
             subjects: nextSubjects,
             instructors: nextInstructors,
             designations: nextDesignations,
+            majors: nextMajors,
           });
           setActive(-1);
           void namesPromise.then((names) => {
@@ -444,12 +460,19 @@ export function SearchBox(props: SearchBoxProps) {
   const subjectOptions: readonly Subject[] = ready?.subjects ?? [];
   const instructorOptions: readonly Instructor[] = ready?.instructors ?? [];
   const designationOptions = ready?.designations ?? [];
+  const majorOptions = (ready?.majors?.majors ?? []).slice(
+    0,
+    entitySuggestionCount,
+  );
+  // Majors the words name outright, degree and all, come first.
+  const majorsLead = ready?.majors?.lead === true && majorOptions.length > 0;
   const courses = (ready?.courses ?? []).slice(
     0,
     courseSuggestionCount(
       subjectOptions.length +
         instructorOptions.length +
-        designationOptions.length,
+        designationOptions.length +
+        majorOptions.length,
       ready?.courses.length ?? 0,
     ),
   );
@@ -473,34 +496,46 @@ export function SearchBox(props: SearchBoxProps) {
   const designationHrefs = designationOptions.map((designation) =>
     designationListPath(designation.slug),
   );
-  // One list for the arrow keys, in the order the options are drawn: lists
-  // that lead, the live preview card (when shown), other matches, subjects,
-  // instructors, then lists that don't lead.
+  const majorHrefs = majorOptions.map((major) => majorPath(major.slug));
+  // One list for the arrow keys, in the order the options are drawn: majors
+  // and lists that lead, the live preview card (when shown), other matches,
+  // subjects, instructors, then majors and lists that don't lead.
   const hrefs = [
+    ...(majorsLead ? majorHrefs : []),
     ...(listsLead ? designationHrefs : []),
     ...(hasLive ? [hrefOf(previewCourse)] : []),
     ...otherCourses.map((course) => hrefOf(course)),
     ...subjectOptions.map((subject) => subjectPath(subject)),
     ...instructorOptions.map((instructor) => instructorPath(instructor)),
+    ...(majorsLead ? [] : majorHrefs),
     ...(listsLead ? [] : designationHrefs),
   ];
-  const previewIndex = listsLead ? designationOptions.length : 0;
+  const leadingMajors = majorsLead ? majorOptions.length : 0;
+  const previewIndex =
+    leadingMajors + (listsLead ? designationOptions.length : 0);
   const otherStart = previewIndex + (hasLive ? 1 : 0);
   const subjectStart = otherStart + otherCourses.length;
   const instructorStart = subjectStart + subjectOptions.length;
-  const designationStart = listsLead
+  const majorStart = majorsLead
     ? 0
     : instructorStart + instructorOptions.length;
+  const designationStart = listsLead
+    ? leadingMajors
+    : instructorStart +
+      instructorOptions.length +
+      (majorsLead ? 0 : majorOptions.length);
   const hasList =
     otherCourses.length > 0 ||
     subjectOptions.length > 0 ||
     instructorOptions.length > 0 ||
+    (majorOptions.length > 0 && !majorsLead) ||
     (designationOptions.length > 0 && !listsLead);
   const empty = hrefs.length === 0;
   const grouped =
     subjectOptions.length +
       instructorOptions.length +
-      designationOptions.length >
+      designationOptions.length +
+      majorOptions.length >
     0;
   const showQuickPicks =
     inModalDialog && suggestions.kind === "closed" && query.trim() === "";
@@ -636,14 +671,16 @@ export function SearchBox(props: SearchBoxProps) {
       params: {
         search_box: variant,
         suggestion_kind:
-          listsLead && index < previewIndex
-            ? "designation"
-            : suggestionKindAt(
-                index,
-                subjectStart,
-                instructorStart,
-                listsLead ? Number.POSITIVE_INFINITY : designationStart,
-              ),
+          index >= majorStart && index < majorStart + majorOptions.length
+            ? "major"
+            : listsLead && index < previewIndex
+              ? "designation"
+              : suggestionKindAt(
+                  index,
+                  subjectStart,
+                  instructorStart,
+                  listsLead ? Number.POSITIVE_INFINITY : designationStart,
+                ),
       },
     });
   }
@@ -863,7 +900,7 @@ export function SearchBox(props: SearchBoxProps) {
           "search-box-results",
           hasLive || loading ? "has-live" : "",
           hasList || loading ? "has-list" : "",
-          listsLead ? "has-lead" : "",
+          listsLead || majorsLead ? "has-lead" : "",
           loading ? "is-loading" : "",
         ]
           .filter(Boolean)
@@ -922,6 +959,18 @@ export function SearchBox(props: SearchBoxProps) {
           </div>
         )}
         {loading && <SearchBoxSkeleton />}
+        {majorsLead && (
+          <div className="search-box-lead">
+            <MajorOptions
+              id={id}
+              majors={majorOptions}
+              start={majorStart}
+              active={active}
+              labels={labels}
+              hover={hover}
+            />
+          </div>
+        )}
         {listsLead && (
           <div className="search-box-lead">
             <DesignationOptions
@@ -1074,6 +1123,16 @@ export function SearchBox(props: SearchBoxProps) {
                 );
               })}
             </div>
+          )}
+          {majorOptions.length > 0 && !majorsLead && (
+            <MajorOptions
+              id={id}
+              majors={majorOptions}
+              start={majorStart}
+              active={active}
+              labels={labels}
+              hover={hover}
+            />
           )}
           {designationOptions.length > 0 && !listsLead && (
             <DesignationOptions

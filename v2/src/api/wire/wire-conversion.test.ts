@@ -142,6 +142,7 @@ describe("coursePageCourseFromWire course tags", () => {
       ...baseCourse,
       enrollmentRank: create(EnrollmentRankSchema, {
         rank: 4,
+        tied: true,
         students: 2394,
         academicYear: "2025-26",
         url: "https://uwmadison.box.com/s/example",
@@ -150,7 +151,7 @@ describe("coursePageCourseFromWire course tags", () => {
       designations: create(CatalogDesignationsSchema, {
         catalogCode: "PSYCH 202",
         academicYear: "2026-27",
-        url: "https://guide.wisc.edu/pdf/courses.pdf",
+        url: "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
         archiveUrl: "https://github.com/example/courses.pdf",
         page: 811,
         designations: [
@@ -169,6 +170,7 @@ describe("coursePageCourseFromWire course tags", () => {
     });
     expect(parsed?.view.enrollmentRank).toEqual({
       rank: 4,
+      tied: true,
       students: 2394,
       academicYear: "2025-26",
       url: "https://uwmadison.box.com/s/example",
@@ -177,7 +179,6 @@ describe("coursePageCourseFromWire course tags", () => {
     expect(parsed?.view.designations).toEqual({
       catalogCode: "PSYCH 202",
       academicYear: "2026-27",
-      url: "https://guide.wisc.edu/pdf/courses.pdf",
       archiveUrl: "https://github.com/example/courses.pdf",
       page: 811,
       designations: [

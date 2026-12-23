@@ -35,6 +35,10 @@ export const bookmarkShape =
   '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/>';
 export const bookmarkFilledShape =
   '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" fill="currentColor"/>';
+export const tagShape =
+  '<path d="M12.5 3H5a2 2 0 0 0-2 2v7.5l8.3 8.3a2 2 0 0 0 2.8 0l6.7-6.7a2 2 0 0 0 0-2.8L12.5 3z"/><circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>';
+export const externalShape =
+  '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
 
 export const iconShapes: Readonly<Record<IconName, string>> = {
   search: searchShape,
@@ -45,8 +49,7 @@ export const iconShapes: Readonly<Record<IconName, string>> = {
   contrast:
     '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-  external:
-    '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  external: externalShape,
   code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
   branch:
     '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-6 4-12 8"/>',
@@ -79,7 +82,7 @@ export const iconShapes: Readonly<Record<IconName, string>> = {
   bookmark: bookmarkShape,
   "bookmark-filled": bookmarkFilledShape,
   plus: plusShape,
-  tag: '<path d="M12.5 3H5a2 2 0 0 0-2 2v7.5l8.3 8.3a2 2 0 0 0 2.8 0l6.7-6.7a2 2 0 0 0 0-2.8L12.5 3z"/><circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>',
+  tag: tagShape,
   swap: '<path d="m7 16-4-4 4-4"/><path d="M3 12h18"/><path d="m17 8 4 4-4 4"/>',
   share: shareShape,
   calendar: calendarShape,

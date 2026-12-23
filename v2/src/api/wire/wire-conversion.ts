@@ -90,6 +90,7 @@ import {
   type NonLetterGrades,
 } from "../../domain/grades/non-letter-grades.ts";
 import { termCodeOf, type Season, type Term } from "../../domain/terms/term.ts";
+import { majorMatchesFromWire } from "./program-wire.ts";
 
 /** The ID in a resource name, such as `266` in `subjects/266`. */
 export function idOf(name: string): string {
@@ -366,6 +367,7 @@ export function enrollmentRankFromWire(
     ? undefined
     : {
         rank: wire.rank,
+        tied: wire.tied,
         students: wire.students,
         academicYear: wire.academicYear,
         url: wire.url,
@@ -388,7 +390,6 @@ export function designationsFromWire(
         })),
         catalogCode: wire.catalogCode,
         academicYear: wire.academicYear,
-        url: wire.url,
         archiveUrl: wire.archiveUrl,
         page: wire.page > 0 ? wire.page : undefined,
       };
@@ -522,6 +523,8 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
       matchingInstructorFromWire,
     ),
     designations: page.designations.map(designationListFromWire),
+    allDesignations: page.allDesignations.map(designationListFromWire),
+    majors: majorMatchesFromWire(page.matchingPrograms),
   };
 }
 
@@ -547,6 +550,7 @@ function courseSuggestionFromWire(course: SearchPageCourse): CourseSuggestion {
     codes: card.codes,
     title: card.title,
     grades: card.cues.grades,
+    lastTerm: card.cues.lastTerm,
     lastTermLabel: card.cues.lastTerm?.label,
     offering: offeringOf(card.cues.recentTerms),
     gradedPerYear: card.cues.gradedPerYear,
@@ -573,6 +577,7 @@ export function suggestFromWire(response: SuggestResponse): SuggestResult {
     subjects: response.subjects.map(subjectFromWire),
     instructors: response.instructors.map(suggestInstructorFromWire),
     designations: response.designations.map(designationListFromWire),
+    majors: majorMatchesFromWire(response.programs),
   };
 }
 

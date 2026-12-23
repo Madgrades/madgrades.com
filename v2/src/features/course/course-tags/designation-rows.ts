@@ -3,6 +3,7 @@ import {
   type CatalogDesignation,
   type CatalogDesignations,
   designationLabel,
+  glossSource,
 } from "../../../domain/course/course-tags.ts";
 import { designationListPath } from "../../../domain/url/entity-path.ts";
 import { designationTexts } from "../../../i18n/designation-label.ts";
@@ -22,18 +23,6 @@ export interface DesignationRow {
 
 const glosses: Readonly<Record<string, MessageDescriptor | undefined>> =
   designationGlossMessages;
-
-/**
- * The catalog edition the notes come from, and the pages of its PDF that
- * define the designations. Another edition shows no notes until they are
- * checked against it. A mid-year update PDF of the same edition is assumed
- * to keep the definitions on the same pages.
- */
-export const glossSource = {
-  academicYear: "2026-27",
-  firstPage: 4,
-  lastPage: 6,
-} as const;
 
 /** Whether a line's notes can be shown: it is from the notes' edition. */
 export function hasGlosses(line: CatalogDesignations): boolean {

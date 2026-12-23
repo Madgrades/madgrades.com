@@ -103,6 +103,7 @@ checks against `env-schema.txt` there before every deploy.
 | `SNOWFALL_DEFAULT_ON` | Optional (`false`) | .env |
 | `MADGRADES_FLAG_KEY` | Feature: signs the owner's feature-flag cookie and links, 32 characters or more (docs/FEATURE-FLAGS.md) | .env |
 | `MADGRADES_FLAGS_OFF` | Optional: the feature-flag kill switch, flag names or `*` | .env |
+| `SITE_WORKERS` | Optional (1): Node workers sharing the port, 1 to 8 (`v2/src/site/worker-pool.ts`) | stack (production pins 2) |
 | `HOST`, `PORT`, `NODE_ENV` | Optional | `v2/Dockerfile` |
 | `PUBLIC_GIT_REV` | Optional, at build time | the `v2` workflow |
 | `E2E_HERMETIC` | Tests only | `v2/scripts/e2e.ts` |
@@ -164,11 +165,14 @@ a local api-v2 and written straight into `v2/.env`, never printed.
 ### Agent identities
 
 Agents have no production credentials. They build and test locally and
-open PRs; only the coordinator deploys.
+open PRs; a merge to main is what deploys the site (below).
 
 ## Deploying
 
-Only the coordinator deploys, in batches.
+Merging to main is shipping: every merge reaches madgrades.com within a
+few minutes, so a change is ready for students before it enters the merge
+queue. Ship each change as it lands; holding finished work back to deploy
+it in a batch only delays it.
 
 - v1: merging a change under `v1/` to main runs `prod.yml`.
 - v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main,
@@ -190,7 +194,9 @@ Only the coordinator deploys, in batches.
   one, takes traffic once its healthcheck (`/healthz`, 200 when the server
   is up and api-v2 answers) passes, and the old one finishes its requests
   in flight on SIGTERM (docs/DECISIONS.md).
-- Deploy the API before site code that depends on it.
+- api-v2 is deployed separately, through a pin pull request in
+  Madgrades/dockerfiles. Deploy the API before site code that depends on
+  it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.
 
@@ -208,8 +214,16 @@ The site stores no data. Course data releases belong to the API
 ## Versions
 
 The v2 server reports its commit in the footer's revision badge
-(`PUBLIC_GIT_REV`, set at build). Fingerprinted assets under `/_astro/` are
-immutable for a year. HTML is revalidated by browsers every time and, for
+(`PUBLIC_GIT_REV`, set at build), and `/version.json` reports what a site
+serves: `{"dataVersion", "apiRevision", "siteRevision"}`, the course-db
+release, the api-v2 commit and the site commit (503 while api-v2 doesn't
+answer). Use it to confirm a deploy rather than guessing from timing.
+On madgrades.com a plain request may get the classic v1 app, which has no
+`/version.json`; ask for the new variant with `?variant=new` or the
+`mg_variant=new` cookie, and send the check cookie (`madgrades_check`,
+docs/TESTING.md) so the check isn't counted as a visitor.
+
+Fingerprinted assets under `/_astro/` are immutable for a year. HTML is revalidated by browsers every time and, for
 English pages on the beta, kept by Cloudflare for five minutes (see "Edge
 cache").
 
@@ -361,10 +375,20 @@ service). Neither site knows about the rollout.
   the percent is 100, so search engines see one variant. Both variants'
   canonical URLs are madgrades.com's.
 - If the split service or the site doesn't answer, Caddy serves classic.
-- Pages answer `Vary: Cookie` and a private Cache-Control, so neither the
-  browser's shared caches nor Cloudflare share a page across variants.
-  Cloudflare caches no HTML on madgrades.com; keep it that way while both
-  variants serve it.
+- Pages both variants serve answer `Vary: Cookie` and a private
+  Cache-Control, so no shared cache hands one visitor's variant to another.
+- Course, subject and instructor pages exist only in new, so Caddy keeps the
+  site's own `public, s-maxage=300` on them (Madgrades/dockerfiles#410), and
+  the Cloudflare Cache Rule "madgrades.com v2-only pages edge cache" caches
+  them for up to 5 minutes. The rule skips the cache for the check cookie,
+  the `lang`, `mg_range`, `mg_labs` and `mg_flags` cookies, Chinese or
+  Spanish Accept-Language, `Accept: text/markdown`, and `?variant=` or
+  `?staging=`; Caddy keeps the same requests, first visits that set the
+  visitor cookie, and degraded pages private. Its Browser TTL is "Respect
+  origin", so browsers still revalidate (`max-age=0`). Cached hits never
+  reach Caddy, so the split log counts fewer of these pages, and a cached
+  page outlives `ROLLOUT_FORCE=classic` by up to about 6 minutes. No other
+  HTML on madgrades.com is cached.
 - Every hit in GA4 carries `experiment: v2_rollout` and `variant`
   (`classic` or `new`), as params and user properties, and each variant
   sends one `experiment_exposure` per session (docs/ANALYTICS.md). Caddy

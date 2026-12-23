@@ -1,31 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-// The enrollment history Labs experiment on a course page (introduction to
-// algorithms, which the fixture has for most terms since Fall 2006).
+// The enrollment history on a course page (introduction to algorithms,
+// which the fixture has for most terms since Fall 2006).
 const course = "/courses/gxsj/introduction-to-algorithms";
 
-async function turnOn(page: Page): Promise<void> {
-  await page.goto("/labs");
-  const row = page.locator("[data-flag='enrollment-history']");
-  await row.getByRole("button", { name: "Turn on" }).click();
-  await expect(row).toHaveAttribute("data-flag-on", "");
-}
-
 test.describe("enrollment history", { tag: "@journey:course" }, () => {
-  test("is absent from the course page while off", async ({ page }) => {
-    const response = await page.goto(course);
-    const html = (await response?.text()) ?? "";
-    expect(html).not.toContain("enrollment-history");
-    await expect(page.locator("[data-enrollment-history]")).toHaveCount(0);
-  });
-
   test("shows a chart of students each term below the grades", async ({
     page,
   }) => {
-    await turnOn(page);
     await page.goto(course);
     const history = page.locator("[data-enrollment-history]");
-    // Shown directly, like every Labs section below the chart: no toggle.
+    // Shown directly, like every section below the chart: no toggle.
     await expect(history.locator(":scope > summary")).toHaveCount(0);
     const grades = await page.locator("#grade-chart").boundingBox();
     const shown = await history.boundingBox();
@@ -34,16 +19,45 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     await expect(history.getByRole("heading")).toHaveText(
       "Students enrolled each term",
     );
-    // One bar per counted term and no line joining them: the plot's only
-    // path is its grid (docs/DESIGN.md, Charts).
+    // GPA by term's views, Dots first: one dot per counted term on an axis
+    // zoomed to the counts, and no line joining them. The plot's only
+    // paths are the two views' grids (docs/DESIGN.md, Charts).
     const plot = history.locator(".eh-plot svg");
-    expect(await plot.locator("rect.eh-bar").count()).toBeGreaterThan(10);
-    await expect(plot.locator("path")).toHaveCount(1);
-    await expect(plot.locator("path.eh-grid")).toHaveCount(1);
+    const dots = history.getByRole("button", { name: "Dots", exact: true });
+    const bars = history.getByRole("button", { name: "Bars", exact: true });
+    await expect(dots).toHaveAttribute("aria-pressed", "true");
+    await expect(bars).toHaveAttribute("aria-pressed", "false");
+    const marks = history.locator(".eh-mark");
+    expect(await marks.count()).toBeGreaterThan(10);
+    await expect(marks.first()).toBeVisible();
+    await expect(plot.locator("rect.eh-bar").first()).toBeHidden();
+    await expect(history.locator(".eh-dots-ticks")).toBeVisible();
+    await expect(history.locator(".eh-bars-ticks")).toBeHidden();
+    await expect(plot.locator("path:not(.eh-grid)")).toHaveCount(0);
     await expect(plot.locator("polyline, line")).toHaveCount(0);
-    await expect(
-      history.getByRole("button", { name: "Bars", exact: true }),
-    ).toHaveAttribute("aria-pressed", "true");
+    // A dot is GPA by term's: a filled circle, about 10px across.
+    const dot = await marks.first().evaluate((mark) => {
+      const style = getComputedStyle(mark);
+      return {
+        radius: style.borderTopLeftRadius,
+        width: mark.getBoundingClientRect().width,
+      };
+    });
+    expect(dot.radius).toBe("50%");
+    expect(dot.width).toBeGreaterThan(8);
+    expect(dot.width).toBeLessThan(13);
+
+    // Bars: one per counted term, on an axis from 0.
+    await bars.click();
+    await expect(bars).toHaveAttribute("aria-pressed", "true");
+    expect(await plot.locator("rect.eh-bar").count()).toBe(await marks.count());
+    await expect(plot.locator("rect.eh-bar").first()).toBeVisible();
+    await expect(marks.first()).toBeHidden();
+    await expect(history.locator(".eh-bars-ticks span").first()).toHaveText(
+      "0",
+    );
+    await dots.click();
+    await expect(marks.first()).toBeVisible();
 
     // Its sources come through the grade charts' component: one row per
     // counted term, each citing its Instructional Report page, opened
@@ -117,7 +131,6 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 844 });
-      await turnOn(page);
       for (const path of [
         "/courses/pmlx/introduction-to-computer-vision",
         course,

@@ -4,6 +4,7 @@
 // under letters. Majors have no grades of their own, so a row is the name
 // and the school offering it.
 import type { MajorSummary } from "../../../domain/program/major.ts";
+import { majorPath } from "../../../domain/url/entity-path.ts";
 import { htmlLang, t } from "../../../i18n/i18n.ts";
 import DirectoryChrome from "../../directories/directory-chrome/directory-chrome.astro";
 import { formatFilteredCount } from "../../directories/directory-filter/directory-filter.ts";
@@ -107,7 +108,7 @@ const countTemplates = {
         extra: "",
         row: {
           name: major.name,
-          href: `/majors/${major.slug}`,
+          href: majorPath(major.slug),
           note: noteOf(major),
           noteMatched: true,
           marks,
@@ -119,7 +120,7 @@ const countTemplates = {
 
 <style>
   .majors-directory {
-    padding-top: var(--space-6);
+    padding-top: var(--space-4);
     padding-bottom: var(--space-8);
   }
 

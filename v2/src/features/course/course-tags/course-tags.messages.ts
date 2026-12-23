@@ -1,15 +1,17 @@
 export const courseTagsMessages = {
   rank: /*i18n*/ {
-    id: "courseTags.rankIn",
-    message: "<0>#{rank}</0> at UW by enrollment in {year}",
+    id: "courseTags.rankFallSpring",
+    message:
+      "{tied, select, yes {Tied for <0>#{rank}</0> at UW by fall and spring enrollment in {year}} other {<0>#{rank}</0> at UW by fall and spring enrollment in {year}}}",
     comment:
-      "A line of text under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment in 2025–26'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.",
+      "The 'Size' row's value in a course's details, for UW's 100 largest courses, such as '#2 at UW by fall and spring enrollment in 2025–26', or 'Tied for #30 at UW by fall and spring enrollment in 2025–26' when another course has the same enrollment and so the same rank. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.",
   },
-  savedCopy: /*i18n*/ {
-    id: "courseTags.savedCopy",
-    message: "Archived copy (PDF)",
+  rankCounted: /*i18n*/ {
+    id: "courseTags.rankCounted",
+    message:
+      "Fall plus spring enrollment on the 10th day of classes, from UW's Data, Academic Planning and Institutional Research office. Summer isn't counted, and a student who takes the course both terms counts twice.",
     comment:
-      "Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.",
+      "Note under a course's enrollment rank saying what the rank counts: students enrolled in fall and in spring added together, as counted on the 10th day of classes by UW–Madison's office of Data, Academic Planning & Institutional Research (DAPIR).",
   },
   rankDocument: /*i18n*/ {
     id: "courseTags.rankDocument",
@@ -33,7 +35,7 @@ export const courseTagsMessages = {
     id: "courseTags.sizeLabel",
     message: "Size",
     comment:
-      "Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by enrollment in 2025–26'.",
+      "Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by fall and spring enrollment in 2025–26'.",
   },
   someSections: /*i18n*/ {
     id: "courseTags.someSections",

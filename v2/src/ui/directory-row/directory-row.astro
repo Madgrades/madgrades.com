@@ -141,13 +141,13 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
     grid-template-columns: 6.5rem minmax(0, 1fr) auto;
   }
 
-  /* Room for a long code, such as COMP SCI 577, on one line. */
+  /*
+   * Room for a long code, such as COMP SCI 577, on one line. A longer one,
+   * such as a cross-listing, wraps inside its column rather than running
+   * under the name.
+   */
   .directory-row.inline-code {
     grid-template-columns: 8rem minmax(0, 1fr) auto;
-  }
-
-  .inline-code .code {
-    white-space: nowrap;
   }
 
   /* Grid items on a desktop, one wrapping line of text on a phone. */
@@ -165,6 +165,8 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
   }
 
   .code {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--color-link-accent);
   }
 

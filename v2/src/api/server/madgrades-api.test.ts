@@ -52,7 +52,7 @@ function gate() {
  * courses, and the course page of `c1`. It records each List request and the most
  * List calls it had open at once; GetVersion waits on `version`.
  */
-function fakeApi(version: () => Promise<string>) {
+function fakeApi(version: () => Promise<string>, buildRevision = "") {
   const requests: { method: string; request: Page }[] = [];
   const pageRequests: (ShowExplorePageRequest | ShowSearchPageRequest)[] = [];
   const counts = { open: 0, mostOpen: 0, getVersion: 0, getCourseGrades: 0 };
@@ -69,7 +69,7 @@ function fakeApi(version: () => Promise<string>) {
     service(VersionService, {
       async getVersion() {
         counts.getVersion++;
-        return { dataVersion: await version() };
+        return { dataVersion: await version(), buildRevision };
       },
     });
     service(SubjectService, {
@@ -211,6 +211,16 @@ function fakeApi(version: () => Promise<string>) {
             value: "Social & Behavioral Science",
             courseCount: 691,
           })),
+          allDesignations: request.listDesignations
+            ? [
+                {
+                  slug: "level/advanced",
+                  category: "Level",
+                  value: "Advanced",
+                  courseCount: 1500,
+                },
+              ]
+            : [],
         };
       },
     });
@@ -539,6 +549,7 @@ describe("MadgradesApi page methods", () => {
       correctedQuery: "theatre",
       matchingInstructors: [],
       designations: [],
+      allDesignations: [],
     });
     expect(exact.correctedQuery).toBeUndefined();
   });
@@ -567,6 +578,33 @@ describe("MadgradesApi page methods", () => {
         category: "Core GenEd",
         value: "Social & Behavioral Science",
         courseCount: 691,
+      },
+    ]);
+    expect(view?.allDesignations).toEqual([]);
+  });
+
+  it("asks for every designation for the filter's choices", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+    const view = await api.searchPage({
+      query: "",
+      subjects: [],
+      instructors: [],
+      sort: "relevance",
+      page: 1,
+      compareWith: undefined,
+      listDesignations: true,
+    });
+    expect(fake.pageRequests[0]).toMatchObject({ listDesignations: true });
+    expect(view.allDesignations).toEqual([
+      {
+        slug: "level/advanced",
+        category: "Level",
+        value: "Advanced",
+        courseCount: 1500,
       },
     ]);
   });
@@ -804,6 +842,39 @@ describe("MadgradesApi health", () => {
       Promise.reject(new ConnectError("no data yet", Code.Unavailable)),
     );
     expect(await new MadgradesApi(fake.transport).answers(1_000)).toBe(false);
+  });
+
+  it("asks GetVersion afresh for the release it serves now", async () => {
+    let version = "v1";
+    const fake = fakeApi(() => Promise.resolve(version));
+    const api = new MadgradesApi(fake.transport);
+    expect((await api.currentVersion(1_000))?.dataVersion).toBe("v1");
+    version = "v2";
+    expect((await api.currentVersion(1_000))?.dataVersion).toBe("v2");
+    expect(fake.counts.getVersion).toBe(2);
+  });
+
+  it("gives the commit api-v2 was built from", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"), "41845b0f4376");
+    expect(
+      await new MadgradesApi(fake.transport).currentVersion(1_000),
+    ).toStrictEqual({ dataVersion: "v1", buildRevision: "41845b0f4376" });
+  });
+
+  it("has no build commit when api-v2 reports none", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    expect(
+      await new MadgradesApi(fake.transport).currentVersion(1_000),
+    ).toStrictEqual({ dataVersion: "v1", buildRevision: undefined });
+  });
+
+  it("has no current release while GetVersion fails", async () => {
+    const fake = fakeApi(() =>
+      Promise.reject(new ConnectError("no data yet", Code.Unavailable)),
+    );
+    expect(
+      await new MadgradesApi(fake.transport).currentVersion(1_000),
+    ).toBeUndefined();
   });
 });
 

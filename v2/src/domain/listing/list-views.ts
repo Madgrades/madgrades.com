@@ -1,6 +1,7 @@
 import type { CourseCues } from "../course/course-cues.ts";
 import type { DesignationList } from "../course/course-tags.ts";
 import type { Grades } from "../grades/grades.ts";
+import type { MajorMatches } from "../program/major.ts";
 import type { Term } from "../terms/term.ts";
 
 /**
@@ -112,6 +113,16 @@ export interface SearchView {
   readonly matchingInstructors?: readonly MatchingInstructor[] | undefined;
   /** The catalog designations the search asked for, in its order. */
   readonly designations: readonly DesignationList[];
+  /**
+   * Every catalog designation, the most courses first, when the request
+   * asked for them (`listDesignations`); empty otherwise.
+   */
+  readonly allDesignations?: readonly DesignationList[] | undefined;
+  /**
+   * Majors the words name, on the first page; undefined when none match.
+   * Shown only with the Labs `majors` flag on.
+   */
+  readonly majors?: MajorMatches | undefined;
 }
 
 /** What an explore page asks for. */
@@ -148,6 +159,12 @@ export interface SearchRequest {
   readonly offeringPattern?: OfferingFilter | undefined;
   /** Course level bands to include (`100`..`600`, `700` for 700+), or empty for any. */
   readonly levels?: readonly number[] | undefined;
-  /** Catalog designations' slugs a course must all have, or empty for any. */
+  /**
+   * Catalog designations' slugs, or empty for any: a course needs at least
+   * one of each category's, such as Breadth: Humanities or Literature, and
+   * every category.
+   */
   readonly designations?: readonly string[] | undefined;
+  /** Whether to return every designation, for the filter's choices. */
+  readonly listDesignations?: boolean | undefined;
 }

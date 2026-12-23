@@ -24,20 +24,24 @@ this file, for agents that read that name.
 
 ## Environments
 There are three: local, the public beta and production. There is no
-staging; a new v2 build goes to the beta first.
+staging.
 - Local: api-v2 in Docker on port 18090 (docs/TESTING.md), then
   `npm run dev` in `v2/`. Tests
   run on the same hermetic stack (docs/TESTING.md). Nothing local reaches
   production.
-- Beta: v2 at beta.madgrades.com, deployed by pinning digests in
-  Madgrades/dockerfiles (docs/DEPLOYMENT.md).
-- Production: v1 on Surge behind Cloudflare; v2 is not deployed yet (an
-  image from `v2/Dockerfile` beside api-v2 is the plan). Deploy steps:
-  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Only the coordinator deploys.
+- Production: madgrades.com, split between v1 (classic) and v2 (new) by
+  the rollout. Every green merge to main deploys v2 to the beta and
+  production by itself ("Deploying" below, docs/DEPLOYMENT.md).
+- Beta: beta.madgrades.com sends visitors to madgrades.com; checks reach
+  it with the staging or check cookie (docs/TESTING.md).
 - No destructive SQL against production: it holds real users' data. Never
   delete users' data to simplify a change; propose a non-destructive way.
 - Each worktree uses its own build output for test runs you report on.
   `scripts/dev/agent-worktree.sh` makes a worktree and prunes idle ones.
+- Never run `npm ci` or `npm install` in a worktree whose `node_modules`
+  is a link to a shared copy: the install replaces the link and empties
+  the shared folder for every other worktree. A branch that changes
+  dependencies removes the link and installs its own.
 
 ## Language rules
 - typescript: `.claude/rules/typescript.md` (loads when you touch those files)
@@ -90,6 +94,10 @@ staging; a new v2 build goes to the beta first.
   them.
 - Agents use scoped cloud identities whose keys come from the secret store
   into the environment, never to disk.
+- Where the site is hosted (server addresses and names, providers,
+  locations, which services share a machine) stays out of this public
+  repo, its issues and its PRs. Say "the production host"; hosting
+  runbooks are private.
 
 ## UI rules (enforced in review)
 Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
@@ -125,7 +133,9 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
     renders it: empty, loading, error, offline, partial data, long text, a
     second language, guest and signed in, feature toggles on and off.
     Screenshot UI changes at a phone viewport, light and dark, and check
-    Back for any popup you touched.
+    Back for any popup you touched. Also screenshot desktop at 1440px and
+    about 2000px wide: layout bugs (content past the 1127px container,
+    squashed charts, floating panels) only show on wide screens.
 11. Match what's already there (owner, 2026-12-11). Before adding any UI,
     find the closest existing component or chart on the site and match it:
     same chart type for the same kind of data, same card, chip and type
@@ -144,8 +154,9 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
     - `src/shared-components.test.ts` fails when a file holds more of a
       fork than its listed count: a hand-drawn 24x24 icon outside
       `ui/icon`, a close or remove "x" outside the components that own it,
-      chip or pill styles outside `ui/` and the theme, or a colour literal
-      outside the theme. Islands draw their "x" with
+      chip or pill styles outside `ui/` and the theme, a colour literal
+      outside the theme, or a breadcrumb or back link outside
+      `ui/breadcrumb`. Islands draw their "x" with
       `islands/close-button`, the Preact twin of `ui/close-button`, and
       their icons with `islands/icon`, the twin of `ui/icon`. Where
       no shared component exists yet, a file
@@ -202,6 +213,9 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
 - No old-client compatibility code while in beta: raise the minimum client
   version instead, after the new build is live.
 - No new dependency without saying why in the commit body.
+- Never crawl UW-Madison's catalog site; read the archived copies the
+  course data pipeline keeps. Crawling loads a university server and
+  gives results no one can reproduce.
 - No em-dashes anywhere: copy, comments, docs, commit messages.
 
 ## Before you say "done"
@@ -223,24 +237,40 @@ fix forward if it goes red. How to run each kind of test is in
 - Work in your own worktree and branch. Before pushing, run `npm run check`
   in `v2/`: it is exactly CI's `check` job (audit, typecheck, lint, unit
   tests, build, size budgets), plus the e2e specs you touched.
-- Main is protected (2026-12-11): `check`, `End-to-end` and `Docker image`
-  must pass, up to date with main, before a PR merges. Merge your own PR
-  with `gh pr merge --auto --squash --delete-branch`; it merges when green.
-  A red check is a real problem in your PR or a CI bug to fix, never
-  something to rerun until green (docs/TESTING.md, "CI health").
+- Main is protected: `check`, `End-to-end` and `Docker image` must pass,
+  and PRs land only through the merge queue, which reruns them on the
+  exact commit main will become. Add a green PR to the queue (`gh pr merge
+  --auto`, or the GraphQL `enqueuePullRequest` mutation); never bypass a
+  required check. A red check is a real problem in your PR or a CI bug to
+  fix, never something to rerun until green (docs/TESTING.md, "CI
+  health").
+- Review before a PR enters the queue:
+  - Behind a Labs flag (off by default, and off means byte-identical
+    pages): green checks plus your own screenshot check, including the
+    first screen. A thorough review can follow, with fixes as quick
+    follow-up PRs. Still hold a Labs feature that would show students
+    wrong facts until that error is fixed.
+  - Everything else students see: an independent review by someone (or an
+    agent) who didn't write the change, plus screenshots at phone width,
+    1440px and about 2000px. Open the outbound links the change adds.
 - On a conflict, merge `origin/main` into the branch, fix it, rerun the
-  checks. Never merge a PR that is not yours, never push to main directly.
+  checks. Mechanical conflicts (goldens, message catalogs, the descriptor,
+  budget lines) are regenerated, not hand-merged. Never force-push, never
+  push to main directly, never merge a PR that is not yours.
 - When everything is done the repo has 1 branch (`main`) and 0 open PRs. A
   branch with no PR for about 3 hours gets a PR or is deleted. Remove a
   worktree when its PR merges.
 
 ## Deploying
-- Only the coordinator deploys, in batches (every few hours or when the
-  owner asks), not on every push.
-- Deploy the server before client code that depends on it, in the same run.
-- After each deploy: check main's latest completed CI run, run the e2e
-  suite, and verify reported fixes on the live system yourself before
-  telling the owner.
+- Merging to main is shipping: once the merge's checks pass, the site
+  pins itself to the beta and production in about 3 minutes, watches
+  itself for 10 minutes and rolls back on failure (docs/DEPLOYMENT.md).
+  So a PR must be ready for students before it enters the queue.
+- api-v2 deploys separately, through a pin PR in Madgrades/dockerfiles.
+  Deploy the server before site code that depends on it.
+- Confirm a deploy with `/version.json` (site, API and data versions;
+  docs/DEPLOYMENT.md, "Versions"), then run the e2e suite against the live
+  site and verify reported fixes there yourself.
 
 ## CI minutes
 - Hosted runners cost money. CI runs on the self-hosted runner. Hosted

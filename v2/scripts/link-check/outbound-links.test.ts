@@ -85,7 +85,7 @@ describe("outboundUrl", () => {
 
   it("never requests guide.wisc.edu", () => {
     expect(
-      outboundUrl("https://guide.wisc.edu/pdf/undergrad.pdf#page=1166", page),
+      outboundUrl("https://guide.wisc.edu/undergraduate/#text", page),
     ).toBeUndefined();
     expect(
       outboundUrl("HTTPS://GUIDE.WISC.EDU/courses/", page),

@@ -400,7 +400,8 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  /* Leading lists span both columns, and the panel scrolls as one. */
+  /* Leading majors and lists span both columns, and the panel scrolls as
+     one. */
   .search-box-results.has-lead {
     overflow-y: auto;
   }
@@ -537,7 +538,7 @@
 .search-box-skel-chip {
   width: 4.5rem;
   height: 1.25rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .search-box-skel-bar {

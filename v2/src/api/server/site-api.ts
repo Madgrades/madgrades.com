@@ -14,7 +14,11 @@ import {
   warmupPaths,
 } from "./cache-warmup.ts";
 import { checkKeyFromCookies } from "./check-key.ts";
-import { MadgradesApi, type VisitorApi } from "./madgrades-api.ts";
+import {
+  MadgradesApi,
+  type ApiVersion,
+  type VisitorApi,
+} from "./madgrades-api.ts";
 import { createServerTransport } from "./transport.ts";
 import { visitorAddress } from "./visitor-address.ts";
 
@@ -37,7 +41,8 @@ const warmupHeader = "madgrades-warmup";
 
 /** Renders a page through this server, as a visitor's request would. */
 async function renderHere(path: string, signal: AbortSignal): Promise<void> {
-  const port = process.env.PORT ?? "8080";
+  // A worker's own port when SITE_WORKERS runs several (src/site/worker-pool.ts).
+  const port = process.env.WARMUP_PORT ?? process.env.PORT ?? "8080";
   const response = await fetch(`http://127.0.0.1:${port}${path}`, {
     signal,
     headers: {
@@ -101,6 +106,14 @@ export function apiForRequest(
 /** Whether api-v2 answers within 2 s, for the /healthz route. */
 export function apiAnswers(): Promise<boolean> {
   return api.answers(2_000);
+}
+
+/**
+ * The release api-v2 serves now and the commit it was built from, or
+ * undefined when it doesn't answer.
+ */
+export function apiVersion(): Promise<ApiVersion | undefined> {
+  return api.currentVersion(2_000);
 }
 
 /**

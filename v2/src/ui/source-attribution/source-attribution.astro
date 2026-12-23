@@ -5,7 +5,6 @@
 // Registrar with an expandable per-term citation list; cumulative fallback
 // links to the Registrar archive repositories. A page quoting the Guide
 // links to its edition's page instead.
-import { formatAcademicYear } from "../../i18n/format.ts";
 import {
   buildDataIssueLinks,
   type DataIssueContext,
@@ -28,6 +27,7 @@ import OverlayMenuHead from "../overlay-sheet/overlay-menu-head.astro";
 import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import { citationRowsMarkup } from "./citation-rows.ts";
+import { formatGuideCitation } from "./guide-citation.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
 interface Props {
@@ -54,7 +54,10 @@ interface Props {
   methodologyHref?: string | undefined;
   /** Page context for the pre-filled "Report a data issue" disclosure. */
   report?: DataIssueContext | undefined;
-  /** The Guide edition a page quotes, such as a major's requirements. */
+  /**
+   * The Guide edition a page quotes, such as a major's requirements, linked
+   * by Madgrades' archived copy.
+   */
   guide?:
     | {
         readonly academicYear: string;
@@ -74,6 +77,11 @@ interface Props {
    * links, shown as one source line in place of a term's.
    */
   links?: readonly SourceLink[] | undefined;
+  /**
+   * Optional JSON endpoint returning the citation list rows on demand when
+   * the collapsed `<details>` opens, instead of inlining all rows in HTML.
+   */
+  citationsHref?: string | undefined;
 }
 
 interface SourceLink {
@@ -102,6 +110,7 @@ const {
   scope,
   citedReport = "grades",
   links,
+  citationsHref,
 } = Astro.props;
 
 const singleTermLinks: SourceLink[] = [...(links ?? [])];
@@ -138,15 +147,11 @@ if (termSource !== undefined && termLabel !== undefined) {
 
 if (guide !== undefined) {
   singleTermLinks.push({
-    label:
-      guide.page === undefined
-        ? t(m.guide, { year: formatAcademicYear(guide.academicYear) })
-        : t(m.guideWithPage, {
-            year: formatAcademicYear(guide.academicYear),
-            page: String(guide.page),
-          }),
+    label: formatGuideCitation(guide.academicYear, guide.page),
     href: guide.href,
     external: true,
+    // Madgrades' archived copy: the Guide no longer serves its own PDFs.
+    archived: true,
   });
 }
 
@@ -191,9 +196,11 @@ const hasReportLinks = citations.some((c) => c.report !== undefined);
 const hasEquations =
   citationIdPrefix !== undefined &&
   citations.some((c) => c.counts !== undefined);
-const citationRows = isMultiTerm
-  ? citationRowsMarkup(citations, "card", citationIdPrefix, citedReport)
-  : undefined;
+const lazyCitations = isMultiTerm && citationsHref !== undefined;
+const citationRows =
+  isMultiTerm && !lazyCitations
+    ? citationRowsMarkup(citations, "card", citationIdPrefix, citedReport)
+    : undefined;
 ---
 
 <div class:list={["source-attribution", { "has-citations": isMultiTerm }]}>
@@ -231,6 +238,7 @@ const citationRows = isMultiTerm
       class="citations"
       data-print-expand
       data-sources-disclosure={citationIdPrefix === undefined ? undefined : ""}
+      data-citation-prefix={citationIdPrefix}
     >
       <summary class="citations-trigger">
         {scope !== undefined && (
@@ -258,7 +266,11 @@ const citationRows = isMultiTerm
           </span>
         </span>
       </summary>
-      <ul class="citations-list" set:html={citationRows?.html} />
+      <ul
+        class="citations-list"
+        data-lazy-html={lazyCitations ? citationsHref : undefined}
+        set:html={citationRows?.html}
+      />
       {hasReportLinks && <TermReportScript />}
       {hasEquations && <GpaEquationStyle />}
     </details>
@@ -395,8 +407,12 @@ const citationRows = isMultiTerm
   .source-attribution .source-line.is-inline :is(.label, .head) {
     white-space: normal;
   }
+  /* Padding grows each link's tap target to 24px tall without moving the
+     text: an inline box's padding doesn't change its line, and the 28px
+     lines keep neighbouring targets apart (WCAG 2.5.8). */
   .source-attribution .source-line.is-inline a {
     display: inline;
+    padding-block: 5px;
   }
   .source-attribution .source-line.is-inline a .icon {
     margin-inline-start: 0.25rem;

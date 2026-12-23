@@ -19,8 +19,8 @@ production build, on home, search, a course page and explore.
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
-| HTML of one page, gzipped, CSS included | each page type's size on the e2e fixture on 2026-12-12 plus about 5%: 79.4 KB for the largest course page (PSYCH 202), 25.5 to 54.8 KB for the others; the Labs Majors pages are checked with their flag on (`v2/scripts/html-budgets.ts`, #753) | `npm run e2e:hermetic` (CI `e2e` job, the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` against any running build |
-| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 5% over its 622 KB on 2026-12-12, #753), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
+| HTML of one page, gzipped, CSS included | each page type's size on the e2e fixture on 2026-12-12 plus about 5%: 90.3 KB for the largest course page (PSYCH 202, rebased on 2026-12-13 when the enrollment rank, students enrolled each term and the GPA trend launched), 66.9 KB for the COMP SCI subject page (rebased on 2026-12-18 when students enrolled each term launched on subject pages), 25.5 to 38.2 KB for the others; the Labs Majors pages are checked with their flag on (`v2/scripts/html-budgets.ts`, #753) | `npm run e2e:hermetic` (CI `e2e` job, the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` against any running build |
+| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 5% over its 705 KB on 2026-12-13, after the launches above; COMP SCI: about 5% over its 541 KB with students enrolled each term), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
 
 `npm run budgets` marks any size past 90% of its budget with a warning
 (`⚠`, and a GitHub annotation in CI) and still passes, so a pull request
@@ -293,14 +293,17 @@ same specificity, so the cascade is unchanged. Icons come from `iconMarkup`
 (`src/ui/icon/icon-markup.ts`), so rows built as strings draw the same
 icons as `Icon`.
 
-What every row draws the same is defined once and drawn by reference
-with `<use>`, so a row carries a reference, not the shapes (#753):
+What every row draws the same is defined once, so a row carries no copy
+of it:
 
-- an icon in each of hundreds of rows (the report flag) is a symbol in the
-  page layout's sprite (`iconSpriteMarkup`), drawn with `iconUseMarkup`;
-  add an icon to `spriteIconNames` only when rows repeat it;
+- an icon in each of hundreds of rows (the report flag) is a CSS mask on
+  the row's link, one rule for the page
+  (`src/ui/term-report-link/term-report-flag.css`, #955), so the link
+  holds no element. It is filled with the link's colour, and with
+  `LinkText` in forced colours; a test keeps its data URL the same shapes
+  as the icon;
 - each instructor tile's midline, baseline and grade labels are one `<g>`,
-  drawn by every tile; the tile adds only its bars.
+  drawn by every tile with `<use>`; the tile adds only its bars (#753).
 
 The defining `<svg>` has `style="display:none"`: the `hidden` attribute does
 not hide SVG, and an undrawn SVG still takes 300 by 150 pixels.

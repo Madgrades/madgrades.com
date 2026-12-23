@@ -33,7 +33,7 @@ export type FlagStage =
 
 /** A picture of an experiment; its size keeps the page from shifting. */
 export interface LabsPicture {
-  /** Path under public/, such as `/labs/gpa-trends.webp`. */
+  /** Path under public/, such as `/labs/catalog-tags.webp`. */
   readonly src: string;
   readonly width: number;
   readonly height: number;
@@ -77,46 +77,6 @@ export const flagRegistry = [
       "Delete with src/pages/flags/demo.astro and src/features/flags/demo-flag-page/ once the first real feature ships behind a flag.",
   },
   {
-    name: "enrollment-history",
-    description:
-      "Adds a folded chart of students enrolled each fall and spring, from the Registrar's DIR section counts, below the grades on course pages.",
-    owner: "thekeenant",
-    stage: {
-      kind: "labs",
-      title: m.enrollmentHistoryTitle,
-      summary: m.enrollmentHistorySummary,
-      picture: {
-        src: "/labs/enrollment-history.webp",
-        width: 640,
-        height: 229,
-        alt: m.enrollmentHistoryAlt,
-      },
-    },
-    added: "2026-12-11",
-    removal:
-      "Delete with src/features/course/enrollment-history/, src/domain/course/enrollment-history.ts, VisitorApi.courseEnrollment and the course page's enrollment prop once it launches.",
-  },
-  {
-    name: "gpa-trends",
-    description:
-      "Draws a weighted least-squares trend line on a course's GPA by term chart when the course qualifies (gpaTrendRule in src/domain/course/gpa-trend.ts), shades Spring 2020 to Spring 2021, and adds a caption comparing the change with the campus-wide one (#704).",
-    owner: "thekeenant",
-    stage: {
-      kind: "labs",
-      title: labs.gpaTrendsTitle,
-      summary: labs.gpaTrendsSummary,
-      picture: {
-        src: "/labs/gpa-trends.webp",
-        width: 432,
-        height: 216,
-        alt: labs.gpaTrendsPictureAlt,
-      },
-    },
-    added: "2026-12-11",
-    removal:
-      "On launch, drop the isFlagOn checks in src/pages/courses/[...path].astro; if it is dropped instead, delete src/domain/course/gpa-trend.ts, src/features/course/course-trend/, src/ui/gpa-trend/, the chart's trend prop and public/labs/gpa-trends.webp.",
-  },
-  {
     name: "majors",
     description:
       "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades and a typical order from the requisite links (#650).",
@@ -132,29 +92,9 @@ export const flagRegistry = [
       "On launch, drop the isFlagOn checks in src/pages/majors/ and add /majors to the sitemap and llms.txt; if it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts and VisitorApi.majors and majorPage.",
   },
   {
-    name: "enrollment-rank",
-    description:
-      "Shows \"#N at UW by enrollment (year)\" below the grade chart, with the course Guide tags, for courses on UW's newest list of its 100 largest courses. It opens to a short note and UW's enrollment report as its source (#647).",
-    owner: "thekeenant",
-    stage: {
-      kind: "labs",
-      title: labs.enrollmentRankTitle,
-      summary: labs.enrollmentRankSummary,
-      picture: {
-        src: "/labs/enrollment-rank.webp",
-        width: 640,
-        height: 220,
-        alt: labs.enrollmentRankPictureAlt,
-      },
-    },
-    added: "2026-12-11",
-    removal:
-      "On launch, drop the isFlagOn checks in src/pages/courses/[...path].astro and src/pages/search.astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, its row and link in course-tags.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
-  },
-  {
     name: "catalog-tags",
     description:
-      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831).",
+      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831), which the search page's filter panel offers as checkboxes by category.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -169,7 +109,7 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete its rows, disclaimer and links in src/features/course/course-tags/course-tags.astro, designation-rows.ts and its messages, the course page's designations prop and public/labs/catalog-tags.webp, and the search page's designation parameter (src/pages/search.astro, search-query.ts) and src/features/search/designation-list/.",
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete its rows, disclaimer and links in src/features/course/course-tags/course-tags.astro, designation-rows.ts and its messages, the course page's designations prop and public/labs/catalog-tags.webp, the search page's designation parameter (src/pages/search.astro, search-query.ts), its filter panel's catalog tag groups (search-filters/designation-groups.ts, the designationGroups prop) and src/features/search/designation-list/.",
   },
   {
     name: "prerequisites",
@@ -212,24 +152,18 @@ export const flagRegistry = [
       "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
   },
   {
-    name: "subject-enrollment",
+    name: "warm-theme",
     description:
-      "Adds a folded chart of students enrolled in a subject's courses each fall and spring, from the Registrar's DIR section counts, below the course list on subject pages.",
+      "Switches the site to the warm paper light mode, warm charcoal dark mode, and rounded pill controls.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
-      title: m.subjectEnrollmentTitle,
-      summary: m.subjectEnrollmentSummary,
-      picture: {
-        src: "/labs/subject-enrollment.webp",
-        width: 640,
-        height: 146,
-        alt: m.subjectEnrollmentAlt,
-      },
+      title: m.warmThemeTitle,
+      summary: m.warmThemeSummary,
     },
-    added: "2026-12-12",
+    added: "2026-12-13",
     removal:
-      "Delete with VisitorApi.subjectEnrollment, src/domain/subject/subject-enrollment.ts and the subject page's enrollment prop once it launches.",
+      "Delete src/theme/warm.css and the flag check in src/ui/page-layout/page-layout.astro once theme experiments wrap up.",
   },
 ] as const satisfies readonly FlagDefinition[];
 

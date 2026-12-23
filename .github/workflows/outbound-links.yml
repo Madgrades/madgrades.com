@@ -1,5 +1,5 @@
 # Check that every link the v2 site renders to another host still answers:
-# v2/scripts/link-check.ts loads about 200 of the beta's course,
+# v2/scripts/link-check.ts loads about 200 of the site's course,
 # prerequisites, major, subject and instructor pages with every Labs
 # experiment on, then requests each distinct outbound link once, a second
 # apart, never guide.wisc.edu. A dead link fails the run and opens or

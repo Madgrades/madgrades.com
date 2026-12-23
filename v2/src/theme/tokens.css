@@ -10,39 +10,39 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #f7f5f0;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
   /* Tonal fills: chips, fields, the hovered row. One step off the page. */
-  --color-tint: #eeeae1;
-  --color-surface-hover: #ebe6dc;
+  --color-tint: #f3f4f6;
+  --color-surface-hover: #e5e7eb;
   --color-header-bg: var(--color-bg);
   --color-header-text: var(--color-text);
   --color-header-text-muted: var(--color-text-muted);
   --color-header-input-bg: var(--color-tint);
   --color-header-input-text: var(--color-text);
-  --color-text: #1f1c17;
-  --color-text-muted: #645d52;
-  --color-text-faint: #6e675b;
-  --color-heading: #15130f;
+  --color-text: #111827;
+  --color-text-muted: #525866;
+  --color-text-faint: #6b7280;
+  --color-heading: #0a0d14;
   --color-link: var(--color-text);
   --color-link-hover: #c5050c;
   --color-link-accent: var(--color-link-hover);
   --color-accent: #c5050c;
   --color-accent-text: #ffffff;
-  --color-accent-soft: #f6e0dd;
-  --color-border: #ddd7cb;
-  --color-divider: rgba(31, 28, 23, 0.09);
+  --color-accent-soft: #fdecec;
+  --color-border: #d8dce3;
+  --color-divider: rgba(17, 24, 39, 0.1);
   --color-chip-bg: var(--color-tint);
-  --color-chip-text: #3e3830;
+  --color-chip-text: #374151;
   --color-button-bg: var(--color-tint);
   --color-button-text: var(--color-text);
-  --color-button-hover: #e3ddd1;
+  --color-button-hover: #e5e7eb;
   --color-table-head: transparent;
   --color-table-head-sorted: var(--color-tint);
-  --color-chart-bar: #a39a8b;
+  --color-chart-bar: #8b949e;
   --color-chart-bar-compare: #c5050c;
   --color-chart-hist-bar: #c95f5e;
-  --color-chart-grid: #e6e1d6;
+  --color-chart-grid: #e5e7eb;
   --color-chart-axis: var(--color-text-muted);
   --color-chart-line: var(--color-chart-bar-compare);
   --color-chart-area: rgba(197, 5, 12, 0.06);
@@ -57,6 +57,7 @@
   --color-info-border: #c9dcd6;
   --color-info-text: #2a5d52;
   --color-focus: var(--color-link-hover);
+  --color-input-focus: #6b7280;
   /* QR codes stay high-contrast dark ink on white in both light and dark mode
      so phone cameras scan reliably regardless of theme. */
   --color-qr-bg: #ffffff;
@@ -100,11 +101,12 @@
   --space-7: 3rem;
   --space-8: 4.5rem;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-pill: var(--radius-md);
   /* Only things that float over the page (menus, sheets) cast a shadow. */
-  --shadow-raised: 0 12px 32px rgba(31, 28, 23, 0.14);
+  --shadow-raised: 0 10px 28px rgba(15, 23, 42, 0.12);
   --shadow-subtle: none;
   --color-backdrop: rgba(20, 18, 15, 0.45);
   --color-header-outline: var(--color-divider);
@@ -120,31 +122,36 @@
   /* The beta banner on a phone: one 44px row and its 1px border. */
   --beta-banner-height-phone: 32px;
   --duration-fast: 160ms;
+  /* A pill button's fade between rest, hover and press. */
+  --transition-press:
+    background-color var(--duration-fast), color var(--duration-fast),
+    opacity var(--duration-fast), transform var(--duration-fast);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-bg: #14120f;
-  --color-surface: #1e1b17;
-  --color-tint: #26231e;
-  --color-surface-hover: #302c26;
-  --color-text: #ece6da;
-  --color-text-muted: #a69e90;
-  --color-text-faint: #948c7e;
-  --color-heading: #f5f0e6;
+  --color-bg: #000000;
+  --color-surface: #111111;
+  --color-tint: #181818;
+  --color-surface-hover: #222222;
+  --color-text: #e8e8e8;
+  --color-text-muted: #9ca3af;
+  --color-text-faint: #787f8c;
+  --color-heading: #f5f5f5;
   --color-link-hover: #f47b7e;
   --color-accent: #c92a30;
   --color-accent-text: #ffffff;
-  --color-accent-soft: #3a1e1c;
-  --color-border: #3a352d;
-  --color-divider: rgba(236, 230, 218, 0.08);
-  --color-chip-text: #d6cfc2;
-  --color-button-hover: #302c26;
-  --color-chart-bar: #7d7568;
+  --color-accent-soft: #331517;
+  --color-border: #262626;
+  --color-divider: rgba(255, 255, 255, 0.1);
+  --color-chip-text: #d4d4d8;
+  --color-button-hover: #242424;
+  --color-chart-bar: #71717a;
   --color-chart-bar-compare: #e8484d;
   --color-chart-hist-bar: #ab585b;
-  --color-chart-grid: #2c2823;
+  --color-chart-grid: #222222;
+  --color-input-focus: #8f1d22;
   --color-chart-area: rgba(232, 72, 77, 0.08);
   --color-info-bg: #16241f;
   --color-info-border: #2a4a40;

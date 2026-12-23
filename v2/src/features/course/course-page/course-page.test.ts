@@ -1129,7 +1129,7 @@ describe("CoursePage grades outside A to F comparison scope", () => {
 
 describe("CoursePage enrollment history", () => {
   const allTerms = { instructorId: undefined, termCode: undefined };
-  it("shows nothing about enrollment without the flag's data", async () => {
+  it("shows nothing about enrollment without enrollment data", async () => {
     const html = await render(allTerms);
     expect(html).not.toContain("enrollment-history");
     expect(html).not.toContain("Students enrolled each term");
@@ -1175,9 +1175,10 @@ describe("CoursePage requisites", () => {
   });
 });
 
-describe("CoursePage Labs course tags", () => {
+describe("CoursePage course tags", () => {
   const enrollmentRank: EnrollmentRank = {
     rank: 4,
+    tied: false,
     students: 2394,
     academicYear: "2025-26",
     url: "https://uwmadison.box.com/s/example",
@@ -1186,8 +1187,8 @@ describe("CoursePage Labs course tags", () => {
   const designations: CatalogDesignations = {
     catalogCode: "COMP SCI 577",
     academicYear: "2026-27",
-    url: "https://guide.wisc.edu/pdf/courses.pdf",
-    archiveUrl: "https://example.org/courses.pdf",
+    archiveUrl:
+      "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
     page: 811,
     designations: [
       { category: "Level", value: "Advanced", someSections: false, slug: undefined },

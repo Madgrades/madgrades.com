@@ -1,10 +1,9 @@
+import { classicSiteUrl, type ClassicUrlOptions } from "./beta-preview.ts";
+
 /**
- * The v2 rollout on madgrades.com: the front door serves the classic variant
- * (v1) or the new one (this site) at the same URLs, and `?variant=classic`
- * or `?variant=new` there sets a visitor's choice (docs/DEPLOYMENT.md, "The
- * v2 rollout"). The new variant links back to classic only where classic
- * exists: on madgrades.com, and locally with `?rollout=1` for development
- * and tests.
+ * Classic opt-out links on madgrades.com: sends visitors to the matching
+ * page on `classic.madgrades.com`. Shown on madgrades.com, and locally with
+ * `?rollout=1` for development and tests.
  */
 
 export const rolloutHostname = "madgrades.com";
@@ -27,13 +26,10 @@ export function offersClassic(
   return false;
 }
 
-/**
- * The same page with `variant=classic`: the front door remembers the choice
- * and loads the page again, without the parameter, from classic.
- */
-export function classicChoiceHref(url: URL): string {
-  const params = new URLSearchParams(url.search);
-  params.delete("rollout");
-  params.set("variant", "classic");
-  return `${url.pathname}?${params.toString()}`;
+/** The matching page on `classic.madgrades.com`. */
+export function classicChoiceHref(
+  url: URL,
+  options?: ClassicUrlOptions,
+): string {
+  return classicSiteUrl(url, options);
 }

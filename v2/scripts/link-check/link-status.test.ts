@@ -15,7 +15,8 @@ describe("refusesHead", () => {
 });
 
 describe("isDead", () => {
-  it("fails 4xx, 5xx and no answer", () => {
+  it("fails 4xx, 5xx and no answer, but not a 403 to bots", () => {
+    expect(isDead({ kind: "answered", status: 403 })).toBe(false);
     expect(isDead({ kind: "answered", status: 200 })).toBe(false);
     expect(isDead({ kind: "answered", status: 399 })).toBe(false);
     expect(isDead({ kind: "answered", status: 404 })).toBe(true);

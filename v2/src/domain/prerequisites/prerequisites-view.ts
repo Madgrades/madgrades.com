@@ -28,9 +28,10 @@ export interface LaterCourse {
 export interface GuideCitation {
   /** Such as `2026-27`. */
   readonly academicYear: string;
-  /** The Guide's PDF. */
-  readonly pdfUrl: string;
-  /** Madgrades' archived copy, which doesn't change. */
+  /**
+   * Madgrades' archived copy, which doesn't change, and the one link: the
+   * Guide no longer serves its own PDFs.
+   */
   readonly archiveUrl: string;
   /** The PDF's page, from 1, when known. */
   readonly page: number | undefined;

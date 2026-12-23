@@ -1,10 +1,10 @@
 ---
-// The Labs "Course details" section under the grade chart: labelled rows
-// for the enrollment rank (`enrollment-rank`) and for each designation UW's
-// course catalog prints for the course (`catalog-tags`), with what the
-// catalog says it means, each shown only when its flag is on; then the
-// disclaimer and one source line naming where each comes from. Nothing is
-// hidden behind a click or hover.
+// The "Course details" section under the grade chart: labelled rows for
+// the enrollment rank, when the course is on UW's list of its largest
+// courses, and, with the Labs `catalog-tags` flag on, for each designation
+// UW's course catalog prints for the course, with what the catalog says it
+// means; then the disclaimer and one source line naming where each comes
+// from. Nothing is hidden behind a click or hover.
 import { formatAcademicYear } from "../../../i18n/format.ts";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
@@ -14,6 +14,7 @@ import {
   guidePdfHref,
   type CatalogDesignations,
   type EnrollmentRank,
+  glossSource,
 } from "../../../domain/course/course-tags.ts";
 import { enrollmentReportHref } from "../../../domain/course/enrollment-report-archive.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
@@ -22,11 +23,7 @@ import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import EnrollmentRankTag from "./enrollment-rank-tag.astro";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
-import {
-  designationRows,
-  glossSource,
-  hasGlosses,
-} from "./designation-rows.ts";
+import { designationRows, hasGlosses } from "./designation-rows.ts";
 
 interface Props {
   rank?: EnrollmentRank | undefined;
@@ -41,23 +38,17 @@ const links = [];
 const cited = [];
 if (line !== undefined) {
   const year = formatAcademicYear(line.academicYear);
-  links.push(
-    {
-      label:
-        line.page === undefined
-          ? t(m.catalogSourceNoPage, { year })
-          : t(m.catalogSource, { year, page: String(line.page) }),
-      href: guidePdfHref(line),
-      external: true,
-    },
-    // Madgrades' copy opens inline on the site, at the same page.
-    {
-      label: t(m.savedCopy),
-      href: guideArchiveHref(line.archiveUrl, line.page),
-      external: true,
-      archived: true,
-    },
-  );
+  links.push({
+    label:
+      line.page === undefined
+        ? t(m.catalogSourceNoPage, { year })
+        : t(m.catalogSource, { year, page: String(line.page) }),
+    // Madgrades' copy, opened inline on the site at the page: the Guide
+    // no longer serves its own PDFs.
+    href: guidePdfHref(line),
+    external: true,
+    archived: true,
+  });
   // The notes under the rows quote the catalog's definitions pages.
   if (hasGlosses(line)) {
     links.push({
@@ -95,7 +86,7 @@ if (rank !== undefined) {
     external: true,
   });
   cited.push({
-    label: `UW enrollment report, 100 largest courses ${rank.academicYear} (#${String(rank.rank)})`,
+    label: `UW enrollment report, 100 largest courses ${rank.academicYear} (${rank.tied ? "tied " : ""}#${String(rank.rank)})`,
     url: rank.archiveUrl,
   });
 }

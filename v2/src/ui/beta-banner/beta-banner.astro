@@ -5,7 +5,7 @@
 //   with a link to the same page on classic madgrades.com and feedback;
 // - rollout: the same bar on madgrades.com for the new variant (and locally
 //   with ?rollout=1), whose classic link switches the visitor in place.
-// The visitor's own experiments show in the header instead (labs-pill.astro),
+// The visitor's own experiments show on the footer's Labs link instead,
 // so turning one on adds no bar. Its x hides it for 30 days (bar-hidden.ts),
 // and the header menu and the footer keep the way back to classic.
 import CloseButton from "../close-button/close-button.astro";
@@ -140,7 +140,7 @@ const rollout = props.kind === "rollout";
     text-transform: uppercase;
     color: var(--color-accent);
     background: var(--color-accent-soft);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     flex-shrink: 0;
   }
 

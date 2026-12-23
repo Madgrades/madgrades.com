@@ -1,0 +1,92 @@
+---
+// The terms of use, covering madgrades.com, api.madgrades.com, and the MCP
+// connector for AI assistants. At /terms-of-use because /terms lists the
+// semesters. Server-rendered with zero JavaScript.
+import { COURSE_DATA_URL } from "../../../domain/course/term-source.ts";
+import { t } from "../../../i18n/i18n.ts";
+import ContentCard from "../../../ui/content-page/content-card.astro";
+import PolicyPage from "../../../ui/content-page/policy-page.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import { termsOfUseMessages as m } from "./terms-of-use-page.messages.ts";
+
+const summaryItems = [m.summary1, m.summary2, m.summary3, m.summary4];
+const accuracyItems = [m.accuracyErrors, m.accuracyPast, m.accuracyCheck];
+const useItems = [m.useLimits, m.useOfficial, m.useHarass];
+const email = { href: "mailto:hello@madgrades.com" };
+const data = { href: COURSE_DATA_URL, external: true };
+---
+
+<PolicyPage messages={m} summary={summaryItems}>
+  <ContentCard title={t(m.accuracyTitle)} level="h2" id="accuracy">
+    <p>
+      <RichText
+        message={t(m.accuracySource)}
+        links={[
+          { href: "https://registrar.wisc.edu/grade-reports/", external: true },
+        ]}
+      />
+    </p>
+    <ul class="list">
+      {accuracyItems.map((item) => (
+        <li>{t(item)}</li>
+      ))}
+    </ul>
+  </ContentCard>
+
+  <ContentCard title={t(m.instructorsTitle)} level="h2" id="corrections">
+    <p>{t(m.instructorsWhy)}</p>
+    <p>
+      <RichText message={t(m.instructorsFix)} links={[email]} />
+    </p>
+  </ContentCard>
+
+  <ContentCard title={t(m.useTitle)} level="h2" id="fair-use">
+    <ul class="list">
+      <li>
+        <RichText
+          message={t(m.useBulk)}
+          links={[
+            { href: "/robots.txt" },
+            data,
+            { href: "https://api.madgrades.com", external: true },
+          ]}
+        />
+      </li>
+      {useItems.map((item) => (
+        <li>{t(item)}</li>
+      ))}
+    </ul>
+    <p>{t(m.useBlock)}</p>
+    <p>
+      <RichText
+        message={t(m.useLicense)}
+        links={[
+          data,
+          {
+            href: "https://github.com/Madgrades/madgrades.com",
+            external: true,
+          },
+        ]}
+      />
+    </p>
+  </ContentCard>
+
+  <ContentCard title={t(m.warrantyTitle)} level="h2" id="warranty">
+    <p>{t(m.warrantyText)}</p>
+  </ContentCard>
+
+  <ContentCard title={t(m.liabilityTitle)} level="h2" id="liability">
+    <p>{t(m.liabilityText)}</p>
+    <p>{t(m.liabilityLimits)}</p>
+  </ContentCard>
+
+  <ContentCard title={t(m.changesTitle)} level="h2" id="changes">
+    <p>{t(m.changesText)}</p>
+    <p>
+      <RichText message={t(m.privacyText)} links={[{ href: "/privacy" }]} />
+    </p>
+    <p>
+      <RichText message={t(m.contactText)} links={[email]} />
+    </p>
+  </ContentCard>
+</PolicyPage>

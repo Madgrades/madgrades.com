@@ -14,9 +14,16 @@ export function refusesHead(status: number): boolean {
   return status === 403 || status === 405 || status === 501;
 }
 
-/** Whether an answer means the link is dead: a 4xx or 5xx, or no answer. */
+/**
+ * Whether an answer means the link is dead: a 4xx or 5xx, or no answer. A
+ * 403 isn't: a site that challenges bots answers it while it works in a
+ * browser.
+ */
 export function isDead(probe: Probe): boolean {
-  return probe.kind === "unreachable" || probe.status >= 400;
+  return (
+    probe.kind === "unreachable" ||
+    (probe.status >= 400 && probe.status !== 403)
+  );
 }
 
 /** How a probe reads in the log and the issue. */

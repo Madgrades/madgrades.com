@@ -123,9 +123,10 @@ export default defineConfig({
   // src/site/load-on-press.ts, never on hover or on screen, which would
   // download pages never opened (docs/PERFORMANCE.md, "Click to first paint").
   prefetch: false,
-  // Each page's CSS goes in its HTML, so first paint waits on no stylesheet
-  // request. "auto" would inline nothing, as assetsInlineLimit below is 0.
-  build: { inlineStylesheets: "always" },
+  // Inline per-route CSS under 16 KB to avoid extra render-blocking requests,
+  // while keeping the large shared stylesheet (page-layout.css, ~40 KB) as an
+  // external fingerprinted /_astro/*.css file cached across page views.
+  build: { inlineStylesheets: "auto" },
   scopedStyleStrategy: "class",
   server: { port: 4321, host: true },
   // Off: behind the proxy Astro sees localhost as the request's origin and
@@ -133,6 +134,6 @@ export default defineConfig({
   // instead (src/site/same-origin-post.ts).
   security: { checkOrigin: false },
   vite: {
-    build: { assetsInlineLimit: 0 },
+    build: { assetsInlineLimit: 16384 },
   },
 });

@@ -6,6 +6,7 @@ import {
 import { apiForRequest } from "../../api/server/site-api.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 import { courseSuggestions } from "../../features/search/course-suggestions.ts";
+import { currentLocale } from "../../i18n/i18n.ts";
 import { noStoreCacheControl } from "../../site/cache-control.ts";
 
 const kinds: readonly SuggestionKind[] = ["courses", "instructors", "subjects"];
@@ -53,11 +54,13 @@ export const GET: APIRoute = async ({
         : kind === "instructors"
           ? await api.searchInstructors(query, suggestionCount)
           : await api.searchSubjects(query, suggestionCount);
+  const localizedCourses = kind === "courses" && currentLocale() !== "en";
   return new Response(JSON.stringify(found), {
     headers: {
       "content-type": "application/json",
-      "cache-control":
-        "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
+      "cache-control": localizedCourses
+        ? noStoreCacheControl
+        : "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 };

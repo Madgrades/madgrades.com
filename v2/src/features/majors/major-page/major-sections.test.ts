@@ -65,6 +65,32 @@ const view: MajorView = {
 };
 
 describe("majorSections", () => {
+  it("keeps a row naming no real course as a note, apart from the choices", () => {
+    const { groups } = majorSections({
+      ...view,
+      groups: [
+        {
+          ...group(1, ["COMP SCI 300"]),
+          lines: [
+            {
+              options: [
+                {
+                  listings: [],
+                  title: "COMP SCI 6 -8 565 Introduction to Data Visualization",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    // The unread row is a note, never a choice the plan could pick.
+    expect(groups[0]?.lines).toEqual([]);
+    expect(groups[0]?.notes).toEqual([
+      "COMP SCI 6 -8 565 Introduction to Data Visualization",
+    ]);
+  });
+
   it("links known courses and keeps the Guide's title for unknown ones", () => {
     const { groups } = majorSections(view);
     expect(groups[0]?.lines.map((line) => line[0]?.courses[0])).toEqual([

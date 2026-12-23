@@ -30,7 +30,7 @@ export const nonLetterGradesCss = `
   padding: 0 var(--space-3);
   font-weight: 600;
   color: var(--color-text-muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   list-style: none;
   cursor: pointer;
   user-select: none;

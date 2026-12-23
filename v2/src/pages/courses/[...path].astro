@@ -32,6 +32,7 @@ import { courseData } from "../../site/machine-readable/structured-data.ts";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
+import { optionalSection } from "../../site/optional-section.ts";
 
 // `/courses/<code>/<title-label>`: only the code is looked up.
 const [segment = "", ...rest] = (Astro.params.path ?? "").split("/");
@@ -61,8 +62,9 @@ const selection = selectionFromUrl(params);
 const baseline = baselineFromUrl(params);
 // One call loads the course and the one it's compared with; a compared
 // course that doesn't exist leaves the first on its own.
-const [chrome, { first: data, second }] = await Promise.all([
+const [chrome, termsMap, { first: data, second }] = await Promise.all([
   loadChrome(api),
+  api.terms(),
   loadCourse(
     api,
     id,
@@ -72,6 +74,7 @@ const [chrome, { first: data, second }] = await Promise.all([
       : { id: compareWith, selection: selectionFromUrl(params, "course2") },
   ),
 ]);
+const knownTerms = [...termsMap.values()];
 if (data.kind !== "ready") {
   return Astro.rewrite("/404");
 }
@@ -97,39 +100,52 @@ const baselineSubjectCode =
   selection.termCode === undefined
     ? listings.main.subject
     : undefined;
-// Only browsers with the prerequisites experiment on pay for its call,
-// started here so it runs alongside the calls below.
-const requisitesLoad =
-  second?.kind !== "ready" &&
-  data.view.hasPrerequisitesPage &&
-  isFlagOn(Astro.locals.flags, "prerequisites")
-    ? api.coursePrerequisites(data.course.code)
-    : Promise.resolve(undefined);
-const subjectBaseline =
-  baselineSubjectCode === undefined
-    ? undefined
-    : await api.subjectPage(baselineSubjectCode, {
-        orderBy: "",
-        offset: 0,
-        pageSize: 1,
-      });
-// Only browsers with the enrollment history on pay for its call.
+// The page's other calls, made at once. Only browsers with the
+// prerequisites experiment on pay for its call. A comparison shows no
+// enrollment history and no trend, and the trend describes the whole
+// course, so it's left off a page about one instructor's GPA too. Each is a
+// section the page renders without when its call fails.
+const [subjectBaseline, enrollmentOfferings, trend, requisites] =
+  await Promise.all([
+    baselineSubjectCode === undefined
+      ? undefined
+      : optionalSection(
+          Astro.response,
+          "Subject GPA baseline",
+          api.subjectPage(baselineSubjectCode, {
+            orderBy: "",
+            offset: 0,
+            pageSize: 1,
+          }),
+        ),
+    second?.kind !== "ready"
+      ? optionalSection(
+          Astro.response,
+          "Course enrollment",
+          api.courseEnrollment(data.course.id),
+        )
+      : undefined,
+    second?.kind !== "ready" && selection.instructorId === undefined
+      ? optionalSection(
+          Astro.response,
+          "GPA trend",
+          loadCourseTrend(api, data.view.gpaSeries),
+        )
+      : undefined,
+    second?.kind !== "ready" &&
+    data.view.hasPrerequisitesPage &&
+    isFlagOn(Astro.locals.flags, "prerequisites")
+      ? optionalSection(
+          Astro.response,
+          "Prerequisites",
+          api.coursePrerequisites(data.course.code),
+        )
+      : undefined,
+  ]);
 const enrollment =
-  second?.kind !== "ready" && isFlagOn(Astro.locals.flags, "enrollment-history")
-    ? enrollmentByTerm(
-        await api.courseEnrollment(data.course.id),
-        chrome.updatedTermCode,
-      )
-    : undefined;
-// The trend describes the whole course, so it's left off a page about one
-// instructor's or a comparison's GPA.
-const trend =
-  isFlagOn(Astro.locals.flags, "gpa-trends") &&
-  second?.kind !== "ready" &&
-  selection.instructorId === undefined
-    ? await loadCourseTrend(api, data.view.gpaSeries)
-    : undefined;
-const requisites = await requisitesLoad;
+  enrollmentOfferings === undefined
+    ? undefined
+    : enrollmentByTerm(enrollmentOfferings, chrome.updatedTermCode);
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");
@@ -178,17 +194,14 @@ const classicCourse = {
       subjectBaseline={subjectBaseline}
       currentYear={chrome.updatedYear}
       latestTermCode={chrome.updatedTermCode}
+      knownTerms={knownTerms}
       timeframe={resolvedTimeframe.timeframe}
       timeframeSource={resolvedTimeframe.source}
       hasNonDefaultCookie={hasNonDefaultCookie}
       enrollment={enrollment}
       trend={trend}
       requisites={requisites}
-      enrollmentRank={
-        isFlagOn(Astro.locals.flags, "enrollment-rank")
-          ? data.view.enrollmentRank
-          : undefined
-      }
+      enrollmentRank={data.view.enrollmentRank}
       designations={
         isFlagOn(Astro.locals.flags, "catalog-tags")
           ? data.view.designations

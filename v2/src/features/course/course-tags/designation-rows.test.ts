@@ -68,8 +68,8 @@ describe("designationRow", () => {
     const line = (academicYear: string) => ({
       catalogCode: "PSYCH 202",
       academicYear,
-      url: "https://guide.wisc.edu/pdf/courses.pdf",
-      archiveUrl: "https://example.org/courses.pdf",
+      archiveUrl:
+        "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
       page: 3100,
       designations: [
         {

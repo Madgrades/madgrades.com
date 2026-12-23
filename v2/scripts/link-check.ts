@@ -6,7 +6,7 @@
 // the last one, redirect hops too. guide.wisc.edu is never requested, not
 // even through a redirect.
 //
-// Exits 1 when a link answers 4xx or 5xx or not at all, or a page would not
+// Exits 1 when a link answers 4xx (403 aside) or 5xx or not at all, or a page would not
 // load, and with --report writes the dead-links issue's body to that file.
 // The daily workflow .github/workflows/outbound-links.yml runs it.
 //
@@ -51,7 +51,7 @@ import { seededRandom } from "./url-parity/cases.ts";
 
 const { values } = parseArgs({
   options: {
-    site: { type: "string", default: "https://beta.madgrades.com" },
+    site: { type: "string", default: "https://madgrades.com" },
     pages: { type: "string", default: "200" },
     // A new sample each day by default, so the daily runs cover more pages.
     seed: {

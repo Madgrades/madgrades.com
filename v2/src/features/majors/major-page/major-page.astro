@@ -4,9 +4,11 @@
 // one possible order semester by semester, and each requirement's courses
 // as compact rows. A choice shows its 3 most taken courses first and folds
 // the rest; the catalog is cited below.
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import type { MajorView } from "../../../domain/program/major.ts";
 import { formatAndList, formatOrList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import Breadcrumb from "../../../ui/breadcrumb/breadcrumb.astro";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
@@ -15,6 +17,7 @@ import SourceAttribution from "../../../ui/source-attribution/source-attribution
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import { groupSummary } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
+import { majorsPageMessages } from "../majors-page/majors-page.messages.ts";
 import {
   majorSections,
   shownChoices,
@@ -30,18 +33,21 @@ const { major } = Astro.props;
 const { groups } = majorSections(major);
 const plan = termPlan(groups, major.links);
 const citation = major.citation;
+// Madgrades' archived copy, opened at the page on this site when it can be:
+// the Guide no longer serves its own PDFs.
 const guideHref =
   citation === undefined
     ? undefined
-    : citation.page === undefined
-      ? citation.pdfUrl
-      : `${citation.pdfUrl}#page=${citation.page}`;
+    : guideArchiveHref(citation.archiveUrl, citation.page);
 const darsHref = "https://registrar.wisc.edu/dars/";
+// The catalog's page for the major, which the notice, an unread list's
+// note and the empty state all link.
+const catalogLink = {
+  href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
+  external: true,
+};
 const noticeLinks = [
-  {
-    href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
-    external: true,
-  },
+  catalogLink,
   { href: darsHref, external: true },
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
@@ -139,10 +145,12 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
 
 <div class="container major-page">
   <header class="major-head">
-    <a class="back" href="/majors">
-      <Icon name="chevron-left" size={14} />
-      <span>{t(m.allMajors)}</span>
-    </a>
+    <Breadcrumb
+      trail={{
+        above: [{ label: t(majorsPageMessages.heading), href: "/majors" }],
+        page: { label: major.name, href: `/majors/${major.slug}` },
+      }}
+    />
     <h1>{major.name}</h1>
     {major.school !== "" && <p class="school">{major.school}</p>}
     {citation !== undefined && (
@@ -221,15 +229,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     <SectionHeader title={t(m.requirementsHeading)} />
     {groups.length === 0 && (
       <p class="no-requirements" data-major-empty>
-        <RichText
-          message={t(m.noRequirements)}
-          links={[
-            {
-              href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
-              external: true,
-            },
-          ]}
-        />
+        <RichText message={t(m.noRequirements)} links={[catalogLink]} />
       </p>
     )}
     {groups.map((group) => {
@@ -297,7 +297,13 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
       return (
         <section class="group" id={group.id} data-major-group>
           <h3 class="group-heading">{group.heading}</h3>
-          <p class:list={["rule", { unstated }]}>{ruleText(group)}</p>
+          <p class:list={["rule", { unstated }]}>
+            {unstated ? (
+              <RichText message={ruleText(group)} links={[catalogLink]} />
+            ) : (
+              ruleText(group)
+            )}
+          </p>
           {shown.length > 0 && <ul class="lines">{shown.map(renderLine)}</ul>}
           {hidden.length > 0 && (
             <details class="more">
@@ -306,9 +312,19 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
                   ? t(m.showCourses, { count: hidden.length })
                   : t(m.showAll, { count: group.lines.length })}
               </summary>
-              {unstated && <p class="unstated-help">{t(m.unstatedHelp)}</p>}
               <ul class="lines">{hidden.map(renderLine)}</ul>
             </details>
+          )}
+          {group.notes.length > 0 && (
+            <ul class="lines">
+              {group.notes.map((note) => (
+                <li class="line">
+                  <p class="catalog-text" data-major-catalog-text>
+                    {note}
+                  </p>
+                </li>
+              ))}
+            </ul>
           )}
           {group.ranges.length > 0 && (
             <ul class="ranges">
@@ -358,7 +374,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
                     citation.page === undefined
                       ? `Guide ${citation.academicYear}`
                       : `Guide ${citation.academicYear} (p. ${String(citation.page)})`,
-                  url: guideHref,
+                  url: citation.archiveUrl,
                 },
               ],
       }}
@@ -371,16 +387,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    padding-top: var(--space-5);
     padding-bottom: var(--space-8);
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
   }
 
   h1 {
@@ -450,15 +457,13 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     font-weight: 600;
   }
 
-  .unstated-help {
-    margin: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-  }
-
   .rule.unstated {
     font-weight: 400;
     color: var(--color-text-muted);
+  }
+
+  .rule.unstated :global(a) {
+    color: inherit;
   }
 
   .lines,
@@ -501,6 +506,8 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   }
 
   .unlisted-code {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--font-size-xs);
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -514,6 +521,17 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     font-size: 1.1rem;
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  /* A row naming no real course: the catalog's words, with no code column. */
+  .catalog-text {
+    margin: 0;
+    padding: var(--space-2) 0;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
   }
 
   .unlisted-note {
@@ -614,10 +632,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   }
 
   @media (max-width: 767px) {
-    .major-page {
-      padding-top: var(--space-4);
-    }
-
     .unlisted {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;

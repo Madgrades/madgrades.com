@@ -22,7 +22,7 @@ describe("designationListTitle", () => {
     ).toBe("Courses that count for Gen Ed: Social & Behavioral Science");
   });
 
-  it("splits Comm QR into Communication and Quantitative Reasoning", () => {
+  it("names Comm QR's designations by their own labels, as alternatives", () => {
     expect(
       withLocale("en", () =>
         designationListTitle([
@@ -31,11 +31,11 @@ describe("designationListTitle", () => {
         ]),
       ),
     ).toBe(
-      "Courses that count for Quantitative Reasoning: Quantitative Reasoning A, Communication: Communication B",
+      "Courses that count for Quantitative Reasoning: Quantitative Reasoning A or Communication: Communication B",
     );
   });
 
-  it("names every designation of a list that needs them all", () => {
+  it("joins categories with and, since a course needs each", () => {
     expect(
       withLocale("en", () =>
         designationListTitle([
@@ -43,7 +43,23 @@ describe("designationListTitle", () => {
           designation("Level", "Elementary"),
         ]),
       ),
-    ).toBe("Courses that count for Breadth: Social Science, Level: Elementary");
+    ).toBe(
+      "Courses that count for Breadth: Social Science and Level: Elementary",
+    );
+  });
+
+  it("names one category's designations once, as alternatives", () => {
+    expect(
+      withLocale("en", () =>
+        designationListTitle([
+          designation("Breadth", "Humanities"),
+          designation("Level", "Advanced"),
+          designation("Breadth", "Literature"),
+        ]),
+      ),
+    ).toBe(
+      "Courses that count for Breadth: Humanities or Literature and Level: Advanced",
+    );
   });
 });
 

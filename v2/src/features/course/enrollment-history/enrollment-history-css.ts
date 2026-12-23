@@ -1,10 +1,10 @@
 // The enrollment history's rules, written into the HTML beside it, so only
 // pages that show it pay for them and a page without it is unchanged
-// (docs/FEATURE-FLAGS.md). Every rule starts at .enrollment-history.
+// (docs/FEATURE-FLAGS.md). Every rule starts at .enrollment-history. A
+// term's dot (.eh-mark) is drawn as GPA by term's Dots view draws one.
 export const enrollmentHistoryCss = `
 .enrollment-history {
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-divider);
 }
 .enrollment-history .eh-chart {
   display: grid;
@@ -61,6 +61,43 @@ export const enrollmentHistoryCss = `
   stroke-width: 1.5;
   stroke-dasharray: 3 2;
   vector-effect: non-scaling-stroke;
+}
+.enrollment-history .eh-dots-ticks,
+.enrollment-history .eh-dots-layer,
+.enrollment-history .eh-mark,
+.enrollment-history [data-view="dots"] .eh-bars-ticks,
+.enrollment-history [data-view="dots"] .eh-bars-layer {
+  display: none;
+}
+.enrollment-history [data-view="dots"] .eh-dots-ticks {
+  display: block;
+}
+.enrollment-history [data-view="dots"] .eh-dots-layer {
+  display: inline;
+}
+.enrollment-history [data-view="dots"] .eh-mark {
+  position: absolute;
+  left: var(--at);
+  display: block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-chart-bar-compare);
+  transform: translate(-50%, -50%);
+  transition: transform var(--duration-fast);
+}
+.enrollment-history [data-view="dots"] .eh-mark.eh-so-far {
+  border: 1.5px dashed var(--color-chart-bar-compare);
+  background: color-mix(in srgb, var(--color-chart-bar-compare) 30%, var(--color-surface));
+}
+.enrollment-history .eh-column:is(:hover, :focus) .eh-mark {
+  transform: translate(-50%, -50%) scale(1.35);
+}
+.enrollment-history [data-view="dots"] .eh-swatch {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
 }
 .enrollment-history .eh-notes {
   display: flex;
@@ -182,12 +219,13 @@ export const enrollmentHistoryCss = `
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .enrollment-history .eh-chevron {
+  .enrollment-history .eh-mark {
     transition: none;
   }
 }
 @media (forced-colors: active) {
-  .enrollment-history .eh-bar {
+  .enrollment-history .eh-bar,
+  .enrollment-history .eh-mark {
     forced-color-adjust: none;
   }
 }

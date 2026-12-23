@@ -1,9 +1,12 @@
 ---
-// The subjects and instructors a search's words name, as links to their
-// own pages, above the courses: "psych" offers Psychology, "renault" Marc
-// Renault. Nothing shows when none match.
+// The subjects, instructors and majors a search's words name, as links to
+// their own pages, above the courses: "psych" offers Psychology, "renault"
+// Marc Renault, "bs comp sci" Computer Sciences, BS. Majors the words name
+// outright, degree and all, come first; otherwise last. Nothing shows when
+// none match.
 import {
   instructorPath,
+  majorPath,
   subjectPath,
 } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -16,15 +19,30 @@ interface Props {
   matches: EntityMatches;
 }
 const { matches } = Astro.props;
-const groups: readonly {
+interface Group {
   readonly label: string;
   readonly icon: IconName;
+  /** The Guide's English names, marked as such on other pages' text. */
+  readonly lang?: "en";
   readonly links: readonly {
     readonly href: string;
     readonly name: string;
     readonly detail: string | undefined;
   }[];
-}[] = [
+}
+const majors: Group = {
+  label: t(m.majors),
+  icon: "award",
+  lang: "en",
+  links: (matches.majors?.majors ?? []).map((major) => ({
+    href: majorPath(major.slug),
+    name: major.name,
+    detail: major.school === "" ? undefined : major.school,
+  })),
+};
+const lead = matches.majors?.lead === true;
+const groups: readonly Group[] = [
+  ...(lead ? [majors] : []),
   {
     label: t(m.subjects),
     icon: "tag" as const,
@@ -43,6 +61,7 @@ const groups: readonly {
       detail: undefined,
     })),
   },
+  ...(lead ? [] : [majors]),
 ].filter((group) => group.links.length > 0);
 ---
 
@@ -54,7 +73,7 @@ const groups: readonly {
         <ul>
           {group.links.map((link) => (
             <li>
-              <a class="match" href={link.href}>
+              <a class="match" href={link.href} lang={group.lang}>
                 <Icon name={group.icon} size={14} />
                 <span>{link.name}</span>
                 {link.detail !== undefined && (
@@ -109,7 +128,7 @@ const groups: readonly {
     font-weight: 700;
     background: var(--color-tint);
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     touch-action: manipulation;
     transition: opacity var(--duration-fast);
   }

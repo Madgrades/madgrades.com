@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { hydrate } from "preact";
 import { beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import {
@@ -681,9 +682,96 @@ describe("SearchBox", () => {
       expect.any(AbortSignal),
       undefined,
       "5y",
-      false,
+      { designations: false, majors: false },
     );
     expect(preview).toHaveTextContent("Last 5 yrs");
     expect(preview).toHaveTextContent("100 grades");
+  });
+
+  it("enters focus mode when text was typed into the hero box before hydration", async () => {
+    const first = render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={compSciNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithms])}
+      />,
+    );
+    const ssrHtml = first.container.innerHTML;
+    first.unmount();
+
+    const host = document.createElement("div");
+    host.innerHTML = ssrHtml;
+    document.body.append(host);
+    try {
+      const preInput =
+        host.querySelector<HTMLInputElement>(".search-box-input");
+      if (preInput === null) {
+        throw new Error("Missing SSR search input.");
+      }
+      preInput.focus();
+      preInput.value = "algo";
+
+      hydrate(
+        <SearchBox
+          variant="hero"
+          subjectNamesUrl={compSciNames}
+          labels={searchBoxLabels}
+          client={fakeApi([algorithms])}
+        />,
+        host,
+      );
+
+      await screen.findByRole("option", { name: /Introduction to Algorithms/ });
+      expect(host.querySelector(".search-box-hero")).toHaveClass("is-focused");
+    } finally {
+      host.remove();
+    }
+  });
+
+  it("enters focus mode on phones when the hero box was tapped before hydration", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(max-width: 767px)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const first = render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([])}
+      />,
+    );
+    const ssrHtml = first.container.innerHTML;
+    first.unmount();
+
+    const host = document.createElement("div");
+    host.innerHTML = ssrHtml;
+    document.body.append(host);
+    try {
+      const preInput =
+        host.querySelector<HTMLInputElement>(".search-box-input");
+      preInput?.focus();
+
+      hydrate(
+        <SearchBox
+          variant="hero"
+          subjectNamesUrl={noSubjectNames}
+          labels={searchBoxLabels}
+          client={fakeApi([])}
+        />,
+        host,
+      );
+
+      await vi.waitFor(() => {
+        expect(host.querySelector(".search-box-hero")).toHaveClass(
+          "is-focused",
+        );
+      });
+    } finally {
+      host.remove();
+      vi.unstubAllGlobals();
+    }
   });
 });

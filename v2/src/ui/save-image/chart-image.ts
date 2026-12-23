@@ -62,6 +62,20 @@ export interface CountChartImage {
   /** The axis top and its ticks from 0, labels in the page's language. */
   readonly max: number;
   readonly ticks: readonly { readonly value: number; readonly label: string }[];
+  /**
+   * The Dots view's axis, zoomed to the counts as on the page; an image
+   * saved from that view draws a dot per term on it.
+   */
+  readonly dots?:
+    | {
+        readonly min: number;
+        readonly max: number;
+        readonly ticks: readonly {
+          readonly value: number;
+          readonly label: string;
+        }[];
+      }
+    | undefined;
 }
 
 export type ChartImage = GradeChartImage | GpaChartImage | CountChartImage;
@@ -348,6 +362,50 @@ function drawGradeChart(
   drawLegend(context, chart.series, colors, width, bottom + 54);
 }
 
+interface PlotArea {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+function drawPlotFrame(
+  context: CanvasRenderingContext2D,
+  chart: {
+    readonly credit: string;
+    readonly title: string;
+    readonly subtitle?: string | undefined;
+  },
+  colors: ChartColors,
+  width: number,
+  height: number,
+  left: number,
+  bottomMargin: number,
+): PlotArea {
+  const top =
+    drawFrame(
+      context,
+      chart.credit,
+      chart.title,
+      chart.subtitle,
+      colors,
+      width,
+      height,
+    ) + 10;
+  const right = width - 32;
+  const bottom = height - bottomMargin;
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
 function drawGpaChart(
   context: CanvasRenderingContext2D,
   chart: GpaChartImage,
@@ -356,22 +414,23 @@ function drawGpaChart(
   height: number,
   mode: "bars" | "dots",
 ): void {
-  const top = drawFrame(
+  const paired = chart.series.length > 1;
+  const {
+    left,
+    right,
+    top: plotTop,
+    bottom,
+    width: plotWidth,
+    height: plotHeight,
+  } = drawPlotFrame(
     context,
-    chart.credit,
-    chart.title,
-    chart.subtitle,
+    chart,
     colors,
     width,
     height,
+    64,
+    paired ? 96 : 74,
   );
-  const paired = chart.series.length > 1;
-  const left = 64;
-  const right = width - 32;
-  const bottom = height - (paired ? 96 : 74);
-  const plotTop = top + 10;
-  const plotHeight = bottom - plotTop;
-  const plotWidth = right - left;
 
   const axis =
     mode === "dots"
@@ -476,8 +535,9 @@ function drawGpaChart(
 }
 
 /**
- * One bar per term on a count axis from 0, as the page's students enrolled
- * chart draws it: terms are discrete, so no line joins them.
+ * One bar per term on a count axis from 0, or one dot per term on the
+ * zoomed axis, as the page's students enrolled chart draws them: terms are
+ * discrete, so no line joins them.
  */
 function drawCountChart(
   context: CanvasRenderingContext2D,
@@ -485,40 +545,61 @@ function drawCountChart(
   colors: ChartColors,
   width: number,
   height: number,
+  mode: "bars" | "dots",
 ): void {
-  const top = drawFrame(
-    context,
-    chart.credit,
-    chart.title,
-    chart.subtitle,
-    colors,
-    width,
-    height,
-  );
-  const left = 72;
-  const right = width - 32;
-  const bottom = height - 74;
-  const plotTop = top + 10;
-  const plotHeight = bottom - plotTop;
+  const {
+    left,
+    right,
+    top: plotTop,
+    bottom,
+    width: plotWidth,
+    height: plotHeight,
+  } = drawPlotFrame(context, chart, colors, width, height, 72, 74);
+  const dots = mode === "dots" ? chart.dots : undefined;
+  const axis = dots ?? { min: 0, max: chart.max, ticks: chart.ticks };
   const yOf = (value: number) =>
-    bottom - (Math.min(value, chart.max) / chart.max) * plotHeight;
+    bottom -
+    ((Math.max(axis.min, Math.min(value, axis.max)) - axis.min) /
+      (axis.max - axis.min)) *
+      plotHeight;
 
   drawGridlines(
     context,
     colors,
     left,
     right,
-    chart.ticks.map((tick) => ({ y: yOf(tick.value), label: tick.label })),
+    axis.ticks.map((tick) => ({ y: yOf(tick.value), label: tick.label })),
   );
   drawAxisLabel(context, colors, chart.axisLabel, plotTop, plotHeight);
 
-  const slotWidth = (right - left) / Math.max(chart.terms.length, 1);
+  const slotWidth = plotWidth / Math.max(chart.terms.length, 1);
   const barW = Math.min(26, Math.max(3, slotWidth * 0.66));
   chart.values.forEach((value, index) => {
     if (value === null) {
       return;
     }
     const y = yOf(value);
+    if (dots !== undefined) {
+      // A term in progress is a lighter dot with a dashed ring, as on the page.
+      const cx = left + (index + 0.5) * slotWidth;
+      context.save();
+      context.fillStyle = colors.compare;
+      context.beginPath();
+      context.arc(cx, y, 4, 0, Math.PI * 2);
+      if (chart.soFar?.[index] === true) {
+        context.globalAlpha = 0.3;
+        context.fill();
+        context.globalAlpha = 1;
+        context.strokeStyle = colors.compare;
+        context.lineWidth = 1.5;
+        context.setLineDash([2, 2]);
+        context.stroke();
+      } else {
+        context.fill();
+      }
+      context.restore();
+      return;
+    }
     const x = left + (index + 0.5) * slotWidth - barW / 2;
     const h = Math.max(1, bottom - y);
     context.fillStyle = colors.compare;
@@ -628,7 +709,7 @@ export function drawChart(
     return;
   }
   if (chart.kind === "counts") {
-    drawCountChart(context, chart, colors, width, height);
+    drawCountChart(context, chart, colors, width, height, mode);
     return;
   }
   drawGradeChart(context, chart, colors, width, height);

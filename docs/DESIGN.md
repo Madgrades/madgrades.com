@@ -17,7 +17,10 @@ Every v2 page follows these. The first one wins any conflict.
 2. **The main thing first, above the fold.** On a 375x812 phone and a
    1366x768 laptop, a page's main thing (a course's name, GPA and grade
    chart; search results) is visible without scrolling. Secondary content
-   goes below. An e2e spec checks the box against the first viewport.
+   goes below. An e2e spec checks the box against the first viewport. On a
+   course page nothing new goes between the title and the GPA or above the
+   grade chart: new features, tags and their notes go below the chart, and
+   the GPA and chart stay in the same place with Labs flags on or off.
 3. **Filters on phones: chips plus a sheet.** A summary line or chips and a
    Filters button with a count badge, opening `FilterSheet`
    (`v2/src/ui/filter-sheet/`, a native `<dialog>` bottom sheet). Without
@@ -37,7 +40,7 @@ Every v2 page follows these. The first one wins any conflict.
    native chrome or bottom tab bar.
 7. **Search everywhere.** A box in the header on desktop, an icon opening
    a full-screen search on phones.
-8. **Every GPA says where it sits on UW's scale.** Beside the number,
+8. **Every GPA says where it sits on UW-Madison's scale.** Beside the number,
    quietly and once per page, in the heading: "between B and AB", or
    "≈ AB" within 0.1 of a letter
    (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0), with a help tip
@@ -117,6 +120,11 @@ reference, not a dashboard.
   sit on the page without borders or shadows; a section is a serif heading
   and its content. A hairline (`--color-divider`) separates rows only
   where a list needs it.
+- No divider lines between sections. Spacing and headings already
+  separate them, and extra lines add clutter without meaning. The one
+  exception is a single rule before appendix-style material at the end of
+  a page, such as "† Sources & calculation", which marks where the
+  reference notes start.
 - Red is for data. Badger red (`--color-accent`, `#c5050c`) marks the
   thing that matters: the selected series, the GPA line, the selection,
   the hovered link, focus rings. Plain bars are a muted warm grey, links
@@ -139,6 +147,7 @@ reference, not a dashboard.
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
 | Public beta preview bar (`beta.madgrades.com`) | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
+| Breadcrumb at the top of a page (owner, 2026-12-13: the subject page's look on every page): small capitals, muted steps, a faint "/", the page itself in the accent colour, actions beside it; labels are the header's section names | `Breadcrumb` | `v2/src/ui/breadcrumb/` |
 | Section heading with optional subtitle, help tip and trailing action link; every section's heading, chart cards included (owner, 2026-12-12): left-aligned serif, one size, muted subtitle below | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Folded corner in the header's top right that peels back to the latest What's new entries (and the one-time beta welcome) | `PageCorner` | `v2/src/ui/page-corner/` |
@@ -163,6 +172,7 @@ reference, not a dashboard.
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
+| Save a course to the shortlist: a tinted pill, accent once saved (course pages, search rows, a shared shortlist) | `ShortlistSave` on server pages; `.save-pill` for its look, which the shortlist island's bookmark shares | `v2/src/ui/shortlist-save/`, `v2/src/ui/primitives/save-pill/` |
 | A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `SubjectLinkChips` (its look, `.chip-list` of `.chip-link`s, is in `ui/primitives/chip/`) | `v2/src/ui/subject-link-chips/` |
 
 ### Usage rules
@@ -176,6 +186,14 @@ reference, not a dashboard.
   control itself confirms in-place actions ("Copied"); a banner for a state
   that lasts; inline errors under the field.
 - Rows: the whole row is the target.
+- One shared component per UI pattern (breadcrumbs, close buttons, chips,
+  section headers and the like). A second look for the same pattern is a
+  bug even when it looks close: readers learn one pattern, and a fix in
+  the shared component reaches every page. `npm run check` fails on copies
+  (CLAUDE.md, UI rule 13); a new pattern gets its guard when its shared
+  component lands.
+- Labels wrap, never overlap or truncate: chart labels, chips and headings
+  get room for two lines at 375px and in the longest translation.
 
 ## 5. Patterns
 
@@ -248,8 +266,9 @@ the page, scroll position, Labs flags or NEW bar.
 - Tablets (768px to 1119px): the menu button, the logo, then the box.
 - Desktop: the logo on the left, the search box, the links, the icons on
   the right.
-- The Labs line and the NEW bar never move these sideways; the bar only
-  moves the header down.
+- Labs flags show nothing in the header; the footer's Labs link counts
+  them (owner, 2026-12-13). The NEW bar never moves these sideways; it
+  only moves the header down.
 - Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
   every page kind at 320px, 375px, a tablet and desktop.
 
@@ -306,8 +325,8 @@ Statistical Practice*.
 1. **Discrete or continuous.** Per-term values are discrete: draw dots,
    not connecting lines. Lines only for continuous quantities such as a
    fitted trend. A value per term is a separate measurement, so it is a
-   dot (GPA by term's Dots view) or a bar (counts, such as students
-   enrolled). A line joins points only when the quantity is
+   dot or a bar: GPA by term and students enrolled both offer Dots, Bars
+   and Table, Dots first. A line joins points only when the quantity is
    continuous between them or the line is a fitted model. Fall and spring
    joined by a line read as a zigzag that never happened. A view toggle
    names what each view draws ("Dots", "Bars", "Table"), never just
@@ -316,8 +335,10 @@ Statistical Practice*.
    `e2e/enrollment-history.spec.ts` fail on one).
 2. **Bars start at zero.** A bar's length is its value, so its axis starts
    at 0 (GPA bars on 0 to 4; percentages on 0 to the top tick). Dots and
-   lines may zoom to the data, like GPA by term's Dots view on 2.5 to 4.0,
-   but the axis labels its range with at least two ticks. *Check:* no bar
+   lines may zoom to the data, like GPA by term's Dots view on 2.5 to 4.0
+   (at least 1.0 of the 0 to 4) or students enrolled's (at least a quarter
+   of its bars' axis), but the axis labels its range with at least two
+   ticks. *Check:* no bar
    on an axis that doesn't start at 0; a zoomed axis shows its ticks.
 3. **Say what is counted, and out of what.** "Students graded" (A to F
    grades in the Registrar's grade reports), "students enrolled" (the
@@ -366,7 +387,8 @@ Statistical Practice*.
     apart in greyscale.
 11. **A fitted line only when the fit rules pass.** A trend line is drawn
     only under `gpaTrendRule` (docs/DECISIONS.md, "Course GPA trend
-    lines"): 8 or more graded terms over 6 or more years, weighted R² of
+    lines"): 8 or more terms of 30 or more A to F grades over 6 or more
+    years, 100 or more grades at each end of the caption, weighted R² of
     0.65 or more, a change of 0.15 or more, ends on the 0 to 4 scale, and
     no one-break step fitting clearly better (BIC gap above 6, #717). A
     line must describe the data at both ends; a step change is not a
@@ -398,7 +420,7 @@ pull request why it can't.
 | Part | How the grade charts do it |
 | --- | --- |
 | Card | `ChartCard`: serif heading, subtitle with the time range, actions on the right |
-| Chart type | The same type as the closest existing chart for that kind of data (per-term: dots; counts: bars; distribution: `GradeChart`) |
+| Chart type | The same type as the closest existing chart for that kind of data (per-term values and counts: dots or bars with `dotsToggle`; distribution: `GradeChart`) |
 | Table view | `tableToggle` (Bars, Table) or `dotsToggle` (Dots, Bars, Table) over a real `<table>` that is also the screen reader's view |
 | CSV | `downloadName` on `ChartCard`, built from the same table (`table-csv.ts`) |
 | Saved image | `SaveImage` where people share the chart (grade chart, GPA by term) |
@@ -416,7 +438,9 @@ parts.
 
 ## 6. Copy voice
 
-- Plain words that say what the tap does. Sentence case.
+- Plain words that say what a control does. Sentence case.
+- Never "tap": many readers use a mouse, a keyboard or a screen reader.
+  Name the action instead ("Show all terms", "Select a semester").
 - No em-dashes; use a period or a colon.
 - Numbers and names over adjectives.
 - Keep the school name "UW-Madison" untranslated in localized catalogs (such as `zh-CN`).
@@ -466,6 +490,16 @@ Writing rules:
 - Explain an unavoidable term once, nearby or linked: GPA's letter scale
   sits in the GPA help tip; "Degree Audit (DARS)" says what it is the
   first time it appears.
+- Use UW-Madison's own terms, not invented ones. Students meet the Guide,
+  DARS, Course Search & Enroll and "requisites" elsewhere, so the site
+  uses those words, checked against the archived catalog, with a plain
+  one-line gloss the first time. Where UW-Madison has no term, describe
+  the thing literally, without metaphors ("unlocks", "leads to").
+- No internal jargon: names we use in code or planning (such as "the
+  order" for a suggested plan) never reach the page.
+- Disclaimers say exactly what to do: "Not official, and may be wrong or
+  out of date. Check X and confirm with Y", never a soft line such as
+  "your audit decides".
 - Sentence case for labels and buttons; title case only for page titles
   kept for v1 parity.
 - Sentence case for every heading and chart title too (owner,
@@ -477,14 +511,19 @@ Writing rules:
   "seamless", "leverage").
 - Check the longest translation at a phone width (375px): labels may
   wrap to two lines, never truncate.
-- UW's course catalog (owner, 2026-12-12). Students don't recognize "the
-  Guide", UW-Madison's name for its catalog (guide.wisc.edu). The first
-  mention on a page says "UW-Madison's course catalog (the Guide)", or
-  "UW's course catalog" in tight places such as headings, chips and short
-  labels; later mentions say "the catalog". A source link reads "UW's
-  2026-27 course catalog, page 412" after "Source:". Never "the Guide" on
-  its own. Spanish: "el catálogo de cursos de UW-Madison (la Guía)", then
-  "el catálogo". Chinese: "威斯康星大学麦迪逊分校课程目录（Guide）", then "课程目录".
+- The school is always "UW-Madison" or "UW-Madison's", never "UW" or
+  "UW's" on its own: other UW campuses exist, and readers from search
+  results may not know which one we mean.
+- UW-Madison's course catalog. Students don't recognize "the Guide",
+  UW-Madison's name for its catalog (guide.wisc.edu). The first mention on
+  a page says "UW-Madison's course catalog (the Guide)"; later mentions
+  say "the catalog". Never "the Guide" on its own. Spanish: "el catálogo
+  de cursos de UW-Madison (la Guía)", then "el catálogo". Chinese:
+  "威斯康星大学麦迪逊分校课程目录（Guide）", then "课程目录".
+- A source link says what the reader finds there, then the source: "This
+  course's listing: 2026–27 course catalog, page 3100"; "What these tags
+  mean: 2026–27 course catalog, pages 4–6". Page ranges use an en dash
+  ("pages 4–6"). No "From UW's ..." lead-in.
 
 Before and after, from the 2026-12-11 copy audit (#695):
 
@@ -579,5 +618,5 @@ Before adding any UI:
 10. A chart or statistic: follow "Charts and statistics" and "Chart cards:
     the standard parts" in section 5, and tick the pull request checklist.
 11. Add the back-contract row, run the guards, screenshot light and dark at
-    a phone viewport. A new or changed component gets its stories and
-    baselines.
+    a phone viewport, and check desktop at 1440px and about 2000px. A new
+    or changed component gets its stories and baselines.

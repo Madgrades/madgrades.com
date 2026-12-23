@@ -97,6 +97,7 @@ const headlineWords = t(m.headline)
           autoFocus
           timeframe={Astro.locals.timeframePreset}
           designations={isFlagOn(Astro.locals.flags, "catalog-tags")}
+          majors={isFlagOn(Astro.locals.flags, "majors")}
           {...search}
           examplesUrl={searchExamplesFile.url}
           tryChips={tryChips}
@@ -462,7 +463,7 @@ const headlineWords = t(m.headline)
       height: 44px;
       margin-inline: auto;
       color: var(--color-text-faint);
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       -webkit-tap-highlight-color: transparent;
       transition:
         opacity var(--duration-fast),

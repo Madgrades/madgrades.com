@@ -140,6 +140,29 @@ const knownColorForks: Readonly<Record<string, number>> = {
   "islands/search-box/search-box.css": 1,
 };
 
+// A breadcrumb or back link drawn by hand: a class, selector or label
+// naming a crumb (quoted, or an expression such as `t(m.breadcrumb)`), a "back" or "back-link" class, or a BreadcrumbList
+// written outside the shared builder. Every trail is ui/breadcrumb, so all
+// look alike and their structured data is built from what they show.
+const breadcrumbFork = new RegExp(
+  [
+    String.raw`\b(?:class|className|class:list|aria-label|data-[\w-]*)=(?:\{[^}]*|["'\`][^"'\`]*)crumb`,
+    String.raw`\bclass(?:Name)?=\{?["'\`](?:[^"'\`]*\s)?back(?:-link)?(?=["'\`\s])`,
+    String.raw`\.[\w-]*crumb[\w-]*\s*[{,:]`,
+    String.raw`BreadcrumbList`,
+  ].join("|"),
+  "gi",
+);
+
+/** Where the shared breadcrumb and its structured data live. */
+const breadcrumbHomes = [
+  "ui/breadcrumb/",
+  "site/machine-readable/structured-data.ts",
+];
+
+/** Hand-drawn breadcrumbs and back links, to move to ui/breadcrumb. */
+const knownBreadcrumbForks: Readonly<Record<string, number>> = {};
+
 function countOf(pattern: RegExp): (text: string) => number {
   return (text) => [...text.matchAll(pattern)].length;
 }
@@ -198,6 +221,15 @@ describe("shared components", () => {
       countOf(colorLiteral),
       knownColorForks,
       "the theme's color tokens",
+    ],
+    [
+      "breadcrumbs outside ui/breadcrumb",
+      [...styled, ...sourceFiles(/\.ts$/)].filter(
+        (file) => !breadcrumbHomes.some((home) => file.startsWith(home)),
+      ),
+      countOf(breadcrumbFork),
+      knownBreadcrumbForks,
+      "ui/breadcrumb",
     ],
   ] as const)(
     "%s stay within the known forks",

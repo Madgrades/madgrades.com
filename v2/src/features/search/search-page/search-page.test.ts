@@ -51,6 +51,7 @@ async function render(
   query: SearchQuery,
   results: SearchResults = makeResults(),
   term: Term | undefined = latestTerm,
+  majors = false,
 ): Promise<string> {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
@@ -59,6 +60,7 @@ async function render(
       query,
       results,
       matches: { subjects: [], instructors: [] },
+      majors,
       latestTerm: term,
     },
   });
@@ -269,7 +271,9 @@ describe("SearchPage for a catalog designation's list", () => {
     expect(html).toMatch(/class="designation-count[^"]*"[^>]*>691 courses</);
     // Cited once, like the course page's catalog line.
     expect(html).toContain("UW&#39;s current course catalog");
-    expect(html).toContain('href="https://guide.wisc.edu/pdf/courses.pdf"');
+    expect(html).toContain(
+      'href="/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf"',
+    );
     expect(html).not.toMatch(/\bGuide\b/);
   });
 
@@ -309,9 +313,152 @@ describe("SearchPage for a catalog designation's list", () => {
     expect(html).not.toMatch(/GPA/);
   });
 
+  describe("with every designation listed (Labs)", () => {
+    const humanities = {
+      slug: "breadth/humanities",
+      category: "Breadth",
+      value: "Humanities",
+      courseCount: 619,
+    };
+    const literature = {
+      slug: "breadth/literature",
+      category: "Breadth",
+      value: "Literature",
+      courseCount: 366,
+    };
+    const advanced = {
+      slug: "level/advanced",
+      category: "Level",
+      value: "Advanced",
+      courseCount: 1500,
+    };
+    const allDesignations = [advanced, genEd, humanities, literature];
+
+    it("checks a link's designation in the panel instead of hiding it", async () => {
+      const html = await render(
+        listQuery(),
+        makeResults({ designations: [genEd], subjects: [], allDesignations }),
+      );
+      expect(html).toContain("Course catalog tags");
+      expect(html).toMatch(
+        /type="checkbox" name="designation" value="core-gened\/social-and-behavioral-science" checked/,
+      );
+      expect(html).toMatch(
+        /type="checkbox" name="designation" value="breadth\/humanities"(?! checked)/,
+      );
+      expect(html).not.toContain('type="hidden" name="designation"');
+      // The checked group starts open; the others start closed.
+      expect(html).toMatch(
+        /<details class="tag-group[^"]*" open>[\s\S]*?Gen Ed/,
+      );
+      expect(html).toMatch(/<details class="tag-group[^"]*">[\s\S]*?Breadth/);
+      expect(html).toContain(
+        "What these tags mean: 2026\u2060–\u206027 course catalog, pages 4\u2060–\u20606",
+      );
+    });
+
+    it("heads two groups' choices as alternatives within and all across", async () => {
+      const html = await render(
+        makeQuery({
+          designations: [humanities.slug, advanced.slug, literature.slug],
+        }),
+        makeResults({
+          designations: [humanities, advanced, literature],
+          subjects: [],
+          allDesignations,
+        }),
+      );
+      expect(html).toMatch(
+        /<h1[^>]*>Courses that count for Breadth: Humanities or Literature and Level: Advanced<\/h1>/,
+      );
+      expect(html).toContain(">2 selected<");
+      expect(html).toContain(">1 selected<");
+    });
+
+    it("keeps a link's designations hidden when the API lists none", async () => {
+      const html = await render(
+        listQuery(),
+        makeResults({
+          designations: [genEd],
+          subjects: [],
+          allDesignations: [],
+        }),
+      );
+      expect(html).not.toContain("Course catalog tags");
+      expect(html).toMatch(
+        /<input type="hidden" name="designation" value="core-gened\/social-and-behavioral-science"/,
+      );
+    });
+
+    it("clears the designations with the other filters", async () => {
+      const html = await render(
+        listQuery({ levels: [300] }),
+        makeResults({ designations: [genEd], subjects: [], allDesignations }),
+      );
+      expect(html).toMatch(/class="clear-link[^"]*"[^>]*href="\/search"/);
+    });
+  });
+
   it("keeps the count as the heading without a designation", async () => {
     const html = await render(makeQuery(), makeResults({ total: 42 }));
     expect(html).toMatch(/<h1[^>]*>42 courses<\/h1>/);
     expect(html).not.toContain("designation-heading");
+  });
+});
+
+describe("SearchPage majors (Labs)", () => {
+  const majors = (lead: boolean) =>
+    makeResults({
+      matchingInstructors: [
+        {
+          id: "i1",
+          code: "vzghw",
+          name: "MARC RENAULT",
+          firstTerm: undefined,
+          lastTerm: undefined,
+        },
+      ],
+      majors: {
+        majors: [
+          {
+            slug: "computer-sciences-bs",
+            name: "Computer Sciences, BS",
+            degree: "BS",
+            school: "College of Letters & Science",
+            page: undefined,
+          },
+        ],
+        lead,
+      },
+    });
+  const query = makeQuery({ query: "bs comp sci" });
+  /** The groups above the courses, by their labels, in order. */
+  const groups = (html: string) =>
+    [...html.matchAll(/<nav class="group[^"]*" aria-label="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+
+  it("links the majors the words name, with the school, before the instructors when they lead", async () => {
+    const html = await render(query, majors(true), latestTerm, true);
+    expect(html).toContain('href="/majors/computer-sciences-bs"');
+    expect(html).toContain("College of Letters &amp; Science");
+    expect(groups(html)).toEqual(["Majors", "Instructors"]);
+  });
+
+  it("puts them after the instructors otherwise", async () => {
+    const html = await render(query, majors(false), latestTerm, true);
+    expect(groups(html)).toEqual(["Instructors", "Majors"]);
+  });
+
+  it("shows none without the flag or while picking a course to compare", async () => {
+    expect(await render(query, majors(true))).not.toContain("/majors/");
+    expect(
+      await render(
+        makeQuery({ query: "bs comp sci", compareWith: "rqtd" }),
+        majors(true),
+        latestTerm,
+        true,
+      ),
+    ).not.toContain("/majors/");
   });
 });

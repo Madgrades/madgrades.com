@@ -18,6 +18,7 @@ const middleware = "\0virtual:astro:middleware";
 const gracefulShutdown = [
   'process.once("SIGTERM", () => {',
   "  const http = server.server;",
+  "  warmup?.close();",
   "  http.close();",
   "  http.closeIdleConnections();",
   "  setInterval(() => http.closeIdleConnections(), 250).unref();",
@@ -35,6 +36,21 @@ const gracefulShutdown = [
 const keepAlive = [
   "server.server.keepAliveTimeout = 125_000;",
   "server.server.headersTimeout = 126_000;",
+];
+
+/**
+ * With SITE_WORKERS above 1, the process is a primary that keeps that many
+ * workers on the port, and each worker runs the code below
+ * (src/site/worker-pool.ts). The image copies that file beside `dist/`, so
+ * the path holds there as in the repo. The primary waits 27 s for workers to
+ * stop, after their own 25 s and within the 30 s grace period.
+ */
+const workerPoolImport = [
+  "import {",
+  "  listenForWarmup,",
+  "  superviseWorkers,",
+  "  workerCount,",
+  '} from "../../src/site/worker-pool.ts";',
 ];
 
 /**
@@ -69,8 +85,19 @@ export function preloadPages(): AstroIntegration {
           new URL(startFile, serverDir),
           [
             "// Written by integrations/preload-pages.ts.",
+            'import cluster from "node:cluster";',
+            ...workerPoolImport,
+            "const workers = workerCount(process.env.SITE_WORKERS);",
+            "if (workers > 1 && cluster.isPrimary) {",
+            "  superviseWorkers({",
+            "    workers,",
+            '    port: Number(process.env.PORT ?? "8080"),',
+            "    stopTimeoutMs: 27_000,",
+            "  });",
+            "} else {",
             'process.env.ASTRO_NODE_AUTOSTART = "disabled";',
-            'const { startServer } = await import("./entry.mjs");',
+            'const { startServer, handler } = await import("./entry.mjs");',
+            "const warmup = cluster.isWorker ? await listenForWarmup(handler) : undefined;",
             "await Promise.all([",
             imports,
             "]);",
@@ -81,6 +108,7 @@ export function preloadPages(): AstroIntegration {
             "});",
             ...keepAlive,
             ...gracefulShutdown,
+            "}",
             "",
           ].join("\n"),
         );

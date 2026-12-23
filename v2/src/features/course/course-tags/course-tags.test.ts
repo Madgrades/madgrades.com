@@ -12,6 +12,7 @@ const report = {
 } as const;
 const rank = {
   rank: 4,
+  tied: false,
   students: 2394,
   academicYear: "2025-26",
   url: "https://uwmadison.box.com/s/example",
@@ -21,8 +22,8 @@ const rank = {
 const line = {
   catalogCode: "COMP SCI 577",
   academicYear: "2026-27",
-  url: "https://guide.wisc.edu/pdf/courses.pdf",
-  archiveUrl: "https://example.org/courses.pdf",
+  archiveUrl:
+    "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
   page: 811,
   designations: [
     {
@@ -60,11 +61,29 @@ describe("EnrollmentRankTag", () => {
     );
     // Only the rank is bold, as StatBadge's numbers are.
     expect(html).toContain(
-      "<strong>#4</strong> at UW by enrollment in 2025\u2060–\u206026",
+      "<strong>#4</strong> at UW by fall and spring enrollment in 2025\u2060–\u206026",
+    );
+    expect(html).not.toContain("Tied");
+    // What it counts sits under it, in words.
+    expect(html).toContain(
+      "Fall plus spring enrollment on the 10th day of classes, from UW&#39;s Data, Academic Planning and Institutional Research office. Summer isn&#39;t counted, and a student who takes the course both terms counts twice.",
     );
     expect(html).not.toContain("<details");
     expect(html).not.toContain("<button");
     expect(html).not.toContain("<a ");
+  });
+
+  it("says a shared rank is a tie, with the same number for each course", async () => {
+    // CHEM 345 and GEN BUS 360 enrolled the same number of students, so
+    // DAPIR ranks both 30th and no course 31st.
+    const container = await AstroContainer.create();
+    const tied = { ...rank, rank: 30, tied: true };
+    const html = await withLocale("en", () =>
+      container.renderToString(EnrollmentRankTag, { props: { rank: tied } }),
+    );
+    expect(html).toContain(
+      "Tied for <strong>#30</strong> at UW by fall and spring enrollment in 2025\u2060–\u206026",
+    );
   });
 });
 
@@ -92,7 +111,7 @@ describe("CourseTags", () => {
     expect(html).toContain("Honors Optional (%) (some sections)");
     expect(html).not.toContain("stat-badge");
     // The rank's row comes first; the disclaimer and source line come last.
-    expect(html.indexOf("at UW by enrollment")).toBeLessThan(
+    expect(html.indexOf("at UW by fall and spring enrollment")).toBeLessThan(
       html.indexOf("Physical Science"),
     );
     expect(html.indexOf("</dl>")).toBeLessThan(html.indexOf("Not official"));
@@ -132,9 +151,11 @@ describe("CourseTags", () => {
     );
     expect(html.match(/class="source-attribution/g)).toHaveLength(1);
     expect(html).toContain(
-      'href="https://guide.wisc.edu/pdf/courses.pdf#page=811"',
+      'href="/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf#page=811"',
     );
-    expect(html).toContain("From UW&#39;s 2026\u2060–\u206027 course catalog, page 811");
+    expect(html).toContain(
+      "From UW&#39;s 2026\u2060–\u206027 course catalog, page 811",
+    );
     expect(html).toContain("Rank: UW enrollment report, 2025\u2060–\u206026");
     // The notes cite the catalog's definitions pages, in the archived copy.
     expect(html).toContain(
@@ -147,7 +168,7 @@ describe("CourseTags", () => {
     expect(html.match(/Report a data issue/g)).toHaveLength(1);
     expect(html).toContain(
       encodeURIComponent(
-        "Guide 2026-27 (p. 811): https://example.org/courses.pdf",
+        "Guide 2026-27 (p. 811): https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
       ),
     );
     expect(html).toContain(

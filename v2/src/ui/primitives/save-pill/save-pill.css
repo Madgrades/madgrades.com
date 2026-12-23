@@ -1,0 +1,52 @@
+/* The Save pill that adds a course to the shortlist and shows when it is
+   saved: ShortlistSave on course pages and the shared shortlist's
+   bookmark, which must look alike. Each sets its own size, and its text
+   size through --save-pill-font-size, so no font shorthand can reset it
+   whichever file loads last. The states set background-color, not the
+   shorthand, so the shortlist's 48px targets keep their background-clip.
+   It is always a button, so theme/global.css gives it touch-action.
+   Global class names, so they carry the prefix. */
+.save-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: var(--save-pill-font-size, var(--font-size-sm));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-muted);
+  background-color: var(--color-tint);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--transition-press);
+}
+
+.save-pill:hover:not(:disabled) {
+  color: var(--color-text);
+  background-color: var(--color-button-hover);
+}
+
+.save-pill:active:not(:disabled) {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.save-pill[aria-pressed="true"] {
+  color: var(--color-link-accent);
+  background-color: var(--color-accent-soft);
+}
+
+.save-pill[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--color-link-accent);
+  background-color: var(--color-accent-soft);
+  opacity: 0.9;
+}
+
+.save-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

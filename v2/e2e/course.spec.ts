@@ -29,27 +29,34 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(description).toContain("COMP SCI 577");
   });
 
-  test("draws every shared chart part and icon it references", async ({
-    page,
-  }) => {
-    // Instructor tiles' axes and rows' report icons are defined once and
-    // drawn with <use> (docs/PERFORMANCE.md, "Page weight"); a reference
-    // to nothing would draw nothing.
+  test("draws every shared chart part it references", async ({ page }) => {
+    // Instructor tiles' axes are defined once and drawn with <use>
+    // (docs/PERFORMANCE.md, "Page weight"); a reference to nothing would
+    // draw nothing, before or after "Show all" loads the remaining tiles.
     await page.goto("/courses/ngri/introduction-to-psychology");
-    const refs = await page.evaluate(() =>
-      [...document.querySelectorAll("use")].map(
-        (use) => use.getAttribute("href") ?? "",
-      ),
-    );
-    expect(refs.length).toBeGreaterThan(100);
-    const missing = await page.evaluate(
-      (hrefs) =>
-        [...new Set(hrefs)].filter(
+    const assertRefsResolved = async (minCount: number) => {
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.querySelectorAll("use").length),
+        )
+        .toBeGreaterThanOrEqual(minCount);
+      const missing = await page.evaluate(() => {
+        const hrefs = [...document.querySelectorAll("use")].map(
+          (use) => use.getAttribute("href") ?? "",
+        );
+        return [...new Set(hrefs)].filter(
           (href) => document.querySelector(href) === null,
-        ),
-      refs,
-    );
-    expect(missing).toEqual([]);
+        );
+      });
+      expect(missing).toEqual([]);
+    };
+
+    await assertRefsResolved(6);
+    await page
+      .locator(".course-instructors")
+      .getByText(/Show all \d+ instructors/)
+      .click();
+    await assertRefsResolved(101);
   });
 
   test("picking a semester puts termCode in the URL", async ({ page }) => {

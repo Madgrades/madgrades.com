@@ -40,10 +40,14 @@ a new entry, not an edit.
   conflict on it. A percentage threshold was rejected too: it allows a new
   fork whenever other code grows. Source: `jscpd --help`
   (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
-- **End-to-end gets 25 minutes, not 15** (2026-12-12, #852). The suite
-  passed all 1,381 tests in 13.9 minutes and was still cancelled at 15
-  with setup, which dropped #836 from the merge queue. Sharding the suite
-  across jobs is the follow-up (#852).
+- **End-to-end runs across 6 parallel shards with a 15-minute per-shard limit**
+  (2026-12-16, #852, #669). Previously a single runner took 14 to 17 minutes
+  and risked timing out or failing on third-party `packages.microsoft.com`
+  HTTP 403 apt errors. Sharding with Playwright `--shard=i/6` cuts wall time
+  to a few minutes per shard while a lightweight `End-to-end` aggregator job
+  keeps one required check name for branch protection and the merge queue;
+  removing Microsoft/Azure apt source lists before `apt-get update` eliminates
+  the 403 flake.
 - **Islands only where the page is dynamic in the browser; everything else
   is server-rendered Astro** (2026-12-08, coordinator rule). The islands are
   the search box (`client:idle` in the header, suggestions as you type) and
@@ -458,7 +462,10 @@ a new entry, not an edit.
   - GA4 gets `flags` (the visitor's own flags) beside `experiment` and
     `variant`; the bar above the header says "2 experiments on".
     (2026-12-11: now a "Labs 2" pill in the header row, so a flag adds no
-    height above the course title, GPA and grade chart; #742.)
+    height above the course title, GPA and grade chart; #742.
+    2026-12-13: the count moved to the footer's Labs link, "Labs · 2 on",
+    and the header shows nothing, so it looks the same with Labs on or
+    off; #899.)
   Alternatives: a hosted service (LaunchDarkly, Unleash, PostHog; money,
   a network call or a client SDK per page, and the site stores nothing),
   Cloudflare Workers splitting by cookie (outside the repo, and the edge
@@ -991,6 +998,19 @@ a new entry, not an edit.
   instructors, so tests overstate certainty (#683). Spring 2020 to Spring
   2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
   `v2/src/domain/course/gpa-trend.ts`.
+- **GPA trend lines need full terms and 100-grade ends, with no hedge**
+  (2026-12-13, at launch to everyone; statistics review). A course with
+  only small terms got a line (LCA 311: 8 terms, each under 30 grades),
+  and a "may be partly chance" hedge would have shown on half the lines,
+  so the rule is tightened instead: only terms with 30 or more A to F
+  grades count toward `minTerms` (8), and each caption end must hold at
+  least 100 grades (`minEndGrades`; the end widens a year at a time, up
+  to a third of the terms, to reach it). Grade points spread about 0.9
+  within a course, so two 100-grade ends differ by chance by about 0.13
+  if grades were independent, a lower bound since terms vary more
+  (#683). With that, no course that shows a line needs a hedge, and the
+  caption has none. On a course-db copy from December 2026 lines go from
+  176 courses to 114.
 - **Prerequisites pages check only what they read in full, in the
   browser** (2026-12-11, #690, #649). Labs (`prerequisites`) gives a
   course with course links a page at `/courses/<code>/prerequisites`.
@@ -1159,3 +1179,33 @@ a new entry, not an edit.
   people who want the full list aren't distracted. The bottom section is
   removed rather than kept as a link, and a subject with no qualifying
   course shows no chip.
+- **Production serves pages from 2 Node workers** (2026-12-19, #953).
+  Renders are CPU-bound on one event loop, so a page waited for any other
+  in flight: in an hour of production's log, course, subject and
+  instructor pages with no other site request in flight took p50 33 ms,
+  p90 80 ms; with one, p90 319 ms; with six or more, p90 766 ms. With
+  `SITE_WORKERS` above 1, `dist/server/start.mjs` is a primary that keeps
+  that many workers on the port with Node's `cluster` module
+  (`src/site/worker-pool.ts`): it starts a new worker when one dies, stops
+  if one dies before it serves, and on SIGTERM passes the signal on and
+  waits for the workers' own graceful stop. Each worker's heap is capped at
+  half its share of the container's memory, since Node sizes each heap from
+  the whole limit. Each worker keeps its own API cache (a second copy, and
+  one extra api-v2 call of about 2 ms per cold miss) and warms it through a
+  loopback port of its own, since a render through the shared port would
+  fill whichever worker took it. Each worker checks the data version on
+  its own, so for a minute or two after a release one may serve the new
+  data while the other still serves the old, and each warms its own cache
+  (twice the warm-up's api-v2 calls). A /flags link still works once per
+  server: the primary holds the claims (`src/site/worker-claims.ts`). The
+  container, Caddy, the zero-downtime rollout and the split are unchanged,
+  which is why this beat two site containers behind Caddy: those need two
+  services or replicas in the rollout, upstream config in Caddy and twice
+  the per-container overhead.
+- **Terms of use at `/terms-of-use`, with the accuracy notice on the data
+  pages** (2026-12-23, #654). `/terms` already lists the semesters. Courts
+  often decline to enforce terms that are only a footer link, so the course
+  and instructor pages also say in place that the data can be wrong and
+  link to how to get a mistake fixed. The terms bar bulk copying of the
+  site but say plainly that the downloaded data stays CC0. The English
+  text governs, so there is one version to review.

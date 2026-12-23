@@ -1,10 +1,4 @@
 export const instructorPageMessages = {
-  breadcrumb: /*i18n*/ {
-    id: "instructor.breadcrumb",
-    message: "Breadcrumb",
-    comment:
-      "Accessible label for the breadcrumb trail above an instructor heading.",
-  },
   description: /*i18n*/ {
     id: "instructor.description",
     message:
@@ -44,6 +38,13 @@ export const instructorPageMessages = {
       "{years}, {few, select, yes {only {count, plural, one {# grade} other {# grades}}} other {{count, plural, one {# grade} other {# grades}}}}",
     comment:
       "Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.",
+  },
+  matching: /*i18n*/ {
+    id: "instructor.matching",
+    message:
+      "Classes are matched to instructors automatically and can be wrong. <0>How to get a mistake fixed</0>.",
+    comment:
+      "Note below an instructor page's grades. The link goes to the corrections part of the terms of use.",
   },
   noGrades: /*i18n*/ {
     id: "instructor.noGrades",

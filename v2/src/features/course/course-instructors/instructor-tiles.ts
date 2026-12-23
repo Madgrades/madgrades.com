@@ -96,6 +96,7 @@ export function instructorTilesMarkup(
   instructors: readonly InstructorSummary[],
   selectedId: string | undefined,
   links: TileLinks,
+  options?: { readonly includeAxes?: boolean | undefined },
 ): InstructorTiles {
   const showing = t(m.showing);
   const charts = instructors.map(miniChart);
@@ -116,8 +117,9 @@ export function instructorTilesMarkup(
     return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="card-badge">${showing}</span>` : undefined}</div>${meta}${chart}</article>`;
   })}`;
   // Not drawn itself (`hidden` does not hide SVG); `<use>` draws its parts.
-  const axes = charts.some((chart) => chart !== undefined)
-    ? markup`<svg style="display:none"><defs>${axisMarkup()}</defs></svg>`
-    : undefined;
+  const axes =
+    options?.includeAxes === true || charts.some((chart) => chart !== undefined)
+      ? markup`<svg style="display:none"><defs>${axisMarkup()}</defs></svg>`
+      : undefined;
   return { axes, tiles };
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  currentGuideCoursesHref,
   GUIDE_ASSETS_URL,
   guideArchiveHref,
   guideAssets,
@@ -32,5 +33,11 @@ describe("guideArchiveHref", () => {
       expect(sha).toMatch(/^[0-9a-f]{64}$/);
       expect(name).toMatch(/^\d{4}-\d{2}-[a-z0-9-]+\.pdf$/);
     }
+  });
+});
+
+describe("currentGuideCoursesHref", () => {
+  it("opens the named edition's archived course catalog on the site", () => {
+    expect(currentGuideCoursesHref).toBe(`/sources/guide/${courses2026}.pdf`);
   });
 });

@@ -63,7 +63,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
       "Engineering",
     ]);
     await filter.fill("zzzz");
-    await expect(page.getByText("No majors found.")).toBeVisible();
+    await expect(page.getByText("No majors match that.")).toBeVisible();
   });
 
   test("show a major's groups as compact course rows, with one notice", async ({
@@ -112,10 +112,10 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await page.goto("/majors/communication-arts-ba");
     const empty = page.locator("[data-major-empty]");
     await expect(empty).toContainText(
-      "We couldn't read this major's requirements from the catalog.",
+      "We don't have this major's requirements yet.",
     );
     await expect(
-      empty.getByRole("link", { name: "See its catalog page." }),
+      empty.getByRole("link", { name: "See them in the catalog." }),
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
   });
 
@@ -158,9 +158,18 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ).toHaveCount(1);
     // A group we couldn't read shows no rows, only its folded courses.
     const unread = groups.filter({
-      hasText: "We couldn't tell how many of these you need.",
+      hasText: "The catalog doesn't give a number for this list",
     });
     await expect(unread.first()).toBeVisible();
+    // It says so once, linking the major's catalog page.
+    await expect(
+      unread.first().getByRole("link", {
+        name: "UW-Madison's course catalog (the Guide)",
+      }),
+    ).toHaveAttribute("href", /\.pdf#page=\d+$/);
+    await expect(unread.first().getByText(/doesn't give a number/)).toHaveCount(
+      1,
+    );
     await expect(unread.locator(":scope > .lines")).toHaveCount(0);
     await expect(unread.locator("[data-major-slot]")).toHaveCount(0);
   });
@@ -205,7 +214,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     const order = page.locator("[data-major-order]");
     await expect(order).toContainText("Year 1 Fall");
     await expect(order).toContainText(
-      "Only this major's courses, and only the requisites between them. Your degree also needs general education and other requirements",
+      "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements.",
     );
     await expect(
       order.locator("[data-major-slot]").filter({ hasText: "Linear Algebra" }),
@@ -262,6 +271,75 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     }
   });
 
+  for (const [name, width] of [
+    ["phone", 375],
+    ["laptop", 1440],
+    ["wide desktop", 2000],
+  ] as const) {
+    test(`a course's code never runs into its title on a ${name}`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+      ]);
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of [
+        "/majors/computer-sciences-ba",
+        "/majors/biology-bs-l-s",
+      ]) {
+        await page.goto(path);
+        // Every course row on the page, folded ones too: a card's code and
+        // name, and a course Madgrades has no page for. Each line box of the
+        // code is checked against each of the title's, since on a phone the
+        // two share one inline flow and the title's own box spans them both.
+        const { checked, overlaps } = await page.evaluate(() => {
+          for (const more of document.querySelectorAll("details.more")) {
+            more.setAttribute("open", "");
+          }
+          const pairs = [
+            ...document.querySelectorAll(
+              "[data-major-group] .directory-row, [data-major-group] .unlisted",
+            ),
+          ].map((row) => [
+            row.querySelector("[data-row-code], .unlisted-code"),
+            row.querySelector("[data-row-name], .unlisted-title"),
+          ]);
+          const meets = (a: DOMRect, b: DOMRect) =>
+            a.right > b.left + 0.5 &&
+            b.right > a.left + 0.5 &&
+            a.bottom > b.top + 0.5 &&
+            b.bottom > a.top + 0.5;
+          const found: string[] = [];
+          let count = 0;
+          for (const [code, title] of pairs) {
+            if (
+              code === null ||
+              code === undefined ||
+              title === null ||
+              title === undefined
+            ) {
+              continue;
+            }
+            count++;
+            const titleBoxes = [...title.getClientRects()];
+            if (
+              [...code.getClientRects()].some((a) =>
+                titleBoxes.some((b) => meets(a, b)),
+              )
+            ) {
+              found.push(code.textContent);
+            }
+          }
+          return { checked: count, overlaps: found };
+        });
+        expect(checked, path).toBeGreaterThan(0);
+        expect(overlaps, path).toEqual([]);
+      }
+    });
+  }
+
   test("majors sharing a name are told apart, and names are never cut off", async ({
     page,
     context,
@@ -303,7 +381,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     expect(response?.status()).toBe(404);
     const missing = page.locator("[data-major-not-found]");
     await expect(missing.locator("h1")).toHaveText(
-      "This major isn't in UW's current course catalog",
+      "This major isn't in UW-Madison's current course catalog",
     );
     await expect(
       missing.getByRole("searchbox", { name: "Search courses and subjects" }),

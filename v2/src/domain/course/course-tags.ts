@@ -2,10 +2,14 @@
 // of its 100 largest courses, and the labels on its Course Designation line in
 // the newest Guide, each as the API's course page method gives it.
 
+import { guideArchiveHref } from "./guide-archive.ts";
+
 /** A course's place on DAPIR's yearly list of UW's 100 largest courses. */
 export interface EnrollmentRank {
   /** The rank, from 1 for the largest course. */
   readonly rank: number;
+  /** Whether another course shares the rank: DAPIR gives ties one number. */
+  readonly tied: boolean;
   /** Students enrolled on the 10th day of class, fall and spring together. */
   readonly students: number;
   /** The academic year, such as "2025-26". */
@@ -104,6 +108,38 @@ export interface DesignationList {
   readonly courseCount: number;
 }
 
+/**
+ * The catalog edition the notes on designations come from, and the pages of
+ * its PDF that define them. Another edition shows no notes until they are
+ * checked against it. A mid-year update PDF of the same edition is assumed
+ * to keep the definitions on the same pages.
+ */
+export const glossSource = {
+  academicYear: "2026-27",
+  firstPage: 4,
+  lastPage: 6,
+} as const;
+
+/**
+ * Designations by their category as the Guide prints it, each category and
+ * its designations in first-seen order. The search keeps a course with any
+ * of one category's designations and every category.
+ */
+export function designationsByCategory(
+  designations: readonly DesignationList[],
+): ReadonlyMap<string, readonly DesignationList[]> {
+  const byCategory = new Map<string, DesignationList[]>();
+  for (const designation of designations) {
+    const group = byCategory.get(designation.category);
+    if (group === undefined) {
+      byCategory.set(designation.category, [designation]);
+    } else {
+      group.push(designation);
+    }
+  }
+  return byCategory;
+}
+
 /** A course's Course Designation line in the newest Guide. */
 export interface CatalogDesignations {
   /** The labels, in printed order; never empty. */
@@ -112,9 +148,10 @@ export interface CatalogDesignations {
   readonly catalogCode: string;
   /** The Guide's academic year, such as "2026-27". */
   readonly academicYear: string;
-  /** The Guide's PDF that prints the line. */
-  readonly url: string;
-  /** Madgrades' archived copy of the PDF. */
+  /**
+   * Madgrades' archived copy of the PDF that prints the line, the one link:
+   * the Guide no longer serves its own.
+   */
   readonly archiveUrl: string;
   /** The PDF's page that prints the line, from 1, when known. */
   readonly page: number | undefined;
@@ -125,18 +162,17 @@ export function guideCourseUrl(catalogCode: string): string {
   return `https://guide.wisc.edu/search/?P=${encodeURIComponent(catalogCode)}`;
 }
 
+/** The Guide's course catalog index, for pages citing multiple courses. */
+export const guideCoursesUrl = "https://guide.wisc.edu/courses/";
+
 /** The Registrar's page on the Degree Audit Reporting System. */
 export const darsUrl = "https://registrar.wisc.edu/dars/";
 
 /**
- * The PDF of the Guide's course catalog in use now, which the lists of
- * courses by designation come from.
+ * Madgrades' archived copy of the Guide's PDF, opened at the page that prints
+ * the line when known. The Guide no longer serves its own PDFs, so the copy
+ * is the link.
  */
-export const currentGuidePdfUrl = "https://guide.wisc.edu/pdf/courses.pdf";
-
-/** The Guide's PDF, opened at the page that prints the line when known. */
 export function guidePdfHref(line: CatalogDesignations): string {
-  return line.page === undefined
-    ? line.url
-    : `${line.url}#page=${String(line.page)}`;
+  return guideArchiveHref(line.archiveUrl, line.page);
 }

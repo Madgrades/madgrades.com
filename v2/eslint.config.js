@@ -134,7 +134,7 @@ export default defineConfig(
   },
   {
     files: ["src/**/*.ts", "src/**/*.tsx"],
-    ignores: ["src/api/**", "src/site/uptime.ts"],
+    ignores: ["src/api/**", "src/site/uptime.ts", "src/site/lazy-html.ts"],
     rules: {
       "no-restricted-globals": [
         "error",

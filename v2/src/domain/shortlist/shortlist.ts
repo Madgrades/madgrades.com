@@ -57,6 +57,25 @@ export interface ShortlistYearOfferings {
   readonly fall: boolean;
 }
 
+/**
+ * One label of a course's Course Designation line as a shortlist cell shows
+ * it, in plain words: "Breadth" and "Humanities", linked to the list of
+ * courses with it when the API names one.
+ */
+export interface ShortlistDesignation {
+  readonly label: string;
+  readonly value: string;
+  readonly href: string | undefined;
+}
+
+/** The Guide edition and page a shortlisted course's catalog tags come from. */
+export interface ShortlistCatalogSource {
+  /** Labelled edition and page in the page's language, e.g. "UW's 2026–27 course catalog, page 811". */
+  readonly label: string;
+  /** Madgrades' archived copy of the Guide PDF, opened at the page when known. */
+  readonly href: string;
+}
+
 /** Everything the /shortlist comparison view renders for one saved course. */
 export interface ShortlistCourse {
   readonly code: string;
@@ -77,6 +96,22 @@ export interface ShortlistCourse {
   readonly gradedPerYear: number;
   readonly lastTaught: string | undefined;
   readonly level: number | undefined;
+  /**
+   * The Gen Ed and breadth labels of its Course Designation line in the
+   * newest Guide, in printed order (Labs `catalog-tags`); absent when the
+   * flag is off or the Guide prints none.
+   */
+  readonly genEd?: readonly ShortlistDesignation[] | undefined;
+  /**
+   * Its Level in the newest Guide, such as "Intermediate" (Labs
+   * `catalog-tags`); absent when the flag is off or the Guide prints none.
+   */
+  readonly catalogLevel?: string | undefined;
+  /**
+   * The Guide edition and page backing `genEd` and `catalogLevel` (Labs
+   * `catalog-tags`); absent when the flag is off or no catalog tags are shown.
+   */
+  readonly catalogSource?: ShortlistCatalogSource | undefined;
 }
 
 const courseCodePattern = /^[a-z0-9-]+$/i;

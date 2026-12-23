@@ -1,11 +1,14 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Instructor, Subject } from "../../domain/course/course.ts";
+import type { MajorMatches } from "../../domain/program/major.ts";
 import type { SearchQuery } from "./search-query.ts";
 
-/** Subjects and instructors whose names match a search's words. */
+/** Subjects, instructors and majors whose names match a search's words. */
 export interface EntityMatches {
   readonly subjects: readonly Subject[];
   readonly instructors: readonly Instructor[];
+  /** Majors, with the Labs `majors` flag on and some matching. */
+  readonly majors?: MajorMatches | undefined;
 }
 
 /** How many of each the search page shows above its courses. */

@@ -45,6 +45,12 @@ describe("SearchFilters", () => {
     expect(html).toContain(
       "Based on the last 3 academic years of course schedules.",
     );
+    // The course-number pills, named apart from the catalog's Level.
+    expect(html).toMatch(/<legend[^>]*>Course number<\/legend>/);
+    // Apply filters follows the filters rather than sitting on them.
+    expect(html.indexOf('class="actions')).toBeGreaterThan(
+      html.lastIndexOf('type="radio" name="offering"'),
+    );
     expect(html).toContain('type="submit"');
     expect(html).toContain("Apply filters");
     expect(html).not.toContain("<noscript>");

@@ -6,6 +6,7 @@ import { t } from "../../../i18n/i18n.ts";
 import ContentCard from "../../../ui/content-page/content-card.astro";
 import ContentHero from "../../../ui/content-page/content-hero.astro";
 import Icon from "../../../ui/icon/icon.astro";
+import QuietList from "../../../ui/content-page/quiet-list.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import { aboutMessages as m } from "./about-page.messages.ts";
 import {
@@ -93,11 +94,11 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
           ]}
         />
       </p>
-      <ul class="cautions">
+      <QuietList>
         {cautions.map((caution) => (
           <li>{t(caution)}</li>
         ))}
-      </ul>
+      </QuietList>
       <p>
         <RichText
           message={t(m.dataReport)}
@@ -160,18 +161,6 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
     color: var(--color-text-muted);
   }
 
-  /* The fine print, set apart in one quiet panel. */
-  .cautions {
-    margin: 0 0 var(--space-4);
-    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
-    background: var(--color-table-head);
-    border-radius: var(--radius-lg);
-  }
-
-  .cautions li + li {
-    margin-top: var(--space-2);
-  }
-
   .feedback {
     min-height: 48px;
   }
@@ -221,7 +210,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
     color: var(--color-text);
     text-decoration: none;
     background: var(--color-tint);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     transition:
       background-color var(--duration-fast),
       color var(--duration-fast),

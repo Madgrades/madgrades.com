@@ -13,7 +13,6 @@ import type {
   CourseGrades,
   Subject,
 } from "../../../domain/course/course.ts";
-import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CourseTrend } from "../../../domain/course/gpa-trend.ts";
 import type {
   CourseSelection,
@@ -24,7 +23,6 @@ import type {
   DataIssueContext,
   TermReportEntity,
 } from "../../../domain/course/data-issue-report.ts";
-import { buildTermCitations } from "../../../domain/course/term-citations.ts";
 import {
   findTermSource,
   termSourceMap,
@@ -39,11 +37,16 @@ import {
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
-import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
+import {
+  courseCanonicalPath,
+  coursePath,
+  subjectPath,
+} from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import {
@@ -55,6 +58,7 @@ import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
 import { courseHeadingMessages as hm } from "../course-heading/course-heading.messages.ts";
 import CourseInstructors from "../course-instructors/course-instructors.astro";
+import { initialVisibleInstructors } from "../course-instructors/instructor-links.ts";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
@@ -71,6 +75,7 @@ import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import OverlaySheet from "../../../ui/overlay-sheet/overlay-sheet.astro";
+import AccuracyNote from "../../../ui/accuracy-note/accuracy-note.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
@@ -89,10 +94,17 @@ import {
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 import {
-  courseSourcesBlocks,
-  sourcesAnchors,
-  courseFootnotes,
-} from "./course-sources.ts";
+  buildCourseGpaCitations,
+  buildCourseGradeCitations,
+  buildCourseSourcesBlocks,
+  courseGpaChartData,
+  coursePartialHref,
+  gpaCitationIdPrefix,
+  lazyCitationThreshold,
+  nonLetterOnlyTerms,
+  type CourseCitationKind,
+} from "./course-citations.ts";
+import { sourcesAnchors, courseFootnotes } from "./course-sources.ts";
 import {
   scopeCourseToTimeframe,
   scopePickerOptions,
@@ -107,7 +119,7 @@ import type {
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
 import GpaTrendFootnote from "../../../ui/gpa-trend/gpa-trend-footnote.astro";
-// Last, so the Labs tags' imports leave the page's bundled CSS in the order
+// Last, so the course tags' imports leave the page's bundled CSS in the order
 // it has without them.
 import CourseTagsStyle from "../course-tags/course-tags-style.astro";
 import CourseTags from "../course-tags/course-tags.astro";
@@ -121,15 +133,14 @@ interface Props {
   subjectBaseline?: SubjectView | undefined;
   currentYear?: number | undefined;
   latestTermCode?: number | undefined;
+  /** Known dataset terms for marking missing-data cells in the offering grid. */
+  knownTerms?: readonly Pick<Term, "season" | "year">[] | undefined;
   timeframe?: Timeframe | undefined;
   timeframeSource?: TimeframeSource | undefined;
   hasNonDefaultCookie?: boolean | undefined;
-  /**
-   * Students enrolled each fall and spring, when the enrollment-history flag
-   * is on; undefined renders nothing.
-   */
+  /** Students enrolled each fall and spring; undefined renders nothing. */
   enrollment?: readonly EnrollmentPoint[] | undefined;
-  /** The whole course's GPA trend (Labs, `gpa-trends`), when it qualifies. */
+  /** The whole course's GPA trend, when it qualifies. */
   trend?: CourseTrend | undefined;
   /**
    * The course's prerequisites page, when the prerequisites flag is on and
@@ -137,7 +148,7 @@ interface Props {
    */
   /** The course's requisites both ways, with the prerequisites flag on. */
   requisites?: PrerequisitesView | undefined;
-  /** The course's enrollment rank tag (Labs, `enrollment-rank`), if shown. */
+  /** The course's place on UW's list of its largest courses, if on it. */
   enrollmentRank?: EnrollmentRank | undefined;
   /** The course's catalog tags (Labs, `catalog-tags`), if shown. */
   designations?: CatalogDesignations | undefined;
@@ -151,6 +162,7 @@ const {
   subjectBaseline,
   currentYear,
   latestTermCode,
+  knownTerms,
   timeframe = defaultTimeframe,
   timeframeSource = "default",
   hasNonDefaultCookie = false,
@@ -675,13 +687,11 @@ const allCourseTerms =
     : view.gpaSeries.length > 0
       ? view.gpaSeries.map((point) => point.term)
       : view.termOptions;
-const gpa =
-  instructorName === undefined
-    ? alignGpa([view.gpaSeries])
-    : alignGpa([view.cumulativeGpaSeries, view.gpaSeries]);
+const { gpa, gpaChartTerms } = courseGpaChartData(view, instructorName);
 // Students enrolled starts where GPA by term does, when its reports reach
 // back that far, so the two charts read together (docs/DESIGN.md, rule 7).
 const enrollmentShown = enrollmentFrom(enrollment ?? [], gpa.terms[0]?.code);
+const enrollmentSourcesByCode = termSourceMap(view.enrollmentSources);
 const gpaSeries: GpaSeries[] = [
   makeGpaSeries(t(m.allInstructors), "primary", gpa, 0),
   ...(instructorName === undefined
@@ -738,99 +748,65 @@ const gpaDownloadName = buildDownloadStem([
   "gpa-by-term",
   spanSlug,
 ]);
-// Each term's row GPA is the instructor's when they taught it, else the
-// course's; its citation row shows the counts behind that same GPA.
-const gpaChartTerms = gpa.terms.map((term, index) => ({
-  termCode: term.code,
-  termLabel: termName(term),
-  gpa: gpaSeries[1]?.values[index] ?? gpaSeries[0]?.values[index],
-  counts: gpa.counts[1]?.[index] ?? gpa.counts[0]?.[index],
-}));
-const gpaCitationIdPrefix = "gpa-term";
-const gpaTermCitations = buildTermCitations({
-  terms: gpaChartTerms,
-  sources: termSourcesByCode,
-  selectedTermCode: view.selection.termCode,
-  reportable: true,
-});
-// Terms in scope with only non-letter grades have no GPA, but their counts
-// are on the page, so they are cited too; unknown without per-term grades.
-function nonLetterOnlyTerms(
-  scope: Pick<CourseSelection, "instructorId" | "termCode">,
-): readonly Term[] | undefined {
-  if (courseGrades === undefined) {
-    return undefined;
-  }
-  return selectionTermGradeKinds(
-    scope,
-    courseGrades,
-    scoped.effectiveBounds,
-  ).flatMap((kinds) =>
-    kinds.letters === 0 ? (termFromCode(kinds.termCode) ?? []) : [],
-  );
-}
-const courseNonLetterTerms = nonLetterOnlyTerms(wholeCourse);
-const gradeTermCitations =
-  view.selection.termCode === undefined
-    ? buildTermCitations({
-        terms: [
-          ...gpaChartTerms.filter((entry) =>
-            isTermInBounds(entry.termCode, scoped.effectiveBounds),
-          ),
-          ...(courseNonLetterTerms ?? []).map((term) => ({
-            termCode: term.code,
-            termLabel: termName(term),
-          })),
-        ],
-        sources: termSourcesByCode,
-        reportable: true,
-      })
-    : undefined;
-// With a filter, the headline is the selection's GPA (what the reader
-// filtered for), named above its label; the whole course's GPA stays in the
-// chart as the "All instructors" or "All semesters" series. Each has its own calculation in Sources.
-// A selection with only non-letter grades has no GPA to headline but still
-// cites its own terms, beside the whole course's.
-const sourcesShowSelection =
-  headlineIsSelection || (comparing && scoped.nonLetter.kind === "some");
-// With no A to F grades, the whole course's range is its non-letter terms'.
-const firstNonLetterTerm = courseNonLetterTerms?.[0];
-const lastNonLetterTerm = courseNonLetterTerms?.at(-1);
-const cumulativeSourcesRange =
-  scoped.cumulative.kind === "none" &&
-  firstNonLetterTerm !== undefined &&
-  lastNonLetterTerm !== undefined
-    ? termRangeLabel({ first: firstNonLetterTerm, last: lastNonLetterTerm })
-    : heroRange;
-const sourcesBlocks = courseSourcesBlocks({
-  selection: sourcesShowSelection
-    ? {
-        label: selection,
-        range: selectionSpan,
-        grades: scoped.grades,
-        nonLetter: scoped.nonLetter,
-        series: view.gpaSeries,
-        nonLetterTerms: nonLetterOnlyTerms(view.selection),
-        term: chosenTerm,
-      }
-    : undefined,
-  cumulative: {
-    // The range beside it names the semesters, so the heading names whose
-    // grades: "GPA calculation (All instructors, Fall 1996 to Spring 2026)".
-    label: t(m.allInstructors),
-    range: cumulativeSourcesRange,
-    grades: scoped.cumulative,
-    nonLetter: scoped.cumulativeNonLetter,
-    series:
-      view.cumulativeGpaSeries.length > 0
-        ? view.cumulativeGpaSeries
-        : view.gpaSeries,
-    nonLetterTerms: courseNonLetterTerms,
-  },
+const citationsHref = (kind: CourseCitationKind, block?: number) =>
+  coursePartialHref(course.code, "citations", {
+    selection: view.selection,
+    extraTimeframeParams,
+    params: block === undefined ? { kind } : { kind, block: String(block) },
+  });
+const gpaTermCitations = buildCourseGpaCitations(
+  gpaChartTerms,
+  termSourcesByCode,
+  view.selection.termCode,
+);
+const courseNonLetterTerms = nonLetterOnlyTerms(
+  wholeCourse,
+  courseGrades,
+  scoped.effectiveBounds,
+);
+const gradeTermCitations = buildCourseGradeCitations({
+  gpaChartTerms,
+  courseNonLetterTerms,
   bounds: scoped.effectiveBounds,
   sources: termSourcesByCode,
-  footnotes,
+  termCode: view.selection.termCode,
 });
+const gradeCitationsHref =
+  (gradeTermCitations?.length ?? 0) > lazyCitationThreshold
+    ? citationsHref("grades")
+    : undefined;
+const gpaCitationsHref =
+  gpaTermCitations.length > lazyCitationThreshold
+    ? citationsHref("gpa")
+    : undefined;
+const enrollmentCitedCount = enrollmentShown.filter(
+  (point) =>
+    point.students !== undefined &&
+    enrollmentSourcesByCode.has(point.term.code),
+).length;
+const enrollmentCitationsHref =
+  enrollmentCitedCount > lazyCitationThreshold
+    ? citationsHref("enrollment")
+    : undefined;
+const moreInstructorsHref =
+  instructorItems.length > initialVisibleInstructors
+    ? coursePartialHref(course.code, "instructors", {
+        selection: view.selection,
+        extraTimeframeParams,
+        params: { offset: String(initialVisibleInstructors) },
+      })
+    : undefined;
+const sourcesBlocks = buildCourseSourcesBlocks({
+  view,
+  scoped,
+  courseGrades,
+  sources: termSourcesByCode,
+  footnotes,
+}).map((block, index) =>
+  block.citations.length > lazyCitationThreshold
+    ? { ...block, citationsHref: citationsHref("sources", index) }
+    : block,
+);
 const hasSourcesDisclosure = sourcesBlocks.some(
   (block) => block.grades.kind === "graded" || block.citations.length > 0,
 );
@@ -861,6 +837,10 @@ const tagsReport: DataIssueContext = {
   entityKind: "course",
   ...entityReportBase,
 };
+const accuracyLinks = [
+  { href: "https://registrar.wisc.edu/grade-reports/", external: true },
+  { href: "/terms-of-use#corrections" },
+];
 ---
 
 <div
@@ -872,6 +852,13 @@ const tagsReport: DataIssueContext = {
       Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
     title={title}
+    trail={{
+      above: [{ label: t(header.courses), href: "/search" }],
+      page: {
+        label: courseListings.main.label,
+        href: courseCanonicalPath(course),
+      },
+    }}
     listings={courseListings}
     grades={headlineIsSelection ? scoped.grades : scoped.cumulative}
     timeframe={effectiveTimeframe}
@@ -911,6 +898,7 @@ const tagsReport: DataIssueContext = {
           report={tagsReport}
         />
       )}
+      <AccuracyNote message={t(m.unofficial)} links={accuracyLinks} />
     </>
   ) : (
     <>
@@ -1126,6 +1114,7 @@ const tagsReport: DataIssueContext = {
                 chosenTerm === undefined ? undefined : termName(chosenTerm)
               }
               termCitations={gradeTermCitations}
+              citationsHref={gradeCitationsHref}
               hasTermSources={
                 termSourcesByCode.size > 0 && gpa.terms.length > 0
               }
@@ -1148,6 +1137,7 @@ const tagsReport: DataIssueContext = {
                 termCode={view.selection.termCode}
                 courseUrl={courseUrl}
                 extraParams={extraTimeframeParams}
+                moreHref={moreInstructorsHref}
               />
               {gpa.terms.length > 0 && (
                 <div class="detail-section">
@@ -1189,6 +1179,7 @@ const tagsReport: DataIssueContext = {
                       slot="footer"
                       termCitations={gpaTermCitations}
                       citationIdPrefix={gpaCitationIdPrefix}
+                      citationsHref={gpaCitationsHref}
                       report={gpaReportContext}
                     />
                   </ChartCard>
@@ -1201,13 +1192,13 @@ const tagsReport: DataIssueContext = {
             <EnrollmentHistory
               of="course"
               points={enrollmentShown}
-              gpaFirstTerm={gpa.terms[0]}
               downloadName={buildDownloadStem([
                 courseListings.main.label,
                 "students-enrolled",
               ])}
               report={{ entityKind: "course", ...entityReportBase }}
-              sources={termSourceMap(view.enrollmentSources)}
+              sources={enrollmentSourcesByCode}
+              citationsHref={enrollmentCitationsHref}
               imageTitle={t(m.chartTitle, {
                 course: title,
                 selection: t(enrollmentHistoryMessages.title),
@@ -1256,6 +1247,7 @@ const tagsReport: DataIssueContext = {
           <div class="rail-section">
             <OfferingPattern
               terms={allCourseTerms}
+              knownTerms={knownTerms}
               currentYear={currentYear}
               courseUrl={courseUrl}
               selectedTermCode={view.selection.termCode}
@@ -1265,6 +1257,7 @@ const tagsReport: DataIssueContext = {
           </div>
         </aside>
       </div>
+      <AccuracyNote message={t(m.unofficial)} links={accuracyLinks} />
       {hasSourcesDisclosure && (
         <SourcesCalculation
           id={sourcesAnchors.disclosure}
@@ -1318,7 +1311,6 @@ const tagsReport: DataIssueContext = {
   .course-page {
     gap: var(--space-6);
     min-width: 0;
-    padding-top: var(--space-7);
     padding-bottom: var(--space-8);
   }
 
@@ -1350,7 +1342,6 @@ const tagsReport: DataIssueContext = {
   .course-details,
   .rail-section:has(> .offering-pattern) {
     padding-top: var(--space-6);
-    border-top: 1px solid var(--color-divider);
   }
 
   .course-details {
@@ -1426,7 +1417,7 @@ const tagsReport: DataIssueContext = {
     color: var(--color-info-text);
     background: var(--color-surface);
     border: 1px solid var(--color-info-border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -1461,7 +1452,6 @@ const tagsReport: DataIssueContext = {
   @media (max-width: 767px) {
     .course-page {
       gap: var(--space-4);
-      padding-top: var(--space-5);
     }
 
     .course-page .quick-pills {
@@ -1486,7 +1476,7 @@ const tagsReport: DataIssueContext = {
       max-width: 100%;
       font-size: 0.75rem;
       font-weight: 600;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
     }
 
     .course-page .quick-pill {
@@ -1515,11 +1505,11 @@ const tagsReport: DataIssueContext = {
     /* No overflow clip: it cut the clear button's 44px target and its
        focus ring. Each half rounds its own outer end instead. */
     .quick-pill-group .quick-pill-main {
-      border-radius: 999px 0 0 999px;
+      border-radius: var(--radius-pill) 0 0 var(--radius-pill);
     }
 
     .quick-pill-group .quick-pill-clear {
-      border-radius: 0 999px 999px 0;
+      border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
     }
 
     .quick-pill-main {

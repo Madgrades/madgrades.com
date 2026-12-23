@@ -66,8 +66,7 @@ test.describe(
       baseURL,
     }) => {
       await page.setViewportSize({ width: 375, height: 812 });
-      // The Labs line sits under the header's wordmark, so a flag adds no
-      // bar of its own.
+      // The Labs count is in the footer, so a flag adds no bar of its own.
       const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
       const tops = async () =>
         Promise.all(
@@ -80,15 +79,13 @@ test.describe(
       await page.goto(psych403);
       await expect(page.locator("[data-course-requisites]")).toHaveCount(0);
       const off = await tops();
-      await page
-        .context()
-        .addCookies([
-          {
-            name: "mg_labs",
-            value: "enrollment-history_prerequisites",
-            url: baseURL ?? "",
-          },
-        ]);
+      await page.context().addCookies([
+        {
+          name: "mg_labs",
+          value: "prerequisites",
+          url: baseURL ?? "",
+        },
+      ]);
       await page.goto(psych403);
       await expect(page.locator("[data-course-requisites]")).toHaveCount(1);
       const on = await tops();
@@ -123,13 +120,14 @@ test("Where to start leaves the subject's course list where it was", async ({
   expect(Math.abs((await coursesTop()) - off)).toBeLessThanOrEqual(4);
 });
 
-// PSYCH 202 has both Labs course tags in the fixture: UW's enrollment rank
-// and the Guide's designations. Its all-time GPA also differs from its last
-// 5 years', so its heading shows the "last 5 yrs" hint.
+// PSYCH 202 has both kinds of course details row in the fixture: UW's
+// enrollment rank, shown to everyone, and the Guide's designations (Labs).
+// Its all-time GPA also differs from its last 5 years', so its heading
+// shows the "last 5 yrs" hint.
 const psychology = "/courses/ngri/introduction-to-psychology";
 
 test.describe(
-  "course above the fold with Labs tags",
+  "course above the fold with its details",
   { tag: "@journey:course" },
   () => {
     for (const [name, width, height] of [
@@ -154,8 +152,8 @@ test.describe(
           const page = await context.newPage();
           await page.goto(psychology);
           // Each top is measured from the course heading's top, so the
-          // click's scroll doesn't matter. The Labs line's own effect on the
-          // header is "Labs flags above the fold" below.
+          // click's scroll doesn't matter. That Labs leaves the header alone
+          // is "Labs flags above the fold" below.
           const top = async (selector: string): Promise<number> =>
             page
               .locator(selector)
@@ -169,21 +167,19 @@ test.describe(
               );
           const gpa = await top(".course-heading .gpa");
           const chart = await top("#grade-chart");
-          let tag = -1;
-          if (flags !== "") {
-            tag = await top("[data-enrollment-rank]");
-          }
+          const tag = await top("[data-enrollment-rank]");
           await context.close();
           return { gpa, chart, tag };
         }
 
         const off = await tops("");
-        const on = await tops("enrollment-rank_catalog-tags");
+        const on = await tops("catalog-tags");
         expect(off.gpa).toBeGreaterThan(0);
         expect(off.chart).toBeGreaterThan(off.gpa);
         expect(Math.abs(on.gpa - off.gpa)).toBeLessThanOrEqual(4);
         expect(Math.abs(on.chart - off.chart)).toBeLessThanOrEqual(4);
-        // Nothing new above the GPA or the chart: the tags come after it.
+        // Nothing above the GPA or the chart: the details come after it.
+        expect(off.tag).toBeGreaterThan(off.chart);
         expect(on.tag).toBeGreaterThan(on.chart);
       });
     }
@@ -204,92 +200,31 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
       await page.setViewportSize({ width, height });
       await page.goto(computerEngineering);
-      await expect(page.locator("[data-experiments-pill]")).toHaveCount(0);
+      await expect(page.locator("[data-experiments-on]")).toHaveCount(0);
       const off = await headerAndHeadingY(page);
 
       await context.addCookies([
         { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
       ]);
       await page.goto(computerEngineering);
-      const pill = page.getByRole("link", {
-        name: `Labs ${labsNames.length}: ${labsNames.length} experiment${labsNames.length === 1 ? "" : "s"} on`,
-      });
-      await expect(pill).toBeVisible();
-      await expect(pill).toHaveAttribute("href", "/labs");
+      // The count is in the footer's Labs link, never the header.
+      const labsLink = page.locator("footer [data-experiments-on]");
+      await expect(labsLink).toHaveText(
+        `Labs · ${String(labsNames.length)} on`,
+      );
+      await expect(labsLink).toHaveAttribute("href", "/labs");
+      await expect(page.locator("header.site-header")).not.toContainText(
+        "Labs",
+      );
       const on = await headerAndHeadingY(page);
 
       expect(Math.abs(on.header - off.header)).toBeLessThanOrEqual(2);
       expect(Math.abs(on.heading - off.heading)).toBeLessThanOrEqual(2);
-
-      // The line sits under the wordmark, and its tap target runs from the
-      // line to the header's bottom edge, at least 24px, clear of the logo
-      // and the wordmark, so tapping the name or the logo goes home.
-      const home = page.locator("header.site-header .home");
-      const wordmark = await home.locator(".wordmark").boundingBox();
-      const logo = await home.locator("svg").first().boundingBox();
-      const text = await pill.locator(".labs-pill-inner").boundingBox();
-      const target = await pill.boundingBox();
-      const header = await page.locator("header.site-header").boundingBox();
-      if (!wordmark || !logo || !text || !target || !header) {
-        throw new Error("header, logo or Labs line not laid out");
-      }
-      expect(text.y).toBeGreaterThanOrEqual(wordmark.y + wordmark.height);
-      expect(Math.abs(text.x - wordmark.x)).toBeLessThanOrEqual(2);
-      expect(target.height).toBeGreaterThanOrEqual(24);
-      expect(target.y).toBeGreaterThanOrEqual(
-        wordmark.y + wordmark.height - 0.5,
-      );
-      expect(target.x).toBeGreaterThanOrEqual(logo.x + logo.width);
-      expect(target.y + target.height).toBeLessThanOrEqual(
-        header.y + header.height + 0.5,
-      );
-      // What a tap actually hits: the wordmark's bottom corners and the
-      // logo's bottom go home, the line goes to Labs.
-      const hits = await page.evaluate(
-        (points) =>
-          points.map(([x, y]) =>
-            document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href"),
-          ),
-        [
-          [wordmark.x + 2, wordmark.y + wordmark.height - 1],
-          [wordmark.x + wordmark.width - 2, wordmark.y + wordmark.height - 1],
-          [logo.x + logo.width / 2, logo.y + logo.height - 1],
-          [text.x + text.width / 2, text.y + text.height / 2],
-        ] as const,
-      );
-      expect(hits).toEqual(["/", "/", "/", "/labs"]);
     });
   }
 
-  // The search page hides the wordmark on phones; the line sits under the
-  // logo there, and the two links must not cover each other.
-  test("on the phone search page the Labs line leaves the logo link clear", async ({
-    page,
-    context,
-    baseURL,
-  }) => {
-    expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
-    await page.setViewportSize({ width: 375, height: 812 });
-    await context.addCookies([
-      { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
-    ]);
-    await page.goto("/search?query=calculus");
-    const home = await page.locator("header.site-header .home").boundingBox();
-    const target = await page.locator("[data-experiments-pill]").boundingBox();
-    const header = await page.locator("header.site-header").boundingBox();
-    if (!home || !target || !header) {
-      throw new Error("header, logo link or Labs line not laid out");
-    }
-    expect(header.height).toBe(60);
-    expect(target.y).toBeGreaterThanOrEqual(home.y + home.height - 0.5);
-    expect(target.height).toBeGreaterThanOrEqual(24);
-    expect(target.y + target.height).toBeLessThanOrEqual(
-      header.y + header.height + 0.5,
-    );
-  });
-
-  // Between the phone layout and 1200px the desktop bar is tight; the Labs
-  // line must never add sideways scroll there (#745 tracks what's left).
+  // Between the phone layout and 1200px the desktop bar is tight; turning
+  // Labs on must never add sideways scroll there (#745 tracks what's left).
   for (const width of [1024, 1180]) {
     test(`turning Labs on adds no sideways scroll at ${String(width)}px`, async ({
       page,
@@ -307,7 +242,7 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
         { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
       ]);
       await page.goto(computerEngineering);
-      await expect(page.locator("[data-experiments-pill]")).toBeVisible();
+      await expect(page.locator("[data-experiments-on]")).toBeAttached();
       expect(await scrollWidth()).toBeLessThanOrEqual(off);
     });
   }

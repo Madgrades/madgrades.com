@@ -2318,7 +2318,7 @@ msgstr "Do not use Madgrades to harass or threaten anyone."
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.useBulk"
-msgstr "Do not use software to copy pages in bulk or to visit pages that our <0>robots.txt</0> file disallows. Use the <1>free data download</1> or the <2>API</2> instead."
+msgstr "Do not use software to copy pages in bulk or to visit pages that our <0>robots.txt</0> file disallows. Use the <1>free data download</1> or the <2>API</2> instead. Search engines and AI assistants that follow robots.txt are welcome."
 
 #. Chip on a group the student's marked courses meet
 #. js-lingui-explicit-id

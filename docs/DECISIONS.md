@@ -1202,3 +1202,10 @@ a new entry, not an edit.
   which is why this beat two site containers behind Caddy: those need two
   services or replicas in the rollout, upstream config in Caddy and twice
   the per-container overhead.
+- **Terms of use at `/terms-of-use`, with the accuracy notice on the data
+  pages** (2026-12-23, #654). `/terms` already lists the semesters. Courts
+  often decline to enforce terms that are only a footer link, so the course
+  and instructor pages also say in place that the data can be wrong and
+  link to how to get a mistake fixed. The terms bar bulk copying of the
+  site but say plainly that the downloaded data stays CC0. The English
+  text governs, so there is one version to review.

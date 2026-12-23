@@ -75,6 +75,7 @@ import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import OverlaySheet from "../../../ui/overlay-sheet/overlay-sheet.astro";
+import AccuracyNote from "../../../ui/accuracy-note/accuracy-note.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
@@ -836,6 +837,10 @@ const tagsReport: DataIssueContext = {
   entityKind: "course",
   ...entityReportBase,
 };
+const accuracyLinks = [
+  { href: "https://registrar.wisc.edu/grade-reports/", external: true },
+  { href: "/terms-of-use#corrections" },
+];
 ---
 
 <div
@@ -893,6 +898,7 @@ const tagsReport: DataIssueContext = {
           report={tagsReport}
         />
       )}
+      <AccuracyNote message={t(m.unofficial)} links={accuracyLinks} />
     </>
   ) : (
     <>
@@ -1251,6 +1257,7 @@ const tagsReport: DataIssueContext = {
           </div>
         </aside>
       </div>
+      <AccuracyNote message={t(m.unofficial)} links={accuracyLinks} />
       {hasSourcesDisclosure && (
         <SourcesCalculation
           id={sourcesAnchors.disclosure}

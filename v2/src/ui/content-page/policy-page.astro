@@ -1,0 +1,79 @@
+---
+// The shell the privacy policy and the terms of use share: the title, one
+// line on what the page covers, the date it last changed, then its cards.
+import { t } from "../../i18n/i18n.ts";
+import ContentCard from "./content-card.astro";
+import ContentHero from "./content-hero.astro";
+import QuietList from "./quiet-list.astro";
+
+type Message = Parameters<typeof t>[0];
+
+interface Props {
+  messages: Readonly<
+    Record<"heading" | "intro" | "updated" | "summaryTitle" | "scope", Message>
+  >;
+  /** The policy's main points, listed in its first card. */
+  summary: readonly Message[];
+}
+const { messages: m, summary } = Astro.props;
+---
+
+<div class="container policy-page">
+  <ContentHero title={t(m.heading)} subtitle={t(m.intro)}>
+    <p class="updated">{t(m.updated)}</p>
+  </ContentHero>
+
+  <div class="sections">
+    <ContentCard title={t(m.summaryTitle)} level="h2" id="summary">
+      <p>{t(m.scope)}</p>
+      <QuietList>
+        {summary.map((item) => (
+          <li>{t(item)}</li>
+        ))}
+      </QuietList>
+    </ContentCard>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .policy-page {
+    padding-bottom: var(--space-8);
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  .updated {
+    margin: var(--space-3) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-faint);
+  }
+
+  .sections {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .sections :global(h3) {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--font-size-md);
+    color: var(--color-heading);
+  }
+
+  .sections :global(h3:first-of-type) {
+    margin-top: 0;
+  }
+
+  .sections :global(.list) {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-5);
+  }
+
+  .sections :global(.list:last-child) {
+    margin-bottom: 0;
+  }
+
+  .sections :global(.list li + li) {
+    margin-top: var(--space-2);
+  }
+</style>

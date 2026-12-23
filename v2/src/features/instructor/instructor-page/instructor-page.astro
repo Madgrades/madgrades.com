@@ -39,6 +39,7 @@ import CourseCard from "../../../ui/course-card/course-card.astro";
 import GpaFacts from "../../../ui/gpa-facts/gpa-facts.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import AccuracyNote from "../../../ui/accuracy-note/accuracy-note.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import EntityHeading from "../../../ui/entity-heading/entity-heading.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
@@ -326,6 +327,10 @@ const courseDetail = (c: InstructorCourse) => {
       }}
     />
   )}
+  <AccuracyNote
+    message={t(m.matching)}
+    links={[{ href: "/terms-of-use#corrections" }]}
+  />
   {hasSourcesDisclosure && (
     <SourcesCalculation
       id="sources"

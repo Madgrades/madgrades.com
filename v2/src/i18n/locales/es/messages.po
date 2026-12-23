@@ -1243,6 +1243,11 @@ msgstr "Todos los semestres y profesores"
 msgid "course.seriesEveryone"
 msgstr "Todos los semestres y profesores"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary4"
+msgstr "Todos los datos de calificaciones se pueden descargar gratis, así que no hace falta extraerlos del sitio web."
+
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
@@ -1597,6 +1602,11 @@ msgstr "Cancelar"
 msgid "shortlist.viewCards"
 msgstr "Tarjetas"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.changesTitle"
+msgstr "Cambios y contacto"
+
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1668,6 +1678,12 @@ msgstr "Cita o imprime cualquier página"
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.citeThisPage"
 msgstr "Citar esta página"
+
+#. Note below an instructor page's grades. The link goes to the corrections part of the terms of use.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.matching"
+msgstr "Las clases se asocian a los instructores automáticamente y pueden ser incorrectas. <0>Cómo pedir una corrección</0>."
 
 #. Phone-width label for the link to the same page on classic madgrades.com; keep very short
 #. js-lingui-explicit-id
@@ -2025,6 +2041,11 @@ msgstr "Los datos de cursos no están disponibles ahora. Inténtalo de nuevo en 
 msgid "courseTags.sectionTitle"
 msgstr "Detalles del curso"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyCheck"
+msgstr "Los detalles de los cursos, los prerrequisitos y los requisitos de titulación pueden estar desactualizados. Consúltalos en el catálogo de cursos de UW-Madison (la Guía) y pregunta a tu asesor académico antes de tomar decisiones sobre tu matrícula o tu titulación."
+
 #. Heading of the search filter that picks courses by the hundreds of their number: 100s, 200s and so on up to 700+. Not the catalog's Level (Elementary, Intermediate, Advanced).
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -2275,6 +2296,26 @@ msgstr "Elimina tu cuenta o solicita ver o corregir la información que guardamo
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsRegions"
 msgstr "Según dónde vivas, puedes tener derechos adicionales, como oponerte a cómo usamos tu información o presentar una reclamación ante tu autoridad local de protección de datos. Si estás en la Unión Europea o el Reino Unido: usamos tu información para prestar el servicio que solicitas, para operar y proteger Madgrades (nuestro interés legítimo) y, para las cookies publicitarias, con tu consentimiento. Madgrades funciona en Estados Unidos, por lo que tu información se procesa allí."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useLimits"
+msgstr "No sobrecargues Madgrades ni intentes eludir sus límites de uso o bloqueos."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useOfficial"
+msgstr "No presentes Madgrades como datos oficiales de la universidad."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useHarass"
+msgstr "No uses Madgrades para acosar o amenazar a nadie."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useBulk"
+msgstr "No uses software para copiar páginas de forma masiva ni para visitar páginas que nuestro archivo <0>robots.txt</0> no permite. Usa la <1>descarga gratuita de datos</1> o la <2>API</2>."
 
 #. Chip on a group the student's marked courses meet
 #. js-lingui-explicit-id
@@ -2777,6 +2818,11 @@ msgid "shortlist.gradesRowLabel"
 msgstr "Calificaciones"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyPast"
+msgstr "Las calificaciones describen clases pasadas. No predicen la calificación que obtendrás."
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
 msgstr "Calificaciones de cada clase en UW-Madison"
@@ -2881,6 +2927,11 @@ msgstr "Alto contraste"
 msgid "courseTags.row.honors"
 msgstr "Honores"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyTitle"
+msgstr "Qué precisión tienen los datos"
+
 #. One line under the catalog's 'Level' group of search filters (Elementary, Intermediate, Advanced), which is not the course number.
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -2951,6 +3002,21 @@ msgstr "Ya cursé {name}"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use5"
 msgstr "Identificar tu cuenta de la API y, si es necesario, avisarte sobre cambios importantes en la API."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.instructorsFix"
+msgstr "Si una página sobre ti o tu curso parece incorrecta, escribe a <0>hello@madgrades.com</0> con un enlace a la página y lo que está mal. La compararemos con el informe de la Oficina de Registro y corregiremos nuestros errores. Si el error está en el propio informe, te lo diremos para que puedas pedir a la Oficina de Registro que lo corrija."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary3"
+msgstr "Si algo sobre ti o tu curso es incorrecto, avísanos y lo revisaremos."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.changesText"
+msgstr "Si cambiamos estas condiciones, publicaremos aquí la nueva versión y actualizaremos la fecha de la parte superior. Si una traducción difiere de la versión en inglés, se aplica la versión en inglés."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3062,6 +3128,11 @@ msgstr "Profesores"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTitle"
 msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.instructorsTitle"
+msgstr "Instructores y correcciones"
 
 #. What UW's course catalog says the course designation 'Quantitative Reasoning A' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -3228,6 +3299,11 @@ msgstr "Se impartió por última vez en {term}, así que se muestran todos los a
 msgid "privacy.updated"
 msgstr "Última actualización: 10 de diciembre de 2026"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.updated"
+msgstr "Última actualización: 23 de diciembre de 2026"
+
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -3266,6 +3342,11 @@ msgstr "Claro"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsText"
 msgstr "Como la mayoría de los sitios web, nuestros servidores reciben automáticamente información técnica con cada solicitud, como tu dirección IP y la página o consulta que pediste. La usamos para mantener el servicio en funcionamiento y evitar que un solo visitante lo sobrecargue."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.liabilityTitle"
+msgstr "Límites de nuestra responsabilidad"
 
 #. One line under the 'Workplace' group of search filters.
 #. js-lingui-explicit-id
@@ -3359,6 +3440,16 @@ msgid "about.openSource"
 msgstr "Madgrades es de <0>código abierto</0>. Las contribuciones son bienvenidas: siempre hay funciones por agregar y errores por corregir."
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary1"
+msgstr "Madgrades es gratuito y no oficial. No está afiliado a la University of Wisconsin-Madison ni cuenta con su respaldo."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.liabilityText"
+msgstr "Madgrades es gratuito y tú decides cuánto confiar en él. En la medida en que la ley lo permita, Keenan Thompson y los voluntarios que contribuyen a Madgrades no son responsables de las pérdidas causadas por errores en los datos, por decisiones que tomes al usarlos o porque Madgrades no esté disponible."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.childrenText"
 msgstr "Madgrades está hecho para estudiantes universitarios. No está dirigido a menores de 13 años y no recopilamos intencionadamente su información. Si crees que un menor nos ha dado información, escríbenos y la eliminaremos."
@@ -3369,9 +3460,20 @@ msgid "about.dataNotOfficial"
 msgstr "Madgrades no está afiliado ni respaldado por UW-Madison, y estos no son datos oficiales de la universidad."
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.warrantyText"
+msgstr "Madgrades se ofrece tal cual y según disponibilidad, sin garantía de ningún tipo, expresa o implícita. Esto incluye cualquier garantía de exactitud, comerciabilidad, idoneidad para un fin determinado o no infracción. No prometemos que Madgrades sea correcto, esté actualizado o esté disponible."
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr "Madgrades no está afiliado con UW-Madison."
+
+#. Note below a course page's charts. The second link goes to the corrections part of the terms of use.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.unofficial"
+msgstr "Madgrades no es oficial y las calificaciones pueden tener errores. Consulta los <0>informes de la Oficina de Registro</0> antes de basarte en ellas. <1>Cómo pedir una corrección</1>."
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3382,6 +3484,11 @@ msgstr "Madgrades no forma parte de UW-Madison. Lo que marcas se queda en este n
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
 msgstr "Madgrades hace que los informes públicos de calificaciones de UW-Madison sean fáciles de buscar por curso, materia y profesor. Es gratuito, de código abierto y mantenido por estudiantes y exalumnos de UW-Madison."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.instructorsWhy"
+msgstr "Madgrades nombra a los instructores porque los registros públicos de la universidad indican quién impartió cada clase. Las calificaciones dependen de muchos factores, como el curso, los estudiantes y las políticas de calificación del departamento. No son una valoración de la enseñanza ni del carácter de nadie."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -3819,6 +3926,11 @@ msgstr "No se encontraron materias."
 msgid "flagsPage.none"
 msgstr "No hay funciones sin terminar por ahora."
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.warrantyTitle"
+msgstr "Sin garantía"
+
 #. UW-Madison NW grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -4159,6 +4271,11 @@ msgid "searchBox.otherMatches"
 msgstr "Otras coincidencias"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.privacyText"
+msgstr "Nuestra <0>política de privacidad</0> explica qué información recopilamos."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingHost"
 msgstr "Nuestro proveedor de alojamiento aloja nuestros servidores. También podemos divulgar información si la ley lo exige."
@@ -4323,6 +4440,11 @@ msgstr "Razonamiento cuantitativo A"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.quantitativeB"
 msgstr "Razonamiento cuantitativo B"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.contactText"
+msgstr "Preguntas sobre estas condiciones: <0>hello@madgrades.com</0>."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5464,11 +5586,32 @@ msgstr "Semestre"
 msgid "enrollmentHistory.term"
 msgstr "Semestre"
 
+#. Footer link to the legal terms for using the site, not to academic terms (semesters).
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.termsOfUse"
+msgstr "Condiciones de uso"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.heading"
+msgstr "Condiciones de uso"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.title"
+msgstr "Condiciones de uso"
+
 #. Title of a test page that exists only while the demo feature flag is on
 #. js-lingui-explicit-id
 #: src/features/flags/demo-flag-page/demo-flag-page.messages.ts
 msgid "demoFlagPage.title"
 msgstr "Página de prueba"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyErrors"
+msgstr "Ese proceso puede fallar. Puede haber calificaciones que falten o sean incorrectas, y una clase puede asociarse al curso o al instructor equivocado."
 
 #. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
 #. js-lingui-explicit-id
@@ -5494,6 +5637,11 @@ msgid "majorPage.description"
 msgstr "Los cursos que pide {major} en UW-Madison, con las calificaciones de cada curso y un orden para cursarlos."
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary2"
+msgstr "Los datos pueden tener errores. Consulta los informes oficiales de la Oficina de Registro antes de basarte en ellos para algo importante."
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
 msgstr "Los datos se proporcionan tal cual, sin garantía de ningún tipo."
@@ -5507,6 +5655,11 @@ msgstr "Los departamentos con más calificaciones registradas."
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary1"
 msgstr "Los datos de calificaciones en Madgrades son públicos. Provienen de los informes publicados por la oficina del registro universitario y no contienen nada sobre estudiantes individuales."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracySource"
+msgstr "Las calificaciones provienen de los <0>informes públicos de distribución de calificaciones</0> de la Oficina de Registro de UW-Madison, que nuestro software lee automáticamente."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5560,6 +5713,11 @@ msgid "whatsNew.launch.cite.alt"
 msgstr "La hoja Compartir de COMP SCI 577 con un código QR, un botón Copiar enlace y Citar esta página abierto en una cita APA."
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summaryTitle"
+msgstr "En resumen"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summaryTitle"
 msgstr "Resumen"
@@ -5569,6 +5727,16 @@ msgstr "Resumen"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.alt"
 msgstr "El panel Fuentes y cálculo de COMP SCI 577: la fórmula del GPA ponderado y, para cada semestre, la página del informe de calificaciones del Registro con su CSV y un botón para reportar."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.intro"
+msgstr "Las condiciones para usar Madgrades, qué precisión tienen los datos y cómo pedir que se corrija un error."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.description"
+msgstr "Las condiciones para usar el sitio web, la API y el conector para asistentes de IA de Madgrades, qué precisión tienen los datos y cómo pedir que se corrija un error."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5590,6 +5758,16 @@ msgstr "Tema"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.differentYears"
 msgstr "Cubren años distintos: {first} de {firstRange}, {second} de {secondRange}."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useLicense"
+msgstr "Estas reglas se refieren a cómo usas el sitio web y la API. No limitan lo que puedes hacer con los <0>datos de calificaciones descargados</0>, que son de dominio público (CC0), ni con el <1>código del sitio web</1>, que tiene una licencia de código abierto (MIT)."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.scope"
+msgstr "Estas condiciones cubren madgrades.com, api.madgrades.com y el conector de Madgrades para asistentes de IA. Madgrades es un proyecto gratuito y de código abierto dirigido por Keenan Thompson (\"nosotros\" en adelante). Al usar Madgrades, aceptas estas condiciones. Si no estás de acuerdo, no lo uses."
 
 #. Screen reader name of the checkbox on a row for a standing, program or other condition, such as 'This applies to me: Graduate/professional standing'
 #. js-lingui-explicit-id
@@ -5620,6 +5798,11 @@ msgstr "Este curso"
 #: src/features/search/designation-list/designation-list.messages.ts
 msgid "search.designation.gone"
 msgstr "Esta lista del catálogo de cursos ya no existe."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.liabilityLimits"
+msgstr "Esto no limita la responsabilidad por daños intencionales o temerarios, ni ninguna otra responsabilidad que la ley no nos permita limitar."
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -5845,6 +6028,11 @@ msgstr "Usar datos para estudiar personas, grupos e instituciones"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.geminiCli"
 msgstr "¿Usas Gemini CLI? Agrega el enlace como httpUrl en ~/.gemini/settings.json."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useTitle"
+msgstr "Uso responsable de Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -6101,6 +6289,11 @@ msgstr "Todavía no tenemos los requisitos de esta carrera. <0>Consúltalos en e
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.body"
 msgstr "Mejoramos el modo oscuro y también añadimos funciones de accesibilidad: un modo de alto contraste y barras con rayas para comparar cursos. Además, el sitio está traducido al español y al chino si prefieres leer en esos idiomas."
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useBlock"
+msgstr "Podemos limitar o bloquear a quien incumpla estas reglas o ponga en riesgo el servicio."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

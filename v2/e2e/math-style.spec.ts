@@ -22,6 +22,7 @@ const pages = [
   "/whats-new",
   "/ai",
   "/privacy",
+  "/terms-of-use",
 ];
 
 const plainCalculation = [

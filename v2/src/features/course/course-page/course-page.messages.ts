@@ -1,4 +1,11 @@
 export const coursePageMessages = {
+  unofficial: /*i18n*/ {
+    id: "course.unofficial",
+    message:
+      "Madgrades is unofficial and grades can be wrong. Check the <0>registrar's reports</0> before you rely on them. <1>How to get a mistake fixed</1>.",
+    comment:
+      "Note below a course page's charts. The second link goes to the corrections part of the terms of use.",
+  },
   description: /*i18n*/ {
     id: "course.description",
     message:

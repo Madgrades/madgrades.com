@@ -77,6 +77,11 @@ interface Props {
    * links, shown as one source line in place of a term's.
    */
   links?: readonly SourceLink[] | undefined;
+  /**
+   * Optional JSON endpoint returning the citation list rows on demand when
+   * the collapsed `<details>` opens, instead of inlining all rows in HTML.
+   */
+  citationsHref?: string | undefined;
 }
 
 interface SourceLink {
@@ -105,6 +110,7 @@ const {
   scope,
   citedReport = "grades",
   links,
+  citationsHref,
 } = Astro.props;
 
 const singleTermLinks: SourceLink[] = [...(links ?? [])];
@@ -190,9 +196,11 @@ const hasReportLinks = citations.some((c) => c.report !== undefined);
 const hasEquations =
   citationIdPrefix !== undefined &&
   citations.some((c) => c.counts !== undefined);
-const citationRows = isMultiTerm
-  ? citationRowsMarkup(citations, "card", citationIdPrefix, citedReport)
-  : undefined;
+const lazyCitations = isMultiTerm && citationsHref !== undefined;
+const citationRows =
+  isMultiTerm && !lazyCitations
+    ? citationRowsMarkup(citations, "card", citationIdPrefix, citedReport)
+    : undefined;
 ---
 
 <div class:list={["source-attribution", { "has-citations": isMultiTerm }]}>
@@ -230,6 +238,7 @@ const citationRows = isMultiTerm
       class="citations"
       data-print-expand
       data-sources-disclosure={citationIdPrefix === undefined ? undefined : ""}
+      data-citation-prefix={citationIdPrefix}
     >
       <summary class="citations-trigger">
         {scope !== undefined && (
@@ -257,7 +266,11 @@ const citationRows = isMultiTerm
           </span>
         </span>
       </summary>
-      <ul class="citations-list" set:html={citationRows?.html} />
+      <ul
+        class="citations-list"
+        data-lazy-html={lazyCitations ? citationsHref : undefined}
+        set:html={citationRows?.html}
+      />
       {hasReportLinks && <TermReportScript />}
       {hasEquations && <GpaEquationStyle />}
     </details>

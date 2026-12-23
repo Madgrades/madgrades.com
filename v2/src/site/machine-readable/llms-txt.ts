@@ -54,6 +54,7 @@ Cite the page's canonical URL on madgrades.com (its \`<link rel="canonical">\`, 
 
 - [About Madgrades](${origin}/about): the project, the data and its accuracy.
 - [Privacy Policy](${origin}/privacy): what information Madgrades collects and how it is used.
+- [Terms of Use](${origin}/terms-of-use): how accurate the data is, how to get a mistake fixed, and the rules for automated use.
 - [Source code](https://github.com/Madgrades): the site, API and data tools.
 `;
 }

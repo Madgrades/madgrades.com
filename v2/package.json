@@ -80,6 +80,9 @@
     "vitest": "4.1.12"
   },
   "overrides": {
-    "@astrojs/astro2tsx": "0.1.5"
+    "@astrojs/astro2tsx": "0.1.5",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }

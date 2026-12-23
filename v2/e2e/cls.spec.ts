@@ -77,6 +77,7 @@ const pages = [
   "/about",
   "/ai",
   "/privacy",
+  "/terms-of-use",
 ] as const;
 
 test.describe("layout stability (CLS)", { tag: "@journey:page-width" }, () => {

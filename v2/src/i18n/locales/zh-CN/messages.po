@@ -1249,6 +1249,11 @@ msgstr "所有学期，所有教师"
 msgid "course.seriesEveryone"
 msgstr "所有学期，所有教师"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary4"
+msgstr "所有成绩数据均可免费下载，无需抓取网站。"
+
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
@@ -1603,6 +1608,11 @@ msgstr "取消"
 msgid "shortlist.viewCards"
 msgstr "卡片"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.changesTitle"
+msgstr "变更与联系方式"
+
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1674,6 +1684,12 @@ msgstr "引用或打印任意页面"
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.citeThisPage"
 msgstr "引用此页面"
+
+#. Note below an instructor page's grades. The link goes to the corrections part of the terms of use.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.matching"
+msgstr "课堂与教师由系统自动匹配，可能有误。<0>如何更正错误</0>。"
 
 #. Phone-width label for the link to the same page on classic madgrades.com; keep very short
 #. js-lingui-explicit-id
@@ -2031,6 +2047,11 @@ msgstr "课程数据暂时无法获取，请稍后再试。"
 msgid "courseTags.sectionTitle"
 msgstr "课程详情"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyCheck"
+msgstr "课程详情、先修要求和学位要求可能已过时。请在 UW-Madison 课程目录（Guide）中核对，并在做出选课或学位决定之前咨询你的学业顾问。"
+
 #. Heading of the search filter that picks courses by the hundreds of their number: 100s, 200s and so on up to 700+. Not the catalog's Level (Elementary, Intermediate, Advanced).
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -2281,6 +2302,26 @@ msgstr "发送邮件即可申请删除账号，或查看、更正我们保存的
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsRegions"
 msgstr "根据你所在的地区，你可能享有更多权利，例如反对我们使用你的信息或向当地数据保护机构投诉。如果你位于欧盟或英国：我们处理你的信息是为了提供你请求的服务、运行和保护 Madgrades（我们的合法利益），以及在获得你同意的情况下使用广告 Cookie。Madgrades 在美国运行，因此你的信息将在美国处理。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useLimits"
+msgstr "请勿使 Madgrades 过载，或试图绕过其速率限制或封锁。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useOfficial"
+msgstr "请勿将 Madgrades 的数据当作学校官方数据展示。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useHarass"
+msgstr "请勿利用 Madgrades 骚扰或威胁任何人。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useBulk"
+msgstr "请勿使用软件批量复制页面，或访问我们的 <0>robots.txt</0> 文件禁止访问的页面。请改用<1>免费数据下载</1>或 <2>API</2>。"
 
 #. Chip on a group the student's marked courses meet
 #. js-lingui-explicit-id
@@ -2783,6 +2824,11 @@ msgid "shortlist.gradesRowLabel"
 msgstr "成绩分布"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyPast"
+msgstr "成绩反映的是过去的课堂，不能预测你会得到的成绩。"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
 msgstr "UW-Madison 每门课程的成绩分布"
@@ -2887,6 +2933,11 @@ msgstr "高对比度"
 msgid "courseTags.row.honors"
 msgstr "荣誉课程"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyTitle"
+msgstr "数据的准确程度"
+
 #. One line under the catalog's 'Level' group of search filters (Elementary, Intermediate, Advanced), which is not the course number.
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -2957,6 +3008,21 @@ msgstr "我已修过 {name}"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use5"
 msgstr "识别你的 API 账号，并在必要时就 API 重要变更与你联系。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.instructorsFix"
+msgstr "如果有关你或你课程的页面看起来有误，请发邮件至 <0>hello@madgrades.com</0>，附上页面链接并说明问题。我们会与 registrar 的报告核对，并更正我们的错误。如果报告本身有误，我们会告诉你，以便你请 registrar 更正。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary3"
+msgstr "如果有关你或你课程的信息有误，请告诉我们，我们会核查。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.changesText"
+msgstr "如果我们更改本条款，会在此发布新版本并更新顶部的日期。如果译文与英文版不一致，以英文版为准。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3068,6 +3134,11 @@ msgstr "教师"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTitle"
 msgstr "讲师"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.instructorsTitle"
+msgstr "教师信息与更正"
 
 #. What UW's course catalog says the course designation 'Quantitative Reasoning A' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -3234,6 +3305,11 @@ msgstr "最后开课于 {term}，因此显示全部年份。"
 msgid "privacy.updated"
 msgstr "最后更新：2026年12月10日"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.updated"
+msgstr "最后更新：2026年12月23日"
+
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -3272,6 +3348,11 @@ msgstr "浅色"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsText"
 msgstr "与大多数网站一样，我们的服务器在每次请求时会自动接收技术信息，例如你的 IP 地址以及请求的页面或查询内容。我们使用这些信息维持服务运行，并防止单个访客造成服务过载。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.liabilityTitle"
+msgstr "我们的责任限制"
 
 #. One line under the 'Workplace' group of search filters.
 #. js-lingui-explicit-id
@@ -3365,6 +3446,16 @@ msgid "about.openSource"
 msgstr "Madgrades 是<0>开源</0>的。欢迎提交 Pull Request：总有新功能可以添加，也总有 bug 需要修复。"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary1"
+msgstr "Madgrades 是免费的非官方网站，与 University of Wisconsin-Madison 没有隶属关系，也未获其认可。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.liabilityText"
+msgstr "Madgrades 是免费的，由你决定在多大程度上依赖它。在法律允许的范围内，对于因数据错误、你依据数据做出的决定或 Madgrades 无法使用而造成的损失，Keenan Thompson 和为 Madgrades 做出贡献的志愿者不承担责任。"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.childrenText"
 msgstr "Madgrades 面向大学生群体，并非为 13 岁以下儿童设计，我们也不会有意收集其信息。如果你认为有儿童向我们提供了信息，请发邮件告知，我们将及时删除。"
@@ -3375,9 +3466,20 @@ msgid "about.dataNotOfficial"
 msgstr "Madgrades 与 UW-Madison 没有关联，也未获其认可，这些数据并非大学官方数据。"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.warrantyText"
+msgstr "Madgrades 按“现状”和“可用”状态提供，不附带任何明示或默示的担保，包括对准确性、适销性、特定用途适用性或不侵权的担保。我们不承诺 Madgrades 正确无误、保持最新或始终可用。"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr "Madgrades 与 UW-Madison 无隶属关系。"
+
+#. Note below a course page's charts. The second link goes to the corrections part of the terms of use.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.unofficial"
+msgstr "Madgrades 并非官方网站，成绩可能有误。在依赖这些数据之前，请查阅 <0>registrar 的报告</0>。<1>如何更正错误</1>。"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3388,6 +3490,11 @@ msgstr "Madgrades 不隶属于 UW-Madison。你的勾选只保存在此浏览器
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
 msgstr "Madgrades 让 UW-Madison 公开的成绩报告可以按课程、学科和教师轻松搜索。它免费、开源，由 UW-Madison 的学生和校友共同维护。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.instructorsWhy"
+msgstr "Madgrades 列出教师姓名，是因为学校的公开记录注明了每门课由谁授课。成绩取决于许多因素，包括课程、学生和院系的评分政策，并不是对任何人教学水平或品格的评价。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -3825,6 +3932,11 @@ msgstr "没有找到学科。"
 msgid "flagsPage.none"
 msgstr "目前没有未完成的功能。"
 
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.warrantyTitle"
+msgstr "不作担保"
+
 #. UW-Madison NW grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -4165,6 +4277,11 @@ msgid "searchBox.otherMatches"
 msgstr "其他匹配"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.privacyText"
+msgstr "我们的<0>隐私政策</0>说明了我们收集哪些信息。"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingHost"
 msgstr "我们的基础设施托管服务商负责托管服务器。如法律要求，我们也可能依法披露信息。"
@@ -4329,6 +4446,11 @@ msgstr "定量推理 A"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.quantitativeB"
 msgstr "定量推理 B"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.contactText"
+msgstr "有关本条款的问题：<0>hello@madgrades.com</0>。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5476,11 +5598,32 @@ msgstr "学期"
 msgid "enrollmentHistory.term"
 msgstr "学期"
 
+#. Footer link to the legal terms for using the site, not to academic terms (semesters).
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.termsOfUse"
+msgstr "使用条款"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.heading"
+msgstr "使用条款"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.title"
+msgstr "使用条款"
+
 #. Title of a test page that exists only while the demo feature flag is on
 #. js-lingui-explicit-id
 #: src/features/flags/demo-flag-page/demo-flag-page.messages.ts
 msgid "demoFlagPage.title"
 msgstr "测试页面"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracyErrors"
+msgstr "这一过程可能出错。成绩可能缺失或不正确，课堂也可能被匹配到错误的课程或教师。"
 
 #. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
 #. js-lingui-explicit-id
@@ -5506,6 +5649,11 @@ msgid "majorPage.description"
 msgstr "UW-Madison {major} 要求的课程，以及每门课的成绩和一种修课顺序。"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summary2"
+msgstr "数据可能有误。在用于任何重要事项之前，请查阅 registrar 的官方报告。"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
 msgstr "数据按“原样”提供，不作任何形式的保证。"
@@ -5519,6 +5667,11 @@ msgstr "成绩记录最多的院系。"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary1"
 msgstr "Madgrades 上的成绩数据均为公开数据，来自学校教务处发布的统计报告，不包含任何学生个人信息。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.accuracySource"
+msgstr "成绩来自 UW-Madison Office of the Registrar 公开的<0>成绩分布报告</0>，由我们的软件自动读取。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5572,6 +5725,11 @@ msgid "whatsNew.launch.cite.alt"
 msgstr "COMP SCI 577 的分享面板：二维码、复制链接按钮，以及展开的“引用此页面”和一条 APA 引用。"
 
 #. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.summaryTitle"
+msgstr "简要说明"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summaryTitle"
 msgstr "简要说明"
@@ -5581,6 +5739,16 @@ msgstr "简要说明"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.alt"
 msgstr "COMP SCI 577 的“来源与计算”面板：加权 GPA 公式，以及每个学期注册处成绩报告的页码、对应的 CSV 和报告按钮。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.intro"
+msgstr "使用 Madgrades 的条款、数据的准确程度，以及如何更正错误。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.description"
+msgstr "使用 Madgrades 网站、API 和 AI 助手连接器的条款、数据的准确程度，以及如何更正错误。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5602,6 +5770,16 @@ msgstr "主题"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.differentYears"
 msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 为 {secondRange}。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useLicense"
+msgstr "这些规则适用于你对网站和 API 的使用方式，不限制你如何使用<0>下载的成绩数据</0>（属于公共领域，CC0）或<1>网站代码</1>（采用开源许可证 MIT）。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.scope"
+msgstr "本条款适用于 madgrades.com、api.madgrades.com 以及面向 AI 助手的 Madgrades 连接器。Madgrades 是由 Keenan Thompson（下文称“我们”）运营的免费开源项目。使用 Madgrades 即表示你同意本条款。如果不同意，请不要使用。"
 
 #. Screen reader name of the checkbox on a row for a standing, program or other condition, such as 'This applies to me: Graduate/professional standing'
 #. js-lingui-explicit-id
@@ -5632,6 +5810,11 @@ msgstr "这门课程"
 #: src/features/search/designation-list/designation-list.messages.ts
 msgid "search.designation.gone"
 msgstr "课程目录中的这个列表已不存在。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.liabilityLimits"
+msgstr "这并不限制因故意或鲁莽行为造成损害的责任，也不限制法律不允许我们限制的任何其他责任。"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -5857,6 +6040,11 @@ msgstr "运用数据研究个人、群体和机构"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.geminiCli"
 msgstr "使用 Gemini CLI？在 ~/.gemini/settings.json 中将该链接添加为 httpUrl。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useTitle"
+msgstr "合理使用 Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -6113,6 +6301,11 @@ msgstr "我们还没有这个专业的要求。<0>请在课程目录中查看。
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.body"
 msgstr "我们改进了深色模式，还加入了无障碍功能：高对比度模式，以及比较课程时带条纹的柱形。此外，网站已翻译成西班牙语和中文，方便你用这两种语言阅读。"
+
+#. js-lingui-explicit-id
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.useBlock"
+msgstr "对于违反这些规则或危及服务的任何人，我们可以限制或封锁其访问。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

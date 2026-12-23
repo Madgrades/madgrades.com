@@ -20,6 +20,7 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com/",
       "https://staging.madgrades.com/about",
       "https://staging.madgrades.com/privacy",
+      "https://staging.madgrades.com/terms-of-use",
       "https://staging.madgrades.com/whats-new",
       "https://staging.madgrades.com/labs",
       "https://staging.madgrades.com/ai",

@@ -286,6 +286,35 @@ describe("SourceAttribution", () => {
     expect(html).not.toContain('id="gpa-term-1264"');
     expect(html).not.toContain("<math");
   });
+
+  it("defers citation rows behind data-lazy-html while keeping report and equation support ready", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        termCitations: [
+          {
+            termCode: 1264,
+            termLabel: "Spring 2026",
+            highlighted: false,
+            pdfHref: "/sources/pdf/1264.pdf#page=110",
+            pdfPages: "p. 110",
+            counts: { A: 12, AB: 8, B: 5, BC: 2, C: 1, D: 0, F: 1 },
+            report: { termLabel: "Spring 2026", gpa: "3.38" },
+          },
+        ],
+        citationIdPrefix: "gpa-term",
+        citationsHref: "/courses/gxsj/citations.json?kind=gpa",
+      },
+    });
+    expect(html).toContain("1 semester report");
+    expect(html).toContain('data-citation-prefix="gpa-term"');
+    expect(html).toContain(
+      'data-lazy-html="/courses/gxsj/citations.json?kind=gpa"',
+    );
+    expect(html).not.toContain('id="gpa-term-1264"');
+    expect(html).not.toContain("<math");
+    expect(html).toContain(".math-inline{display:inline}");
+  });
 });
 
 describe("SourceAttribution scope", () => {

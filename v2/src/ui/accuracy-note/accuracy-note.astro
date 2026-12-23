@@ -1,0 +1,23 @@
+---
+// The line under a page's grades saying they can be wrong and what to do.
+import RichText from "../rich-text/rich-text.astro";
+
+interface Props {
+  /** A sentence whose numbered tags become `links`. */
+  message: string;
+  links: readonly { href: string; external?: boolean }[];
+}
+const { message, links } = Astro.props;
+---
+
+<p class="accuracy-note">
+  <RichText message={message} links={links} />
+</p>
+
+<style>
+  .accuracy-note {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+</style>

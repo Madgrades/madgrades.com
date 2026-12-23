@@ -21,6 +21,11 @@ export interface SourcesBlock {
   readonly range?: string | undefined;
   readonly citations: readonly TermCitation[];
   /**
+   * Optional JSON endpoint returning the block's citation rows on demand when
+   * `#sources` opens, keeping the headline MathML equation inline.
+   */
+  readonly citationsHref?: string | undefined;
+  /**
    * Whose reports these are, when it differs from the page's own (a compared
    * course), so each row's "Report a data issue" names the right course.
    */

@@ -10,8 +10,10 @@
 // so no data-ad-format, per AdSense's guide), AdSense fits the creative to
 // that box; full-width responsive is off so phones keep it in the gutter.
 // AdSense's script loads only on pages with this slot, after the page has
-// loaded and once the slot comes near the screen, because it costs several
-// hundred milliseconds of main thread on a phone.
+// loaded, once the visitor scrolls, taps or types, and once the slot comes
+// near the screen. It costs several hundred milliseconds of main thread on a
+// phone, and automated visitors that open one page and leave would otherwise
+// request ads nobody sees, which Google can treat as invalid traffic.
 import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
 import { t } from "../../i18n/i18n.ts";
 import { adSlotMessages as m } from "./ad-slot.messages.ts";
@@ -80,13 +82,30 @@ const { placement } = Astro.props;
           );
           seen.observe(slot);
         };
+        const inputs = ["scroll", "pointerdown", "keydown"];
+        const onInput = () => {
+          for (const type of inputs) {
+            removeEventListener(type, onInput);
+          }
+          watch();
+        };
+        // A reload or a Back restores the scroll without a new gesture.
+        const waitForInput = () => {
+          if (scrollY > 0) {
+            watch();
+            return;
+          }
+          for (const type of inputs) {
+            addEventListener(type, onInput, { passive: true });
+          }
+        };
         addEventListener("load", () => {
           if (document.prerendering) {
-            document.addEventListener("prerenderingchange", watch, {
+            document.addEventListener("prerenderingchange", waitForInput, {
               once: true,
             });
           } else {
-            watch();
+            waitForInput();
           }
         });
       })();

@@ -69,6 +69,15 @@ describe("WhatsNewPage", () => {
     expect(html).not.toContain("—");
   });
 
+  it("tells a news entry in full and links to its report", async () => {
+    const html = await render();
+    expect(html).toContain("Keeping up with a flood of bots");
+    expect(html).toContain("Merry Christmas (Eve)!");
+    expect(html).toMatch(
+      /href="https:\/\/github\.com\/Madgrades\/madgrades\.com\/issues\/\d+"[^>]*>\s*Read the report/,
+    );
+  });
+
   it("is translated", async () => {
     expect(await render("es")).toContain("Conoce el nuevo Madgrades");
     expect(await render("zh-CN")).toContain("全新的 Madgrades");

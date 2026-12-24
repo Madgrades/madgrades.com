@@ -284,8 +284,13 @@ the zone's settings is the owner's call.
   `/instructors/`, whose pages are `noindex` (docs/DECISIONS.md, "What
   search engines index").
 - Cloudflare's bot and AI crawler settings for the zone allow search,
-  answer and agent crawlers; they are documented in the private ops repo. Markdown
-  for Agents (Cloudflare converting HTML on `Accept: text/markdown`) needs
+  answer and agent crawlers; they are documented in the private ops repo.
+  Keep Cloudflare's "Training" bot setting on allow: it also blocks
+  crawlers that do both search and training, so it answered Googlebot and
+  Bingbot 403 while it was on (2026-12-21 to 2026-12-23). The custom rule
+  "Block AI training crawlers" blocks AI crawlers without touching search
+  engines.
+- Markdown for Agents (Cloudflare converting HTML on `Accept: text/markdown`) needs
   a paid plan, so the site does it itself.
 - The HTML cache rule ("Edge cache" above) skips requests that accept
   `text/markdown`, so they always reach the site; the `.md` URLs work too.

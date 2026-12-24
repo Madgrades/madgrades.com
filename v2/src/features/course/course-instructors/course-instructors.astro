@@ -132,14 +132,22 @@ const { axes, tiles } = instructorTilesMarkup(
 
   .ci-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-2);
     min-width: 0;
   }
 
+  /* Sized by its longest word, so the badge wraps under a name only when
+     that word would not fit beside it, and no wider than the name, so the
+     blank space next to it still picks the instructor. */
   .ci-profile {
     position: relative;
+    flex: 1 1 min-content;
+    min-width: 0;
+    max-width: max-content;
+    overflow-wrap: break-word;
     z-index: 2;
     display: block;
     min-height: 24px;
@@ -186,7 +194,8 @@ const { axes, tiles } = instructorTilesMarkup(
     padding-top: var(--space-1);
   }
 
-  @media (max-width: 767px) {
+  /* Also on tablets, where three tiles leave names too little room. */
+  @media (max-width: 1119px) {
     .ci-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: var(--space-2);

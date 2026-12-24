@@ -27,9 +27,12 @@ function textFields(page: Page) {
 }
 
 async function expectSearchFields(page: Page, least: number): Promise<void> {
-  // Islands render their fields on the server, so the markup is enough.
+  // Most fields are in the server's markup, but the shortlist adds its
+  // course picker only once its island has read the saved list.
+  await expect
+    .poll(async () => (await textFields(page)).length)
+    .toBeGreaterThanOrEqual(least);
   const fields = await textFields(page);
-  expect(fields.length).toBeGreaterThanOrEqual(least);
   for (const field of fields) {
     expect(field, field.field).toMatchObject({
       type: "search",

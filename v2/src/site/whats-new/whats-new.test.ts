@@ -34,6 +34,7 @@ describe("whatsNewEntries", () => {
       const text = [
         shown.title,
         shown.summary,
+        ...shown.paragraphs,
         ...shown.highlights.flatMap((h) => [h.title, h.body]),
       ].join(" ");
       expect(text).not.toContain("—");
@@ -61,7 +62,10 @@ describe("whatsNewEntries", () => {
 
   it("links only to site paths and Madgrades' own repos", () => {
     for (const entry of whatsNewEntries.map(showEntry)) {
-      for (const href of [entry.href, ...entry.highlights.map((h) => h.href)]) {
+      for (const href of [
+        entry.link?.href,
+        ...entry.highlights.map((h) => h.href),
+      ]) {
         if (href !== undefined) {
           expect(href).toMatch(/^(\/[a-z]|https:\/\/github\.com\/Madgrades\/)/);
         }
@@ -86,7 +90,8 @@ describe("showEntry", () => {
       date: "January 20, 2027",
       title: "Fall 2026 grades are in",
       summary: "See how every course did in Fall 2026.",
-      href: "/terms/fall-2026",
+      paragraphs: [],
+      link: { kind: "try", href: "/terms/fall-2026" },
       highlights: [],
     });
   });

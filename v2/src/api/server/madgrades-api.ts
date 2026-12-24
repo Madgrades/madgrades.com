@@ -85,6 +85,7 @@ import {
   type WireTermSource,
 } from "../wire/wire-conversion.ts";
 import type { ApiTiming } from "./api-timing.ts";
+import { findNameRange, type NameRange } from "./name-range.ts";
 import { ResponseCache } from "./response-cache.ts";
 import { checkKey, pageKey, visitorKey } from "./transport.ts";
 
@@ -154,6 +155,9 @@ async function readAll<T>(
   );
   return [first.items, ...rest].flat();
 }
+
+/** Instructors A to Z; the ID settles equal names, so pages never overlap. */
+export const instructorNameOrder = "display_name, name";
 
 /** A page of a list, with how many items match in all. */
 export interface ListPage<T> {
@@ -956,6 +960,43 @@ export class VisitorApi {
           .searchInstructors({ query, pageSize, skip }, o)
           .then((r) => r.instructors.map(instructorFromWire)),
     );
+  }
+
+  /**
+   * Where the instructors named from `from` up to `to` are in the list by
+   * name. Finding it takes about 30 calls, so it is kept per data version
+   * apart from the pages, which crawlers push out of the cache.
+   */
+  instructorNameRange(from: string, to: string): Promise<NameRange> {
+    return this.#cached(
+      `instructor-name-range:${from}:${to}`,
+      (o) =>
+        findNameRange(
+          async (skip, pageSize) => {
+            const page = await this.#api.clients.instructors.listInstructors(
+              { orderBy: instructorNameOrder, skip, pageSize },
+              o,
+            );
+            return {
+              names: page.instructors.map(({ displayName }) => displayName),
+              total: page.totalSize,
+            };
+          },
+          from,
+          to,
+        ),
+      "metadata",
+    );
+  }
+
+  listInstructors(query: ListQuery): Promise<ListPage<Instructor>> {
+    return this.#list(`list-instructors`, query, async (request, o) => {
+      const r = await this.#api.clients.instructors.listInstructors(request, o);
+      return {
+        items: r.instructors.map(instructorFromWire),
+        total: r.totalSize,
+      };
+    });
   }
 
   /** Subjects whose names or codes match what someone is typing, best first. */

@@ -482,7 +482,7 @@ label.pq-card .pq-check {
 .pq-exclusions-warning {
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-link-accent);
 }
 
 .pq-result {

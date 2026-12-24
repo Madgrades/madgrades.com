@@ -4,12 +4,21 @@ import {
   type Timeframe,
 } from "../../domain/terms/timeframe.ts";
 
+/**
+ * Raised when the answer's shape changes, so a browser never reads the copy
+ * it kept of an older one.
+ */
+const answerVersion = "2";
+
 /** The route that returns comparison data for a list of course codes. */
 export function shortlistCoursesPath(
   codes: readonly string[],
   timeframe?: Timeframe,
 ): string {
-  const params = new URLSearchParams({ codes: codes.join(",") });
+  const params = new URLSearchParams({
+    codes: codes.join(","),
+    v: answerVersion,
+  });
   if (timeframe !== undefined) {
     applyTimeframeParams(params, timeframe);
   }
@@ -33,6 +42,8 @@ export async function fetchShortlistCourses(
       `Shortlist request failed with status ${String(response.status)}`,
     );
   }
-  const data = (await response.json()) as { courses: readonly ShortlistCourse[] };
+  const data = (await response.json()) as {
+    courses: readonly ShortlistCourse[];
+  };
   return data.courses;
 }

@@ -123,6 +123,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
       action={search.action}
       method="get"
       role="search"
+      aria-label={search.label}
       data-local-filter={search.filterKey === "local" ? "" : undefined}
       data-instructors-filter={
         search.filterKey === "instructors" ? "" : undefined

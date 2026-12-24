@@ -461,8 +461,9 @@ const headlineWords = t(m.headline)
       animation: scroll-cue-bob 2.4s ease-in-out infinite;
     }
 
+    /* Capped by the screen, so "UW-Madison" fits with large text too. */
     .title {
-      font-size: 2.35rem;
+      font-size: min(2.35rem, 12vw);
     }
 
     .subtitle {

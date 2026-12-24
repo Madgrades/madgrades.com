@@ -7,6 +7,45 @@ import type { WhatsNewEntry } from "./whats-new-entry.ts";
  */
 export const whatsNewEntries: readonly WhatsNewEntry[] = [
   {
+    kind: "news",
+    id: "bot-traffic",
+    date: "2026-12-24",
+    title: /*i18n*/ {
+      id: "whatsNew.botTraffic.title",
+      message: "Keeping up with a flood of bots",
+    },
+    summary: /*i18n*/ {
+      id: "whatsNew.botTraffic.summary",
+      message:
+        "Automated visits pushed Madgrades from about 390,000 requests a day early last week to as many as 1.9 million this week. Two bursts, early on December 22 and on the morning of December 24, made pages fail for a few minutes each.",
+    },
+    paragraphs: [
+      /*i18n*/ {
+        id: "whatsNew.botTraffic.changes",
+        comment:
+          "The busy page is what a visitor sees when the site has too many visits at once.",
+        message:
+          "Traffic that looks like the latest burst now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself.",
+      },
+      /*i18n*/ {
+        id: "whatsNew.botTraffic.crawlers",
+        message:
+          "Crawlers that say who they are and follow our robots.txt are still welcome. The main problem is the ones posing as ordinary visitors.",
+      },
+      /*i18n*/ {
+        id: "whatsNew.botTraffic.sources",
+        message:
+          "What we're seeing follows the same pattern that other websites and forums report. The most common theory is that it's scrapers collecting data for AI, but we haven't seen strong evidence of who is behind it.",
+      },
+      /*i18n*/ {
+        id: "whatsNew.botTraffic.greeting",
+        comment: "Greeting that ends an entry dated December 24.",
+        message: "Merry Christmas (Eve)!",
+      },
+    ],
+    reportHref: "https://github.com/Madgrades/madgrades.com/issues/1012",
+  },
+  {
     kind: "launch",
     id: "new-madgrades",
     date: "2026-12-10",

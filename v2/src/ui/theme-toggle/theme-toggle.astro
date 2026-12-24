@@ -240,6 +240,16 @@ const choices = [
     display: flex;
   }
 
+  /* With large text the choices narrow rather than widen the page. */
+  .theme-picker {
+    max-width: 100%;
+  }
+
+  .theme-picker .segment {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .theme-controls {
     display: flex;
     flex-wrap: wrap;

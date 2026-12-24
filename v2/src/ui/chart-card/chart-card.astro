@@ -327,6 +327,9 @@ const hasToolbar =
 
   .toolbar-primary {
     display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
     align-items: center;
     gap: var(--space-2);
   }
@@ -337,6 +340,16 @@ const hasToolbar =
   .chart-card:not([data-view="table"]) .download-csv,
   .chart-card[data-view="table"] :global([data-save-chart]) {
     display: none;
+  }
+
+  /* With large text the views narrow rather than widen the page. */
+  .view-toggle {
+    max-width: 100%;
+  }
+
+  .segment {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   /* A table row's sources: its report PDF, CSV rows and a report link, and

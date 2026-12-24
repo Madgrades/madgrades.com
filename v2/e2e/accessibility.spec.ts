@@ -1,3 +1,4 @@
+import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const pages = [
@@ -11,6 +12,28 @@ const pages = [
   "/about",
   "/whats-new",
 ] as const;
+
+// Every page axe checks: one of each kind a visitor can reach.
+const axePages = [
+  ...pages,
+  "/courses/gxsj?instructorId=0006043085",
+  "/courses/PSYCH-202",
+  "/subjects",
+  "/instructors",
+  "/terms",
+  "/terms/fall-2025",
+  "/shortlist?courses=gxsj,gmup,kxsx",
+  "/ai",
+  "/labs",
+] as const;
+const axeTags = [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+  "best-practice",
+];
 
 async function setTheme(page: Page, theme: "light" | "dark"): Promise<void> {
   await page.addInitScript((value: "light" | "dark") => {
@@ -173,6 +196,25 @@ test.describe("WCAG 2.2 AA accessibility", { tag: "@journey:a11y" }, () => {
   }
 
   for (const theme of ["light", "dark"] as const) {
+    for (const path of axePages) {
+      test(`${path} passes axe in ${theme} mode`, async ({ page }) => {
+        // Colors fade between states, and axe would read one mid-fade.
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await setTheme(page, theme);
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(axeTags)
+          .analyze();
+        expect(
+          violations.map(({ id, nodes }) => ({
+            id,
+            targets: nodes.map((node) => node.target.join(" ")),
+          })),
+        ).toEqual([]);
+      });
+    }
+
     test(`key elements meet 4.5:1 contrast in ${theme} mode`, async ({
       page,
     }) => {

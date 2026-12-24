@@ -25,7 +25,8 @@ input[type="search"] {
 }
 
 html {
-  font-size: 16px;
+  /* The reader's own default size, 16px unless they raised it. */
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

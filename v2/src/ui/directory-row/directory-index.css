@@ -1,5 +1,5 @@
 /* A list of directory rows, as at the back of a book: two columns of
-   entries, no boxes, one column on phones. Shared by /subjects, /majors,
+   entries, no boxes, one column on phones and tablets, where two leave names too little room. Shared by /subjects, /majors,
    /instructors and the home page's popular subjects (UI rule 13). */
 .directory-index {
   display: grid;
@@ -10,7 +10,7 @@
   list-style: none;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .directory-index {
     grid-template-columns: minmax(0, 1fr);
   }

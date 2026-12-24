@@ -74,7 +74,9 @@ interface Props {
   citedReport?: CitedReport | undefined;
   /**
    * A source other than the Registrar's reports, such as the Guide: its
-   * links, shown as one source line in place of a term's.
+   * links, shown as one source line in place of a term's. Each label says
+   * what the link shows, then the source ("Size rank: 2025-26 enrollment
+   * report"), so the line has no "Source:" label and never two colons.
    */
   links?: readonly SourceLink[] | undefined;
   /**
@@ -114,6 +116,8 @@ const {
 } = Astro.props;
 
 const singleTermLinks: SourceLink[] = [...(links ?? [])];
+// Links that say what they show need no "Source:" before them.
+const showSourceLabel = links === undefined;
 if (termSource !== undefined && termLabel !== undefined) {
   const pages = formatPdfPages(termSource);
   const pdfHref = inlinePdfHref(termSource);
@@ -211,7 +215,9 @@ const citationRows =
           <>
             {index > 0 && " "}
             <span class="item">
-              {index === 0 && <span class="label">{t(m.label)} </span>}
+              {index === 0 && showSourceLabel && (
+                <span class="label">{t(m.label)} </span>
+              )}
               <a
                 href={link.href}
                 target="_blank"

@@ -86,12 +86,29 @@ describe("SourceAttribution", () => {
       },
     });
     expect(html).toContain(
-      "UW&#39;s 2026\u2060–\u206027 course catalog, page 757",
+      "UW-Madison&#39;s 2026\u2060–\u206027 course catalog, page 757",
     );
     expect(html).toContain('href="https://example.com/undergrad.pdf#page=757"');
     expect(html).toContain(
       encodeURIComponent("Guide: https://example.com/undergrad.pdf#page=757"),
     );
+  });
+
+  it("shows links that say what they show without a Source: label", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        links: [
+          {
+            label: "Size rank: 2025–26 enrollment report",
+            href: "/sources/enrollment-report/2025-26.xlsx",
+            external: true,
+          },
+        ],
+      },
+    });
+    expect(html).toContain("Size rank: 2025–26 enrollment report");
+    expect(html).not.toContain("Source:");
   });
 
   it("formats a multi-page PDF range as pp. start–end", async () => {

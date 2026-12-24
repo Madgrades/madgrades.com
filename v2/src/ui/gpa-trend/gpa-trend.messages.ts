@@ -15,27 +15,27 @@ export const gpaTrendMessages = {
   campus: /*i18n*/ {
     id: "gpaTrend.campus",
     message:
-      "Across all UW courses it {direction, select, rose {rose about {change}} fell {fell about {change}} other {stayed about the same}} in that time.",
+      "Across all UW-Madison courses it {direction, select, rose {rose about {change}} fell {fell about {change}} other {stayed about the same}} in that time.",
     comment:
-      "Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW courses it rose about 0.3 in that time.'",
+      "Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW-Madison courses it rose about 0.3 in that time.'",
   },
   campusFootnoteAria: /*i18n*/ {
     id: "gpaTrend.campusFootnoteAria",
-    message: "How the all UW courses figure is worked out",
+    message: "How the all UW-Madison courses figure is worked out",
     comment:
-      "Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.",
+      "Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW-Madison courses' sentence.",
   },
   campusHeading: /*i18n*/ {
     id: "gpaTrend.campusHeading",
-    message: "All UW courses ({startYears} and {endYears})",
+    message: "All UW-Madison courses ({startYears} and {endYears})",
     comment:
-      "Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.",
+      "Heading of the footnote explaining the trend caption's campus figure, such as 'All UW-Madison courses (1996 to 1998 and 2024 to 2026)'.",
   },
   campusPeriod: /*i18n*/ {
     id: "gpaTrend.campusPeriod",
-    message: "Every A to F grade in every UW course, {years}",
+    message: "Every A to F grade in every UW-Madison course, {years}",
     comment:
-      "Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.",
+      "Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW-Madison course, 1996 to 1998'.",
   },
   campusChange: /*i18n*/ {
     id: "gpaTrend.campusChange",

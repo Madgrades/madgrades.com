@@ -33,7 +33,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     expect(html).not.toContain("data-catalog-tags");
     expect(html).not.toContain("course-tags");
     expect(html).not.toContain(".course-tag-rank{");
-    expect(html).not.toContain("at UW by fall and spring enrollment");
+    expect(html).not.toContain("at UW-Madison by fall and spring enrollment");
   });
 
   test("the enrollment rank is plain text under the grade chart, its source on the source line", async ({
@@ -51,7 +51,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     await expect(block.locator("dt")).toHaveText(["Size"]);
     const rank = block.locator("[data-enrollment-rank]");
     await expect(rank).toHaveText(
-      "#4 at UW by fall and spring enrollment in 2025\u2060–\u206026",
+      "#4 at UW-Madison by fall and spring enrollment in 2025\u2060–\u206026",
     );
     await expect(block.locator("dd").first()).toContainText(
       "Summer isn't counted, and a student who takes the course both terms counts twice.",
@@ -61,19 +61,15 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     await expect(block.locator("details:not(.report)")).toHaveCount(0);
     await expect(page.locator("[data-catalog-tags]")).toHaveCount(0);
     const report = block.getByRole("link", {
-      name: "UW enrollment report, 2025\u2060–\u206026",
+      name: "Size rank: 2025\u2060–\u206026 enrollment report",
     });
     await expect(report).toBeVisible();
     await expect(report).toHaveAttribute(
       "href",
       "/sources/enrollment-report/2025-26.xlsx",
     );
-    // "Source:" shares the link's line and never sits alone.
-    const labelBox = await block.getByText("Source:").boundingBox();
-    const reportBox = await report.boundingBox();
-    const middle = (box: typeof reportBox) =>
-      (box?.y ?? 0) + (box?.height ?? 0) / 2;
-    expect(Math.abs(middle(labelBox) - middle(reportBox))).toBeLessThan(4);
+    // The link says what it shows, so no "Source:" label sits before it.
+    await expect(block.getByText("Source:")).toHaveCount(0);
     await expect(block.getByText("Report a data issue")).toHaveCount(1);
   });
 
@@ -184,7 +180,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     // The notes cite the catalog's definitions pages, in the archived copy.
     await expect(
       block.getByRole("link", {
-        name: "Meanings: from UW's 2026\u2060–\u206027 course catalog, pages 4 to 6",
+        name: "What these tags mean: 2026\u2060–\u206027 course catalog, pages 4–6",
       }),
     ).toHaveAttribute("href", `${guideCopy}#page=4`);
     await expect(page.getByText("Not official, and may be wrong")).toHaveCount(
@@ -203,7 +199,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     // Madgrades' copy opens inline on the site, at the page: the Guide no
     // longer serves its own PDFs.
     const saved = block.getByRole("link", {
-      name: "From UW's 2026\u2060–\u206027 course catalog, page 3100",
+      name: "This course's listing: 2026\u2060–\u206027 course catalog, page 3100",
     });
     await expect(saved).toHaveAttribute("href", `${guideCopy}#page=3100`);
     await expect(
@@ -211,18 +207,9 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     ).toHaveCount(0);
     await expect(saved).toHaveAttribute(
       "title",
-      "Madgrades' archived copy of this document, in case UW's link changes",
+      "Madgrades' archived copy of this document, in case UW-Madison's link changes",
     );
-    // "Source:" sits on the first source link's line, not alone above it.
-    const labelBox = await block.getByText("Source:").boundingBox();
-    const linkBox = await block
-      .getByRole("link", {
-        name: "From UW's 2026\u2060–\u206027 course catalog, page 3100",
-      })
-      .boundingBox();
-    expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
-      (linkBox?.height ?? 0) / 2,
-    );
+    await expect(block.getByText("Source:")).toHaveCount(0);
     await expect(block.getByText("Report a data issue")).toHaveCount(1);
     const chart = await page.locator("#grade-chart").boundingBox();
     const tagsBox = await tags.first().boundingBox();

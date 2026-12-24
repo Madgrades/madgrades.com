@@ -36,7 +36,9 @@ describe("WhereToStart", () => {
 
   it("cites the catalog edition by its archived copy, with Report a data issue", async () => {
     const html = await render(source);
-    expect(html).toContain("UW&#39;s 2026\u2060–\u206027 course catalog");
+    expect(html).toContain(
+      "Course requisites: 2026\u2060–\u206027 course catalog",
+    );
     // The Guide no longer serves its own PDFs: the copy is the one link.
     expect(html).not.toContain("guide.wisc.edu/pdf");
     expect(html).toContain("Report a data issue");

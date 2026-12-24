@@ -33,7 +33,8 @@ export const whereToStartMessages = {
   },
   citation: /*i18n*/ {
     id: "whereToStart.citation",
-    message: "UW's {year} course catalog",
-    comment: "Source link to the Guide edition the prerequisites come from",
+    message: "Course requisites: {year} course catalog",
+    comment:
+      "Source link to the Guide edition the requisites come from: what the link shows, then the source",
   },
 };

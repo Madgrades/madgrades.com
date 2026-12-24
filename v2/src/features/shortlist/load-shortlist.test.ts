@@ -194,7 +194,7 @@ describe("loadShortlistCourses", () => {
       ]);
       expect(course?.catalogLevel).toBe("Advanced");
       expect(course?.catalogSource).toEqual({
-        label: "UW's 2026\u2060–\u206027 course catalog, page 1",
+        label: "UW-Madison's 2026\u2060–\u206027 course catalog, page 1",
         href: "https://example.org/courses.pdf",
       });
     });

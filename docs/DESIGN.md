@@ -513,7 +513,9 @@ Writing rules:
   wrap to two lines, never truncate.
 - The school is always "UW-Madison" or "UW-Madison's", never "UW" or
   "UW's" on its own: other UW campuses exist, and readers from search
-  results may not know which one we mean.
+  results may not know which one we mean (owner, 2026-12-13). Names that
+  contain UW, such as the student project "UW Course Map", stay as they
+  are. Guard: `src/i18n/university-name.test.ts`.
 - UW-Madison's course catalog. Students don't recognize "the Guide",
   UW-Madison's name for its catalog (guide.wisc.edu). The first mention on
   a page says "UW-Madison's course catalog (the Guide)"; later mentions
@@ -523,7 +525,10 @@ Writing rules:
 - A source link says what the reader finds there, then the source: "This
   course's listing: 2026–27 course catalog, page 3100"; "What these tags
   mean: 2026–27 course catalog, pages 4–6". Page ranges use an en dash
-  ("pages 4–6"). No "From UW's ..." lead-in.
+  ("pages 4–6"). No "From UW's ..." lead-in (owner, 2026-12-13). Such
+  links stand alone, with no "Source:" before them, so no line has two
+  colons; "Source:" stays only before bare source names such as the grade
+  reports.
 
 Before and after, from the 2026-12-11 copy audit (#695):
 

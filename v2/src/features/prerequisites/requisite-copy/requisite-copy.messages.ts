@@ -89,7 +89,8 @@ export const requisiteCopyMessages = {
   },
   requiredForNoneNoYear: /*i18n*/ {
     id: "requisites.requiredForNoneCatalog",
-    message: "No course in UW's course catalog lists {code} as a requisite.",
+    message:
+      "No course in UW-Madison's course catalog lists {code} as a requisite.",
     comment:
       "Said when no course lists this one as a requisite and the Guide edition isn't known",
   },

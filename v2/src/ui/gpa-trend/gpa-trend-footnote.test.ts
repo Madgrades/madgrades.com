@@ -59,7 +59,7 @@ describe("GpaTrendCaption", () => {
       "Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).",
     );
     expect(html).toContain(
-      "Across all UW courses it rose about 0.35 in that time.<sup",
+      "Across all UW-Madison courses it rose about 0.35 in that time.<sup",
     );
     expect(html).toMatch(
       /<a class="gpa-trend-footnote" href="#sources-campus"[^>]*>‡<\/a>/,
@@ -75,7 +75,9 @@ describe("GpaTrendFootnote", () => {
     });
     expect(html).toMatch(/<section id="sources-campus"[^>]*data-footnote/);
     expect(html).toMatch(/data-footnote-mark[^>]*>‡</);
-    expect(html).toContain("All UW courses (1996 to 1998 and 2024 to 2026)");
+    expect(html).toContain(
+      "All UW-Madison courses (1996 to 1998 and 2024 to 2026)",
+    );
     expect(html.match(/<math /g)).toHaveLength(2);
     expect(html).toMatch(/class="math-result">3\.00</);
     expect(html).toMatch(/class="math-result">3\.35</);

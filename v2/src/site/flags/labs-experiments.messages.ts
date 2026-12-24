@@ -26,7 +26,7 @@ export const labsExperimentsMessages = {
   catalogTagsPictureAlt: /*i18n*/ {
     id: "labsExperiments.catalogTags.pictureAlt",
     message:
-      'A course\'s details listing what UW\'s course catalog says it counts toward, such as "Breadth: Social Science", each with a short note on what it means.',
+      "A course's details listing what UW-Madison's course catalog says it counts toward, such as \"Breadth: Social Science\", each with a short note on what it means.",
     comment: "Alt text of the catalog tags' picture on the Labs page",
   },
 };

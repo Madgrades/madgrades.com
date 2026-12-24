@@ -76,17 +76,13 @@ if (line !== undefined) {
 }
 if (rank !== undefined) {
   const year = formatAcademicYear(rank.academicYear);
-  // "Rank:" says which tag it backs when the Guide's links sit beside it.
   links.push({
-    label:
-      line === undefined
-        ? t(m.rankDocument, { year })
-        : t(m.rankSourceLink, { year }),
+    label: t(m.rankDocument, { year }),
     href: enrollmentReportHref(rank.archiveUrl),
     external: true,
   });
   cited.push({
-    label: `UW enrollment report, 100 largest courses ${rank.academicYear} (${rank.tied ? "tied " : ""}#${String(rank.rank)})`,
+    label: `UW-Madison enrollment report, 100 largest courses ${rank.academicYear} (${rank.tied ? "tied " : ""}#${String(rank.rank)})`,
     url: rank.archiveUrl,
   });
 }

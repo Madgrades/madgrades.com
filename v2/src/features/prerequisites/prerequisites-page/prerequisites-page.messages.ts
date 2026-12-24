@@ -8,7 +8,7 @@ export const prerequisitesPageMessages = {
   description: /*i18n*/ {
     id: "requisites.pageDescription",
     message:
-      "The requisites of {code} ({title}) at UW-Madison and the courses that list it as a requisite, from UW's {year} course catalog, with grades for each course.",
+      "The requisites of {code} ({title}) at UW-Madison and the courses that list it as a requisite, from UW-Madison's {year} course catalog, with grades for each course.",
     comment: "Search result description of a course's requisites page",
   },
   heading: /*i18n*/ {
@@ -333,13 +333,13 @@ export const prerequisitesPageMessages = {
   },
   citation: /*i18n*/ {
     id: "requisites.citation",
-    message: "From UW's {year} course catalog, page {page}",
+    message: "This course's requisites: {year} course catalog, page {page}",
     comment:
-      "Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 course catalog, page 834'",
+      "Source link to the Guide's PDF at the page with this course, such as 'This course's requisites: 2026-27 course catalog, page 834': what the link shows, then the source",
   },
   citationNoPage: /*i18n*/ {
     id: "requisites.citationNoPage",
-    message: "From UW's {year} course catalog",
+    message: "This course's requisites: {year} course catalog",
     comment: "Source link to the Guide's PDF when its page is unknown",
   },
   footer: /*i18n*/ {

@@ -133,18 +133,25 @@ reference, not a dashboard.
   step off the page (`--color-tint`, `--color-surface-hover`), never a
   bordered box. A link to another page is underlined text, not a filled
   chip.
+- Controls keep their cues (2026-12-24). A fill or an icon stays when it
+  shows what can be pressed, what is chosen or what a control does. Only
+  decoration goes:
+  - what you pick or filter by on a page is filled: a course's semesters
+    and instructor tiles, filter chips, directory letters, decades;
+  - the chosen one is tinted and bold, or filled;
+  - a switch between views (Dots, Bars, Table; Columns, Cards; System,
+    Light, Dark) shows each view's icon;
+  - turning on a Labs feature or saving a shared list is the filled red
+    button.
 - No decoration (2026-12-24). None of these, which make a page look
   generated:
   - spaced-out capitals for labels, or course codes in red: a code is
     muted text beside or under its name;
   - an accent bar down the side or across the top of a card, quote or
     list;
-  - an icon beside a heading, a fact or a view name that says the same
-    thing in words, or an icon on a tinted tile;
+  - an icon beside a heading or a fact that says the same thing in words,
+    or an icon on a tinted tile;
   - numbers in filled circles for steps: use a numbered list;
-  - a pink fill for the chosen row in a list of filters: use weight and a
-    check mark, or an ink fill where there is no check mark. A chip that
-    turns a filter off keeps its red;
   - rounded chart bars.
 
   The home search box keeps its red focus ring.
@@ -189,6 +196,7 @@ reference, not a dashboard.
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
 | Save a course to the shortlist: a tinted pill, accent once saved (course pages, search rows, a shared shortlist) | `ShortlistSave` on server pages; `.save-pill` for its look, which the shortlist island's bookmark shares | `v2/src/ui/shortlist-save/`, `v2/src/ui/primitives/save-pill/` |
+| One of a row of short jumps (a directory's letters, the semesters page's decades): a tinted box | `.jump-link` | `v2/src/ui/primitives/jump-link/` |
 | A row of links to filtered lists, such as a term's popular subjects: the subject's code in muted text and its name underlined, wrapping on wide screens and scrolling on phones | `SubjectLinkChips` (its look, `.chip-list` of `.chip-link`s, is in `ui/primitives/chip/`) | `v2/src/ui/subject-link-chips/` |
 
 ### Usage rules

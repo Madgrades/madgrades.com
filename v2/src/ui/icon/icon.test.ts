@@ -10,6 +10,8 @@ const addedIcons: readonly IconName[] = [
   "user",
   "reset",
   "flag",
+  "dots",
+  "table",
   "award",
 ];
 

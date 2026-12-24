@@ -64,7 +64,11 @@ const titleId = `flag-${name}`;
       <input type="hidden" name="flag" value={name} />
       <input type="hidden" name="on" value={on ? "0" : "1"} />
       <span class="flag-state">{t(on ? m.on : m.off)}</span>
-      <button class="button" type="submit" aria-describedby={titleId}>
+      <button
+        class:list={["button", { "button-primary": !on }]}
+        type="submit"
+        aria-describedby={titleId}
+      >
         {t(on ? m.turnOff : m.turnOn)}
       </button>
     </form>

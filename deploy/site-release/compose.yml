@@ -17,11 +17,13 @@ services:
       APP_DIR: ${APP_DIR:?}
       API_CHECK: http://api.madgrades.com:8080/healthz
       METRICS_URL: ${METRICS_URL:?}
+      LOCK_FILE: /turn/lock
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./release.sh:/release.sh:ro
       - ${APP_DIR:?}:${APP_DIR:?}:ro
       - state:/state
+      - turn:/turn
     networks:
       - web_default
       - madgrades-app_default
@@ -35,3 +37,5 @@ networks:
 
 volumes:
   state:
+  turn:
+    name: release-turn

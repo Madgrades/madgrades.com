@@ -5,7 +5,9 @@
 // breakdown. A page has at most one breakdown. Selectors start at the
 // component's root so they stay as specific as the scoped rules they
 // replace.
-export const nonLetterGradesCss = `
+import { minifyCss } from "../inline-style/minify-css.ts";
+
+export const nonLetterGradesCss = minifyCss(`
 .non-letter-grades.non-letter-disclosure {
   margin-top: var(--space-3);
   font-size: var(--font-size-xs);
@@ -309,4 +311,4 @@ export const nonLetterGradesCss = `
     min-width: 5.25rem;
   }
 }
-`;
+`);

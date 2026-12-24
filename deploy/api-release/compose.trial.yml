@@ -1,0 +1,18 @@
+# Added to the API's compose file for a trial: a copy of its database, and its
+# course data read-only.
+services:
+  api:
+    mem_limit: 512m
+    volumes:
+      - trial-data:/data
+      - type: volume
+        source: api-data
+        target: /data/course-db
+        read_only: true
+        volume:
+          subpath: course-db
+
+volumes:
+  trial-data:
+    name: api-release-trial-data
+    external: true

@@ -1,0 +1,62 @@
+# Runs ../site-release/release.sh for the API. APP_DIR is mounted at its own
+# path, because Docker resolves the API's compose mounts on the host.
+name: api-release
+
+services:
+  api-release:
+    image: docker:29-cli
+    labels:
+      # An image updater must not restart this in the middle of a swap.
+      com.centurylinklabs.watchtower.enable: "false"
+    stop_grace_period: 5m
+    container_name: api-release
+    restart: unless-stopped
+    init: true
+    command: ["sh", "/release.sh"]
+    environment:
+      NAME: api
+      SERVICE_FILE: /api.sh
+      APP_DIR: ${APP_DIR:?}
+      SERVICE: api
+      REMOTE_IMAGE: ghcr.io/madgrades/api-v2:latest
+      IMAGE_VAR: API_IMAGE
+      LIVE_TAG: madgrades-api:live
+      GOOD_TAG: madgrades-api:good
+      NEXT_TAG: madgrades-api:next
+      CHECK_PATHS: / /docs
+      METRICS_URL: ${METRICS_URL:?}
+      # A broken API shows on the site first, which most of its requests are for.
+      SITE_HOST: madgrades.com api.madgrades.com
+      LOCK_FILE: /turn/lock
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../site-release/release.sh:/release.sh:ro
+      - ./api.sh:/api.sh:ro
+      - ./compose.trial.yml:/compose.trial.yml:ro
+      - ${APP_DIR:?}:${APP_DIR:?}:ro
+      - state:/state
+      - turn:/turn
+      - api-data:/live-data:ro
+      - trial-data:/trial-data
+    networks:
+      - web_default
+      - madgrades-app_default
+    mem_limit: 128m
+
+networks:
+  web_default:
+    external: true
+  madgrades-app_default:
+    external: true
+
+volumes:
+  state:
+  # Made by ../site-release, so they take turns.
+  turn:
+    name: release-turn
+    external: true
+  trial-data:
+    name: api-release-trial-data
+  api-data:
+    name: ${API_DATA_VOLUME:?}
+    external: true

@@ -3414,6 +3414,11 @@ msgid "about.openSource"
 msgstr "Madgrades is <0>open source</0>. Pull requests are welcome: there are always features to add and bugs to fix."
 
 #. js-lingui-explicit-id
+#: src/site/overload/busy.messages.ts
+msgid "busy.title"
+msgstr "Madgrades is busy"
+
+#. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.summary1"
 msgstr "Madgrades is free and unofficial. It is not affiliated with or endorsed by the University of Wisconsin-Madison."
@@ -5721,6 +5726,16 @@ msgstr "The website uses Google Analytics to understand how it is used, and Goog
 msgid "footer.theme"
 msgstr "Theme"
 
+#. js-lingui-explicit-id
+#: src/site/overload/busy.messages.ts
+msgid "busy.stopped"
+msgstr "There's a lot of traffic right now. Try again in a minute."
+
+#. js-lingui-explicit-id
+#: src/site/overload/busy.messages.ts
+msgid "busy.retrying"
+msgstr "There's a lot of traffic right now. We'll try again for you."
+
 #. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -5883,6 +5898,11 @@ msgstr "Try a course"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
 msgstr "Try a course number, subject or title."
+
+#. js-lingui-explicit-id
+#: src/site/overload/busy.messages.ts
+msgid "busy.tryAgain"
+msgstr "Try again"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts

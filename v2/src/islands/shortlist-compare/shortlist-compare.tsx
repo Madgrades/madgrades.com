@@ -69,10 +69,8 @@ import type { Locale } from "../../i18n/locale.ts";
 import {
   bookmarkShape,
   calendarShape,
-  cardsShape,
   checkShape,
   closeShape,
-  columnsShape,
   shareShape,
   usersShape,
 } from "../../ui/primitives/icon/icon-shapes.ts";
@@ -539,11 +537,6 @@ export function ShortlistCompare({
                 handleViewChange(shortlistViews.columns);
               }}
             >
-              <Icon
-                shape={columnsShape}
-                size={14}
-                className="shortlist-view-icon"
-              />
               <span>{labels.viewColumns}</span>
             </button>
             <button
@@ -554,11 +547,6 @@ export function ShortlistCompare({
                 handleViewChange(shortlistViews.cards);
               }}
             >
-              <Icon
-                shape={cardsShape}
-                size={14}
-                className="shortlist-view-icon"
-              />
               <span>{labels.viewCards}</span>
             </button>
           </div>

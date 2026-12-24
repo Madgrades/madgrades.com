@@ -127,7 +127,7 @@ describe("ChartCard", () => {
     expect(en).toContain("Dots");
     expect(en).toContain("Bars");
     expect(en).toContain("Table");
-    expect(en.match(/<svg[^>]*class="icon/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(en).not.toMatch(/<svg[^>]*class="icon/);
 
     const zh = await withLocale("zh-CN", () =>
       container.renderToString(ChartCard, {

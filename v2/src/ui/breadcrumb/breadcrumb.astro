@@ -71,10 +71,7 @@ const { trail } = Astro.props;
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -89,7 +86,7 @@ const { trail } = Astro.props;
   .breadcrumb a {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--color-text-faint);
     text-underline-offset: 3px;
     transition:
       color var(--duration-fast),
@@ -106,7 +103,7 @@ const { trail } = Astro.props;
   }
 
   .breadcrumb-page {
-    color: var(--color-link-accent);
+    color: var(--color-text);
   }
 
   @media (max-width: 767px) {

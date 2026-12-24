@@ -129,9 +129,24 @@ reference, not a dashboard.
   thing that matters: the selected series, the GPA line, the selection,
   the hovered link, focus rings. Plain bars are a muted warm grey, links
   at rest are ink, and red is never decoration.
-- Tonal fills, not outlines. Chips, fields, buttons and the hovered row
-  are one step off the page (`--color-tint`, `--color-surface-hover`),
-  never a bordered box.
+- Tonal fills, not outlines. Fields, buttons and the hovered row are one
+  step off the page (`--color-tint`, `--color-surface-hover`), never a
+  bordered box. A link to another page is underlined text, not a filled
+  chip.
+- No decoration (2026-12-24). None of these, which make a page look
+  generated:
+  - spaced-out capitals for labels, or course codes in red: a code is
+    muted text beside or under its name;
+  - an accent bar down the side or across the top of a card, quote or
+    list;
+  - an icon beside a heading, a fact or a view name that says the same
+    thing in words, or an icon on a tinted tile;
+  - numbers in filled circles for steps: use a numbered list;
+  - a pink fill for the chosen filter: use weight and a check mark, or an
+    ink fill where there is no check mark;
+  - rounded chart bars.
+
+  The home search box keeps its red focus ring.
 - Color roles: background, surface, tint, text, text muted, text faint,
   accent, success, warning, danger, each in light and dark.
 - Spacing and size: `--space-1` (0.25rem) to `--space-8` (4rem);
@@ -147,7 +162,7 @@ reference, not a dashboard.
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
 | Bar above the header with "Use classic Madgrades" | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
-| Breadcrumb at the top of a page (owner, 2026-12-13: the subject page's look on every page): small capitals, muted steps, a faint "/", the page itself in the accent colour, actions beside it; labels are the header's section names | `Breadcrumb` | `v2/src/ui/breadcrumb/` |
+| Breadcrumb at the top of a page (owner, 2026-12-13: the subject page's look on every page): muted, underlined steps, a faint "/", the page itself in ink, actions beside it; labels are the header's section names | `Breadcrumb` | `v2/src/ui/breadcrumb/` |
 | Section heading with optional subtitle, help tip and trailing action link; every section's heading, chart cards included (owner, 2026-12-12): left-aligned serif, one size, muted subtitle below | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Folded corner in the header's top right that peels back to the latest What's new entries (and the one-time beta welcome) | `PageCorner` | `v2/src/ui/page-corner/` |
@@ -173,7 +188,7 @@ reference, not a dashboard.
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
 | Save a course to the shortlist: a tinted pill, accent once saved (course pages, search rows, a shared shortlist) | `ShortlistSave` on server pages; `.save-pill` for its look, which the shortlist island's bookmark shares | `v2/src/ui/shortlist-save/`, `v2/src/ui/primitives/save-pill/` |
-| A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `SubjectLinkChips` (its look, `.chip-list` of `.chip-link`s, is in `ui/primitives/chip/`) | `v2/src/ui/subject-link-chips/` |
+| A row of links to filtered lists, such as a term's popular subjects: the subject's code in muted text and its name underlined, wrapping on wide screens and scrolling on phones | `SubjectLinkChips` (its look, `.chip-list` of `.chip-link`s, is in `ui/primitives/chip/`) | `v2/src/ui/subject-link-chips/` |
 
 ### Usage rules
 

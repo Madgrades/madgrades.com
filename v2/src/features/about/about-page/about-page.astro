@@ -25,7 +25,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   <ContentHero title={t(m.heading)} subtitle={t(m.aboutText)} />
 
   <div class="cards">
-    <ContentCard title={t(m.help)} level="h2" icon="thumbs-up">
+    <ContentCard title={t(m.help)} level="h2">
       <p>{t(m.helpText)}</p>
       <p>
         <RichText
@@ -38,12 +38,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
         {t(m.feedback)}
       </a>
     </ContentCard>
-    <ContentCard
-      title={t(m.contributors)}
-      level="h2"
-      icon="users"
-      id="contributors"
-    >
+    <ContentCard title={t(m.contributors)} level="h2" id="contributors">
       <ul class="contributors-list">
         {contributors.map((contributor) => (
           <li>
@@ -78,7 +73,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
       </ul>
     </ContentCard>
 
-    <ContentCard title={t(m.data)} level="h2" icon="database" id="data">
+    <ContentCard title={t(m.data)} level="h2" id="data">
       <p>
         <RichText
           message={t(m.dataSource)}
@@ -113,12 +108,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
       </p>
     </ContentCard>
 
-    <ContentCard
-      title={t(m.methodology)}
-      level="h2"
-      icon="chart"
-      id="methodology"
-    >
+    <ContentCard title={t(m.methodology)} level="h2" id="methodology">
       <h3 class="method-heading">{t(m.methodologyExtractHeading)}</h3>
       <p>{t(m.methodologyExtract)}</p>
 
@@ -148,7 +138,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
       </p>
     </ContentCard>
 
-    <ContentCard title={t(m.ads)} level="h2" icon="tag">
+    <ContentCard title={t(m.ads)} level="h2">
       <p>{t(m.adsText)}</p>
     </ContentCard>
   </div>
@@ -192,7 +182,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   .contributors-list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-2) var(--space-5);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -203,23 +193,19 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
     align-items: center;
     gap: var(--space-2);
     min-height: 36px;
-    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+    padding: var(--space-1) 0;
     font-size: var(--font-size-sm);
     font-weight: 500;
     line-height: 1.25;
     color: var(--color-text);
     text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-pill);
     transition:
-      background-color var(--duration-fast),
       color var(--duration-fast),
       opacity var(--duration-fast);
   }
 
   .contributor-pill:hover {
     color: var(--color-link-hover);
-    background: var(--color-surface-hover);
   }
 
   .contributor-pill:active {
@@ -235,7 +221,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
     width: 24px;
     height: 24px;
     overflow: hidden;
-    background: var(--color-surface);
+    background: var(--color-tint);
     border-radius: 999px;
   }
 
@@ -262,7 +248,6 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   @media (max-width: 600px) {
     .contributor-pill {
       min-height: 40px;
-      padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
     }
   }
 </style>

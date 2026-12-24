@@ -123,19 +123,16 @@ const grokSteps = [m.grok2, m.grok3];
     <h2>{t(m.examples)}</h2>
     <ul class="examples">
       {examples.map((example) => (
-        <li>
-          <Icon name="message" size={16} />
-          <span>{t(example)}</span>
-        </li>
+        <li>{t(example)}</li>
       ))}
     </ul>
   </section>
 
   <div class="notes">
-    <ContentCard title={t(m.others)} level="h2" icon="globe">
+    <ContentCard title={t(m.others)} level="h2">
       <p>{t(m.othersText)}</p>
     </ContentCard>
-    <ContentCard title={t(m.data)} level="h2" icon="database">
+    <ContentCard title={t(m.data)} level="h2">
       <p>
         <RichText
           message={t(m.dataText)}
@@ -146,7 +143,7 @@ const grokSteps = [m.grok2, m.grok3];
         />
       </p>
     </ContentCard>
-    <ContentCard title={t(m.developers)} level="h2" icon="code">
+    <ContentCard title={t(m.developers)} level="h2">
       <p>
         <RichText
           message={t(m.developersText)}
@@ -317,40 +314,18 @@ const grokSteps = [m.grok2, m.grok3];
 
   .steps {
     margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step;
+    padding-left: 1.5rem;
     line-height: 1.6;
     /* Muted so the links in the steps stand out in dark mode too. */
     color: var(--color-text-muted);
   }
 
   .steps li {
-    position: relative;
     margin-bottom: var(--space-3);
-    padding-left: 2.25rem;
-    counter-increment: step;
   }
 
   .steps li:last-child {
     margin-bottom: 0;
-  }
-
-  .steps li::before {
-    content: counter(step);
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    font-size: var(--font-size-sm);
-    font-weight: 700;
-    color: var(--color-accent-text);
-    background: var(--color-accent);
-    border-radius: 50%;
   }
 
   .note {
@@ -366,27 +341,16 @@ const grokSteps = [m.grok2, m.grok3];
   .examples {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .examples li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) 0;
     line-height: 1.5;
     color: var(--color-text);
-    background: var(--color-chip-bg);
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg)
-      var(--radius-sm);
-  }
-
-  .examples :global(.icon) {
-    margin-top: 0.15em;
-    color: var(--color-link-accent);
+    border-bottom: 1px solid var(--color-divider);
   }
 
   /* One column, like the prompts: three notes in two columns leave one

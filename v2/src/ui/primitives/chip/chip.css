@@ -1,12 +1,12 @@
-/* A row of link chips, such as a term's popular subjects: each a tinted
-   round link to a filtered list (docs/DESIGN.md, section 4). The row
+/* A row of links, such as a term's popular subjects: each a code and an
+   underlined name (docs/DESIGN.md, section 4). The row
    wraps on wide screens and scrolls sideways on phones, where each chip
    keeps its width and a long name wraps inside it. Global class names, so
    they carry the prefix. */
 .chip-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0 var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -22,19 +22,14 @@
   gap: var(--space-2);
   min-height: 44px;
   max-width: 100%;
-  padding: 0 var(--space-4);
   color: var(--color-text);
   text-decoration: none;
-  background: var(--color-tint);
-  border-radius: var(--radius-pill);
   -webkit-tap-highlight-color: transparent;
-  transition-property: background-color, opacity;
-  transition-duration: var(--duration-fast);
+  transition: opacity var(--duration-fast);
 }
 
 .chip-link:hover {
-  color: var(--color-text);
-  background: var(--color-button-hover);
+  color: var(--color-link-hover);
 }
 
 .chip-link:active {
@@ -44,12 +39,11 @@
 /* The subject's code before its name, as course codes print it. */
 .chip-link-code {
   flex-shrink: 0;
-  color: var(--color-link-accent);
+  color: var(--color-text-muted);
 }
 
 .chip-link-name {
   font-size: var(--font-size-sm);
-  font-weight: 550;
   overflow-wrap: break-word;
   text-wrap: balance;
 }

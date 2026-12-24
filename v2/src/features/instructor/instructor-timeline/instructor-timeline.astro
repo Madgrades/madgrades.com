@@ -113,8 +113,6 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
   .corner:is(.instructor-timeline, .instructor-timeline *) {
     font-size: var(--font-size-xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--color-text-muted);
     vertical-align: bottom;
     padding-bottom: var(--space-2);
@@ -168,7 +166,7 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
   }
 
   .code:is(.instructor-timeline, .instructor-timeline *) {
-    color: var(--color-link-accent);
+    color: var(--color-text-muted);
   }
 
   .course-title:is(.instructor-timeline, .instructor-timeline *) {

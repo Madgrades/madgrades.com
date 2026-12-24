@@ -1,5 +1,5 @@
 ---
-// A course's listings in small red capitals, as the course heading and each
+// A course's listings in muted text, as the course heading and each
 // compared course's card show them; listings past the first few fold under
 // "+N more". No wrapper: the parent lays them out in its own row (the
 // compare card puts its swatch first).
@@ -32,7 +32,7 @@ const { listings } = Astro.props;
 
 <style is:global>
   .listing {
-    color: var(--color-link-accent);
+    color: var(--color-text-muted);
   }
   .listing a {
     display: inline-flex;

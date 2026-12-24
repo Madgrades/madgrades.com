@@ -13,7 +13,7 @@ interface Props {
   gpa: number;
   /** The calculation's footnote further down this page, and its mark. */
   footnote: FootnoteRef;
-  /** "eyebrow" sets the label small and uppercase, as on semester pages. */
+  /** "eyebrow" sets the label small and muted, as on semester pages. */
   labelStyle?: "title" | "eyebrow";
   /** "compact" sets the number inline with a smaller label, as in a card. */
   size?: "hero" | "compact";
@@ -96,8 +96,6 @@ const aside = Astro.slots.has("aside")
   }
   .label.eyebrow {
     font-size: var(--font-size-xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--color-text-muted);
   }
   .eyebrow .gpa-footnote {

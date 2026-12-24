@@ -1,7 +1,7 @@
 ---
 // The course's name as a reference entry: the breadcrumb to it with the
-// page's actions beside it, a cross-listed course's listings in small red
-// capitals (each subject a link to that subject, the number plain text, so
+// page's actions beside it, a cross-listed course's listings in muted
+// text (each subject a link to that subject, the number plain text, so
 // what is clickable is what it says), the title in the serif, then the
 // numbers the page is about, the GPA largest, with its letter-scale meaning.
 import type { Grades } from "../../../domain/grades/grades.ts";
@@ -139,13 +139,6 @@ const {
     gap: var(--space-1) var(--space-4);
     min-width: 0;
     margin: 0;
-  }
-  .course-heading .number {
-    color: var(--color-text);
-  }
-  .course-heading .listing + .listing .number,
-  .course-heading .listing + .listing {
-    color: var(--color-text-muted);
   }
   .course-heading h1 {
     margin: 0;

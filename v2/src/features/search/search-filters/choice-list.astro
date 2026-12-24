@@ -104,7 +104,11 @@ const pills = look === "pills";
   .level-choice:has(.choice-input:checked) {
     font-weight: 700;
     color: var(--color-heading);
-    background: var(--color-accent-soft);
+  }
+
+  .level-choice:has(.choice-input:checked) {
+    color: var(--color-bg);
+    background: var(--color-text);
   }
 
   .sort-choice:has(.choice-input:focus-visible) {

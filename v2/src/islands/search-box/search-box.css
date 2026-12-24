@@ -33,15 +33,20 @@
   color: var(--color-chip-text);
   background: var(--color-chip-bg);
   border-radius: var(--radius-pill);
-  text-decoration: none;
   cursor: pointer;
   transition:
     opacity var(--duration-fast),
     transform var(--duration-fast);
 }
 
+.search-box-try-chip {
+  padding: 0 var(--space-1);
+  font-weight: 400;
+  background: none;
+}
+
 .search-box-try-chip:hover {
-  color: var(--color-text);
+  color: var(--color-link-hover);
 }
 
 .search-box-try-chip:active,
@@ -203,7 +208,6 @@
   }
 
   .search-box-try-chip {
-    padding: 0 0.55rem;
     font-size: 0.75rem;
     white-space: nowrap;
   }

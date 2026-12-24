@@ -86,13 +86,8 @@ export const courseComparisonCss = minifyCss(`
 
 .course-comparison .summary-card {
   gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 3px solid var(--color-chart-bar);
 }
 
-.course-comparison .summary-card.compare {
-  border-top-color: var(--color-chart-bar-compare);
-}
 
 .course-comparison .card-top {
   display: flex;

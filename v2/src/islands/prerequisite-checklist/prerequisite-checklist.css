@@ -214,8 +214,6 @@
   line-height: 1;
   font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
@@ -262,7 +260,6 @@
 
 .pq-sub > .pq-rows {
   padding-left: var(--space-4);
-  border-left: 2px solid var(--color-divider);
   margin-bottom: var(--space-2);
 }
 
@@ -343,13 +340,12 @@
   min-width: 0;
 }
 
-/* The whole code in red, as the subject chip of every other course list. */
+/* The code is muted, as the subject chip of every other course list. */
 .pq-code {
   white-space: nowrap;
   font-size: var(--font-size-sm);
   font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--color-link-accent);
+  color: var(--color-text-muted);
 }
 
 .pq-link {
@@ -383,8 +379,6 @@
 .pq-kind {
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
@@ -570,10 +564,9 @@ label.pq-card .pq-check {
 
 .pq-quote {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
   font-family: var(--font-serif);
   color: var(--color-text);
-  border-left: 3px solid var(--color-border);
 }
 
 /* Wide screens show both directions side by side, so the switch goes. */

@@ -10,7 +10,8 @@ interface Props {
   name: string;
   title: string;
   summary: string;
-  stage: "labs" | "internal";
+  /** Said beside the title where a list mixes stages, as /flags does. */
+  stage?: "labs" | "internal" | undefined;
   /** On in this browser. */
   on: boolean;
   /** Forced off for everyone by the kill switch: no button. */
@@ -43,9 +44,11 @@ const titleId = `flag-${name}`;
   <div class="flag-copy">
     <h2 class="flag-title" id={titleId}>
       {title}
-      <span class="flag-stage">
-        {t(stage === "labs" ? m.experimental : m.internal)}
-      </span>
+      {stage !== undefined && (
+        <span class="flag-stage">
+          {t(stage === "labs" ? m.experimental : m.internal)}
+        </span>
+      )}
     </h2>
     <p class="flag-summary">{summary}</p>
     {on && page !== undefined && (
@@ -61,11 +64,7 @@ const titleId = `flag-${name}`;
       <input type="hidden" name="flag" value={name} />
       <input type="hidden" name="on" value={on ? "0" : "1"} />
       <span class="flag-state">{t(on ? m.on : m.off)}</span>
-      <button
-        class:list={["button", { "button-primary": !on }]}
-        type="submit"
-        aria-describedby={titleId}
-      >
+      <button class="button" type="submit" aria-describedby={titleId}>
         {t(on ? m.turnOff : m.turnOn)}
       </button>
     </form>
@@ -106,14 +105,10 @@ const titleId = `flag-${name}`;
   }
 
   .flag-stage {
-    padding: 2px 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-    background: var(--color-accent-soft);
-    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    color: var(--color-text-muted);
   }
 
   .flag-summary {

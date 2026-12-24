@@ -52,7 +52,7 @@ describe("LabsPage", () => {
     const html = await render([trends, unfinished]);
     expect(html).toContain("GPA over time");
     expect(html).toContain("See if a course got harder.");
-    expect(html).toContain("Experimental");
+    expect(html).not.toContain("Experimental");
     expect(html).toMatch(
       /<img[^>]*src="\/labs\/trends\.webp"[^>]*width="640"[^>]*height="400"[^>]*alt="A line chart of GPA by term"/,
     );

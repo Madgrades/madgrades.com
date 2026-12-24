@@ -221,8 +221,6 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--color-accent);
 }
 
 .peel-all {

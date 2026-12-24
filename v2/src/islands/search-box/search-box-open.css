@@ -217,7 +217,6 @@
 
 .search-box-live.is-confident {
   background: var(--color-accent-soft);
-  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .search-box-live[aria-selected="true"] {

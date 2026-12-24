@@ -31,7 +31,7 @@ function press(name: string): void {
 }
 
 beforeEach(() => {
-  document.body.innerHTML = row("majors") + row("warm-theme");
+  document.body.innerHTML = row("majors") + row("where-to-start");
   history.replaceState(null, "");
   vi.stubGlobal("fetch", post);
   HTMLFormElement.prototype.submit = sendPlainForm;
@@ -47,23 +47,23 @@ describe("watchFlagForms", () => {
     post.mockResolvedValue({ type: "opaqueredirect" } as Response);
     const entries = history.length;
     watchFlagForms(fakeWindow());
-    press("warm-theme");
+    press("where-to-start");
 
     await vi.waitFor(() => {
       expect(reload).toHaveBeenCalledOnce();
     });
     const body = post.mock.calls[0]?.[1]?.body as URLSearchParams;
-    expect(body.toString()).toBe("flag=warm-theme&on=1");
+    expect(body.toString()).toBe("flag=where-to-start&on=1");
     expect(history.length).toBe(entries);
     expect(sendPlainForm).not.toHaveBeenCalled();
   });
 
   it("puts focus back on the pressed button after the reload, once", () => {
-    history.replaceState({ flag: "warm-theme" }, "");
+    history.replaceState({ flag: "where-to-start" }, "");
     watchFlagForms(fakeWindow());
     expect(document.activeElement?.closest("form")).toHaveAttribute(
       "action",
-      "/labs#flag-warm-theme",
+      "/labs#flag-where-to-start",
     );
     expect(history.state).toBeNull();
   });

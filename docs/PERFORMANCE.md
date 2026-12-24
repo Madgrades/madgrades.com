@@ -189,9 +189,10 @@ search get page methods").
   swap mid-read and warm navigations paint from cache with CLS 0. Body text
   and controls use the system font stack (`--font-sans`). Automated CLS
   checks (`v2/e2e/cls.spec.ts`) enforce `CLS < 0.001` on desktop and phone.
-- HTML: English pages are `public, max-age=0, s-maxage=300,
-  stale-while-revalidate=60`, so on staging Cloudflare's nearest location
-  answers repeat loads (a Cache Rule makes HTML cacheable; Chinese pages,
+- HTML: English pages are `public, max-age=0, s-maxage=3600,
+  stale-while-revalidate=3600`, so Cloudflare's nearest location answers
+  repeat loads of course, subject and instructor pages (a Cache Rule makes
+  their HTML cacheable; Chinese pages,
   cookies, errors and `/lang` are `private, no-store`; docs/DEPLOYMENT.md,
   "Edge cache"). Fingerprinted `/_astro/` assets: `public,
   max-age=31536000, immutable` (the Node adapter sets it), and each image

@@ -8,8 +8,8 @@ added here in the same PR.
 
 | Path | What it is |
 | --- | --- |
-| `v1/` | Today's site: the React single-page app, built and deployed by `prod.yml` until v2 replaces it |
-| `v2/` | The new site: Astro, server-rendered on Node, reading api-v2 |
+| `v1/` | The classic site, at classic.madgrades.com: the React single-page app, built and deployed by `prod.yml` until #537 removes it |
+| `v2/` | The site at madgrades.com: Astro, server-rendered on Node, reading api-v2 |
 | `v2/src/pages/` | Routes: one file per URL, each loads data and renders a feature. Only routes: tests and logic live with the feature (convention test `src/route-files.test.ts`) |
 | `v2/src/features/` | One folder per page area (home, search, course, explore, about, ai, flags): its loader and components |
 | `v2/src/ui/` | Shared server components: layout, header, footer, charts, pagination, chips |
@@ -30,7 +30,7 @@ added here in the same PR.
 
 ```mermaid
 flowchart LR
-  Browser -- "HTML (private, never cached at the edge)" --> Site["v2 site (Astro on Node)"]
+  Browser -- "HTML (some English pages cached at the edge)" --> Site["v2 site (Astro on Node)"]
   Browser -- "GET /suggest/* JSON" --> Site
   Site -- "gRPC over HTTP/2, site key" --> API["api-v2"]
   API --> Data[("course data release (SQLite)")]
@@ -115,7 +115,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
 | Security headers | `src/site/security-headers.ts`, applied in `src/middleware.ts` |
 | Cross-site form posts refused (Origin must be SITE_ORIGIN's) | `src/site/same-origin-post.ts`, applied in `src/middleware.ts` |
-| Feature settings per environment (`MADGRADES_ENV`): beta and production refuse to start without them; `/readyz` reports each feature by name | `src/site/readiness/`, checked as `src/middleware.ts` loads |
+| Feature settings per environment (`MADGRADES_ENV`): production refuses to start without them; `/readyz` reports each feature by name | `src/site/readiness/`, checked as `src/middleware.ts` loads |
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
 | Locale per request | `src/i18n/locale.ts` (negotiation) and `withLocale` in `src/i18n/i18n.ts`, applied in `src/middleware.ts` |
 | Language switcher | `src/ui/language-switcher/`, including the `/lang` endpoint (`language-switch-endpoint.ts`, re-exported by `src/pages/lang.ts`) |
@@ -138,7 +138,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |
 | Popups and Back: one overlay shell for every sheet and dialog, one history entry per open popup, one Back closes it, a choice made in it replaces that entry | The shell `src/ui/overlay-sheet/overlay-sheet.astro` (a bottom sheet on phones; inline or a centred card on wide screens), opened and closed by `src/ui/primitives/overlay/overlay-history.ts`, which islands drawn inside it use too (the compare picker). A popup that must draw its own frame (the What's new peel, which turns like a page from the header's corner) still opens, closes and takes its entry through `watchOverlay` and uses the shell's close button; `overlay-shell.test.ts` lists each one. `FilterSheet` wraps it; `filter-loading.ts` asks it (`overlayEntryOnTop`) before loading a choice. `overlay-shell.test.ts` fails on a dialog, modal or history entry made anywhere else; `e2e/back-contract.spec.ts` has each popup's row. Anchored menus (the timeframe and report menus) are a `<details data-overlay-menu>` wired by `src/ui/primitives/overlay/overlay-menu.ts`: a dropdown on wide screens, a bottom sheet with the shell's header (`overlay-menu-head.astro`) on phones, a plain disclosure without JavaScript, and the same one-entry contract through the controller. The header's phone search (the search box itself, full screen) draws its own frame through `watchOverlay`, like the peel; the header's phone menu is an overlay menu whose links panel sits outside its `<details>` (`watchOverlayMenu`'s `panel`). A page chosen in any popup (a link, a GET form, or the search box's Enter through `loadPage`) replaces its entry. |
 | What's new: the changelog, the page corner's unseen dot and the one-time beta welcome | Entries in `src/site/whats-new/whats-new-entries.ts` (one file per new entry); seen state in `src/site/whats-new/whats-new-seen.ts` (localStorage, no cookies); the page in `src/features/whats-new/`, the corner in `src/ui/page-corner/` |
-| The v2 rollout: where pages offer "Use classic Madgrades" and its link (the front door in Madgrades/dockerfiles picks each visitor's variant; this site never does) | `src/site/rollout.ts`, rendered by `src/ui/site-footer/` |
+| "Use classic Madgrades": where pages offer it and its link to the matching page on classic.madgrades.com | `src/site/rollout.ts` and `src/site/beta-preview.ts`, rendered by `src/ui/beta-banner/`, the header menu and `src/ui/site-footer/` |
 | Prerequisite ticks: what a student has taken, kept in this browser and shared across its tabs | `src/api/browser/prerequisite-ticks.ts` (localStorage key and parsing in `src/domain/prerequisites/ticks.ts`); the checklist island in `src/islands/prerequisite-checklist/`, the page in `src/features/prerequisites/` |
 | Feature flags: the registry, evaluation per request (`Astro.locals.flags`), the owner's signed cookie, the kill switch, private and noindex answers for flagged visitors, the footer's Labs count (`src/ui/site-footer/site-footer.astro`) and GA4's `flags` | `src/site/flags/` (applied in `src/middleware.ts`); `/labs`, `/flags` and their forms in `src/features/flags/`; how to use it in [FEATURE-FLAGS.md](FEATURE-FLAGS.md) |
 | Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |

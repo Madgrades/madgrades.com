@@ -3,11 +3,12 @@
 UW–Madison grade distributions by course, instructor and subject, back to
 Fall 1996.
 
-- `v2/` is the new site: Astro rendered on Node, reading
+- `v2/` is the site at madgrades.com: Astro rendered on Node, reading
   [api-v2](https://github.com/Madgrades/api.madgrades.com). Start with
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
   [docs/TESTING.md](docs/TESTING.md).
-- `v1/` is the site in production today (React); see [v1/README.md](v1/README.md).
+- `v1/` is the classic site (React), kept at classic.madgrades.com; see
+  [v1/README.md](v1/README.md).
 
 ## Run v2 locally
 

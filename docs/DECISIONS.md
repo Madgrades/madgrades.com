@@ -1282,3 +1282,10 @@ a new entry, not an edit.
   It runs the site's `release.sh` with the differences in one file, so there
   is one mechanism, and a shared lock makes the two take turns: a bad API
   shows up as site errors, which would undo a good site release.
+- **The rollout is over and the beta is gone** (2026-12-24, owner, #990).
+  madgrades.com serves v2 to everyone and classic.madgrades.com keeps v1
+  (#957, #963), so the entries above on the Caddy split (#633), the beta
+  (#674) and the split's part in the Node workers entry (#953) are history.
+  `deploy/site-release/` releases the site and undoes a bad release (#984);
+  there is no percentage to lower. Code that still names the beta or
+  `v2_rollout` goes with v1 (#537).

@@ -145,7 +145,7 @@ reference, not a dashboard.
 | Need | Component | Path |
 | --- | --- | --- |
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
-| Public beta preview bar (`beta.madgrades.com`) | `BetaBanner` | `v2/src/ui/beta-banner/` |
+| Bar above the header with "Use classic Madgrades" | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
 | Breadcrumb at the top of a page (owner, 2026-12-13: the subject page's look on every page): small capitals, muted steps, a faint "/", the page itself in the accent colour, actions beside it; labels are the header's section names | `Breadcrumb` | `v2/src/ui/breadcrumb/` |
 | Section heading with optional subtitle, help tip and trailing action link; every section's heading, chart cards included (owner, 2026-12-12): left-aligned serif, one size, muted subtitle below | `SectionHeader` | `v2/src/ui/section-header/` |

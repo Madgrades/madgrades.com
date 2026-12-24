@@ -46,7 +46,7 @@ launch.
 | `data_issue_report` | a data issue report link is clicked | `report_channel` (`email`, `github`) |
 | `language_change` | a language is chosen | `chosen_language` (`en`, `es`, `zh-CN`) |
 | `theme_change` | the theme is switched | `chosen_theme` (`system`, `light`, `dark`) |
-| `ad_slot_view` | half the ad slot is on screen, once per page; since #1007 only after a first scroll or tap, so counts from before it, and classic's, run higher | `ad_placement` (`sidebar`, `inline`) |
+| `ad_slot_view` | half the ad slot is on screen, once per page; since #1007 only after a first scroll, or tap outside links and controls, so counts from before it, and classic's, run higher | `ad_placement` (`sidebar`, `inline`) |
 
 ## Register in GA Admin
 

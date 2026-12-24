@@ -469,7 +469,7 @@ choices and crawlers are left out of both.
 | LCP | p75 under 1.5 s | GA4 web vitals (the new variant sends them; docs/PERFORMANCE.md) |
 | Engagement time per user | at least 95% of control | GA4, Engagement overview, compared by Variant |
 | Search to course view | at least 95% of control | GA4 Explore funnel: `/search` view, then a `/courses/` view, by Variant |
-| Ad revenue per 1,000 sessions | at least 90% of control | GA4, Monetization, Publisher ads, compared by Variant; ad slot views per session (`ad_slot_view`, both variants) as the cross-check. Since #1007 the new variant requests its ad only after a scroll or tap and classic at once, so visits with no input lower only the new side |
+| Ad revenue per 1,000 sessions | at least 90% of control | GA4, Monetization, Publisher ads, compared by Variant; ad slot views per session (`ad_slot_view`, both variants) as the cross-check. Since #1007 the new variant requests its ad only after a scroll or tap and classic at once, so visits that never scroll or tap the page outside links and controls lower only the new side |
 | Opt-out rate | under 3% of the new variant's visitors | `scripts/rollout/report` (opt-outs) |
 
 The report on the host, with the range of the step and its percent:

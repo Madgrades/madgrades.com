@@ -117,12 +117,13 @@ is marked `fixme` with a reason and an issue.
 ## Checks against the live site
 
 Every automated run against a deployed site (Playwright with `BASE_URL`,
-`npm run check-examples`, a load script) sends the check key
-in the check cookie, `madgrades_check`, so its pages never spend real
-visitors' API budget. `npm run url-parity` and `npm run lighthouse` don't
-send it yet, so run them from a network no one else is using. The API limits the site key per network, and our
-machines share theirs with people: on 2026-12-11 a check at 3 pages a second
-from a home network gave a person on the same network "Slow down".
+`npm run check-examples`, a load script) sends the check key in the check
+cookie, `madgrades_check`, so its pages never spend real visitors' API
+budget. `npm run url-parity` and `npm run lighthouse` don't send it yet, so
+run them from a network no one else is using. The API limits the site key
+per network, and our machines share theirs with people: on 2026-12-11 a
+check at 3 pages a second from a home network gave a person on the same
+network "Slow down".
 
 - The key is `MADGRADES_CHECK_KEY` in api-v2's environment.
   Agents keep a copy in `~/.config/madgrades/check-key` (mode 600), or set

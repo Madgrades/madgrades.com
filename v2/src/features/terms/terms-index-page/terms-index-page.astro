@@ -7,6 +7,7 @@ import { termName } from "../../../i18n/term-name.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { TermsIndex } from "../load-terms-index.ts";
+import "../../../ui/primitives/jump-link/jump-link.css";
 import { termsIndexPageMessages as m } from "./terms-index-page.messages.ts";
 
 interface Props {
@@ -43,7 +44,7 @@ const yearAnchorIds = index.years.map((group) => {
   {index.decades.length > 1 && (
     <nav class="decades" aria-label={t(m.jumpNav)}>
       {index.decades.map((decade) => (
-        <a class="decade-link" href={`#decade-${String(decade)}`}>
+        <a class="jump-link decade-link" href={`#decade-${String(decade)}`}>
           {t(m.decade, { decade: String(decade) })}
         </a>
       ))}
@@ -135,28 +136,9 @@ const yearAnchorIds = index.years.map((group) => {
   }
 
   .decade-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-height: 40px;
     padding: 0 var(--space-3);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-sm);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast);
-  }
-
-  .decade-link:hover,
-  .decade-link:active {
-    color: var(--color-accent);
-    background: var(--color-surface-hover);
   }
 
   .sections {

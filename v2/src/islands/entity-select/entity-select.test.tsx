@@ -48,7 +48,7 @@ describe("EntitySelect", () => {
     ).toBeInTheDocument();
   });
 
-  it("empties when its form is reset, without submitting", async () => {
+  it("goes back to the rendered choice when its form is reset", async () => {
     const form = document.createElement("form");
     document.body.append(form);
     const submit = vi.spyOn(form, "requestSubmit");
@@ -62,10 +62,15 @@ describe("EntitySelect", () => {
       />,
       { container: form },
     );
+    fireEvent.click(screen.getByRole("button", { name: "Remove COMP SCI" }));
+    expect(container.querySelector('input[name="subjects"]')).toBeNull();
+    submit.mockClear();
     await act(() => {
       form.reset();
     });
-    expect(container.querySelector('input[name="subjects"]')).toBeNull();
+    expect(container.querySelector('input[name="subjects"]')).toHaveValue(
+      "266",
+    );
     expect(submit).not.toHaveBeenCalled();
     form.remove();
   });

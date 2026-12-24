@@ -11,6 +11,7 @@ import {
   suggestionsFor,
   wantedGroups,
 } from "../features/search/labs-suggestions.ts";
+import { queryWithinLimits } from "../features/search/search-query.ts";
 import { currentLocale } from "../i18n/i18n.ts";
 import { noStoreCacheControl } from "../site/cache-control.ts";
 import { scopeSuggestPreview } from "../site/suggest-timeframe.ts";
@@ -42,7 +43,9 @@ export const GET: APIRoute = async ({
   clientAddress,
   locals,
 }) => {
-  const query = (url.searchParams.get("query") ?? "").trim().slice(0, 100);
+  const query = queryWithinLimits(
+    (url.searchParams.get("query") ?? "").trim().slice(0, 100),
+  );
   const limit = parseLimit(url.searchParams.get("limit"));
   const urlRange = parseTimeframePreset(url.searchParams.get("range"));
   const preset: TimeframePreset = urlRange ?? locals.timeframePreset ?? "all";

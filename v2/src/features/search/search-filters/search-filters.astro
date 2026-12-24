@@ -63,7 +63,8 @@ const meanings = {
 };
 ---
 
-<form class="search-filters" action="/search" method="get">
+{/* No autocomplete: after Back the browser would tick boxes the page's URL doesn't have. */}
+<form class="search-filters" action="/search" method="get" autocomplete="off">
   <div class="fields overlay-sheet-scroll">
     <div class="head">
       <h2>{t(m.title)}</h2>
@@ -304,6 +305,21 @@ const meanings = {
       margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
       padding: var(--space-3) var(--space-4) var(--space-4);
       border-top: 1px solid var(--color-divider);
+    }
+
+    /* With a choice not applied yet, the button stays in view. */
+    .search-filters[data-dirty="true"] .actions {
+      position: sticky;
+      bottom: 0;
+      background: var(--color-tint);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* Keyboard focus stops above that button, not under it. */
+    .search-filters[data-dirty="true"]
+      .fields
+      :global(:is(a, button, input, summary)) {
+      scroll-margin-bottom: calc(44px + var(--space-8));
     }
 
     .search-filters[data-dirty="false"] .apply {

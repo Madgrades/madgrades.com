@@ -29,9 +29,10 @@ const grokSteps = [m.grok2, m.grok3];
     <div class="link-card">
       <p class="link-label">{t(m.link)}</p>
       <div class="link-row">
+        {/* The space keeps crawlers from reading "Copy" as part of the link (#995). */}
         <code class="link-url" data-copy-target>
           {mcpUrl}
-        </code>
+        </code>{" "}
         <button
           type="button"
           class="button button-primary copy"

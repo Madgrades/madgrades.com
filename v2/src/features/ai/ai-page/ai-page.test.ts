@@ -24,6 +24,12 @@ describe("AiPage", () => {
     );
   });
 
+  it("separates the MCP link from its button, so crawlers don't join them", async () => {
+    const html = await render("en");
+    const text = html.replace(/<[^>]*>/g, "");
+    expect(text).toMatch(new RegExp(`${mcpUrl}\\s+Copy`));
+  });
+
   it("leads with the heading, then the link, then the setup steps", async () => {
     const html = await render("en");
     const h1 = html.indexOf("<h1");

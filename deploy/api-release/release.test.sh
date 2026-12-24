@@ -8,7 +8,7 @@ if [ -z "$group" ]; then
   docker pull -q docker:29-cli >/dev/null
   docker pull -q busybox >/dev/null
   pids=''
-  for group in safe one-way two-steps trial crash held low-memory errors turns; do
+  for group in safe one-way two-steps trial crash held low-memory errors turns no-gap; do
     sh "$0" "$group" &
     pids="$pids $!"
   done
@@ -21,10 +21,10 @@ fi
 tmp=$(mktemp -d)
 id=art$$
 cleanup() {
-  docker rm -f $id-api $id-api-candidate $id-peer $id-run $id-turn >/dev/null 2>&1 || true
+  docker rm -f $id-api $id-api-candidate $id-api-stand-in $id-client $id-peer $id-run $id-turn >/dev/null 2>&1 || true
   docker network rm $id >/dev/null 2>&1 || true
   docker volume rm $id-data $id-trial $id-turns >/dev/null 2>&1 || true
-  for tag in v1 v2 safe one-way remove broken unreadable latest live good next; do
+  for tag in v1 v2 slow-1 slow-2 safe one-way remove broken unreadable latest live good next; do
     docker rmi "$id:$tag" "$id-keep:$tag" >/dev/null 2>&1 || true
   done
   docker run --rm -v "$tmp:/t" busybox sh -c 'rm -rf /t/*' >/dev/null 2>&1 || true
@@ -50,6 +50,7 @@ fi
 mkdir -p /data/backups
 cp $db "/data/backups/api-$(date +%s).sqlite"
 [ -f /data/course-db/release.sqlite ] || { echo "no course data"; exit 1; }
+[ ! -f /w/slow ] || sleep 4
 exec httpd -f -p 8080 -h /w
 SH
 cat >"$tmp/image/madgrades-api" <<'SH'
@@ -69,7 +70,7 @@ RUN mkdir -p /data /w/docs /w/madgrades.v2.SubjectService /w/madgrades.v2.Course
   && ${4:-true} && chown -R 65532 /data /w
 ENV KNOWS=$2 OLDEST=$3 BAD_MIGRATION=${5:-}
 USER 65532
-HEALTHCHECK --interval=1s --retries=2 CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz
+HEALTHCHECK --interval=1s --start-period=10s --start-interval=1s --retries=2 CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz
 CMD ["start"]
 DOCKER
   docker build -q -t "$id:$1" -t "$id-keep:$1" "$tmp/image" >/dev/null
@@ -140,14 +141,14 @@ start() { # docker run flags
     -e START_SECONDS=20 -e WATCH_SECONDS="${watch:-3}" -e WATCH_STEP=1 -e HOLD_SECONDS="${hold:-1}" -e BASELINE_SECONDS=2 \
     -v /var/run/docker.sock:/var/run/docker.sock -v "$tmp/bin:/fake:ro" \
     -v "$here/../site-release/release.sh:/release.sh:ro" -v "$here/api.sh:/api.sh:ro" \
-    -v "$tmp/trial.yml:/compose.trial.yml:ro" -v "$tmp/app:$tmp/app:ro" -v "$tmp/state:/state" \
+    -v "$tmp/trial.yml:/compose.trial.yml:ro" -v "${stand_in:-$here/compose.stand-in.yml}:/compose.stand-in.yml:ro" -v "$tmp/app:$tmp/app:ro" -v "$tmp/state:/state" \
     -v $id-data:/live-data:ro -v $id-trial:/trial-data -v $id-turns:/turn \
     --init docker:29-cli sh /release.sh 2>&1
 }
 # Runs a command once the release being tested is live.
 once_live() {
   (
-    for _ in $(seq 80); do
+    for _ in $(seq 200); do
       if docker logs $id-run 2>&1 | grep -q "is live;"; then break; fi
       sleep 0.3
     done
@@ -164,7 +165,29 @@ expect() { # name, live version, database, log text
     fail "$1: live is $live with $data, wanted $2 with $3 and '$4'"
   fi
   if docker run --rm -v $id-trial:/t busybox ls -A /t | grep -q .; then fail "$1: left a copy of the database"; fi
+  if docker inspect $id-api-stand-in >/dev/null 2>&1; then fail "$1: left the stand-in running"; fi
   echo "ok   $1"
+}
+# Asks for a page over and over, as the site does: again for about 3 seconds
+# when the API doesn't answer. Writes a line for each page that still failed.
+steady_traffic() {
+  docker run -d --init --name $id-client --network $id busybox sh -c '
+    while :; do
+      n=0
+      until wget -q -T 5 -O /dev/null "http://$0:8080/" 2>/dev/null; do
+        n=$((n + 1)); [ "$n" -lt 15 ] || { echo failed; break; }
+        sleep 0.2
+      done
+      echo asked
+      sleep 0.05
+    done' $id-api >/dev/null
+}
+no_failed_pages() { # name
+  asked=$(docker logs $id-client 2>&1 | grep -c asked)
+  if docker logs $id-client 2>&1 | grep -q failed || [ "$asked" -lt 50 ]; then
+    fail "$1: $(docker logs $id-client 2>&1 | grep -c failed) of $asked pages failed"
+  fi
+  echo "ok   $1 ($asked pages)"
 }
 ship() { docker tag "$id:$1" $id:latest; }
 
@@ -254,6 +277,26 @@ held)
   out=$(min_free=9999999 run); expect "waits for memory" v1 "4 0 " "of memory is free"
   docker run --rm -v $id-data:/data busybox rm -r /data/backups
   out=$(run); expect "does not release without a copy to try it on" v1 "4 0 " "NOT RELEASED api: there is no backup"
+  ;;
+no-gap)
+  # Each needs 4 seconds before it answers, longer than the site tries again.
+  build slow-1 4 0 'touch /w/slow'
+  build slow-2 5 4 'touch /w/slow'
+  ship slow-1
+  steady_traffic
+  out=$(run); expect "releases a slow version" slow-1 "4 0 " "is good"
+  no_failed_pages "answers throughout a release"
+  ship slow-2
+  once_live "docker exec $id-api rm /w/healthz"
+  out=$(watch=20 run); expect "undoes a slow version" slow-1 "5 4 " "ROLLED BACK"
+  no_failed_pages "answers throughout an undo"
+  # Nothing can stand in, which must not hold up an undo.
+  echo 'services: { api: { volumes: [missing-volume:/x] } }' >"$tmp/broken.yml"
+  build safe 5 4
+  ship safe
+  once_live "docker exec $id-api rm /w/healthz"
+  out=$(stand_in=$tmp/broken.yml watch=20 run)
+  expect "undoes a version without a stand-in" slow-1 "5 4 " "no stand-in for the api"
   ;;
 turns)
   build v2 4 0

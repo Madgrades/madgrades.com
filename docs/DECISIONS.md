@@ -1282,6 +1282,15 @@ a new entry, not an edit.
   It runs the site's `release.sh` with the differences in one file, so there
   is one mechanism, and a shared lock makes the two take turns: a bad API
   shows up as site errors, which would undo a good site release.
+- **A stand-in answers while the API is replaced** (2026-12-24, #1021). The
+  API's container is stopped before its replacement starts, and the site
+  bridges only about 3 seconds by trying again. So the last good image runs
+  beside it during each swap, on the same database, under the same network
+  names. It is the last good image, not the new one, because that is proven
+  to run on the database before and after a migration. Two API containers
+  that take over from each other for good would need a proxy or a name that
+  moves; this keeps one container that Compose defines, and the same undo.
+  SQLite's WAL mode lets both processes use the database.
 - **The rollout is over and the beta is gone** (2026-12-24, owner, #990).
   madgrades.com serves v2 to everyone and classic.madgrades.com keeps v1
   (#957, #963), so the entries above on the Caddy split (#633), the beta

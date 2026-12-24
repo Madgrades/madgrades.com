@@ -132,6 +132,7 @@ const { axes, tiles } = instructorTilesMarkup(
 
   .ci-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-2);
@@ -141,7 +142,7 @@ const { axes, tiles } = instructorTilesMarkup(
   .ci-profile {
     position: relative;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     z-index: 2;
     display: block;
     min-height: 24px;
@@ -188,7 +189,8 @@ const { axes, tiles } = instructorTilesMarkup(
     padding-top: var(--space-1);
   }
 
-  @media (max-width: 767px) {
+  /* Also on tablets, where three tiles leave names too little room. */
+  @media (max-width: 1119px) {
     .ci-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-2);

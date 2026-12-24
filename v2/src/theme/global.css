@@ -39,7 +39,6 @@ body {
   flex-direction: column;
   background: var(--color-bg);
   color: var(--color-text);
-  overflow-wrap: break-word;
   font-family: var(--font-sans);
   font-size: var(--font-size-md);
   line-height: var(--line-height);

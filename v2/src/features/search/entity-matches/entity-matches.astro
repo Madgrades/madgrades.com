@@ -1,24 +1,28 @@
 ---
 // The subjects, instructors and majors a search's words name, as links to
 // their own pages, above the courses: "psych" offers Psychology, "renault"
-// Marc Renault, "bs comp sci" Computer Sciences, BS. Majors the words name
-// outright, degree and all, come first; otherwise last. Nothing shows when
-// none match.
+// Marc Renault, "bs comp sci" Computer Sciences, BS, "comm b" the course
+// catalog tag Communication B. Majors the words name outright, degree and
+// all, come first, then tags they name outright, as in the search box;
+// otherwise both come last. Nothing shows when none match.
 import {
   instructorPath,
   majorPath,
   subjectPath,
 } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { queryString } from "../../../domain/url/url-params.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import type { IconName } from "../../../ui/primitives/icon/icon-name.ts";
-import type { EntityMatches } from "../load-matches.ts";
+import { majorMatchCount, type EntityMatches } from "../load-matches.ts";
 import { entityMatchesMessages as m } from "./entity-matches.messages.ts";
 
 interface Props {
   matches: EntityMatches;
+  /** The words searched, for the link to every major they match. */
+  query: string;
 }
-const { matches } = Astro.props;
+const { matches, query } = Astro.props;
 interface Group {
   readonly label: string;
   readonly icon: IconName;
@@ -29,6 +33,8 @@ interface Group {
     readonly name: string;
     readonly detail: string | undefined;
   }[];
+  /** A page with every match, when these may not be all. */
+  readonly more?: { readonly href: string; readonly name: string } | undefined;
 }
 const majors: Group = {
   label: t(m.majors),
@@ -39,10 +45,27 @@ const majors: Group = {
     name: major.name,
     detail: major.school === "" ? undefined : major.school,
   })),
+  more:
+    (matches.majors?.majors.length ?? 0) < majorMatchCount
+      ? undefined
+      : {
+          href: `/majors${queryString({ q: query })}`,
+          name: t(m.allMajors),
+        },
 };
 const lead = matches.majors?.lead === true;
+const tags: Group = {
+  label: t(m.catalogTags),
+  icon: "tag",
+  links: (matches.tags ?? []).map((tag) => ({
+    href: tag.href,
+    name: tag.name,
+    detail: tag.count,
+  })),
+};
 const groups: readonly Group[] = [
   ...(lead ? [majors] : []),
+  ...(matches.tagsLead === true ? [tags] : []),
   {
     label: t(m.subjects),
     icon: "tag" as const,
@@ -62,6 +85,7 @@ const groups: readonly Group[] = [
     })),
   },
   ...(lead ? [] : [majors]),
+  ...(matches.tagsLead === true ? [] : [tags]),
 ].filter((group) => group.links.length > 0);
 ---
 
@@ -82,6 +106,13 @@ const groups: readonly Group[] = [
               </a>
             </li>
           ))}
+          {group.more !== undefined && (
+            <li>
+              <a class="match" href={group.more.href}>
+                <span>{group.more.name}</span>
+              </a>
+            </li>
+          )}
         </ul>
       </nav>
     ))}

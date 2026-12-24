@@ -524,6 +524,10 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
     ),
     designations: page.designations.map(designationListFromWire),
     allDesignations: page.allDesignations.map(designationListFromWire),
+    matchingDesignations: page.matchingDesignations.map(
+      designationListFromWire,
+    ),
+    matchingDesignationsLead: page.matchingDesignationsLead,
     majors: majorMatchesFromWire(page.matchingPrograms),
   };
 }
@@ -577,6 +581,7 @@ export function suggestFromWire(response: SuggestResponse): SuggestResult {
     subjects: response.subjects.map(subjectFromWire),
     instructors: response.instructors.map(suggestInstructorFromWire),
     designations: response.designations.map(designationListFromWire),
+    designationsLead: response.designationsLead,
     majors: majorMatchesFromWire(response.programs),
   };
 }

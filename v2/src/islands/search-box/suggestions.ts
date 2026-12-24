@@ -19,6 +19,8 @@ export type Suggestions =
       readonly subjects: readonly Subject[];
       readonly instructors: readonly Instructor[];
       readonly designations: readonly DesignationList[];
+      /** Whether the lists come before the courses. */
+      readonly designationsLead: boolean;
       /** Majors, when the box shows them and some match. */
       readonly majors: MajorMatches | undefined;
     }
@@ -88,6 +90,7 @@ export interface CachedSuggestions {
   readonly subjects: readonly Subject[];
   readonly instructors: readonly Instructor[];
   readonly designations: readonly DesignationList[];
+  readonly designationsLead: boolean;
   readonly majors: MajorMatches | undefined;
 }
 

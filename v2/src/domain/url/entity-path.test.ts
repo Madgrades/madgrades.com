@@ -115,4 +115,16 @@ describe("designationListPath", () => {
       designationListPath("core-gened/social-and-behavioral-science"),
     ).toBe("/search?designation=core-gened%2Fsocial-and-behavioral-science");
   });
+
+  it("keeps the search page's filters, in place of its own category's", () => {
+    const keep = [
+      ["designation", "ethnic-st/ethnic-studies"],
+      ["designation", "comm-qr/communication-a"],
+      ["level", "100"],
+      ["term", "1272"],
+    ] as const;
+    expect(designationListPath("comm-qr/communication-b", keep)).toBe(
+      "/search?level=100&term=1272&designation=ethnic-st%2Fethnic-studies&designation=comm-qr%2Fcommunication-b",
+    );
+  });
 });

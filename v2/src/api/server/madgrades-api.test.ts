@@ -14,6 +14,7 @@ import {
   type ShowSearchPageRequest,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
+import { Program_Kind } from "../../gen/madgrades/v2/program_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { Term_Season, TermService } from "../../gen/madgrades/v2/term_pb.ts";
@@ -622,6 +623,8 @@ describe("MadgradesApi page methods", () => {
       matchingInstructors: [],
       designations: [],
       allDesignations: [],
+      matchingDesignations: [],
+      matchingDesignationsLead: false,
     });
     expect(exact.correctedQuery).toBeUndefined();
   });
@@ -670,7 +673,11 @@ describe("MadgradesApi page methods", () => {
       compareWith: undefined,
       listDesignations: true,
     });
-    expect(fake.pageRequests[0]).toMatchObject({ listDesignations: true });
+    expect(fake.pageRequests[0]).toMatchObject({
+      listDesignations: true,
+      // Certificates and options would take the majors' places.
+      programKinds: [Program_Kind.MAJOR],
+    });
     expect(view.allDesignations).toEqual([
       {
         slug: "level/advanced",

@@ -260,13 +260,13 @@ describe("SearchPage for a catalog designation's list", () => {
   const listQuery = (overrides: Partial<SearchQuery> = {}) =>
     makeQuery({ designations: [genEd.slug], ...overrides });
 
-  it("heads the list with what the courses count for and how many match", async () => {
+  it("heads the list with its tag and how many match", async () => {
     const html = await render(
       listQuery(),
       makeResults({ designations: [genEd], subjects: [], total: 691 }),
     );
     expect(html).toMatch(
-      /<h1[^>]*>Courses that count for Gen Ed: Social &amp; Behavioral Science<\/h1>/,
+      /<h1[^>]*>Courses tagged Core GenEd: Social &amp; Behavioral Science<\/h1>/,
     );
     expect(html).toMatch(/class="designation-count[^"]*"[^>]*>691 courses</);
     // Cited once, like the course page's catalog line.
@@ -291,7 +291,7 @@ describe("SearchPage for a catalog designation's list", () => {
       makeResults({ designations: [genEd], subjects: [] }),
     );
     expect(html).toContain(
-      'aria-label="Remove filter Gen Ed: Social &amp; Behavioral Science"',
+      'aria-label="Remove filter Core GenEd: Social &amp; Behavioral Science"',
     );
     expect(html).toContain('href="/search?level=600&amp;sort=number"');
     // Pages and the filter form keep the list.
@@ -349,7 +349,7 @@ describe("SearchPage for a catalog designation's list", () => {
       expect(html).not.toContain('type="hidden" name="designation"');
       // The checked group starts open; the others start closed.
       expect(html).toMatch(
-        /<details class="tag-group[^"]*" open>[\s\S]*?Gen Ed/,
+        /<details class="tag-group[^"]*" open>[\s\S]*?Core GenEd/,
       );
       expect(html).toMatch(/<details class="tag-group[^"]*">[\s\S]*?Breadth/);
       expect(html).toContain(
@@ -369,7 +369,7 @@ describe("SearchPage for a catalog designation's list", () => {
         }),
       );
       expect(html).toMatch(
-        /<h1[^>]*>Courses that count for Breadth: Humanities or Literature and Level: Advanced<\/h1>/,
+        /<h1[^>]*>Courses tagged Breadth: Humanities or Literature and Level: Advanced<\/h1>/,
       );
       expect(html).toContain(">2 selected<");
       expect(html).toContain(">1 selected<");
@@ -403,6 +403,74 @@ describe("SearchPage for a catalog designation's list", () => {
     const html = await render(makeQuery(), makeResults({ total: 42 }));
     expect(html).toMatch(/<h1[^>]*>42 courses<\/h1>/);
     expect(html).not.toContain("designation-heading");
+  });
+});
+
+describe("SearchPage catalog tags the words name (Labs)", () => {
+  const commB = {
+    slug: "comm-qr/communication-b",
+    category: "Comm QR",
+    value: "Communication B",
+    courseCount: 104,
+  };
+  const page = async (query: Partial<SearchQuery>, catalogTags = true) => {
+    const renderers = await loadRenderers([getContainerRenderer()]);
+    const container = await AstroContainer.create({ renderers });
+    return container.renderToString(SearchPage, {
+      props: {
+        query: makeQuery({ query: "comm b", ...query }),
+        results: makeResults({
+          matchingDesignations: [commB],
+          matchingDesignationsLead: true,
+        }),
+        matches: {
+          subjects: [
+            {
+              code: "1",
+              name: "Comparative Biosciences",
+              abbreviation: "COMP BIO",
+              graded: 1,
+              averageGraded: 1,
+              gpa: undefined,
+            },
+          ],
+          instructors: [],
+        },
+        catalogTags,
+        latestTerm,
+      },
+    });
+  };
+
+  it("offers a tag named outright first, without the words that named it", async () => {
+    const html = await page({});
+    expect(html).toMatch(
+      /href="\/search\?designation=comm-qr%2Fcommunication-b"[\s\S]*?Communication B[\s\S]*?104 courses/,
+    );
+    expect(html.indexOf("Communication B")).toBeLessThan(
+      html.indexOf("Comparative Biosciences"),
+    );
+  });
+
+  it("keeps the other filters, and no count that they would change", async () => {
+    const html = await page({
+      levels: [100],
+      designations: ["ethnic-st/ethnic-studies"],
+    });
+    expect(html).toContain(
+      'href="/search?level=100&amp;designation=ethnic-st%2Fethnic-studies&amp;designation=comm-qr%2Fcommunication-b"',
+    );
+    expect(html).not.toContain("104 courses");
+  });
+
+  it("shows none without the flag, picked already, or while comparing", async () => {
+    for (const html of [
+      await page({}, false),
+      await page({ designations: [commB.slug] }),
+      await page({ compareWith: "gxsj" }),
+    ]) {
+      expect(html).not.toContain("104 courses");
+    }
   });
 });
 
@@ -443,6 +511,56 @@ describe("SearchPage majors (Labs)", () => {
     expect(html).toContain('href="/majors/computer-sciences-bs"');
     expect(html).toContain("College of Letters &amp; Science");
     expect(groups(html)).toEqual(["Majors", "Instructors"]);
+  });
+
+  it("puts majors named outright before tags named outright, as the box does", async () => {
+    const renderers = await loadRenderers([getContainerRenderer()]);
+    const container = await AstroContainer.create({ renderers });
+    const html = await container.renderToString(SearchPage, {
+      props: {
+        query,
+        results: makeResults({
+          majors: majors(true).majors,
+          matchingDesignations: [
+            {
+              slug: "ethnic-st/ethnic-studies",
+              category: "Ethnic St",
+              value: "Ethnic Studies",
+              courseCount: 217,
+            },
+          ],
+          matchingDesignationsLead: true,
+        }),
+        matches: { subjects: [], instructors: [] },
+        majors: true,
+        catalogTags: true,
+        latestTerm,
+      },
+    });
+    expect(groups(html)).toEqual(["Majors", "Course catalog tags"]);
+  });
+
+  it("links every matching major when there may be more than shown", async () => {
+    const five = (count: number) => {
+      const view = majors(false);
+      const [first] = view.majors?.majors ?? [];
+      return first === undefined
+        ? view
+        : {
+            ...view,
+            majors: {
+              lead: false,
+              majors: Array.from({ length: count }, (_, i) => ({
+                ...first,
+                slug: `major-${String(i)}`,
+              })),
+            },
+          };
+    };
+    const all = 'href="/majors?q=bs+comp+sci"';
+    expect(await render(query, five(5), latestTerm, true)).toContain(all);
+    expect(await render(query, five(4), latestTerm, true)).not.toContain(all);
+    expect(await render(query, five(5))).not.toContain(all);
   });
 
   it("puts them after the instructors otherwise", async () => {

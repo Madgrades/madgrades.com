@@ -119,6 +119,13 @@ export interface SearchView {
    */
   readonly allDesignations?: readonly DesignationList[] | undefined;
   /**
+   * Catalog designations the words name, on the first page. Shown only with
+   * the Labs `catalog-tags` flag on.
+   */
+  readonly matchingDesignations?: readonly DesignationList[] | undefined;
+  /** Whether they come before the other matches. */
+  readonly matchingDesignationsLead?: boolean | undefined;
+  /**
    * Majors the words name, on the first page; undefined when none match.
    * Shown only with the Labs `majors` flag on.
    */

@@ -1301,3 +1301,35 @@ a new entry, not an edit.
 - **No warm paper theme** (2026-12-24, owner, #1023). It was in Labs
   (`warm-theme`) from 2026-12-13, to compare with the white and black
   default (#931). A cookie that still names it changes nothing.
+- **Labs links to an example of each feature instead of a picture**
+  (2026-12-24). Two of the three pictures on `/labs` showed features as
+  they no longer were, they were drawn 128 px wide, where their text can't
+  be read, and they were in English only. A link to a real page can't go
+  out of date. Turning a feature on or off posts in place and reloads, so
+  one Back leaves the page; each press used to add a step.
+- **A link to a feature in Labs says so** (2026-12-24). The page is still
+  a 404 for a visitor who hasn't turned it on, never cached as anything
+  else, but names the feature and links to its row, because people share
+  the address they are on. It doesn't check that the page exists: that
+  would cost an API call for each bad address.
+- **What announces a feature follows its flag's stage** (2026-12-24). The
+  sitemap, llms.txt, the footer and the phone menu name majors, and llms.txt
+  the requisites pages and catalog tag lists, only once their flag is
+  launched. A visitor who opted in sees no extra menu link: the header looks
+  the same with Labs on or off. Launching is then one change to the
+  registry. Requisites pages and tag lists are not in the sitemap: which
+  courses have one isn't known without loading each, and course pages link
+  to them. None of the new pages has a markdown version, and llms.txt says
+  so.
+- **Crawlers may fetch a search list with one parameter, never a
+  combination** (2026-12-24). A tag's list also links to levels, terms and
+  sorts, about 15,000 addresses showing the same courses. robots.txt closes
+  any `/search` address with a second parameter, course comparisons
+  (`compareWith`) and where-to-start answers (`start`). Not chosen:
+  `noindex` on them, which a crawler only sees after fetching each. Every
+  course with grades is in the sitemap, so none is reached only through a
+  closed list. Source: RFC 9309, section 2.2.3 (`*` in paths).
+- **A major's folded courses stay in the page** (2026-12-24). Loading them
+  when a fold opens would make the largest major's page smaller, but find
+  in page and crawlers would miss them. Rows link the course's
+  short canonical address instead, which cut that page by 12%.

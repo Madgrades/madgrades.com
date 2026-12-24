@@ -16,6 +16,11 @@ export const flagRowMessages = {
     comment:
       "Link on /labs to the page an experiment adds, once it is on; {title} is its name, like 'Majors'",
   },
+  example: /*i18n*/ {
+    id: "flagRow.example",
+    message: "See an example",
+    comment: "Link on /labs to a page that shows an experiment, once it is on",
+  },
   on: /*i18n*/ {
     id: "flagRow.on",
     message: "On",

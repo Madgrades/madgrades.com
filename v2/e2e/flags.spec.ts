@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { isLab } from "./labs.ts";
 import {
   flagRegistry,
   type FlagDefinition,
@@ -195,12 +196,61 @@ test.describe("feature flags", { tag: "@journey:flags" }, () => {
   });
 
   test("Labs is a public page linked from the footer", async ({ page }) => {
+    test.skip(labsNames.length === 0, "nothing is in Labs");
     const response = await page.goto("/about");
     expect(response?.status()).toBe(200);
     await page.locator("footer.site-footer a[href='/labs']").click();
     await expect(page).toHaveURL(/\/labs$/);
     await expect(page.locator("h1")).toHaveText("Labs");
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+});
+
+test.describe("Labs", { tag: "@journey:flags" }, () => {
+  const links = flags.flatMap(({ name, stage }) =>
+    stage.kind === "labs"
+      ? [stage.page, stage.example].flatMap((path) =>
+          path === undefined ? [] : [{ name, path }],
+        )
+      : [],
+  );
+  for (const { name, path } of links) {
+    test(`links ${name} to a page that answers once it is on`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        { name: "mg_labs", value: name, url: baseURL ?? "" },
+      ]);
+      await page.goto("/labs");
+      const link = page.locator(`[data-flag='${name}'] [data-flag-page]`);
+      await expect(link).toHaveAttribute("href", path);
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+    });
+  }
+
+  test("a lab page's link says which lab to turn on", async ({ page }) => {
+    test.skip(!isLab("majors"), "launched");
+    const response = await page.goto("/majors/computer-sciences-bs");
+    expect(response?.status()).toBe(404);
+    await expect(page.locator("h1")).toHaveText("This page is in Labs");
+    await page.getByRole("link", { name: "Go to Labs" }).click();
+    await expect(page).toHaveURL(/\/labs#flag-majors$/);
+    await expect(page.locator("#flag-majors")).toBeInViewport();
+  });
+
+  test("a press keeps the page where it was", async ({ page }) => {
+    await page.goto("/labs");
+    const row = page.locator("[data-flag]").last();
+    test.skip((await row.count()) === 0, "nothing is in Labs");
+    await row.scrollIntoViewIfNeeded();
+    const scrolled = await page.evaluate(() => window.scrollY);
+    await row.getByRole("button", { name: "Turn on" }).click();
+    await expect(row).toHaveAttribute("data-flag-on", "");
+    await expect(row.getByRole("button", { name: "Turn off" })).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
   });
 });
 

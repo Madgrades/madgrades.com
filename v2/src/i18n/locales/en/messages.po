@@ -1017,18 +1017,6 @@ msgstr "700+"
 msgid "about.methodologyMatching"
 msgstr "A course listed under several subjects (cross-listed) is counted once, with the same grades on each subject's page. Instructors come from UW-Madison's teaching reports and course schedules: a co-taught section counts for each instructor, and sections led by a TA or with no instructor listed may not show under anyone."
 
-#. Alt text of the catalog tags' picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr "A course's details listing what UW-Madison's course catalog says it counts toward, such as \"Breadth: Social Science\", each with a short note on what it means."
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.requisitesAlt"
-msgstr "A course's requisites as rows with small grade charts, grouped in boxes"
-
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -2633,6 +2621,12 @@ msgstr "Go home"
 msgid "flagRow.open"
 msgstr "Go to {title}"
 
+#. Button to the experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.button"
+msgstr "Go to Labs"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini2"
@@ -3499,6 +3493,17 @@ msgstr "Madgrades' archived copy of this document, in case UW-Madison's link cha
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
 msgstr "Main"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.majors"
+msgstr "Majors"
+
+#. Footer link to the list of majors
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.majors"
+msgstr "Majors"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
@@ -4939,6 +4944,12 @@ msgstr "See all results"
 msgid "pageCorner.seeAll"
 msgstr "See all updates"
 
+#. Link on /labs to a page that shows an experiment, once it is on
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.example"
+msgstr "See an example"
+
 #. {term} is a semester such as Fall 2026.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new.messages.ts
@@ -5249,12 +5260,6 @@ msgstr "Skip to content"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "Slow down"
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartAltBefore"
-msgstr "Small course cards showing how many courses each one comes before"
 
 #. Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026
 #. js-lingui-explicit-id
@@ -5843,6 +5848,12 @@ msgstr "This does not limit responsibility for intentional or reckless harm, or 
 msgid "leave.intro"
 msgstr "This link goes to:"
 
+#. Line above search results when the link filters by a course catalog tag, such as Breadth: Humanities, and the visitor hasn't turned that experiment on; <0> links to it on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.search"
+msgstr "This link's catalog tag filter is off in this browser. <0>Turn it on in Labs</0>"
+
 #. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
 #. js-lingui-explicit-id
 #: src/features/majors/major-not-found/major-not-found.messages.ts
@@ -5859,6 +5870,12 @@ msgstr "This only counts the courses you checked here. Your <0>Degree Audit (DAR
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
 msgstr "This page doesn't exist or has moved."
+
+#. Heading when a link leads to an experimental page this visitor hasn't turned on. Labs is the page listing experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.title"
+msgstr "This page is in Labs"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5965,6 +5982,12 @@ msgstr "Turn off"
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.turnOn"
 msgstr "Turn on"
+
+#. Line under 'This page is in Labs'; {title} is the experiment's name on the Labs page, like 'Majors'
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.text"
+msgstr "Turn on {title} to see it."
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts

@@ -15,6 +15,8 @@ describe("isWarmable", () => {
       "/courses/gxsj/x",
       "/subjects/266",
       "/instructors/abc",
+      "/majors",
+      "/majors/computer-sciences-bs",
     ]) {
       expect(isWarmable(path)).toBe(true);
     }

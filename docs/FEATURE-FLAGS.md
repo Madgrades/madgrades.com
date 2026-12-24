@@ -36,9 +36,14 @@ other visitors no page weight.
   `X-Robots-Tag: noindex`, `Vary: Cookie`, and pages carry
   `<meta name="robots" content="noindex">`. Nothing a flagged visitor
   sees is kept by Cloudflare or a shared cache or indexed.
-- **Routes behind a flag are 404** when it is off, and never go in the
-  sitemap (`v2/src/site/machine-readable/sitemap-xml.ts` lists the
-  fixed pages it names, subjects and courses).
+- **Routes behind a flag are 404** when it is off, and stay out of the
+  sitemap, llms.txt, the footer and the menu until their flag is launched
+  (step 6). While visitors can turn it
+  on, that 404 says the page is in Labs and links to its row
+  (`v2/src/features/flags/lab-off/`), so a link shared by someone who has
+  it on is not a dead end. `/search` says the same above its results when
+  a link filters by a catalog tag. Everyone without the flag gets the same
+  answer.
 - **The footer's Labs link.** While any of their own flags are on, the
   footer's Labs link reads "Labs · 2 on" and goes to `/flags` (the owner)
   or `/labs` (everyone else). The header shows nothing, so it looks the
@@ -107,27 +112,40 @@ the line and run `docker compose up -d web` again to undo.
 
    ```astro
    if (!isFlagOn(Astro.locals.flags, "majors")) {
-     return Astro.rewrite("/404");
+     return labOff(Astro, "majors");
    }
    ```
 
    An island gets what it needs as props from the page that checked the
-   flag; it never reads cookies itself. Leave the route out of the
-   sitemap and llms.txt until launch.
+   flag; it never reads cookies itself. Where a page has to be announced
+   (the sitemap, llms.txt, the footer, the phone menu), ask
+   `isLaunched(flags, "majors")` instead, so launching is a change to the
+   registry alone.
 3. **Test both states.** Component tests render it with the flag on and
    off (pass `locals.flags`, or `noFlags` from `flag-evaluation.ts`). The
    e2e suite's "key pages with every flag" test loads the main pages with
    every flag on and every flag off; add the feature's own page to
-   `keyPages` in `v2/e2e/flags.spec.ts` if it has one.
+   `keyPages` in `v2/e2e/flags.spec.ts` if it has one, and to
+   `v2/scripts/html-budgets.ts` and `perf-budget.ts` with `labs`. E2e specs
+   turn a feature on with `turnOn` from `v2/e2e/labs.ts` and skip what only
+   holds before launch with `isLab`, so they pass in either stage.
 4. **Merge and deploy as usual.** It is off for everyone. The owner turns
    it on through `/flags` and we improve it on the live site.
 5. **Open it to visitors (optional).** Change the stage to
-   `{ kind: "labs", title, summary, picture }`. Write the title and the
-   one line for a first-year student (what it does for them, in plain
-   words, no "flag" or "beta"), add a screenshot under `v2/public/labs/`
-   when there is one, and translate the messages. It appears on `/labs`.
+   `{ kind: "labs", title, summary }`. Write the title and the one line
+   for a first-year student (what it does for them, in plain words, no
+   "flag" or "beta") and translate the messages. Add `page`, the page it
+   adds, or `example`, an existing page that shows it: `/labs` links to it
+   once the feature is on. No screenshot, which goes out of date with each
+   change and shows one language. Rewrite `removal` to start "After
+   launch," and say what stays, since that note is what a later cleanup
+   follows. It appears on `/labs`.
 6. **Launch.** Change the stage to `{ kind: "launched", launched:
-   "<today>" }`. It is on for everyone, crawlers included.
+   "<today>" }`. It is on for everyone, crawlers included. The sitemap,
+   llms.txt, the footer and phone menu links and the cache warm-up follow
+   by themselves. Check first that its pages are in both budgets above, and
+   after the deploy that `/sitemap.xml` and `/llms.txt` name them. `/labs`
+   leaves the footer and the sitemap once no feature is left to try.
 7. **Remove the flag** within 30 days of launch: delete the registry
    entry, every `isFlagOn` that names it (the type checker finds them)
    and the off branch. `flag-registry.test.ts` fails once a launched flag

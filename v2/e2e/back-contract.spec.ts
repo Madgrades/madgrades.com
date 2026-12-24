@@ -516,6 +516,23 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
     await expect(page).toHaveURL(/\/about$/);
   });
 
+  // Each press on /labs saves a cookie and loads the page again in place.
+  test("one Back leaves Labs however many features were turned on", async ({
+    page,
+  }) => {
+    await page.goto("/about");
+    await page.goto("/labs");
+    const row = page.locator("[data-flag]").first();
+    test.skip((await row.count()) === 0, "nothing is in Labs");
+    await row.getByRole("button", { name: "Turn on" }).click();
+    await expect(row).toHaveAttribute("data-flag-on", "");
+    await row.getByRole("button", { name: "Turn off" }).click();
+    await expect(row).not.toHaveAttribute("data-flag-on");
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
   // A quick second tap on a popup's close button after the sheet has closed
   // must not tap through to a search result sitting underneath it (#897).
   test("a second tap where the search filters close button sat does not tap through", async ({

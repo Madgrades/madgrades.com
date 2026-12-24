@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
+import { isLab } from "./labs.ts";
 
 // PSYCH 202 is #4 on UW's 2025-26 list of UW's largest courses, and the
 // 2026-27 Guide prints four designations for it. In the e2e fixture
@@ -24,6 +25,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
   test("a course off UW's largest-courses list, with catalog tags off, has no details section and none of its CSS", async ({
     page,
   }) => {
+    test.skip(!isLab("catalog-tags"), "launched");
     // COMP SCI 566 isn't on the 2025-26 list in the fixture.
     const response = await page.goto(
       "/courses/pmlx/introduction-to-computer-vision",
@@ -39,6 +41,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
   test("the enrollment rank is plain text under the grade chart, its source on the source line", async ({
     page,
   }) => {
+    test.skip(!isLab("catalog-tags"), "launched");
     await page.goto(psychology);
     await expect(
       page.locator(".course-heading [data-enrollment-rank]"),

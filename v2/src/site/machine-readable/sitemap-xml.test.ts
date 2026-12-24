@@ -15,6 +15,7 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com",
       new Map([subject("266", 100), subject("999", 0), subject("A&B", 5)]),
       ["gxsj", "abcd"],
+      { labs: true, majorSlugs: undefined },
     );
     const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual([
@@ -35,5 +36,19 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com/courses/gxsj",
     ]);
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset /);
+  });
+
+  it("lists every major once launched, and /labs only while it has something", () => {
+    const xml = sitemapXml("https://madgrades.com", new Map(), [], {
+      labs: false,
+      majorSlugs: ["zoology-bs", "biology-ba"],
+    });
+    const paths = [...xml.matchAll(/<loc>https:\/\/madgrades\.com([^<]*)</g)];
+    expect(paths.map((m) => m[1]).slice(-3)).toEqual([
+      "/majors",
+      "/majors/biology-ba",
+      "/majors/zoology-bs",
+    ]);
+    expect(xml).not.toContain("/labs<");
   });
 });

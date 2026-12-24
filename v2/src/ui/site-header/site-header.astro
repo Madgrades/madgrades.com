@@ -10,7 +10,7 @@
 // link to /search.
 import type { ClassicLink } from "../../site/classic-link.ts";
 import type { Chrome } from "../../site/load-chrome.ts";
-import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
+import { isFlagOn, isLaunched } from "../../site/flags/flag-evaluation.ts";
 import { SearchBox } from "../../islands/search-box/search-box.tsx";
 import { t } from "../../i18n/i18n.ts";
 import Logo from "../logo/logo.astro";
@@ -34,13 +34,7 @@ interface Props {
   /** On the beta and during the rollout, a menu row back to classic. */
   classic?: ClassicLink | undefined;
 }
-const {
-  active,
-  search,
-  bar,
-  welcome = false,
-  classic,
-} = Astro.props;
+const { active, search, bar, welcome = false, classic } = Astro.props;
 
 const links: readonly {
   item: NavItem;
@@ -52,6 +46,17 @@ const links: readonly {
   { item: "subjects", href: "/subjects", label: t(m.subjects) },
   { item: "instructors", href: "/instructors", label: t(m.instructors) },
   { item: "semesters", href: "/terms", label: t(m.semesters) },
+  // On for everyone only: the header looks the same with Labs on or off.
+  ...(isLaunched(Astro.locals.flags, "majors")
+    ? [
+        {
+          item: "majors",
+          href: "/majors",
+          label: t(m.majors),
+          mobileOnly: true,
+        } as const,
+      ]
+    : []),
   { item: "about", href: "/about", label: t(m.about), mobileOnly: true },
 ];
 ---

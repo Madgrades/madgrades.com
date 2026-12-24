@@ -65,8 +65,16 @@ export function isFlagOn(flags: FlagState, name: FlagName): boolean {
 }
 
 /**
- * Substrings of crawlers' user agents, lowercase: the same list the rollout
- * front door uses (Madgrades/dockerfiles, `stack-tools/src/split.rs`).
+ * Whether a flag is on for everyone, crawlers included, rather than only for
+ * this visitor. The sitemap, llms.txt and the menus ask this, so launching a
+ * flag or killing it changes them with no other edit.
+ */
+export function isLaunched(flags: FlagState, name: FlagName): boolean {
+  return flags.on.has(name) && !flags.optedIn.includes(name);
+}
+
+/**
+ * Substrings of crawlers' user agents, lowercase.
  * Crawlers get no opt-in flag whatever cookies they send, so nothing behind
  * a flag is indexed before launch.
  */
@@ -88,7 +96,8 @@ const crawlerAgents = [
 ];
 
 export function isCrawler(userAgent: string | null): boolean {
-  const agent = userAgent?.toLowerCase() ?? "";
+  // Cubot is a phone maker, so its name alone doesn't make a crawler.
+  const agent = (userAgent?.toLowerCase() ?? "").replaceAll("cubot", "");
   return crawlerAgents.some((name) => agent.includes(name));
 }
 

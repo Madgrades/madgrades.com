@@ -3,12 +3,13 @@ import {
   evaluateFlags,
   formatLabsCookie,
   isCrawler,
+  isLaunched,
   parseKillSwitch,
   parseLabsCookie,
   type FlagRequest,
   type FlagSettings,
 } from "./flag-evaluation.ts";
-import type { FlagDefinition } from "./flag-registry.ts";
+import type { FlagDefinition, FlagName } from "./flag-registry.ts";
 import { signOwnerCookie } from "./flag-signing.ts";
 
 const message = { id: "test.message", message: "Test" };
@@ -186,6 +187,31 @@ describe("the labs cookie", () => {
   });
 });
 
+describe("isLaunched", () => {
+  const launched = (
+    request: FlagRequest,
+    killSwitch: FlagSettings["killSwitch"],
+    name: string,
+  ) =>
+    isLaunched(
+      evaluateFlags({ ...settings, killSwitch }, request),
+      // The test registry's own names.
+      name as FlagName,
+    );
+
+  it("is on for everyone, not only for a visitor who opted in", () => {
+    const visitor = { ...stranger, labsCookie: "trends" };
+    expect(launched(visitor, { kind: "none" }, "shipped")).toBe(true);
+    expect(launched(visitor, { kind: "none" }, "trends")).toBe(false);
+    expect(launched(stranger, { kind: "none" }, "trends")).toBe(false);
+  });
+
+  it("is off once the kill switch names it", () => {
+    const killed = { kind: "names", names: new Set(["shipped"]) } as const;
+    expect(launched(stranger, killed, "shipped")).toBe(false);
+  });
+});
+
 describe("isCrawler", () => {
   it("knows search engines, link previews and AI crawlers", () => {
     for (const agent of [
@@ -201,5 +227,11 @@ describe("isCrawler", () => {
   it("lets browsers through, and treats a missing agent as a browser", () => {
     expect(isCrawler(browser)).toBe(false);
     expect(isCrawler(null)).toBe(false);
+  });
+
+  it("tells a Cubot phone from a crawler that names one", () => {
+    const phone = "Mozilla/5.0 (Linux; Android 12; CUBOT P60) Chrome/126.0";
+    expect(isCrawler(phone)).toBe(false);
+    expect(isCrawler(`${phone} (compatible; Googlebot/2.1)`)).toBe(true);
   });
 });

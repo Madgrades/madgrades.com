@@ -1244,3 +1244,10 @@ a new entry, not an edit.
   link to how to get a mistake fixed. The terms bar bulk copying of the
   site but say plainly that the downloaded data stays CC0. The English
   text governs, so there is one version to review.
+- **The rollout is over and the beta is gone** (2026-12-24, owner, #990).
+  madgrades.com serves v2 to everyone and classic.madgrades.com keeps v1
+  (#957, #963), so the entries above on the Caddy split (#633), the beta
+  (#674) and the split's part in the Node workers entry (#953) are history.
+  `deploy/site-release/` releases the site and undoes a bad release (#984);
+  there is no percentage to lower. Code that still names the beta or
+  `v2_rollout` goes with v1 (#537).

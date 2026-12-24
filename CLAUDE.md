@@ -11,8 +11,8 @@ edits to generated code and merged migrations. `AGENTS.md` is a symlink to
 this file, for agents that read that name.
 
 ## Layout
-- `v1/`: today's React single-page site, still what production serves.
-- `v2/`: the new site (Astro on Node, Preact islands); everything new goes
+- `v1/`: the classic React single-page site, at classic.madgrades.com.
+- `v2/`: the site madgrades.com serves (Astro on Node, Preact islands); everything new goes
   here. Its folders are mapped in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - `docs/`: architecture, decisions, design, testing, deployment,
   performance budgets.
@@ -24,17 +24,14 @@ this file, for agents that read that name.
   hand-edit or commit it.
 
 ## Environments
-There are three: local, the public beta and production. There is no
-staging.
+There are two: local and production. There is no beta or staging site.
 - Local: api-v2 in Docker on port 18090 (docs/TESTING.md), then
   `npm run dev` in `v2/`. Tests
   run on the same hermetic stack (docs/TESTING.md). Nothing local reaches
   production.
-- Production: madgrades.com, split between v1 (classic) and v2 (new) by
-  the rollout. Every green merge to main deploys v2 to the beta and
-  production by itself ("Deploying" below, docs/DEPLOYMENT.md).
-- Beta: beta.madgrades.com sends visitors to madgrades.com; checks reach
-  it with the staging or check cookie (docs/TESTING.md).
+- Production: madgrades.com serves v2 to everyone; classic.madgrades.com
+  keeps v1 for visitors who prefer it. Every green merge to main that
+  changes v2 goes live by itself ("Deploying" below, docs/DEPLOYMENT.md).
 - No destructive SQL against production: it holds real users' data. Never
   delete users' data to simplify a change; propose a non-destructive way.
 - Each worktree uses its own build output for test runs you report on.

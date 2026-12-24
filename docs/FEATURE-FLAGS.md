@@ -30,7 +30,7 @@ other visitors no page weight.
   only the server holds; a forged, edited or expired cookie counts for
   nothing. `labs` needs the visitor's own press on `/labs`.
 - **Crawlers never get flags.** A crawler's user agent (the same list the
-  rollout front door uses) gets launched flags only, whatever cookies it
+  front door uses) gets launched flags only, whatever cookies it
   sends.
 - **Private pages.** While a visitor has any `internal` or `labs` flag
   on, every answer to them is `Cache-Control: private, no-store`,
@@ -47,17 +47,12 @@ other visitors no page weight.
 - **GA4.** Every event carries `flags`, such as `demo-flag,catalog-tags`
   (docs/ANALYTICS.md).
 
-### With the Caddy split and Cloudflare
+### With Cloudflare
 
-madgrades.com's front door (Madgrades/dockerfiles, `caddy/Caddyfile`)
-already makes every page `Vary: Cookie` and private, and Cloudflare
-caches no HTML there, so a flagged page can't reach another visitor
-through either. The split decides the variant from `mg_vid` and
-`mg_variant` only; the flag cookies (`mg_flags`, `mg_labs`) pass through
-to the site untouched and change nothing about who gets which variant.
-`/flags` and `/labs` are ordinary pages to the split: a visitor on the
-classic variant gets classic's 404 for them, so the owner's link opts
-the browser into the new variant first (below).
+Cloudflare caches some of madgrades.com's pages (docs/DEPLOYMENT.md, "Edge
+cache"). Its rule skips requests with the `mg_flags` or `mg_labs` cookie,
+and the site answers a flagged visitor `private, no-store`, so a flagged
+page can't reach another visitor.
 
 ## Turning on an unfinished feature (the owner)
 
@@ -65,17 +60,15 @@ the browser into the new variant first (below).
    leaves the container):
 
    ```sh
-   cd ~/madgrades && docker compose exec site /nodejs/bin/node scripts/flags-link.ts
+   docker exec web /nodejs/bin/node scripts/flags-link.ts
    ```
 
-   It prints `https://<the site>/flags?token=...`; on madgrades.com it
-   adds `variant=new`, so the browser gets the new variant.
-2. On the beta only, first open `https://beta.madgrades.com/?staging=1`
-   in that browser, or the beta sends it to madgrades.com.
-3. Open the link in the browser you want the features in. It lands on
+   It prints `https://<the site>/flags?token=...`; the
+   `variant=new` it adds on madgrades.com is left from the rollout.
+2. Open the link in the browser you want the features in. It lands on
    `/flags`, now without the token, which lists every unfinished feature.
    Press **Turn on** beside one.
-4. Browse the site as usual; the footer's Labs link says "Labs · 1 on".
+3. Browse the site as usual; the footer's Labs link says "Labs · 1 on".
    The browser keeps access for 30 days. **Forget this browser** on
    `/flags` turns everything off and removes the access.
 
@@ -85,17 +78,17 @@ the URL. A used or expired link is a 404 too; make a new one.
 ## Turning a feature off for everyone (kill switch)
 
 Set `MADGRADES_FLAGS_OFF` in the host's `.env` to the flag names,
-separated by commas (or `*` for every flag), and restart the site:
+separated by commas (or `*` for every flag), and recreate the site's
+container from the directory of its Compose file:
 
 ```sh
-cd ~/madgrades && echo 'MADGRADES_FLAGS_OFF=catalog-tags' >> .env \
-  && docker compose up -d site
+echo 'MADGRADES_FLAGS_OFF=catalog-tags' >> .env && docker compose up -d web
 ```
 
 No build or deploy. The flag is off for everyone, launched flags
 included, and `/labs` shows it as paused. A name that matches no flag is
 logged as a warning and ignored, so a typo never stops the site. Remove
-the line and restart to undo.
+the line and run `docker compose up -d web` again to undo.
 
 ## How to ship a feature behind a flag
 
@@ -148,7 +141,7 @@ a flag.
 
 | Variable | Class | What it does |
 | --- | --- | --- |
-| `MADGRADES_FLAG_KEY` | Feature (required in beta and production) | signs the owner's cookie and links; at least 32 characters. Make one on the host with `openssl rand -base64 48` straight into `.env`, never printed. Changing it signs every browser out of `/flags` |
+| `MADGRADES_FLAG_KEY` | Feature (required in production) | signs the owner's cookie and links; at least 32 characters. Make one on the host with `openssl rand -base64 48` straight into `.env`, never printed. Changing it signs every browser out of `/flags` |
 | `MADGRADES_FLAGS_OFF` | Optional | the kill switch above |
 
 Local development: without `MADGRADES_FLAG_KEY` in `v2/.env`, no

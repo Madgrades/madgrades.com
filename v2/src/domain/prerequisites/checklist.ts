@@ -34,7 +34,10 @@ function openCount(node: Requirement, ticks: ReadonlySet<string>): number {
 }
 
 /** Whether any course or condition in `node` is ticked. */
-function hasTick(node: Requirement, ticks: ReadonlySet<string>): boolean {
+export function hasTick(
+  node: Requirement,
+  ticks: ReadonlySet<string>,
+): boolean {
   return isLeaf(node)
     ? ticks.has(node.key)
     : node.parts.some((part) => hasTick(part, ticks));

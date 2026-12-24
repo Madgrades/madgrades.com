@@ -1,5 +1,5 @@
 import type { Grades } from "../grades/grades.ts";
-import type { GuideCitation } from "./prerequisites-view.ts";
+import type { GuideCitation } from "./guide-requisites.ts";
 
 /**
  * A course on a subject's "Where to start", with how much it leads to.

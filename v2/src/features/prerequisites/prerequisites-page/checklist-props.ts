@@ -1,5 +1,6 @@
 import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { listingSubject } from "../../../domain/prerequisites/checklist.ts";
+import type { LaterRequirement } from "../../../domain/prerequisites/later-requirement.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import {
   isLeaf,
@@ -17,16 +18,20 @@ import {
   formatWholePercent,
 } from "../../../i18n/format.ts";
 import { htmlLang, t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
 import { clearLinkMessages } from "../../../ui/clear-link/clear-link.messages.ts";
 import { courseCardMessages } from "../../../ui/course-card/course-card.messages.ts";
+import { courseCuesMessages } from "../../../ui/course-cues/course-cues.messages.ts";
 import type {
   CardData,
   ChecklistProps,
   ConditionData,
   RequirementSection,
 } from "../../../islands/prerequisite-checklist/checklist-props.ts";
+import { nextRequisitesMessages as nextMessages } from "../next-requisites/next-requisites.messages.ts";
 import {
   groupLabel,
+  inSentence,
   requiredForSentence,
 } from "../requisite-copy/requisite-copy.ts";
 import { requisiteCopyMessages as copyMessages } from "../requisite-copy/requisite-copy.messages.ts";
@@ -42,38 +47,70 @@ const genEdNames = {
 const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
-/** A condition's card copy: its kind and a short label. */
+/** The Guide's class standings, by its own words. */
+const levels = {
+  "first-year": m.levelFirstYear,
+  freshman: m.levelFreshman,
+  sophomore: m.levelSophomore,
+  junior: m.levelJunior,
+  senior: m.levelSenior,
+  graduate: m.levelGraduate,
+  professional: m.levelProfessional,
+  "graduate/professional": m.levelGraduateProfessional,
+  "special student": m.levelSpecial,
+} as const;
+
+/** A standing in the page's language, or in the Guide's words if new. */
+function levelName(level: string): string {
+  return level in levels ? t(levels[level as keyof typeof levels]) : level;
+}
+
+/** How the Guide ties a student to a program, by its own words. */
+const programVerbs = {
+  "declared in": m.programDeclaredIn,
+  declared: m.programDeclared,
+  "member of": m.programMemberOf,
+  "classified as": m.programClassifiedAs,
+} as const;
+
+/** Program names stay in English, as the university prints them. */
+function programLabel(verb: string, names: string): string {
+  return verb in programVerbs
+    ? t(programVerbs[verb as keyof typeof programVerbs], { names })
+    : capitalized(`${verb} ${names}`.trim());
+}
+
 function leafCount(node: Requirement): number {
   return isLeaf(node)
     ? 1
     : node.parts.reduce((sum, part) => sum + leafCount(part), 0);
 }
 
-export function conditionCopy(condition: Condition): ConditionData {
+/** A condition's card copy: its kind and a short label. */
+export function conditionCopy(
+  condition: Condition,
+): Omit<ConditionData, "inline"> {
   switch (condition.kind) {
     case "standing":
       return {
         kind: t(m.kindStanding),
         // A break after each slash, so "graduate/professional" wraps there
         // on a phone rather than mid-word.
-        label: t(m.standing, {
-          levels: capitalized(condition.levels.join(" or ")).replaceAll(
-            "/",
-            "/\u200b",
-          ),
-        }),
+        label: capitalized(
+          t(m.standing, {
+            levels: formatOrList(condition.levels.map(levelName)),
+          }),
+        ).replaceAll("/", "/\u200b"),
       };
     case "program":
       return {
         kind: t(m.kindProgram),
-        label: capitalized(
-          `${condition.verb} ${condition.names.join(" or ")}`.trim(),
-        ),
+        label: programLabel(condition.verb, formatOrList(condition.names)),
       };
     case "placement":
       return {
         kind: t(m.kindPlacement),
-        label: t(m.placement, { courses: condition.targets.join(", ") }),
+        label: t(m.placement, { courses: formatOrList(condition.targets) }),
       };
     case "gen-ed": {
       const name =
@@ -85,7 +122,10 @@ export function conditionCopy(condition: Condition): ConditionData {
     case "consent":
       return {
         kind: t(m.kindConsent),
-        label: t(m.consent, { of: condition.of }),
+        label:
+          condition.of === "instructor"
+            ? t(m.consentInstructor)
+            : t(m.consent, { of: condition.of }),
       };
     case "credits":
       return {
@@ -95,7 +135,7 @@ export function conditionCopy(condition: Condition): ConditionData {
             ? t(m.creditsAny, { count: condition.count })
             : t(m.credits, {
                 count: condition.count,
-                subject: condition.subject,
+                subject: formatOrList(condition.subject.split(/, or | or |, /)),
               }),
       };
     case "audience":
@@ -107,7 +147,9 @@ export function conditionCopy(condition: Condition): ConditionData {
 }
 
 /** A course card's drawing: its link, bars and their label. */
-export function cardData(card: CourseCard): CardData {
+export function cardData(
+  card: Pick<CourseCard, "key" | "listing" | "course" | "grades">,
+): CardData {
   const { course, grades } = card;
   const chart = miniGradeChart(grades);
   return {
@@ -138,14 +180,43 @@ function nodes(tree: Requirement): readonly Requirement[] {
     : [tree, ...tree.parts.flatMap(nodes)];
 }
 
+/** How a later course takes the page's course, said under its status. */
+function laterRole(
+  requirement: LaterRequirement,
+  code: string,
+): string | undefined {
+  if (requirement.kind === "words") {
+    return undefined;
+  }
+  const { optional, sameTime } = requirement;
+  if (sameTime === "only") {
+    return t(optional ? m.laterOptionSameTime : m.laterMustSameTime, { code });
+  }
+  const parts = [
+    ...(optional ? [t(m.laterOption, { code })] : []),
+    ...(sameTime === "may" ? [t(m.laterMaySameTime)] : []),
+  ];
+  return parts.length === 0 ? undefined : parts.join(" · ");
+}
+
+/** The line in the checklist's place when there is nothing to check. */
+function nothingToCheck(view: PrerequisitesView, code: string): string {
+  return view.requirement.kind === "unknown"
+    ? t(nextMessages.missing, { courses: code })
+    : view.restrictions.length + view.exclusions.length > 0
+      ? t(m.noneElse)
+      : t(m.none);
+}
+
 /** The island's props for a course's requisites page. */
 export function checklistProps(view: PrerequisitesView): ChecklistProps {
   const code = view.codes[0] ?? "";
+  const laterTrees = view.later.flatMap(({ requirement }) =>
+    requirement.kind === "understood" ? [requirement.tree] : [],
+  );
   const trees = [
     ...(view.requirement.kind === "understood" ? [view.requirement.tree] : []),
-    ...view.later.flatMap((later) =>
-      later.requirement === undefined ? [] : [later.requirement],
-    ),
+    ...laterTrees,
   ];
   const all = trees.flatMap(nodes);
   const conditions: Record<string, ConditionData> = {};
@@ -155,7 +226,8 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
   const neededSubject: Record<string, string> = {};
   for (const node of all) {
     if (node.kind === "condition") {
-      conditions[node.key] = conditionCopy(node.condition);
+      const copy = conditionCopy(node.condition);
+      conditions[node.key] = { ...copy, inline: inSentence(copy.label) };
     } else if (node.kind === "course") {
       const subject = listingSubject(node.listing);
       neededSubject[subject] = t(m.neededSubject, { subject });
@@ -199,32 +271,22 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
         ? {
             kind: "unclear",
             sentence: t(m.unclear),
-            quote: view.text,
             named: view.requirement.named,
           }
-        : { kind: "none", text: t(m.none) };
-  const partial: Record<number, string> = {};
+        : { kind: "line", text: nothingToCheck(view, code) };
   const others: Record<number, string> = {};
   const andMore: Record<number, string> = {};
   // A row counts at most as many unnamed options or groups as its
   // requirement has courses and conditions.
-  const mostLeaves = Math.max(
-    0,
-    ...view.later.map((later) =>
-      later.requirement === undefined ? 0 : leafCount(later.requirement),
-    ),
-  );
+  const mostLeaves = Math.max(0, ...laterTrees.map(leafCount));
   for (let count = 1; count <= mostLeaves; count += 1) {
     others[count] = t(copyMessages.others, { count });
     andMore[count] = t(m.laterAndMore, { count });
-    partial[count] = t(m.laterPartial, { count });
   }
   return {
     locale: htmlLang(),
     labels: {
-      // No count: a choice of 12 courses needs one of them, not 12.
-      requisitesTab: t(m.requisitesHeading),
-      requiredForTab: t(m.requiredForTab, { count: view.later.length }),
+      requiredForLink: t(m.requiredForTab, { count: view.later.length }),
       requisitesHeading: t(m.requisitesHeading),
       checkHint: t(m.checkHint),
       clear: t(clearLinkMessages.clear, { count: "{count}" }),
@@ -237,11 +299,18 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       groups: groupLabels,
       done: t(m.done),
       taken: t(m.taken),
+      applies: t(m.applies),
+      planned: t(m.planned),
+      checkWith: t(m.checkWith, { name: "{name}" }),
+      sameSemester: t(m.sameSemester),
+      atSameTime: t(copyMessages.atSameTime, { name: "{name}" }),
+      metRestricted: t(m.metRestricted),
       or: t(m.or),
       youConfirm: t(m.youConfirm),
       sameTimeOk: t(m.sameTimeOk),
       minGrades,
       showMore,
+      showFewer: t(m.showFewer),
       met: t(m.met),
       stillNeededOne: t(m.stillNeededOne),
       stillNeededEach: t(m.stillNeededEach),
@@ -261,28 +330,29 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
         courses: formatOrList(view.exclusions.map((card) => card.listing)),
       }),
       laterHeading: t(m.laterHeading, { code }),
-      laterCount: requiredForSentence(
-        code,
-        view.later.length,
-        groups.length,
-        view.citation?.academicYear ?? "",
-      ),
+      laterCount: requiredForSentence(code, view.later.length, groups.length),
       laterMetCount,
       otherWays: t(m.otherWays),
       otherCourses: t(m.otherCourses),
       showAllLater,
       moreSubjects,
-      laterStatus: {
-        locale: htmlLang(),
+      later: {
         met: t(m.laterMetRow),
-        partial,
+        partly: t(m.laterPartly),
         also: t(m.laterAlso, { needs: "{needs}" }),
+        alsoInstead: t(m.laterAlsoInstead, {
+          needs: "{needs}",
+          ways: "{ways}",
+        }),
+        alsoOtherWays: t(m.laterAlsoOtherWays, { needs: "{needs}" }),
         none: t(m.laterNone),
-        oneOf: t(m.laterOneOf, { options: "{options}" }),
-        others,
-        andMore,
-        sameTime: t(m.laterSameTime),
+        words: t(m.laterWords),
+        noWords: t(m.laterNoWords),
+        excluded: t(m.exclusionLine, { courses: "{courses}" }),
       },
+      oneOf: t(m.laterOneOf, { options: "{options}" }),
+      others,
+      andMore,
       noGrades: t(courseCardMessages.noGrades),
     },
     courseKey: view.key,
@@ -291,6 +361,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
     conditions,
     exclusions: view.exclusions.map(cardData),
     exclusionsLabel: t(m.exclusionsLabel),
+    restrictions: view.restrictions.map(capitalized),
     later: groups.map((group) => ({
       heading: t(m.subjectCount, {
         subject: group.subject,
@@ -301,10 +372,15 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
           listing: later.codes[0] ?? "",
           course: { code: later.code, title: later.title },
           grades: later.grades,
-          hasPage: true,
           key: later.key,
         }),
-        sameTime: later.kind === "same-time",
+        lastTaught:
+          later.lastTerm === undefined
+            ? undefined
+            : t(courseCuesMessages.lastTaught, {
+                term: termName(later.lastTerm),
+              }),
+        role: laterRole(later.requirement, code),
         requirement: later.requirement,
       })),
     })),

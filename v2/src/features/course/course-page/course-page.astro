@@ -40,6 +40,7 @@ import {
 import {
   courseCanonicalPath,
   coursePath,
+  prerequisitesPath,
   subjectPath,
 } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
@@ -111,7 +112,10 @@ import {
 } from "./course-timeframe.ts";
 import { gradingModeSpans, selectionTermGradeKinds } from "./grading-mode.ts";
 import type { CourseBaseline } from "../load-course.ts";
-import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
+import {
+  showsRequisites,
+  type GuideRequisites,
+} from "../../../domain/prerequisites/guide-requisites.ts";
 import type {
   CatalogDesignations,
   EnrollmentRank,
@@ -142,12 +146,8 @@ interface Props {
   enrollment?: readonly EnrollmentPoint[] | undefined;
   /** The whole course's GPA trend, when it qualifies. */
   trend?: CourseTrend | undefined;
-  /**
-   * The course's prerequisites page, when the prerequisites flag is on and
-   * it has one; undefined renders nothing.
-   */
-  /** The course's requisites both ways, with the prerequisites flag on. */
-  requisites?: PrerequisitesView | undefined;
+  /** The course's requisites (Labs, `prerequisites`), if shown. */
+  requisites?: GuideRequisites | undefined;
   /** The course's place on UW's list of its largest courses, if on it. */
   enrollmentRank?: EnrollmentRank | undefined;
   /** The course's catalog tags (Labs, `catalog-tags`), if shown. */
@@ -837,6 +837,27 @@ const tagsReport: DataIssueContext = {
   entityKind: "course",
   ...entityReportBase,
 };
+// The course's newest offering, from the reports it appears in.
+const newestTermCode = [
+  ...(view.termSources ?? []),
+  ...(view.enrollmentSources ?? []),
+].reduce<number | undefined>(
+  (newest, { termCode }) => Math.max(newest ?? termCode, termCode),
+  undefined,
+);
+const requisitesSection =
+  requisites !== undefined &&
+  showsRequisites(requisites, newestTermCode, latestTermCode)
+    ? {
+        requisites,
+        code: courseListings.main.label,
+        laterCount: view.laterCourseCount,
+        href: view.hasPrerequisitesPage ? prerequisitesPath(course) : undefined,
+        // The course tags, right above, end with the same warning.
+        disclaimed: designations !== undefined,
+        report: tagsReport,
+      }
+    : undefined;
 const accuracyLinks = [
   { href: "https://registrar.wisc.edu/grade-reports/", external: true },
   { href: "/terms-of-use#corrections" },
@@ -897,6 +918,9 @@ const accuracyLinks = [
           line={designations}
           report={tagsReport}
         />
+      )}
+      {requisitesSection !== undefined && (
+        <CourseRequisites {...requisitesSection} />
       )}
       <AccuracyNote message={t(m.unofficial)} links={accuracyLinks} />
     </>
@@ -1187,7 +1211,9 @@ const accuracyLinks = [
               )}
             </div>
           )}
-          {requisites !== undefined && <CourseRequisites view={requisites} />}
+          {requisitesSection !== undefined && (
+            <CourseRequisites {...requisitesSection} />
+          )}
           {enrollmentShown.length > 0 && (
             <EnrollmentHistory
               of="course"

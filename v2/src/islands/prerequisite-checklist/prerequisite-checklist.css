@@ -1,5 +1,5 @@
-/* A course's requisites both ways: the exclusions block, the two-way
-   switch, compact course rows with visible checkboxes, "one of" blocks,
+/* A course's requisites both ways: the exclusions block, the two
+   lists, compact course rows with visible checkboxes, "one of" blocks,
    the live result, and the courses that list it, by subject. */
 .pq-checklist {
   display: flex;
@@ -19,65 +19,25 @@
   gap: var(--space-3);
 }
 
-/* The switch says which list shows, so the panel's own heading is for
-   screen readers only on phones, and shows on wide screens. */
-/* Typography here, so the desktop rule below only undoes the hiding. */
+.pq-panel-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
 .pq-panel-heading {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0;
   font-family: var(--font-serif);
   font-size: var(--font-size-lg);
   font-weight: 600;
   color: var(--color-heading);
 }
 
-/* Above .pq-section's display, which would otherwise show a hidden panel. */
-.pq-panel[hidden] {
-  display: none;
-}
-
-/* The checklist's tabs: the shared segmented control, kept in view while
-   the list scrolls, its two halves even and tall enough for a thumb. */
-.segmented.pq-switch {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.segment.pq-switch-side {
+/* Phones show one list after the other, so the first links to the second. */
+.pq-jump {
   min-height: 44px;
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-@media not (forced-colors: active) {
-  .segment.pq-switch-side[aria-selected="true"] {
-    color: var(--color-heading);
-  }
-}
-
-.pq-switch-side:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.pq-head,
-.pq-tickbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-}
-
-.pq-tickbar {
-  min-height: 36px;
 }
 
 .pq-hint {
@@ -85,20 +45,26 @@
   color: var(--color-text-muted);
 }
 
-.pq-tickbar .is-clear {
-  margin-left: auto;
+/* "Show 4 more", in place; "Show fewer" while open. */
+.pq-more > summary {
+  display: flex;
+  width: fit-content;
+  min-height: 48px;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
 }
 
-.pq-more {
-  align-self: flex-start;
+.pq-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pq-more[open] > summary > .pq-more-closed,
+.pq-more:not([open]) > summary > .pq-more-open {
+  display: none;
 }
 
 .pq-rows {
-  display: flex;
-  flex-direction: column;
-}
-
-.pq-stack {
   display: flex;
   flex-direction: column;
 }
@@ -342,7 +308,7 @@
 
 /* The code is muted, as the subject chip of every other course list. */
 .pq-code {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-text-muted);
@@ -494,6 +460,12 @@ label.pq-card .pq-check {
   border-radius: var(--radius-lg);
 }
 
+/* Before the first check: in the page for screen readers, taking no room (the
+   section's gap is taken back). */
+.pq-result-empty {
+  margin-top: calc(var(--space-3) * -1);
+}
+
 .pq-result.is-met {
   background: var(--color-info-bg);
 }
@@ -540,6 +512,10 @@ label.pq-card .pq-check {
 }
 
 .pq-result-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider);
 }
@@ -562,16 +538,9 @@ label.pq-card .pq-check {
   gap: var(--space-3);
 }
 
-.pq-quote {
-  margin: 0;
-  padding: var(--space-2) 0;
-  font-family: var(--font-serif);
-  color: var(--color-text);
-}
-
-/* Wide screens show both directions side by side, so the switch goes. */
+/* Wide screens show both directions side by side, so the link down goes. */
 @media (min-width: 1024px) {
-  .segmented.pq-switch {
+  .pq-jump {
     display: none;
   }
 
@@ -580,19 +549,6 @@ label.pq-card .pq-check {
     grid-template-columns: 1fr 1fr;
     align-items: start;
     gap: var(--space-7);
-  }
-
-  .pq-panel[hidden] {
-    display: flex;
-  }
-
-  .pq-panel-heading {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    margin: 0;
   }
 }
 

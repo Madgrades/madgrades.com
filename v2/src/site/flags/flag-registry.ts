@@ -103,7 +103,7 @@ export const flagRegistry = [
   {
     name: "prerequisites",
     description:
-      "Adds a requisites page per course at /courses/<code>/prerequisites (requisites as checkable rows kept in this browser, the courses that list it as a requisite, their own requisites folded, a graph on desktop) and a Requisites section on course pages.",
+      "Adds a requisites page per course at /courses/<code>/prerequisites (the Guide's words, checkable rows kept in this browser, the courses that list it as a requisite, and the Guide's words for each requisite's own requisites) and a Requisites section on course pages.",
     owner: "thekeenant",
     stage: {
       kind: "labs",

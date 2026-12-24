@@ -1371,3 +1371,29 @@ a new entry, not an edit.
   other filters and takes the place of its own category's, as two of one
   category mean either one. Under leading lists the box draws no large
   course, which read as one of the list's.
+- **Requisites are quoted, not summed up, and the graph is gone**
+  (2026-12-24, #779). This replaces the summary, the switch, the graph
+  and the folded chain in the two Requisites entries above (#690, #779).
+  - A sentence composed from the parsed tree dropped conditions on the
+    course page, and the Guide's own words are short (254 characters at
+    most), so both pages quote them and never rephrase. Every course the
+    Guide prints has the section, even when no part could be read. Only a
+    printed "None" says there are none. A course offered in the last two
+    years that the Guide leaves out says its requisites aren't known.
+  - A "Required for" row sums up what else a course needs only when its
+    requisites were read in full, name this course, and ask for no grade,
+    no time limit and keep nobody out. Any other row quotes the Guide.
+    Before, a course the site couldn't read said "No other requisites".
+    Each row says how it takes this course ("MATH 340 is one option"), and
+    names another way only when that way goes through courses.
+  - Counts say what was found ("We found 48 courses"), because a course
+    whose requisites couldn't be linked may be missing from them.
+  - "Consent of instructor" is stored with the course it was checked on:
+    one instructor's consent says nothing about another course.
+  - The desktop graph drew one link for "and" and "or" alike and hid from
+    screen readers. The chain below it made up to 24 more API calls, and
+    one failure took down the page. The page's own response now carries
+    each direct requisite's words, listed flat. Not chosen: a deeper
+    chain, since each requisite's page is one tap away.
+  - Both directions are on the page at once, with a link down on phones,
+    so find in page, printing and Back work without a script.

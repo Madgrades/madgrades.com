@@ -145,11 +145,40 @@ export function isCurrentPath(
 }
 
 /**
- * A catalog designation's list of courses, the search page filtered to it:
- * `/search?designation=<slug>`, with the API's slug.
+ * `slugs` with `slug` picked: in place of its own category's, as a course has
+ * one value of each, and beside the other categories', which all apply. So
+ * picking a list switches or narrows a search, and never widens it.
  */
-export function designationListPath(slug: string): string {
-  return `/search?${new URLSearchParams({ designation: slug }).toString()}`;
+export function withDesignation(
+  slugs: readonly string[],
+  slug: string,
+): readonly string[] {
+  const category = (s: string) => s.split("/", 1)[0];
+  return [...slugs.filter((s) => category(s) !== category(slug)), slug];
+}
+
+/**
+ * A catalog designation's list of courses, the search page filtered to it:
+ * `/search?designation=<slug>`, with the API's slug. `keep` is the search
+ * page's own filters, which stay (`withDesignation`).
+ */
+export function designationListPath(
+  slug: string,
+  keep: readonly (readonly [string, string])[] = [],
+): string {
+  const params = new URLSearchParams();
+  const picked: string[] = [];
+  for (const [name, value] of keep) {
+    if (name === "designation") {
+      picked.push(value);
+    } else {
+      params.append(name, value);
+    }
+  }
+  for (const value of withDesignation(picked, slug)) {
+    params.append("designation", value);
+  }
+  return `/search?${params.toString()}`;
 }
 
 /** A major's page: `/majors/<slug>`, with the program's slug. */

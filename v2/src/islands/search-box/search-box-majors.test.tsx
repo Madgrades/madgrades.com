@@ -40,6 +40,7 @@ function api(
   courses: readonly CourseSuggestion[],
   majors: MajorMatches | undefined,
   designations: readonly DesignationList[] = [],
+  designationsLead = false,
 ): BrowserApi & { readonly asked: (LabsGroups | undefined)[] } {
   const asked: (LabsGroups | undefined)[] = [];
   return {
@@ -51,6 +52,7 @@ function api(
         subjects: [],
         instructors: [],
         designations,
+        designationsLead,
         majors,
       });
     },
@@ -148,7 +150,12 @@ describe("SearchBox majors", () => {
 
   it("puts leading majors before leading lists, and the arrows follow", async () => {
     renderBox(
-      api([algorithmsWithGrades], computerSciences(true), [socialScience]),
+      api(
+        [algorithmsWithGrades],
+        computerSciences(true),
+        [socialScience],
+        true,
+      ),
       true,
       true,
     );

@@ -63,7 +63,8 @@ const meanings = {
 };
 ---
 
-<form class="search-filters" action="/search" method="get">
+{/* No autocomplete: after Back the browser would tick boxes the page's URL doesn't have. */}
+<form class="search-filters" action="/search" method="get" autocomplete="off">
   <div class="fields overlay-sheet-scroll">
     <div class="head">
       <h2>{t(m.title)}</h2>
@@ -116,6 +117,7 @@ const meanings = {
     {designationGroups.length > 0 && (
       <fieldset class="field catalog-tags">
         <legend class="field-label">{t(m.catalogTags)}</legend>
+        <p class="tags-rule">{t(m.catalogTagsRule)}</p>
         <div class="tag-groups">
           {designationGroups.map((group) => (
             <details class="tag-group" open={group.selected > 0}>
@@ -137,6 +139,7 @@ const meanings = {
                 type="checkbox"
                 name="designation"
                 choices={group.options}
+                groupLabel={group.label}
                 wrap
               />
             </details>
@@ -200,6 +203,12 @@ const meanings = {
     align-items: center;
     gap: 0.35rem;
     width: 100%;
+  }
+
+  .tags-rule {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
   }
 
   .tag-groups {
@@ -304,6 +313,21 @@ const meanings = {
       margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
       padding: var(--space-3) var(--space-4) var(--space-4);
       border-top: 1px solid var(--color-divider);
+    }
+
+    /* With a choice not applied yet, the button stays in view. */
+    .search-filters[data-dirty="true"] .actions {
+      position: sticky;
+      bottom: 0;
+      background: var(--color-tint);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* Keyboard focus stops above that button, not under it. */
+    .search-filters[data-dirty="true"]
+      .fields
+      :global(:is(a, button, input, summary)) {
+      scroll-margin-bottom: calc(44px + var(--space-8));
     }
 
     .search-filters[data-dirty="false"] .apply {

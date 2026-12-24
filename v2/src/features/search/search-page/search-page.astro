@@ -8,7 +8,10 @@ import type {
   OfferingFilter,
 } from "../../../domain/listing/list-views.ts";
 import type { Term } from "../../../domain/terms/term.ts";
-import { coursePath } from "../../../domain/url/entity-path.ts";
+import {
+  coursePath,
+  withDesignation,
+} from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
@@ -48,9 +51,18 @@ interface Props {
   matches: Matches;
   /** Show the majors the words name (Labs, `majors`). */
   majors?: boolean;
+  /** Show the catalog tags the words name (Labs, `catalog-tags`). */
+  catalogTags?: boolean;
   latestTerm: Term | undefined;
 }
-const { query, results, matches, majors = false, latestTerm } = Astro.props;
+const {
+  query,
+  results,
+  matches,
+  majors = false,
+  catalogTags = false,
+  latestTerm,
+} = Astro.props;
 
 const urlFor = (changes: Partial<SearchQuery>) => {
   const next = { ...query, ...changes };
@@ -187,14 +199,14 @@ const chips = [
         },
       ]),
 ];
-const activeCount =
+const filterCount =
   results.designations.length +
   validSubjects.length +
   results.instructors.length +
   query.levels.length +
   (query.termCode === undefined ? 0 : 1) +
-  (query.offering === undefined ? 0 : 1) +
-  (query.sort === "relevance" ? 0 : 1);
+  (query.offering === undefined ? 0 : 1);
+const activeCount = filterCount + (query.sort === "relevance" ? 0 : 1);
 const clearHref =
   activeCount === 0
     ? undefined
@@ -229,6 +241,24 @@ const kept: readonly (readonly [string, string])[] = [
 // The instructors and majors come with the courses, from ShowSearchPage;
 // majors only with their flag, and not while picking a course to compare.
 const resolvedMatches: Matches = {
+  tagsLead: results.matchingDesignationsLead,
+  tags:
+    query.compareWith === undefined && catalogTags
+      ? (results.matchingDesignations ?? [])
+          .filter((d) => !query.designations.includes(d.slug))
+          .map((d) => ({
+            name: designationName(d),
+            href: urlFor({
+              query: "",
+              designations: withDesignation(query.designations, d.slug),
+              page: 1,
+            }),
+            count:
+              filterCount === 0
+                ? t(m.count, { count: d.courseCount })
+                : undefined,
+          }))
+      : [],
   majors:
     majors && query.compareWith === undefined ? results.majors : undefined,
   subjects: matches.subjects,
@@ -242,7 +272,8 @@ const resolvedMatches: Matches = {
   })),
 };
 const adAfter =
-  resolvedMatches.subjects.length +
+  (resolvedMatches.tags?.length ?? 0) +
+    resolvedMatches.subjects.length +
     resolvedMatches.instructors.length +
     (resolvedMatches.majors?.majors.length ?? 0) >
   0
@@ -433,7 +464,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           </ul>
         </nav>
       )}
-      <EntityMatches matches={resolvedMatches} />
+      <EntityMatches matches={resolvedMatches} query={query.query} />
       {chips.length > 0 && (
         <div class="chips-row">
           <FilterChips chips={chips} />

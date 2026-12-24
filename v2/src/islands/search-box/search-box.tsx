@@ -35,7 +35,6 @@ import {
   DesignationOptions,
   type DesignationLabels,
 } from "./designation-options.tsx";
-import { designationsLead } from "./designation-lead.ts";
 import { MajorOptions, type MajorLabels } from "./major-options.tsx";
 import {
   loadExamples,
@@ -378,11 +377,16 @@ export function SearchBox(props: SearchBoxProps) {
               : [];
           const nextDesignations =
             props.compareWith === undefined && props.designations === true
-              ? result.designations.slice(0, entitySuggestionCount)
+              ? result.designations
               : [];
+          const lead =
+            nextDesignations.length > 0 && result.designationsLead === true;
           const nextMajors =
             props.compareWith === undefined && props.majors === true
-              ? result.majors
+              ? result.majors && {
+                  ...result.majors,
+                  majors: result.majors.majors.slice(0, entitySuggestionCount),
+                }
               : undefined;
           setPreviewId(result.courses[0]?.id);
           setHoverPreviewId(undefined);
@@ -394,6 +398,7 @@ export function SearchBox(props: SearchBoxProps) {
               subjects: nextSubjects,
               instructors: nextInstructors,
               designations: nextDesignations,
+              designationsLead: lead,
               majors: nextMajors,
             },
             props.timeframe,
@@ -405,6 +410,7 @@ export function SearchBox(props: SearchBoxProps) {
             subjects: nextSubjects,
             instructors: nextInstructors,
             designations: nextDesignations,
+            designationsLead: lead,
             majors: nextMajors,
           });
           setActive(-1);
@@ -479,7 +485,11 @@ export function SearchBox(props: SearchBoxProps) {
   const activePreviewId = hoverPreviewId ?? previewId;
   const previewCourse =
     courses.find((course) => course.id === activePreviewId) ?? courses[0];
-  const hasLive = previewCourse?.grades?.kind === "graded";
+  // The catalog lists the words name come first; otherwise last.
+  const listsLead = ready?.designationsLead === true;
+  // Under lists, a course drawn large would read as one of theirs, so every
+  // course is a plain row.
+  const hasLive = !listsLead && previewCourse?.grades?.kind === "graded";
   const topHasLive = courses[0]?.grades?.kind === "graded";
   const otherCourses = hasLive && topHasLive ? courses.slice(1) : courses;
   const highConfidence = isHighConfidenceMatch(
@@ -489,12 +499,8 @@ export function SearchBox(props: SearchBoxProps) {
     instructorOptions,
     subjects,
   );
-  // Catalog lists the words name outright come first; otherwise last.
-  const listsLead =
-    ready !== undefined &&
-    designationsLead(ready.query, designationOptions, labels.designationTexts);
   const designationHrefs = designationOptions.map((designation) =>
-    designationListPath(designation.slug),
+    designationListPath(designation.slug, props.keep),
   );
   const majorHrefs = majorOptions.map((major) => majorPath(major.slug));
   // One list for the arrow keys, in the order the options are drawn: majors
@@ -979,24 +985,24 @@ export function SearchBox(props: SearchBoxProps) {
               start={designationStart}
               active={active}
               labels={labels}
+              keep={props.keep}
               hover={hover}
             />
           </div>
         )}
-        {previewCourse !== undefined &&
-          previewCourse.grades?.kind === "graded" && (
-            <LiveCourseChart
-              id={optionId(previewIndex)}
-              selected={active === previewIndex}
-              onPointerMove={hover(previewIndex)}
-              confident={highConfidence && previewCourse.id === courses[0]?.id}
-              course={previewCourse}
-              href={hrefOf(previewCourse)}
-              subjects={subjects}
-              labels={labels}
-              locale={props.locale}
-            />
-          )}
+        {hasLive && (
+          <LiveCourseChart
+            id={optionId(previewIndex)}
+            selected={active === previewIndex}
+            onPointerMove={hover(previewIndex)}
+            confident={highConfidence && previewCourse.id === courses[0]?.id}
+            course={previewCourse}
+            href={hrefOf(previewCourse)}
+            subjects={subjects}
+            labels={labels}
+            locale={props.locale}
+          />
+        )}
         <div className="search-box-list" hidden={loading}>
           {otherCourses.length > 0 && (
             <div role="group" aria-labelledby={`${id}-courses`}>
@@ -1006,7 +1012,7 @@ export function SearchBox(props: SearchBoxProps) {
                 role="presentation"
                 hidden={!hasLive && !grouped ? true : undefined}
               >
-                {hasLive ? labels.otherMatches : labels.courses}
+                {hasLive || listsLead ? labels.otherMatches : labels.courses}
               </div>
               {otherCourses.map((course, index) => {
                 const isPreview = course.id === previewCourse?.id;
@@ -1039,25 +1045,27 @@ export function SearchBox(props: SearchBoxProps) {
                         </span>
                       </span>
                     </a>
-                    <SuggestionSpark
-                      grades={course.grades}
-                      label={`${labels.previewChart}: ${course.title}`}
-                      pressed={isPreview}
-                      onHoverStart={() => {
-                        setHoverPreviewId(course.id);
-                      }}
-                      onHoverEnd={() => {
-                        setHoverPreviewId((current) =>
-                          current === course.id ? undefined : current,
-                        );
-                      }}
-                      onToggle={() => {
-                        setHoverPreviewId(undefined);
-                        setPreviewId((current) =>
-                          current === course.id ? courses[0]?.id : course.id,
-                        );
-                      }}
-                    />
+                    {!listsLead && (
+                      <SuggestionSpark
+                        grades={course.grades}
+                        label={`${labels.previewChart}: ${course.title}`}
+                        pressed={isPreview}
+                        onHoverStart={() => {
+                          setHoverPreviewId(course.id);
+                        }}
+                        onHoverEnd={() => {
+                          setHoverPreviewId((current) =>
+                            current === course.id ? undefined : current,
+                          );
+                        }}
+                        onToggle={() => {
+                          setHoverPreviewId(undefined);
+                          setPreviewId((current) =>
+                            current === course.id ? courses[0]?.id : course.id,
+                          );
+                        }}
+                      />
+                    )}
                   </div>
                 );
               })}
@@ -1141,6 +1149,7 @@ export function SearchBox(props: SearchBoxProps) {
               start={designationStart}
               active={active}
               labels={labels}
+              keep={props.keep}
               hover={hover}
             />
           )}

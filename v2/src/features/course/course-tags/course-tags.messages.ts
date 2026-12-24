@@ -56,6 +56,12 @@ export const courseTagsMessages = {
     comment:
       "Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'What these tags mean: 2026–27 course catalog, pages 4–6': what the link shows, then the source. {year} is an academic year; {first} and {last} are page numbers.",
   },
+  genEdSource: /*i18n*/ {
+    id: "courseTags.genEdSource",
+    message: "Who each requirement is for: UW-Madison General Education",
+    comment:
+      "Source link under a course's details, opening UW-Madison's General Education website (gened.wisc.edu), which says which students follow Core GenEd and which the earlier requirements: what the link shows, then the source.",
+  },
   disclaimer: /*i18n*/ {
     id: "courseTags.disclaimer",
     message:

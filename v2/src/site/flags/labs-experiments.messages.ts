@@ -20,7 +20,7 @@ export const labsExperimentsMessages = {
   catalogTagsSummary: /*i18n*/ {
     id: "labsExperiments.catalogTags.summary",
     message:
-      'Shows what the course catalog says a course counts toward, such as "Breadth: Humanities" or "Quantitative Reasoning A", under its grades, with a link to every course that counts for the same thing.',
+      'Shows the tags the course catalog gives a course, such as "Breadth: Humanities" or "Quantitative Reasoning A", under its grades, each linked to the courses that share it.',
     comment: "One line on the Labs page saying what the catalog tags do",
   },
 };

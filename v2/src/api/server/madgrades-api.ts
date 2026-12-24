@@ -24,7 +24,10 @@ import {
   SearchPageSort,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
-import { ProgramService } from "../../gen/madgrades/v2/program_pb.ts";
+import {
+  Program_Kind,
+  ProgramService,
+} from "../../gen/madgrades/v2/program_pb.ts";
 import { ProgramPageService } from "../../gen/madgrades/v2/program_page_pb.ts";
 import type { MajorSummary, MajorView } from "../../domain/program/major.ts";
 import {
@@ -1081,7 +1084,7 @@ export class VisitorApi {
   suggest(query: string, limit = 8): Promise<SuggestResult> {
     return this.#cached(`suggest:${String(limit)}:${query}`, (o) =>
       this.#api.clients.searchPages
-        .suggest({ query, limit }, o)
+        .suggest({ query, limit, programKinds: [Program_Kind.MAJOR] }, o)
         .then(suggestFromWire),
     );
   }
@@ -1116,6 +1119,7 @@ export class VisitorApi {
       designations:
         request.designations === undefined ? [] : [...request.designations],
       listDesignations: request.listDesignations === true,
+      programKinds: [Program_Kind.MAJOR],
     };
     return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
       this.#api.clients.searchPages

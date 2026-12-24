@@ -59,6 +59,7 @@ export function EntitySelect(props: EntitySelectProps) {
   const [selected, setSelected] = useState<readonly EntityOption[]>(
     props.selected,
   );
+  const initialRef = useRef(props.selected);
   const [text, setText] = useState("");
   const [options, setOptions] = useState<Options>({ kind: "closed" });
   const [active, setActive] = useState(0);
@@ -77,21 +78,21 @@ export function EntitySelect(props: EntitySelectProps) {
     }
   }, [selected]);
 
-  // A form reset, such as the search form's Clear, empties the choice
-  // without submitting; the form lives outside Preact.
+  // A form reset, such as the search filters' after Back, puts back the
+  // rendered choice without submitting; the form lives outside Preact.
   useEffect(() => {
     const form = formRef.current?.closest("form");
     if (form === null || form === undefined) {
       return undefined;
     }
-    const clear = () => {
-      setSelected([]);
+    const revert = () => {
+      setSelected(initialRef.current);
       setText("");
       setOptions({ kind: "closed" });
     };
-    form.addEventListener("reset", clear);
+    form.addEventListener("reset", revert);
     return () => {
-      form.removeEventListener("reset", clear);
+      form.removeEventListener("reset", revert);
     };
   }, []);
 

@@ -141,6 +141,17 @@ describe("searchQueryFromUrl", () => {
   });
 });
 
+describe("designation parameters", () => {
+  it("reads a slug in any case and with a slash at the end", () => {
+    expect(
+      searchQueryFromUrl(
+        new URLSearchParams("designation=Breadth/Humanities/&designation="),
+        { designations: true },
+      ).designations,
+    ).toEqual(["breadth/humanities"]);
+  });
+});
+
 describe("sortParams", () => {
   it("writes v1's sort and order", () => {
     expect(sortParams("number_desc")).toEqual({

@@ -14,6 +14,7 @@ const result: SuggestResult = {
       courseCount: 691,
     },
   ],
+  designationsLead: true,
   majors: {
     majors: [
       {
@@ -54,7 +55,7 @@ describe("suggestionsFor", () => {
   it("drops each one not wanted and keeps everything else", () => {
     expect(
       suggestionsFor(result, { designations: false, majors: true }),
-    ).toEqual({ ...result, designations: [] });
+    ).toEqual({ ...result, designations: [], designationsLead: false });
     expect(
       suggestionsFor(result, { designations: true, majors: false }),
     ).toEqual({ ...result, majors: undefined });

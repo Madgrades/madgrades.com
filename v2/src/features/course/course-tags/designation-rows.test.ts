@@ -28,7 +28,7 @@ describe("designationRow", () => {
 
   it("labels each category plainly and keeps the catalog's value", () => {
     expect(row("Core GenEd", "Social & Behavioral Science")).toMatchObject({
-      label: "Gen Ed",
+      label: "Core GenEd",
       value: "Social & Behavioral Science",
     });
     expect(row("Breadth", "Social Science").label).toBe("Breadth");
@@ -53,9 +53,10 @@ describe("designationRow", () => {
     expect(row("Level", "Elementary").gloss).toBe(
       "Introductory; usually open to all students, including first-years",
     );
-    expect(row("Level", "Advanced").gloss).toBe(
-      "Has sensible prerequisites, for a gradual mastery of material",
-    );
+    // The catalog's one definition of both ("sensible prerequisites") isn't
+    // true of the courses with no requisites.
+    expect(row("Level", "Intermediate").gloss).toBeUndefined();
+    expect(row("Level", "Advanced").gloss).toBeUndefined();
   });
 
   it("keeps every note short: one line on desktop, two on a phone", () => {
@@ -88,13 +89,57 @@ describe("designationRow", () => {
         gloss: undefined,
         href: "/search?designation=level%2Felementary",
       });
+      // Who a requirement is for doesn't come from that edition.
+      const later = line("2027-28");
+      expect(
+        designationRows({
+          ...later,
+          designations: [
+            {
+              category: "Core GenEd",
+              value: "Natural Science & Wellness + Lab",
+              someSections: false,
+              slug: undefined,
+            },
+          ],
+        })[0]?.gloss,
+      ).toBe("For students who started college in Summer 2026 or later");
     });
   });
 
+  it("says in one line which students each requirement is for", () => {
+    expect(row("Core GenEd", "Humanities & Arts").gloss).toBe(
+      "For students who started college in Summer 2026 or later",
+    );
+    for (const [category, value] of [
+      ["Breadth", "Humanities"],
+      ["Comm QR", "Communication B"],
+      ["Ethnic St", "Ethnic Studies"],
+    ] as const) {
+      expect(row(category, value).gloss).toBe(
+        "For students who started college before Summer 2026, and for many degrees",
+      );
+    }
+  });
+
+  it.each([
+    "Humanities or Social Science",
+    "Biological Science or Social Science",
+    "Social Science or Natural Science",
+    "Humanities or Natural Science",
+  ])("says %s counts in one area", (value) => {
+    expect(row("Breadth", value).gloss).toMatch(
+      /^Counts in one area, not both\. For students who started college before/,
+    );
+  });
+
+  it("says Natural Science & Wellness + Lab isn't always a lab science", () => {
+    expect(row("Core GenEd", "Natural Science & Wellness + Lab").gloss).toMatch(
+      /^Active learning, not always a science lab\. .* or later$/,
+    );
+  });
+
   it("shows no gloss for a value the catalog doesn't define, and the category as printed for an unknown one", () => {
-    expect(
-      row("Breadth", "Humanities or Social Science").gloss,
-    ).toBeUndefined();
     expect(row("New Thing", "Something")).toEqual({
       label: "New Thing",
       value: "Something",

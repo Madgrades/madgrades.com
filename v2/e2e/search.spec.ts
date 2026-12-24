@@ -153,6 +153,43 @@ test.describe("search", { tag: "@journey:search" }, () => {
     ).toBeVisible();
   });
 
+  test("a picked filter keeps Apply in view, and Back unpicks it", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === "phone", "the sheet pins its own button");
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await page.goto("/search?query=introduction");
+    const apply = page.getByRole("button", { name: "Apply filters" });
+    const level = page.getByRole("checkbox", { name: "200s" });
+    const offered = page.getByRole("radio", { name: "Any time" });
+    await level.scrollIntoViewIfNeeded();
+    await level.check({ force: true });
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+    await expect(page.locator("form.search-filters")).toHaveAttribute(
+      "data-dirty",
+      "true",
+    );
+    await expect(apply).toBeInViewport({ ratio: 1 });
+    await apply.click();
+    await expect(page).toHaveURL(/level=200/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/level=200/);
+    await expect(level).not.toBeChecked();
+    await expect(offered).toBeChecked();
+  });
+
+  test("suggestions answer a query of more words than the API takes", async ({
+    request,
+  }) => {
+    const words = "one two three four five six seven eight nine ten eleven";
+    const response = await request.get(
+      `/suggest?query=${encodeURIComponent(words)}`,
+    );
+    expect(response.status()).toBe(200);
+  });
+
   test("on a phone the results come first and the filters open in a sheet", async ({
     page,
   }, info) => {

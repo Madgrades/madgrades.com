@@ -56,6 +56,8 @@ export interface SuggestResult {
    * Behavioral Science; empty unless asked for (Labs, `catalog-tags`).
    */
   readonly designations: readonly DesignationList[];
+  /** Whether the words name one outright, so the lists come before courses. */
+  readonly designationsLead?: boolean | undefined;
   /**
    * Majors the words name; undefined unless asked for (Labs, `majors`) or
    * when none match.

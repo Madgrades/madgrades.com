@@ -3497,6 +3497,17 @@ msgstr "Madgrades 存档的本文档副本，以防 UW-Madison 的链接变更"
 msgid "header.navigation"
 msgstr "主导航"
 
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.majors"
+msgstr "专业"
+
+#. Footer link to the list of majors
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.majors"
+msgstr "专业"
+
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts

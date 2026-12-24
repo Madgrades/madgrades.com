@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { isLab } from "./labs.ts";
 import { openFilters, pick, picker } from "./option-select.ts";
 import {
   flagRegistry,
@@ -65,6 +66,7 @@ test.describe(
       page,
       baseURL,
     }) => {
+      test.skip(!isLab("prerequisites"), "launched");
       await page.setViewportSize({ width: 375, height: 812 });
       // The Labs count is in the footer, so a flag adds no bar of its own.
       const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
@@ -100,6 +102,7 @@ test("Where to start leaves the subject's course list where it was", async ({
   page,
   baseURL,
 }) => {
+  test.skip(!isLab("where-to-start"), "launched");
   // Labs features sit below the core content (owner, 2026-12-11).
   await page.setViewportSize({ width: 375, height: 812 });
   const math = "/subjects/600?rollout=1";
@@ -138,6 +141,7 @@ test.describe(
         browser,
         baseURL,
       }) => {
+        test.skip(!isLab("catalog-tags"), "launched");
         async function tops(
           flags: string,
         ): Promise<{ gpa: number; chart: number; tag: number }> {
@@ -197,7 +201,7 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       context,
       baseURL,
     }) => {
-      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+      test.skip(labsNames.length === 0, "nothing is in Labs");
       await page.setViewportSize({ width, height });
       await page.goto(computerEngineering);
       await expect(page.locator("[data-experiments-on]")).toHaveCount(0);
@@ -231,7 +235,7 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       context,
       baseURL,
     }) => {
-      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+      test.skip(labsNames.length === 0, "nothing is in Labs");
       await page.setViewportSize({ width, height: 768 });
       const scrollWidth = (): Promise<number> =>
         page.evaluate(() => document.documentElement.scrollWidth);

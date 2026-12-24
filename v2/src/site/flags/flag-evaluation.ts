@@ -65,6 +65,15 @@ export function isFlagOn(flags: FlagState, name: FlagName): boolean {
 }
 
 /**
+ * Whether a flag is on for everyone, crawlers included, rather than only for
+ * this visitor. The sitemap, llms.txt and the menus ask this, so launching a
+ * flag or killing it changes them with no other edit.
+ */
+export function isLaunched(flags: FlagState, name: FlagName): boolean {
+  return flags.on.has(name) && !flags.optedIn.includes(name);
+}
+
+/**
  * Substrings of crawlers' user agents, lowercase.
  * Crawlers get no opt-in flag whatever cookies they send, so nothing behind
  * a flag is indexed before launch.

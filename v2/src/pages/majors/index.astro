@@ -23,9 +23,9 @@ const [chrome, majors] = await Promise.all([loadChrome(api), api.majors()]);
 <PageLayout
   title={t(m.pageTitle)}
   description={t(m.description)}
-  active={undefined}
+  active="majors"
   chrome={chrome}
-  noindex
+  canonicalPath="/majors"
 >
   <MajorsPage majors={majors} query={query} />
 </PageLayout>

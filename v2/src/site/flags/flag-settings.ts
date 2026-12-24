@@ -39,6 +39,11 @@ export function openLab(
     : undefined;
 }
 
+/** Whether /labs has anything to try; without it the footer drops the link. */
+export const labsOpen: boolean = flagSettings.registry.some(
+  ({ name }) => openLab(name) !== undefined,
+);
+
 /** The flags for one request, from its cookies and user agent. */
 export function flagsForRequest(
   request: Request,

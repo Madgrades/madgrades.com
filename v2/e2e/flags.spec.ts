@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { isLab } from "./labs.ts";
 import {
   flagRegistry,
   type FlagDefinition,
@@ -195,6 +196,7 @@ test.describe("feature flags", { tag: "@journey:flags" }, () => {
   });
 
   test("Labs is a public page linked from the footer", async ({ page }) => {
+    test.skip(labsNames.length === 0, "nothing is in Labs");
     const response = await page.goto("/about");
     expect(response?.status()).toBe(200);
     await page.locator("footer.site-footer a[href='/labs']").click();
@@ -230,8 +232,7 @@ test.describe("Labs", { tag: "@journey:flags" }, () => {
   }
 
   test("a lab page's link says which lab to turn on", async ({ page }) => {
-    const lab = links.find(({ path }) => path === "/majors");
-    test.skip(lab === undefined, "majors is not in Labs");
+    test.skip(!isLab("majors"), "launched");
     const response = await page.goto("/majors/computer-sciences-bs");
     expect(response?.status()).toBe(404);
     await expect(page.locator("h1")).toHaveText("This page is in Labs");

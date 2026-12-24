@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
+import { isLab } from "./labs.ts";
 
 // Lists of courses by catalog designation (Labs, `catalog-tags`): the search
 // page filtered to a designation, linked from a course page's "Course
@@ -135,6 +136,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
   test("with the flag off, the course page links nothing and search ignores the list", async ({
     page,
   }) => {
+    test.skip(!isLab("catalog-tags"), "launched");
     await page.goto(psychology);
     await expect(page.locator("[data-catalog-tags]")).toHaveCount(0);
     await expect(page.locator(`a[href*="designation="]`)).toHaveCount(0);
@@ -181,6 +183,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
   test("without the flag, the search box suggests no lists", async ({
     page,
   }) => {
+    test.skip(!isLab("catalog-tags"), "launched");
     const suggest = page.waitForResponse((response) =>
       response.url().includes("/suggest?"),
     );

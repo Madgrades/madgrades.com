@@ -44,6 +44,8 @@ export interface TimedPage {
    * (terms, subjects) goes first, as almost every visit finds them cached.
    */
   readonly coldProcess?: boolean;
+  /** The Labs flags to turn on, as the `mg_labs` cookie names them. */
+  readonly labs?: string;
 }
 
 // Worst-case inputs from release db-2026-12-07-d145580: the most graded
@@ -90,6 +92,31 @@ const directoryPages: TimedPage[] = [
     name: "instructors by letter last",
     path: "/instructors?letter=M",
     pick: "last",
+  },
+];
+
+/**
+ * Pages and parts still in Labs. The largest major and the requisites pages
+ * with the most courses are not timed yet: on 2026-12-24 they took about 1.5
+ * and 2 times as long as PSYCH 202, over the budget. Add them here once they
+ * are faster, and before their labs launch (docs/FEATURE-FLAGS.md).
+ */
+const labsPages: TimedPage[] = [
+  { name: "majors", path: "/majors", labs: "majors" },
+  {
+    name: "major Computer Sciences, BS",
+    path: "/majors/computer-sciences-bs",
+    labs: "majors",
+  },
+  {
+    name: "course PSYCH 202, every lab",
+    path: `/courses/${psych202}`,
+    labs: "catalog-tags_majors_prerequisites_where-to-start",
+  },
+  {
+    name: "tag list Natural Science",
+    path: "/search?designation=breadth%2Fnatural-science",
+    labs: "catalog-tags",
   },
 ];
 
@@ -164,6 +191,7 @@ export const pages: readonly TimedPage[] = [
     name: "explore courses, instructor",
     path: `/explore/courses?instructors[]=${busiestInstructor}`,
   },
+  ...labsPages,
 ];
 
 export interface KnownException {

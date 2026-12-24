@@ -109,7 +109,7 @@ export const flagRegistry = [
       kind: "labs",
       title: m.prerequisitesTitle,
       summary: m.prerequisitesSummary,
-      example: "/courses/gxsj/prerequisites",
+      example: "/courses/pmlx/prerequisites",
     },
     added: "2026-12-11",
     removal:

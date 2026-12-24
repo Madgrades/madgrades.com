@@ -14,6 +14,11 @@ export const siteFooterMessages = {
   subjects: /*i18n*/ { id: "footer.subjects", message: "Subjects" },
   instructors: /*i18n*/ { id: "footer.instructors", message: "Instructors" },
   semesters: /*i18n*/ { id: "footer.semesters", message: "Semesters" },
+  majors: /*i18n*/ {
+    id: "footer.majors",
+    message: "Majors",
+    comment: "Footer link to the list of majors",
+  },
   about: /*i18n*/ { id: "footer.about", message: "About" },
   whatsNew: /*i18n*/ { id: "footer.whatsNew", message: "What's new" },
   labs: /*i18n*/ {

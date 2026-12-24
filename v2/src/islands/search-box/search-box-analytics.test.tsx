@@ -2,6 +2,7 @@
 import { afterEach, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
+import { catalogNotes } from "../../domain/program/catalog-notes.ts";
 import type { MajorMatches } from "../../domain/program/major.ts";
 import type { DesignationList } from "../../domain/course/course-tags.ts";
 import {
@@ -194,6 +195,7 @@ describe("SearchBox analytics", () => {
                 degree: "BS",
                 school: "",
                 page: undefined,
+                notes: catalogNotes("", ""),
               },
             ],
             lead,

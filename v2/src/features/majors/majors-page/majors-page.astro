@@ -1,8 +1,10 @@
 ---
 // Every major in the newest Guide, in the same directory pattern as
 // /subjects: the shared chrome with a filter and A to Z letters, then rows
-// under letters. Majors have no grades of their own, so a row is the name
-// and the school offering it.
+// under letters. Majors have no grades of their own, so a row is the name,
+// the school offering it and what the Guide says to know before picking it.
+import type { Subject } from "../../../domain/course/course.ts";
+import { majorNicknames } from "../../../domain/program/major-nicknames.ts";
 import type { MajorSummary } from "../../../domain/program/major.ts";
 import { majorPath } from "../../../domain/url/entity-path.ts";
 import { htmlLang, t } from "../../../i18n/i18n.ts";
@@ -14,13 +16,17 @@ import {
 } from "../../directories/directory-filter/match-groups.ts";
 import DirectoryGroups from "../../directories/directory-groups/directory-groups.astro";
 import { groupByLetter } from "../../directories/letter-index.ts";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import { majorNote } from "../major-note.ts";
 import { majorsPageMessages as m } from "./majors-page.messages.ts";
 
 interface Props {
   majors: readonly MajorSummary[];
+  /** Every subject, whose abbreviations find the majors named for them. */
+  subjects: readonly Subject[];
   query?: string | undefined;
 }
-const { majors, query = "" } = Astro.props;
+const { majors, subjects, query = "" } = Astro.props;
 
 // The school says who offers a major and tells apart majors sharing a name;
 // the Guide page stands in when the school is unknown and the name is shared.
@@ -41,13 +47,17 @@ const noteOf = (major: MajorSummary): string | undefined => {
   const shared =
     (schoolCounts.get(`${major.name}\n${major.school}`) ?? 0) > 1 ||
     (major.school === "" && (nameCounts.get(major.name) ?? 0) > 1);
-  if (major.school === "") {
-    return shared ? page : undefined;
-  }
-  return shared && page !== undefined
-    ? t(m.schoolAndPage, { school: major.school, page })
-    : major.school;
+  return majorNote(major, shared ? page : undefined);
 };
+// "cs major" means the major called CS.
+const ignored = ["major", "majors"];
+const nicknamesOf = (major: MajorSummary) => {
+  const nicknames = majorNicknames(major, subjects);
+  return nicknames.length === 0 ? undefined : nicknames;
+};
+const unchecked = majors.some(
+  (major) => major.notes.admissions.kind === "unchecked",
+);
 
 const groups = matchGroups(
   groupByLetter(majors, htmlLang()),
@@ -56,8 +66,10 @@ const groups = matchGroups(
     name: major.name,
     note: noteOf(major) ?? "",
     extra: "",
+    nicknames: nicknamesOf(major),
   }),
   query,
+  ignored,
 );
 const shownCount = visibleCount(groups);
 const countTemplates = {
@@ -86,6 +98,7 @@ const countTemplates = {
       clearLabel: t(m.clear),
       showClear: query !== "",
       filterKey: "local",
+      ignored,
     }}
     letters={groups.map((group) => ({
       label: group.letter,
@@ -106,6 +119,7 @@ const countTemplates = {
       rows: group.items.map(({ item: major, visible, marks }) => ({
         visible,
         extra: "",
+        nicknames: nicknamesOf(major),
         row: {
           name: major.name,
           href: majorPath(major.slug),
@@ -116,12 +130,40 @@ const countTemplates = {
       })),
     }))}
   />
+
+  <p class="scope" data-majors-scope>
+    <RichText
+      message={t(m.scope)}
+      links={[
+        { href: "https://guide.wisc.edu/undergraduate/", external: true },
+      ]}
+    />
+  </p>
+  {unchecked && (
+    <p class="scope" data-majors-unchecked>
+      {t(m.admissionsUnchecked)}
+    </p>
+  )}
 </div>
 
 <style>
   .majors-directory {
     padding-top: var(--space-4);
     padding-bottom: var(--space-8);
+  }
+
+  .scope {
+    margin: var(--space-6) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .scope + .scope {
+    margin-top: var(--space-2);
+  }
+
+  .scope :global(a) {
+    color: inherit;
   }
 
   @media (max-width: 767px) {

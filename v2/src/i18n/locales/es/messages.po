@@ -129,12 +129,6 @@ msgstr "{count, plural, one {# curso en {subjects, plural, one {# materia} other
 msgid "termDetail.courseCount"
 msgstr "{count, plural, one {# curso ofrecido} other {# cursos ofrecidos}}"
 
-#. Overview line for a requirement where the catalog gives no number of courses or credits needed
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.summaryUnstated"
-msgstr "{count, plural, one {# curso, consulta el catálogo para saber qué necesitas} other {# cursos, consulta el catálogo para saber cuántos necesitas}}"
-
 #. Under a subject's or instructor's name in the /subjects and /instructors lists when no semester is known: how many courses the subject lists or the instructor taught.
 #. js-lingui-explicit-id
 #: src/ui/directory-row/directory-row.messages.ts
@@ -345,12 +339,6 @@ msgstr "{count, plural, one {~# estudiante calificado/año} other {~# estudiante
 msgid "whereToStart.comesBefore"
 msgstr "{count, plural, one {Va antes de # curso} other {Va antes de # cursos}} {subjects, plural, one {en # materia} other {en # materias}}"
 
-#. Places in one semester of the order for electives, like 'Elective (3 credits) from Electives' or '2 electives (3 credits each) from Electives'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.slotElective"
-msgstr "{count, plural, one {Optativa} other {# optativas}} ({credits, plural, one {# crédito} other {# créditos}}{count, plural, one {} other { cada una}}) de {group}"
-
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -375,16 +363,22 @@ msgstr "{count, plural, one {Cumplido en parte · falta # curso} other {Cumplido
 msgid "majorPage.ruleCourses"
 msgstr "{count, plural, one {Elige uno} other {Elige #}}"
 
-#. Opens the courses of a requirement group whose rule we couldn't read; they start folded
+#. Opens the courses of a requirement group whose rule we don't have; they start folded
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.showCourses"
-msgstr "{count, plural, one {Mostrar # curso} other {Mostrar # cursos}}"
+msgstr "{count, plural, one {Mostrar # curso de la lista} other {Mostrar # cursos de la lista}}"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.moreSubjects"
 msgstr "{count, plural, one {Mostrar # materia más} other {Mostrar # materias más}}"
+
+#. Says a requirement group needs every course in it
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleAll"
+msgstr "{count, plural, one {Cursa este} other {Cursa todos estos}}"
 
 #. After the requisites sentence, when the other ways the Guide accepts are too long to spell out
 #. js-lingui-explicit-id
@@ -580,24 +574,6 @@ msgstr "{gpa} últ. 5 años"
 msgid "gradeChart.barGrades"
 msgstr "{grade}: {share} ({count, plural, one {# calificación} other {# calificaciones}})"
 
-#. Places in one semester of the order for courses you choose from a long list; {count} is how many; {first} and {second} are the two most taken, like 'MATH 320' and '340'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.slotChoiceMore"
-msgstr "{group}: {count, plural, one {uno} other {#}} de {first}, {second} o {rest, plural, one {# más} other {# más}}"
-
-#. Places in one semester of the order for courses you choose; {count} is how many, {group} is the requirement's name, {options} like 'MATH 320, 340, or 341'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.slotChoice"
-msgstr "{group}: {count, plural, one {uno} other {#}} de {options}"
-
-#. Places in one semester of the order for a choice where some options are pairs of courses taken together; {count} is how many, {total} the options
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.slotChoiceOptions"
-msgstr "{group}: {count, plural, one {una} other {#}} de {total} opciones"
-
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.instructorAndTerm"
@@ -654,7 +630,7 @@ msgstr "Nivel {levels}"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.pageTitle"
-msgstr "{major}: cursos requeridos"
+msgstr "{major}: requisitos"
 
 #. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.
 #. js-lingui-explicit-id
@@ -666,6 +642,12 @@ msgstr "{n, plural, one {{count} calificación} other {{count} calificaciones}}"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
 msgstr "{name} · {gpa} GPA"
+
+#. Overview heading over one focus area, emphasis or track, like 'Fusion Plasma Focus Area'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.pathName"
+msgstr "{name} (puede ser una de varias a elegir)"
 
 #. The same column header when the table compares two series, such as 'Whole course grades'.
 #. js-lingui-explicit-id
@@ -765,6 +747,12 @@ msgstr "{name}: distribución de calificaciones en UW-Madison, GPA promedio a lo
 msgid "courseFilters.instructorPage"
 msgstr "Página de {name}"
 
+#. Turns a short note into a bold sentence, like 'No new students after Summer 2026.'
+#. js-lingui-explicit-id
+#: src/features/majors/major-standing/major-standing.messages.ts
+msgid "majorStanding.sentence"
+msgstr "{note}."
+
 #. How often a course has run in the last 3 years.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -794,11 +782,11 @@ msgstr "{percent}% de disponibilidad"
 msgid "course.fiveYearBaselineNote"
 msgstr "{recentName}: las calificaciones de A a F de este curso, {recent}. {allName}: {all}."
 
-#. Line under a major's name on the list of majors when another major has the same name and school: the school, then its page in the catalog, such as 'Page 12 in the catalog'
+#. The credits the catalog prints beside a requirement, like '4 credits' or '10 to 13 credits'
 #. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.schoolAndPage"
-msgstr "{school} · {page}"
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.credits"
+msgstr "{same, select, yes {{min, plural, one {# crédito} other {# créditos}}} other {De {min} a {max} créditos}}"
 
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
@@ -1646,6 +1634,12 @@ msgstr "ChatGPT"
 msgid "majorPage.noticeBody"
 msgstr "Madgrades interpreta el catálogo automáticamente y puede equivocarse. Revisa el <0>catálogo</0> oficial y tu <1>Degree Audit (DARS)</1>, la revisión del Registrar de lo que aún le falta a tu título, y confírmalo con tu <2>asesor académico</2>."
 
+#. Under a list of courses whose rule we don't have
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstated"
+msgstr "Consulta en el catálogo cuántos necesitas"
+
 #. Line on a card for a condition Madgrades can't check, such as class standing
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2355,6 +2349,12 @@ msgstr "Descargar PNG"
 msgid "courseTags.gloss.core-gened-mathematics-quantitative-reasoning"
 msgstr "Sacar conclusiones de información cuantitativa con matemáticas, lógica y datos"
 
+#. Line under the 'Named options' heading
+#. js-lingui-explicit-id
+#: src/features/majors/named-options/named-options.messages.ts
+msgid "namedOptions.note"
+msgstr "Cada opción tiene sus propios requisitos en el catálogo."
+
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.title"
@@ -2392,12 +2392,6 @@ msgstr "Cada gráfico y tabla enlaza a la página exacta del PDF del Registro de
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.title"
 msgstr "Cada dato muestra sus fuentes"
-
-#. Search engine description of the list of majors
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.description"
-msgstr "Todas las carreras de UW-Madison, con los cursos que pide cada una y sus calificaciones."
 
 #. What UW's course catalog says the course designation 'Civics & Perspectives' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -2548,16 +2542,40 @@ msgstr "Filtros"
 msgid "whatsNew.launch.corrections.title"
 msgstr "Corregimos datos por el camino"
 
+#. Under the overview; 'Four-Year Plan' is a heading in the catalog's English PDF, so keep it in English; <0> links to the PDF at the major's first page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.samplePlan"
+msgstr "Para ver un plan de ejemplo por semestre, busca “Four-Year Plan” en <0>la parte del catálogo sobre esta carrera</0>."
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.developers"
 msgstr "Para desarrolladores"
+
+#. On the nursing program for people who already work as nurses
+#. js-lingui-explicit-id
+#: src/features/majors/major-note.messages.ts
+msgid "majorNote.registeredNurse"
+msgstr "Para enfermeros titulados"
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.frgn-lang-1st-semester-language"
 msgstr "Para estudiantes que empiezan el idioma"
+
+#. On the accelerated nursing program
+#. js-lingui-explicit-id
+#: src/features/majors/major-note.messages.ts
+msgid "majorNote.bachelorsDegree"
+msgstr "Para estudiantes que ya tienen un título de grado (bachelor)"
+
+#. On a major the catalog says is for transfer applicants
+#. js-lingui-explicit-id
+#: src/features/majors/major-note.messages.ts
+msgid "majorNote.transfer"
+msgstr "Para estudiantes de transferencia"
 
 #. Button that turns every internal feature off and removes this browser's access to the flags page
 #. js-lingui-explicit-id
@@ -2946,6 +2964,12 @@ msgstr "Cómo se calcula el GPA"
 msgid "ai.example2"
 msgstr "¿Cómo han cambiado las calificaciones en ECON 101 a lo largo de los años?"
 
+#. Once above a major's requirements; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.wordsNote"
+msgstr "Cuántos cursar aparece como lo dice el catálogo, en inglés. Si falta, consulta <0>el catálogo</0>."
+
 #. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW-Madison courses' sentence.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
@@ -3137,7 +3161,13 @@ msgstr "Introductorio; normalmente abierto a todos, incluidos los de primer año
 #. js-lingui-explicit-id
 #: src/features/majors/major-not-found/major-not-found.messages.ts
 msgid "majorNotFound.text"
-msgstr "Puede que haya cambiado de nombre o que ya no exista. Búscala en la lista de carreras o busca sus cursos."
+msgstr "Puede que tenga otro nombre o que sea un certificado, un minor o una opción, que Madgrades no incluye."
+
+#. On a closing major's page, after the sentence about the course catalog, which 'It' means; {majors} is a list of linked majors
+#. js-lingui-explicit-id
+#: src/features/majors/major-standing/major-standing.messages.ts
+msgid "majorStanding.instead"
+msgstr "Sugiere a los estudiantes nuevos {majors}."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3533,6 +3563,18 @@ msgstr "Carreras"
 msgid "majorsPage.heading"
 msgstr "Carreras"
 
+#. Search engine description of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.description"
+msgstr "Las carreras del catálogo de cursos de UW-Madison, con los cursos que indica para cada una y sus calificaciones."
+
+#. Heading of up to 6 linked majors on a missing major's page, found from the address
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.similar"
+msgstr "Carreras con un nombre parecido"
+
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.title"
@@ -3614,6 +3656,12 @@ msgstr "Nómbralo Madgrades, pega el enlace, elige Sin autenticación y guarda."
 msgid "directorySort.name"
 msgstr "Nombre, de la A a la Z"
 
+#. Heading of the list of a major's named options, as the course catalog calls them: paths within it such as 'Radio-Television-Film'
+#. js-lingui-explicit-id
+#: src/features/majors/named-options/named-options.messages.ts
+msgid "namedOptions.heading"
+msgstr "Opciones del programa"
+
 #. What UW's course catalog says the course designation 'Natural Science & Wellness + Lab' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
@@ -3660,6 +3708,12 @@ msgstr "Nuevo"
 #: src/features/flags/labs-page/labs-page.messages.ts
 msgid "labsPage.experiments"
 msgstr "Funciones nuevas para probar"
+
+#. On a major the catalog says takes a new name, like 'New name from Fall 2027: Science Communication BS'
+#. js-lingui-explicit-id
+#: src/features/majors/major-note.messages.ts
+msgid "majorNote.renamed"
+msgstr "Nombre nuevo desde {term}: {name}"
 
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
@@ -3877,6 +3931,12 @@ msgstr "No se encontraron cursos coincidentes."
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.addCourseNoResults"
 msgstr "No hay cursos que coincidan."
+
+#. On a major or option the catalog says is closing; {term} is like 'Summer 2026' and may be past or ahead
+#. js-lingui-explicit-id
+#: src/features/majors/major-note.messages.ts
+msgid "majorNote.lastAdmits"
+msgstr "Sin estudiantes nuevos después de {term}"
 
 #. On a course in the 'Required for' list that requires nothing besides this page's course
 #. js-lingui-explicit-id
@@ -4132,11 +4192,17 @@ msgstr "Uno de estos cursos"
 msgid "requisites.groupOneOf"
 msgstr "Uno de: {options}"
 
-#. Heading of the section that lays a major's courses out semester by semester
+#. Overview rule where the catalog asks for one of several options, each its own list below
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "Un orden que podrías seguir"
+msgid "majorPage.summaryPickOption"
+msgstr "una opción"
+
+#. On a major the catalog says is taken fully online
+#. js-lingui-explicit-id
+#: src/features/majors/major-note.messages.ts
+msgid "majorNote.online"
+msgstr "Título en línea"
 
 #. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
 #. js-lingui-explicit-id
@@ -4584,12 +4650,6 @@ msgstr "Reportar traducción"
 msgid "prerequisites.required"
 msgstr "Obligatorio"
 
-#. Heading of the list of a major's requirements
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.requirementsHeading"
-msgstr "Cursos requeridos"
-
 #. Column heading in the graph: subjects of the courses that list this course as a requisite
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-graph/requisite-graph.messages.ts
@@ -4601,6 +4661,18 @@ msgstr "Requisito de"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.requiredForTab"
 msgstr "Requisito de ({count})"
+
+#. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.overviewHeading"
+msgstr "Requisitos de un vistazo"
+
+#. Heading of the list of a major's requirements
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.requirementsHeading"
+msgstr "Requisitos en detalle"
 
 #. One line under the 'Communication and Quantitative Reasoning' group of search filters saying what the requirements are.
 #. js-lingui-explicit-id
@@ -4948,11 +5020,23 @@ msgstr "Ver todas las novedades"
 msgid "whatsNew.grades.summary"
 msgstr "Mira cómo le fue a cada curso en {term}."
 
+#. After a bold sentence such as 'No new students after Summer 2027.' on a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-standing/major-standing.messages.ts
+msgid "majorStanding.seeCatalog"
+msgstr "Consulta el <0>catálogo de cursos</0>."
+
+#. Overview line for a list that names no single course, such as 'Any DANCE course'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summarySeeList"
+msgstr "ver el texto del catálogo"
+
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.majors.summary"
-msgstr "Mira los cursos que pide una carrera, con las calificaciones de cada curso y un orden para cursarlos."
+msgstr "Mira los cursos que pide una carrera, con las calificaciones de cada curso."
 
 #. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
 #. js-lingui-explicit-id
@@ -5520,12 +5604,6 @@ msgstr "Estudio sistemático del mundo natural y físico"
 msgid "chartCard.table"
 msgstr "Tabla"
 
-#. Says a requirement group needs every course in it
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.ruleAll"
-msgstr "Cursa todos estos"
-
 #. Says a requirement group needs this many credits from its courses
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -5616,17 +5694,41 @@ msgstr "Página de prueba"
 msgid "termsOfUse.accuracyErrors"
 msgstr "Ese proceso puede fallar. Puede haber calificaciones que falten o sean incorrectas, y una clase puede asociarse al curso o al instructor equivocado."
 
+#. On a major's page, after 'For transfer students.'
+#. js-lingui-explicit-id
+#: src/features/majors/major-standing/major-standing.messages.ts
+msgid "majorStanding.transferDetail"
+msgstr "El <0>catálogo de cursos</0> dice que eso significa al menos 12 créditos universitarios. También se puede considerar a quienes regresan a UW-Madison."
+
+#. On a nursing program's page, after 'For registered nurses.'
+#. js-lingui-explicit-id
+#: src/features/majors/major-standing/major-standing.messages.ts
+msgid "majorStanding.nurseDetail"
+msgstr "El <0>catálogo de cursos</0> dice que ya tienen un título de asociado o un diploma en enfermería."
+
+#. After 'No new students after Summer 2026.' on a major's page; {term} is like 'Fall 2031'
+#. js-lingui-explicit-id
+#: src/features/majors/major-standing/major-standing.messages.ts
+msgid "majorStanding.endingIn"
+msgstr "El <0>catálogo de cursos</0> dice que este programa termina en {term}."
+
 #. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campusChange"
 msgstr "El texto da el GPA posterior menos el anterior, redondeado a 0,05."
 
-#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
+#. Overview line for a list whose rule the data doesn't give; {courses} is like 'CHEM 343, CHEM 344, and CHEM 345'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.ruleUnstated"
-msgstr "El catálogo no da un número para esta lista, así que no la contamos como obligatoria. Consulta el <0>catálogo de cursos de UW-Madison (la Guía)</0> para ver lo que necesitas."
+msgid "majorPage.summaryNames"
+msgstr "el catálogo incluye {courses}"
+
+#. Overview line for a long list whose rule the data doesn't give
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryCounts"
+msgstr "el catálogo incluye {pairs, select, yes {{count, plural, one {# opción} other {# opciones}}} other {{count, plural, one {# curso} other {# cursos}}}}"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5637,7 +5739,7 @@ msgstr "El catálogo no indica requisitos para este curso."
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.description"
-msgstr "Los cursos que pide {major} en UW-Madison, con las calificaciones de cada curso y un orden para cursarlos."
+msgstr "Los cursos que el catálogo de UW-Madison indica para {major}, con las calificaciones de cada uno."
 
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
@@ -5846,11 +5948,23 @@ msgstr "Esto no limita la responsabilidad por daños intencionales o temerarios,
 msgid "leave.intro"
 msgstr "Este enlace lleva a:"
 
-#. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
+#. Under the list of majors, and right under 'No majors match that.'; <0> links to the university's catalog of undergraduate programs
 #. js-lingui-explicit-id
-#: src/features/majors/major-not-found/major-not-found.messages.ts
-msgid "majorNotFound.title"
-msgstr "Esta carrera no está en el catálogo de cursos actual de UW-Madison"
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.scope"
+msgstr "Esta lista solo tiene carreras. Para opciones dentro de una carrera, certificados y minors, consulta el <0>catálogo de cursos</0>."
+
+#. Shown in place of a major's requirements when the catalog lists them only under its named options, which the page links above
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.optionsOnly"
+msgstr "Los requisitos de esta carrera están en sus opciones."
+
+#. Under a section heading that names a focus area, emphasis or track; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.pathNote"
+msgstr "Puede ser una de varias opciones a elegir. Consulta <0>el catálogo</0>."
 
 #. One line under the live result of the prerequisites checklist; links to the Degree Audit
 #. js-lingui-explicit-id
@@ -5873,12 +5987,6 @@ msgstr "Esta política cubre madgrades.com, api.madgrades.com y el conector de M
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.neededOnlyOther"
 msgstr "Este requisito"
-
-#. Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderScope"
-msgstr "Solo muestra los cursos de esta carrera, cada uno después de sus prerrequisitos. Tu título también tiene educación general y otros requisitos. Tu <0>Degree Audit (DARS)</0> los muestra todos."
 
 #. Body of the test page for the demo feature flag
 #. js-lingui-explicit-id
@@ -6288,6 +6396,12 @@ msgstr "Páginas en tono papel cálido, modo oscuro más suave y botones redonde
 msgid "flagRegistry.warmThemeTitle"
 msgstr "Tema papel cálido"
 
+#. Heading and browser tab title when a major's page doesn't exist
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.title"
+msgstr "No encontramos esa carrera"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.unclear"
@@ -6314,6 +6428,18 @@ msgstr "No vendemos tu información personal. Solo la compartimos con los provee
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noRequirements"
 msgstr "Todavía no tenemos los requisitos de esta carrera. <0>Consúltalos en el catálogo.</0>"
+
+#. On a major's page when nobody has read the newest catalog for closing notices yet
+#. js-lingui-explicit-id
+#: src/features/majors/major-standing/major-standing.messages.ts
+msgid "majorStanding.unchecked"
+msgstr "No hemos comprobado si esta carrera sigue admitiendo estudiantes nuevos. Consulta el <0>catálogo de cursos</0>."
+
+#. Under the list of majors while nobody has read the newest catalog for closing notices
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.admissionsUnchecked"
+msgstr "No hemos comprobado cuáles de estas carreras siguen admitiendo estudiantes nuevos."
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -6392,12 +6518,6 @@ msgstr "Lo que vemos sigue el mismo patrón que describen otros sitios web y for
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionAi"
 msgstr "Lo que preguntas mediante un asistente de IA no se almacena."
-
-#. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.overviewHeading"
-msgstr "Lo que necesitas"
 
 #. Short note under the list of experimental features
 #. js-lingui-explicit-id
@@ -6505,12 +6625,6 @@ msgstr "Experiencia laboral"
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-communication-literacy"
 msgstr "Escritura, lectura, expresión oral, escucha y pensamiento crítico"
-
-#. Label of one semester in the order on a major's page, like 'Year 1 Fall'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.term"
-msgstr "Año {year}, {season, select, fall {otoño} other {primavera}}"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

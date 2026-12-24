@@ -3,15 +3,20 @@
 export const majorNotFoundMessages = {
   title: /*i18n*/ {
     id: "majorNotFound.title",
-    message: "This major isn't in UW-Madison's current course catalog",
-    comment:
-      "Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued",
+    message: "We couldn't find that major",
+    comment: "Heading and browser tab title when a major's page doesn't exist",
   },
   text: /*i18n*/ {
     id: "majorNotFound.text",
     message:
-      "It may have been renamed or dropped. Look for it in the list of majors, or search for its courses.",
+      "It may have a new name, or be a certificate, minor or option, which Madgrades doesn't list.",
     comment: "Line under the heading on a missing major's page",
+  },
+  similar: /*i18n*/ {
+    id: "majorNotFound.similar",
+    message: "Majors with a similar name",
+    comment:
+      "Heading of up to 6 linked majors on a missing major's page, found from the address",
   },
   allMajors: /*i18n*/ {
     id: "majorNotFound.allMajors",

@@ -229,6 +229,6 @@ page on a busy CPU (first paint now waits for the page, docs/DECISIONS.md).
 CLS failures name each shifted element and its time.
 
 Screenshots and Lighthouse run locally before merge. `npm run
-check-examples` checks the home page's search examples against the beta
-only, since their ranking needs the whole catalogue. Read a failed run with
+check-examples` checks the home page's search examples against
+madgrades.com only, since their ranking needs the whole catalogue. Read a failed run with
 `gh run view <id> --log-failed`.

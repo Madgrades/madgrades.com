@@ -173,7 +173,7 @@ JSON files.
   that way now. Links are made only by `src/domain/url/entity-path.ts`.
 - A term without grades is never 0% or a 0.0 GPA (#133). Grades start in
   Fall 1996; instructors start in Fall 2006; summers and the current term
-  have no grades; Spring 2021 has no grade report.
+  have no grades.
 - Pages without an island on screen ship no JavaScript but, with GA4 on,
   the timing library; budgets in [PERFORMANCE.md](PERFORMANCE.md) are
   checked in CI. Links load only when pressed, never on hover, focus or

@@ -24,7 +24,7 @@ export function llmsTxt(origin: string): string {
 What the numbers mean:
 
 - Grades are the A to F letter grades in the registrar's reports. A GPA is their average on the 4-point scale: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0.0. Other grades (pass/fail, incomplete, and so on) are not counted.
-- Grades start in Fall 1996 and instructors in 2006. Summer terms and the current term have no grades, and there is no report for Spring 2021. A term without grades has no GPA; it is never 0.
+- Grades start in Fall 1996 and instructors in 2006. Summer terms and the current term have no grades. A term without grades has no GPA; it is never 0.
 - The reports are parsed and matched automatically. Some records have gaps, and courses or instructors can be mismatched. For anything important, check the [registrar's reports](${gradeReportsUrl}).
 
 ## Pages

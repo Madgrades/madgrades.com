@@ -1,7 +1,9 @@
 // The GPA equations' rules (domain/grades/gpa-equation.ts). `.math-wrap`
 // caps the numerator at the box's width less room for "= 3.09", and its
 // groups flow as inline boxes, so the sum wraps between groups on a phone.
-export const gpaEquationCss = `
+import { minifyCss } from "../inline-style/minify-css.ts";
+
+export const gpaEquationCss = minifyCss(`
   .math {
     font-family: var(--font-serif);
     font-variant-numeric: tabular-nums;
@@ -35,4 +37,4 @@ export const gpaEquationCss = `
   .math-inline {
     display: inline;
   }
-`;
+`);

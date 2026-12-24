@@ -2,7 +2,9 @@
 // pages that show it pay for them and a page without it is unchanged
 // (docs/FEATURE-FLAGS.md). Every rule starts at .enrollment-history. A
 // term's dot (.eh-mark) is drawn as GPA by term's Dots view draws one.
-export const enrollmentHistoryCss = `
+import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
+
+export const enrollmentHistoryCss = minifyCss(`
 .enrollment-history {
   padding-top: var(--space-4);
 }
@@ -229,4 +231,4 @@ export const enrollmentHistoryCss = `
     forced-color-adjust: none;
   }
 }
-`;
+`);

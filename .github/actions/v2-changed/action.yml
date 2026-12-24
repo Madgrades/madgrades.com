@@ -26,13 +26,16 @@ runs:
           merge_group) base=$QUEUE_BASE ;;
           *) base=$PUSH_BEFORE ;;
         esac
-        if ! files=$(git diff --name-only "$base" HEAD --); then
-          echo "No base commit $base to compare with; checking everything."
-          echo "v2=true" >> "$GITHUB_OUTPUT"
-        elif grep -qE '^(v2/|\.github/workflows/v2\.yml$|\.github/actions/v2-changed/)' <<<"$files"; then
-          echo "v2=true" >> "$GITHUB_OUTPUT"
-        else
-          echo "Nothing under v2/ changed:"
-          echo "$files"
-          echo "v2=false" >> "$GITHUB_OUTPUT"
-        fi
+        touched=0
+        "$GITHUB_ACTION_PATH/touches-v2.sh" "$base" HEAD || touched=$?
+        case "$touched" in
+          0) echo "v2=true" >> "$GITHUB_OUTPUT" ;;
+          1)
+            echo "Nothing in v2 changed."
+            echo "v2=false" >> "$GITHUB_OUTPUT"
+            ;;
+          *)
+            echo "No base commit $base to compare with; checking everything."
+            echo "v2=true" >> "$GITHUB_OUTPUT"
+            ;;
+        esac

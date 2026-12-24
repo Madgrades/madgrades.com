@@ -190,7 +190,7 @@ required check pending and the pull request unmergeable.
   download it and run `npx playwright show-report` or `npx playwright
   show-trace <trace.zip>`.
 - `docker`: builds and boots the image; main pushes it, and moves `latest`
-  only while the commit is still main's tip.
+  unless a newer commit on main changes v2 and so moves it itself.
 - `perf`: `npm run perf` on the self-hosted runner (docs/PERFORMANCE.md,
   "Server render check"). Not required.
 

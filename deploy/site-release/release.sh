@@ -299,8 +299,8 @@ release() {
     # Docker's trouble, not the image's.
     log "site $(short "$id") could not be swapped in; trying again later"
     hold "$id"
-    echo "$watched" >"$WATCHING"
     docker tag "$previous" "$LIVE_TAG"
+    echo "$watched" >"$WATCHING"
     apply_live || log "THE SITE IS DOWN or on another image, and could not be started"
   elif wait_healthy "$CONTAINER" || ! api_up; then
     log "site $(short "$id") is live; watching it for $WATCH_SECONDS seconds"

@@ -1,0 +1,36 @@
+# Exceptions to scripts/dev/check-conventions.sh: <rule> <path>  # why
+# One that is no longer needed fails the check, so remove it with the fix.
+pin .github/workflows/build-and-publish.yml  # editing this file publishes v1 again; pin with the next v1 change
+pin .github/workflows/prod.yml  # editing this file publishes v1 again; pin with the next v1 change
+em-dash v1/src/components/CombinedCourseCharts.jsx  # v1 is being replaced by v2, and editing it publishes it again
+em-dash v1/src/components/CourseGpaChart.jsx  # v1 is being replaced by v2, and editing it publishes it again
+em-dash v1/src/containers/AdSlot.jsx  # v1 is being replaced by v2, and editing it publishes it again
+em-dash v1/src/containers/charts/GradeDistributionChart.jsx  # v1 is being replaced by v2, and editing it publishes it again
+em-dash v1/src/pages/Home.jsx  # v1 is being replaced by v2, and editing it publishes it again
+em-dash v1/src/styles/_semantic-overrides.scss  # v1 is being replaced by v2, and editing it publishes it again
+em-dash v2/src/features/about/about-page/about-page.test.ts  # the test asserts that the page has no em-dash
+em-dash v2/src/features/ai/ai-page/ai-page.test.ts  # the test asserts that the page has no em-dash
+em-dash v2/src/features/course/course-tags/course-tags.test.ts  # the test asserts that the page has no em-dash
+em-dash v2/src/features/privacy/privacy-page/privacy-page.test.ts  # the test asserts that the page has no em-dash
+em-dash v2/src/features/whats-new/whats-new-page/whats-new-page.test.ts  # the test asserts that the page has no em-dash
+em-dash v2/src/islands/shortlist-compare/shortlist-details.tsx  # the mark a table shows for a missing value
+em-dash v2/src/site/whats-new/whats-new.test.ts  # the test asserts that the page has no em-dash
+name v1/src/utils/adSlotView.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/adSlotView.test.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/api.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/betaInviteEvents.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/betaInviteEvents.test.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/fetchStatus.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/grades.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/index.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/rolloutChoice.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/rolloutChoice.test.js  # v1 is being replaced by v2, and moving its files publishes it again
+name v1/src/utils/termCodes.js  # v1 is being replaced by v2, and moving its files publishes it again
+length v2/src/api/server/madgrades-api.test.ts  # over the limit before this check existed; split it when it next changes
+length v2/src/api/server/madgrades-api.ts  # over the limit before this check existed; split it when it next changes
+length v2/src/features/course/course-page/course-page.astro  # over the limit before this check existed; split it when it next changes
+length v2/src/features/course/course-page/course-page.test.ts  # over the limit before this check existed; split it when it next changes
+length v2/src/features/subject/subject-page/subject-page.astro  # over the limit before this check existed; split it when it next changes
+length v2/src/islands/search-box/search-box.tsx  # over the limit before this check existed; split it when it next changes
+length v2/src/islands/shortlist-compare/shortlist-compare.css  # over the limit before this check existed; split it when it next changes
+length v2/src/ui/gpa-chart/gpa-chart.astro  # over the limit before this check existed; split it when it next changes

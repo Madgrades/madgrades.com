@@ -16,9 +16,10 @@ this file, for agents that read that name.
   here. Its folders are mapped in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - `docs/`: architecture, decisions, design, testing, deployment,
   performance budgets.
-- `scripts/dev/`: worktree helpers.
+- `scripts/dev/`: `check.sh` and worktree helpers.
 - `.github/`: CI (`v2.yml` for v2; `prod.yml` and
-  `build-and-publish.yml` for v1), issue templates, labels.
+  `build-and-publish.yml` for v1, which publish v1 again when edited;
+  `audit.yml`), issue templates, labels.
 - Generated code (listed in `.claude/protected-paths`) is gitignored. Never
   hand-edit or commit it.
 
@@ -179,12 +180,10 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
   what visitors get until the owner decides.
 
 ## File organization
-- Every file has one clear purpose and is named for what it is. No
-  grab-bag files or modules (`util`, `utils`, `helpers`, `common`, `misc`).
+- Every file has one clear purpose and is named for what it is.
 - Folders group by feature, about 5 to 10 entries, no more than about 12.
   Tests sit next to the code; e2e specs group by user journey.
-- About 600 lines per file is a soft limit; split along real seams. CI fails
-  files over 1,000 lines (generated and vendored code excluded).
+- About 600 lines per file is a soft limit; split along real seams.
 - Before adding, moving or splitting a file, follow the `code-organization`
   skill.
 
@@ -216,9 +215,15 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
 - Never crawl UW-Madison's catalog site; read the archived copies the
   course data pipeline keeps. Crawling loads a university server and
   gives results no one can reproduce.
-- No em-dashes anywhere: copy, comments, docs, commit messages.
+- No em-dashes, including in commit messages, issues and PRs.
 
 ## Before you say "done"
+`scripts/dev/check.sh` runs the fast checks in `.claude/fast-checks` for what
+the branch changed; the Stop hook runs it too. They include the repo's
+conventions (file length, names, em-dashes, pinned actions, secret files;
+exceptions in `scripts/dev/conventions-allow.txt`) and what `.bootstrap`
+says this repo must have.
+
 Run only the checks relevant to the change: the typecheck, the unit tests
 near what changed and one or two e2e specs that cover it. CI runs the rest;
 fix forward if it goes red. How to run each kind of test is in
@@ -275,6 +280,7 @@ fix forward if it goes red. How to run each kind of test is in
 ## CI minutes
 - Hosted runners cost money. CI runs on the self-hosted runner. Hosted
   runners only for jobs that cannot run there, by hand, never automatically.
+  `audit.yml` is an exception: it takes seconds a day.
 - Every PR runs the required checks; a change with nothing under `v2/`
   skips their steps and passes in seconds. Never use the `skip-checks: true`
   trailer: a required check that never runs leaves the PR unmergeable.

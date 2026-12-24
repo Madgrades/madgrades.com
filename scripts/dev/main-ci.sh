@@ -9,7 +9,7 @@
 set -euo pipefail
 
 repo=${MAIN_CI_REPO:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}
-workflow=${MAIN_CI_WORKFLOW:-ci.yml}
+workflow=${MAIN_CI_WORKFLOW:-v2.yml}
 runs_query='first(.workflow_runs[]
   | select(.event == "push" or .event == "workflow_dispatch")
   | select(.conclusion != "cancelled" and .conclusion != "skipped"))

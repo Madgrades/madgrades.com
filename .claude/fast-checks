@@ -1,9 +1,14 @@
-# Fast checks the Stop hook runs (read by .claude/hooks/fast-checks.sh).
+# Fast checks that scripts/dev/check.sh runs, all at the same time. The Stop
+# hook runs it at the end of every turn.
 # Each line: <glob> <command>. The command runs once, from the repo root,
 # when any file changed on this branch (or uncommitted) matches the glob.
 # Keep these fast: typecheck, build, lint. Slow suites stay in CLAUDE.md
 # "Before you say done" and CI.
-**/*.sh shellcheck -x $(git ls-files '*.sh')
+** scripts/dev/check-conventions.sh
+** scripts/dev/check-level.sh
+# v1/.dockerfiles/run-app.sh passes '$PORT' to envsubst unexpanded on purpose,
+# and editing it to say so would publish v1 again.
+**/*.sh shellcheck -x $(git ls-files '*.sh' ':!v1/.dockerfiles/run-app.sh')
 v2/**/*.ts npm --prefix v2 run --silent typecheck
 v2/**/*.tsx npm --prefix v2 run --silent typecheck
 v2/**/*.astro npm --prefix v2 run --silent typecheck

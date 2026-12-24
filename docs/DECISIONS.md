@@ -1237,6 +1237,24 @@ a new entry, not an edit.
   which is why this beat two site containers behind Caddy: those need two
   services or replicas in the rollout, upstream config in Caddy and twice
   the per-container overhead.
+- **Past its limit, the server answers with a busy page** (2026-12-24,
+  #992). A spike of three times what the two workers can build made every
+  page wait for every other until their API calls passed the 8 s deadline,
+  and 900 pages failed. Now each worker builds 8 pages at once, lets 24
+  wait up to 3 s, and answers the rest at once with a 503 busy page
+  (`src/site/overload/page-limit.ts`), which it rendered in each language
+  as it started. Files, the data an open page loads and the health checks
+  are never limited. On a copy at 1.7 times its capacity, pages built at
+  the same rate or faster, in 0.6 s at the median instead of 5 s and
+  growing. The page tries again by itself at most 3 times, after random
+  waits of 5 to 15 s, 15 to 45 s and 45 to 120 s, then leaves the button
+  (`src/site/overload/busy-retry.ts`). With every visitor turned away
+  retrying, waits stayed under 1 s and the last page was turned away
+  within 10 s of the spike's end; crawlers run no script and get
+  `Retry-After: 60`. Not chosen: a third worker or more memory, which the
+  production host doesn't have to spare (more memory also gained nothing
+  measurable), and a limit at Cloudflare or Caddy, which count per address
+  while the spike came from thousands.
 - **Terms of use at `/terms-of-use`, with the accuracy notice on the data
   pages** (2026-12-23, #654). `/terms` already lists the semesters. Courts
   often decline to enforce terms that are only a footer link, so the course
@@ -1244,6 +1262,26 @@ a new entry, not an edit.
   link to how to get a mistake fixed. The terms bar bulk copying of the
   site but say plainly that the downloaded data stays CC0. The English
   text governs, so there is one version to review.
+- **Ads wait for a scroll or a tap** (2026-12-24, #1007). The search ad
+  sits within 400 px of a computer's first screen, so its request went out
+  with every page load, including automated visits that run scripts and
+  leave, which Google can treat as invalid traffic. The slot now also waits
+  for the first scroll, or tap outside links and controls. gtag.js does not
+  wait like this because a tap on a link is often the first interaction and
+  leaves the page (above); the slot ignores those taps for the same reason.
+  The cost: a visitor who never scrolls or taps the page gets no ad.
+- **An API release is undone without restoring the database** (2026-12-24,
+  #1006). A new api-v2 migrates `api.sqlite` as it starts, and the one
+  before refuses a database with a migration it doesn't know. Restoring a
+  backup would lose accounts and tokens made since, and down migrations are
+  code that runs only in an emergency and can lose data too. So migrations
+  expand before they contract, each says the oldest server it is safe for
+  (Madgrades/api.madgrades.com#334), and `deploy/api-release/` checks that
+  by running the last good image on a copy the new one has migrated. A
+  release that fails this is refused rather than released with no way back.
+  It runs the site's `release.sh` with the differences in one file, so there
+  is one mechanism, and a shared lock makes the two take turns: a bad API
+  shows up as site errors, which would undo a good site release.
 - **The rollout is over and the beta is gone** (2026-12-24, owner, #990).
   madgrades.com serves v2 to everyone and classic.madgrades.com keeps v1
   (#957, #963), so the entries above on the Caddy split (#633), the beta

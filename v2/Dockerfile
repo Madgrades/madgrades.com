@@ -34,7 +34,9 @@ COPY --from=build --chown=nonroot:nonroot /app/package.json ./
 # `docker compose exec site /nodejs/bin/node scripts/flags-link.ts`, so the
 # key never leaves the container's environment (docs/DEPLOYMENT.md).
 COPY --chown=nonroot:nonroot scripts/flags-link.ts ./scripts/
-COPY --chown=nonroot:nonroot src/site/rollout.ts src/site/worker-pool.ts src/site/worker-claims.ts ./src/site/
+COPY --chown=nonroot:nonroot src/site/rollout.ts src/site/worker-pool.ts src/site/worker-claims.ts src/site/cookie.ts ./src/site/
+COPY --chown=nonroot:nonroot src/site/overload/page-limit.ts src/site/overload/busy-pages.ts ./src/site/overload/
+COPY --chown=nonroot:nonroot src/i18n/locale.ts ./src/i18n/
 COPY --chown=nonroot:nonroot src/site/flags/flag-signing.ts ./src/site/flags/
 ENV HOST=0.0.0.0 PORT=8080 NODE_ENV=production
 EXPOSE 8080

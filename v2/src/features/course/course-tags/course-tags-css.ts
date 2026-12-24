@@ -3,7 +3,9 @@
 // gpa-equation-css.ts: the course page's CSS is near its budget, and
 // pages without the section pay nothing. The section borrows the
 // page's .course-details padding, and global h2 type.
-export const courseTagsCss = `
+import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
+
+export const courseTagsCss = minifyCss(`
 .course-tags {
   gap: var(--space-3);
 }
@@ -42,4 +44,4 @@ export const courseTagsCss = `
     grid-template-columns: minmax(0, 1fr);
   }
 }
-`;
+`);

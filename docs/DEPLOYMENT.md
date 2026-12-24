@@ -28,6 +28,7 @@ are kept) live in a private ops repo.
 | GHCR `madgrades/site-v2` | v2 image | the `v2` workflow |
 | Cloudflare zone madgrades.com | DNS, TLS, page cache | the owner, by hand |
 | `site-release` container | puts each new site-v2 image live and undoes a bad one | `deploy/site-release/` |
+| `api-release` container | the same for each new api-v2 image | `deploy/api-release/` |
 
 ## Configuration
 
@@ -143,9 +144,11 @@ it in a batch only delays it.
 - During the swap the old container finishes its requests in flight on
   SIGTERM, and Caddy holds new ones for up to 10 seconds until the new
   container answers.
-- api-v2 is deployed separately, from its own repository's
-  `api-v2:latest`, and is not rolled back automatically. Deploy the API
-  before site code that depends on it.
+- api-v2 is released separately, from its own repository's
+  `api-v2:latest`, by `deploy/api-release/`. It first proves on a copy of
+  the database that the release can be undone, then watches it as the
+  site's service does. The two take turns. Deploy the API before site code
+  that depends on it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.
 
@@ -291,6 +294,10 @@ the zone's settings is the owner's call.
 
 UptimeRobot watches the site and the API; the footer shows its uptime
 badge. Server errors are logged to stdout by Astro.
+
+In a traffic spike each site worker turns pages past its limit away with a
+503 and logs `Busy: turned away N pages` at most every 10 s
+(docs/DECISIONS.md, "Past its limit, the server answers with a busy page").
 
 ## Classic Madgrades
 

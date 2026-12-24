@@ -17,7 +17,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
     summary: /*i18n*/ {
       id: "whatsNew.botTraffic.summary",
       message:
-        "Automated visits pushed Madgrades from about 390,000 requests a day last week to as many as 1.9 million this week. Two bursts, early on December 22 and on the morning of December 24, made pages fail for a few minutes each.",
+        "Automated visits pushed Madgrades from about 390,000 requests a day early last week to as many as 1.9 million this week. Two bursts, early on December 22 and on the morning of December 24, made pages fail for a few minutes each.",
     },
     paragraphs: [
       /*i18n*/ {
@@ -25,7 +25,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
         comment:
           "The busy page is what a visitor sees when the site has too many visits at once.",
         message:
-          "Traffic that looks like the latest one now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself.",
+          "Traffic that looks like the latest burst now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself.",
       },
       /*i18n*/ {
         id: "whatsNew.botTraffic.crawlers",

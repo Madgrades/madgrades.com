@@ -1409,7 +1409,7 @@ msgstr "Audits and reporting errors"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.summary"
-msgstr "Automated visits pushed Madgrades from about 390,000 requests a day last week to as many as 1.9 million this week. Two bursts, early on December 22 and on the morning of December 24, made pages fail for a few minutes each."
+msgstr "Automated visits pushed Madgrades from about 390,000 requests a day early last week to as many as 1.9 million this week. Two bursts, early on December 22 and on the morning of December 24, made pages fail for a few minutes each."
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -5920,7 +5920,7 @@ msgstr "Track UW-Madison course and section availability with email alerts for s
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.changes"
-msgstr "Traffic that looks like the latest one now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself."
+msgstr "Traffic that looks like the latest burst now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself."
 
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id

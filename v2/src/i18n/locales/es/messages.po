@@ -1412,7 +1412,7 @@ msgstr "Auditorías y reporte de errores"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.summary"
-msgstr "Las visitas automatizadas llevaron a Madgrades de unas 390,000 solicitudes al día la semana pasada a un máximo de 1.9 millones esta semana. Dos ráfagas, una en la madrugada del 22 de diciembre y otra en la mañana del 24, hicieron que las páginas fallaran durante unos minutos cada vez."
+msgstr "Las visitas automatizadas llevaron a Madgrades de unas 390.000 solicitudes al día a principios de la semana pasada a un máximo de 1,9 millones esta semana. Dos ráfagas, una en la madrugada del 22 de diciembre y otra en la mañana del 24, hicieron que las páginas fallaran durante unos minutos cada vez."
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3179,7 +3179,7 @@ msgstr "Mantener el servicio seguro y disponible, incluido limitar el uso excesi
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.title"
-msgstr "Al día con una avalancha de bots"
+msgstr "Haciendo frente a una avalancha de bots"
 
 #. Label of a row in a course's 'Course details' section, for liberal arts and science credit in the College of Letters & Science (L&S). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id

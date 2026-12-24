@@ -1412,7 +1412,7 @@ msgstr "核查与报错"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.summary"
-msgstr "自动化访问使 Madgrades 的请求量从上周的每天约 39 万次增加到本周最高每天 190 万次。12 月 22 日凌晨和 12 月 24 日上午的两波突发访问，各使页面在几分钟内无法打开。"
+msgstr "自动化访问使 Madgrades 的请求量从上周初的每天约 39 万次增加到本周最高每天 190 万次。12 月 22 日凌晨和 12 月 24 日上午的两波突发访问，每次都导致页面有几分钟无法打开。"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts

@@ -13,7 +13,7 @@ export interface CourseCues {
   readonly lastTerm: Term | undefined;
   /** The terms it was offered in during the data's last 3 years. */
   readonly recentTerms: readonly Term[];
-  /** A to F grades a year over those 3 years; 0 when none. */
+  /** A to F grades a year over the 3 years up to the newest graded term; 0 when none. */
   readonly gradedPerYear: number;
 }
 

@@ -1410,6 +1410,11 @@ msgid "about.methodologyAuditsHeading"
 msgstr "Auditorías y reporte de errores"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.summary"
+msgstr "Las visitas automatizadas llevaron a Madgrades de unas 390,000 solicitudes al día la semana pasada a un máximo de 1.9 millones esta semana. En la mañana del 24 de diciembre, una ráfaga hizo que las páginas cargaran lento o fallaran durante unos tres minutos."
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "GPA promedio"
@@ -2151,6 +2156,11 @@ msgstr "Cursos sin requisitos, ordenados por cuántos otros cursos los tienen co
 #: src/ui/pandemic-band/pandemic-band.messages.ts
 msgid "pandemicBand.key"
 msgstr "Semestres de COVID-19"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.crawlers"
+msgstr "Los rastreadores que dicen quiénes son y respetan nuestro robots.txt siguen siendo bienvenidos. El problema son los que se hacen pasar por visitantes comunes."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3166,6 +3176,11 @@ msgstr "Guarda los cursos entre los que dudas y compáralos lado a lado, o compa
 msgid "privacy.use2"
 msgstr "Mantener el servicio seguro y disponible, incluido limitar el uso excesivo."
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.title"
+msgstr "Al día con una avalancha de bots"
+
 #. Label of a row in a course's 'Course details' section, for liberal arts and science credit in the College of Letters & Science (L&S). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
 #: src/i18n/designation-label.messages.ts
@@ -3533,6 +3548,12 @@ msgstr "Conoce el nuevo Madgrades"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
 msgstr "Menú"
+
+#. Greeting that ends an entry dated December 24.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.greeting"
+msgstr "¡Feliz Navidad (o Nochebuena)!"
 
 #. Short link to /about#methodology in source attribution.
 #. js-lingui-explicit-id
@@ -4444,6 +4465,12 @@ msgstr "Filtros rápidos"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
 msgstr "CSV sin procesar"
+
+#. Link from a news update to the full report on GitHub.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.readReport"
+msgstr "Leer el informe"
 
 #. What UW's course catalog says the course designation 'Literature' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -5892,6 +5919,12 @@ msgstr "Total de calificaciones"
 msgid "project.madenroll"
 msgstr "Sigue la disponibilidad de cursos y secciones de UW-Madison con alertas por correo cuando se abran cupos."
 
+#. The busy page is what a visitor sees when the site has too many visits at once.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.changes"
+msgstr "El tráfico que se parece a esa ráfaga ahora debe pasar una verificación rápida. Si el sitio está saturado, es posible que veas una página breve de aviso que vuelve a intentarlo por sí sola."
+
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -6355,6 +6388,11 @@ msgstr "Qué significan estas etiquetas: catálogo de cursos {year}, páginas {f
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.glossSource"
 msgstr "Qué significan estas etiquetas: catálogo de cursos {year}, páginas {first}–{last}"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.sources"
+msgstr "Lo que vemos sigue el mismo patrón que describen otros sitios web y foros. Una de las principales teorías es que son bots de IA que extraen datos para empresas o gobiernos, pero no hemos visto pruebas sólidas de quién está detrás."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

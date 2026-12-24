@@ -15,6 +15,12 @@ export interface ShownHighlight {
     { readonly name: WhatsNewShotName; readonly alt: string } | undefined;
 }
 
+/** Where an entry leads: a page to use, or a report to read. */
+export interface ShownEntryLink {
+  readonly kind: "try" | "report";
+  readonly href: string;
+}
+
 /** A changelog entry ready to render, in the request's language. */
 export interface ShownEntry {
   readonly id: string;
@@ -24,7 +30,8 @@ export interface ShownEntry {
   readonly date: string;
   readonly title: string;
   readonly summary: string;
-  readonly href: string | undefined;
+  readonly paragraphs: readonly string[];
+  readonly link: ShownEntryLink | undefined;
   readonly highlights: readonly ShownHighlight[];
 }
 
@@ -41,7 +48,8 @@ export function showEntry(entry: WhatsNewEntry): ShownEntry {
         ...base,
         title: t(entry.title),
         summary: t(entry.summary),
-        href: undefined,
+        paragraphs: [],
+        link: undefined,
         highlights: entry.highlights.map((highlight) => ({
           id: highlight.id,
           title: t(highlight.title),
@@ -58,7 +66,17 @@ export function showEntry(entry: WhatsNewEntry): ShownEntry {
         ...base,
         title: t(entry.title),
         summary: t(entry.summary),
-        href: entry.href,
+        paragraphs: [],
+        link: { kind: "try", href: entry.href },
+        highlights: [],
+      };
+    case "news":
+      return {
+        ...base,
+        title: t(entry.title),
+        summary: t(entry.summary),
+        paragraphs: entry.paragraphs.map((paragraph) => t(paragraph)),
+        link: { kind: "report", href: entry.reportHref },
         highlights: [],
       };
     case "grades": {
@@ -67,7 +85,8 @@ export function showEntry(entry: WhatsNewEntry): ShownEntry {
         ...base,
         title: t(m.gradesTitle, { term }),
         summary: t(m.gradesSummary, { term }),
-        href: termPath(entry.term),
+        paragraphs: [],
+        link: { kind: "try", href: termPath(entry.term) },
         highlights: [],
       };
     }

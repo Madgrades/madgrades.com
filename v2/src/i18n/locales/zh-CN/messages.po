@@ -1410,6 +1410,11 @@ msgid "about.methodologyAuditsHeading"
 msgstr "核查与报错"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.summary"
+msgstr "自动化访问使 Madgrades 的请求量从上周的每天约 39 万次增加到本周最高每天 190 万次。12 月 24 日上午，一波突发访问使页面在大约三分钟内加载缓慢或无法打开。"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "平均 GPA"
@@ -2151,6 +2156,11 @@ msgstr "没有先修要求的课程，按有多少其他课程（直接或通过
 #: src/ui/pandemic-band/pandemic-band.messages.ts
 msgid "pandemicBand.key"
 msgstr "新冠疫情学期"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.crawlers"
+msgstr "我们仍然欢迎表明身份并遵守 robots.txt 的爬虫。问题在于那些伪装成普通访客的爬虫。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3166,6 +3176,11 @@ msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.title"
+msgstr "应对大量机器人访问"
+
 #. Label of a row in a course's 'Course details' section, for liberal arts and science credit in the College of Letters & Science (L&S). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
 #: src/i18n/designation-label.messages.ts
@@ -3533,6 +3548,12 @@ msgstr "全新的 Madgrades"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
 msgstr "菜单"
+
+#. Greeting that ends an entry dated December 24.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.greeting"
+msgstr "圣诞（前夕）快乐！"
 
 #. Short link to /about#methodology in source attribution.
 #. js-lingui-explicit-id
@@ -4444,6 +4465,12 @@ msgstr "快捷筛选"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
 msgstr "原始 CSV"
+
+#. Link from a news update to the full report on GitHub.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.readReport"
+msgstr "阅读报告"
 
 #. What UW's course catalog says the course designation 'Literature' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -5892,6 +5919,12 @@ msgstr "成绩总数"
 msgid "project.madenroll"
 msgstr "跟踪 UW-Madison 课程和班级的名额，有空位时发邮件提醒。"
 
+#. The busy page is what a visitor sees when the site has too many visits at once.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.changes"
+msgstr "与那波访问相似的流量现在需要先通过一次快速验证。如果网站负载过高，你可能会看到一个简短的繁忙页面，它会自动重试。"
+
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -6355,6 +6388,11 @@ msgstr "这些标签的含义：{year} 课程目录，第 {first}⁠–⁠{last}
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.glossSource"
 msgstr "这些标签的含义：{year} 课程目录，第 {first}–{last} 页"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.sources"
+msgstr "我们看到的情况与其他网站和论坛报告的模式相同。一种主要的推测是，这些是由公司或政府运行的 AI 抓取程序，但我们尚未看到能说明幕后是谁的有力证据。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

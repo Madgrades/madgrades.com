@@ -23,7 +23,8 @@ files=$(mktemp)
 trap 'rm -f "$files"' EXIT
 git ls-files -z --cached --others --exclude-standard -- . "$vendored" >"$files" || exit 2
 
-# Exceptions: "<rule> <path>  # reason". One that no longer excuses anything
+# Exceptions: "<rule> <path or glob>  # reason"; * also crosses folders, so
+# "em-dash records/*" covers all of records/. One that no longer excuses anything
 # fails, so the list only holds what is needed.
 allow_file=scripts/dev/conventions-allow.txt
 declare -A allowed=() used=()
@@ -39,11 +40,15 @@ if [[ -f $allow_file ]]; then
 fi
 
 broken() {
-  local rule=$1 path=$2 message=$3
-  if [[ -n ${allowed["$rule $path"]:-} ]]; then
-    used["$rule $path"]=1
-    return
-  fi
+  local rule=$1 path=$2 message=$3 entry excused=false
+  for entry in "${!allowed[@]}"; do
+    # shellcheck disable=SC2053 # a glob on purpose
+    if [[ "$rule $path" == $entry ]]; then
+      used["$entry"]=1
+      excused=true
+    fi
+  done
+  $excused && return
   echo "$path: $message [$rule]" >&2
   status=1
 }

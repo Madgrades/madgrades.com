@@ -1,5 +1,6 @@
-# Checks both lockfiles for known vulnerabilities, high and critical, daily
-# and when a lockfile changes. Never make it a required check: a new advisory
+# Checks v2's lockfile for known vulnerabilities, high and critical, daily
+# and when it changes. v1 is left out: it is being replaced, and its known
+# findings are in #988. Never make it a required check: a new advisory
 # would then stop every merge, whatever the change. Hosted runners are free
 # for this public repository (docs/DECISIONS.md), and this takes seconds.
 name: Audit
@@ -9,10 +10,10 @@ on:
     - cron: "41 12 * * *"
   workflow_dispatch:
   pull_request:
-    paths: ["v1/package-lock.json", "v2/package-lock.json", ".github/workflows/audit.yml"]
+    paths: ["v2/package-lock.json", ".github/workflows/audit.yml"]
   push:
     branches: [main]
-    paths: ["v1/package-lock.json", "v2/package-lock.json", ".github/workflows/audit.yml"]
+    paths: ["v2/package-lock.json", ".github/workflows/audit.yml"]
 
 permissions:
   contents: read
@@ -23,13 +24,9 @@ concurrency:
 
 jobs:
   npm:
-    name: npm audit (${{ matrix.app }})
+    name: npm audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [v1, v2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,5 +36,5 @@ jobs:
           node-version-file: v2/.nvmrc
           package-manager-cache: false
       - name: Audit the lockfile
-        working-directory: ${{ matrix.app }}
+        working-directory: v2
         run: npm audit --package-lock-only --audit-level=high

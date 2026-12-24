@@ -1,0 +1,37 @@
+# Runs release.sh beside the site. APP_DIR is mounted at its own path, because
+# Docker resolves the site's compose mounts on the host.
+name: site-release
+
+services:
+  site-release:
+    image: docker:29-cli
+    labels:
+      # An image updater must not restart this in the middle of a swap.
+      com.centurylinklabs.watchtower.enable: "false"
+    stop_grace_period: 5m
+    container_name: site-release
+    restart: unless-stopped
+    init: true
+    command: ["sh", "/release.sh"]
+    environment:
+      APP_DIR: ${APP_DIR:?}
+      API_CHECK: http://api.madgrades.com:8080/healthz
+      METRICS_URL: ${METRICS_URL:?}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./release.sh:/release.sh:ro
+      - ${APP_DIR:?}:${APP_DIR:?}:ro
+      - state:/state
+    networks:
+      - web_default
+      - madgrades-app_default
+    mem_limit: 128m
+
+networks:
+  web_default:
+    external: true
+  madgrades-app_default:
+    external: true
+
+volumes:
+  state:

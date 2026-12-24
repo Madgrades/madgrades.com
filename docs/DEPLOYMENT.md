@@ -175,36 +175,31 @@ queue. Ship each change as it lands; holding finished work back to deploy
 it in a batch only delays it.
 
 - v1: merging a change under `v1/` to main runs `prod.yml`.
-- v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main,
-  and deploys it continuously (#773): once check, End-to-end and Docker
-  image pass on main, its `pin` job opens a Madgrades/dockerfiles PR
-  pinning the image for the beta and production, with auto-merge on (the
-  madgrades-automator app's token). The PR's checks take about a minute;
-  each deployer pulls it within a minute and rolls the site. For 10 minutes
-  after, the deployer watches `/readyz` and the new variant's 5xx rate and
-  rolls the site back by itself on a failure, and that repo's `Verify
-  deploy` re-pins the previous image with an issue (Madgrades/dockerfiles
-  README, "Continuous deployment"). api-v2 is still pinned by hand.
+- v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2:latest` from
+  main once check, End-to-end and Docker image pass. Within a minute the
+  server's release service (`deploy/site-release/`) starts the new image
+  beside the live one, loads a few pages from it, swaps it in and watches it
+  for 10 minutes. It puts the last good image back by itself when the site
+  stops being healthy or its 5xx rate rises.
 - The merge queue's run checks the exact commit main fast-forwards to and
   pushes its image (`sha-<commit>`), so main's run skips check and
-  End-to-end and pins that image (the `Merge queue result` job). A merge is
-  live in about 2 to 3 minutes plus the deployer's pull interval. A commit
+  End-to-end and publishes that image (the `Merge queue result` job). A merge
+  is live a few minutes later. A commit
   that reaches main any other way is checked and built in full first.
-- Deploys don't drop requests: the new container starts beside the old
-  one, takes traffic once its healthcheck (`/healthz`, 200 when the server
-  is up and api-v2 answers) passes, and the old one finishes its requests
-  in flight on SIGTERM (docs/DECISIONS.md).
-- api-v2 is deployed separately, through a pin pull request in
-  Madgrades/dockerfiles. Deploy the API before site code that depends on
-  it.
+- During the swap the old container finishes its requests in flight on
+  SIGTERM, and Caddy holds new ones for up to 10 seconds until the new
+  container answers.
+- api-v2 is deployed separately, from its own repository's
+  `api-v2:latest`, and is not rolled back automatically. Deploy the API
+  before site code that depends on it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.
 
 ## Rolling back
 
 v1: revert the merge on main; `prod.yml` redeploys. v2: automatic after a
-failed watch (above); by hand, revert the pin in Madgrades/dockerfiles, or
-revert the change on main, which pins a new image without it.
+failed release (above). The failed image is not tried again, so follow up with
+a fix or a revert on main; a revert is also how to undo a release by hand.
 
 ## Database backups
 

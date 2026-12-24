@@ -262,11 +262,11 @@ fix forward if it goes red. How to run each kind of test is in
   worktree when its PR merges.
 
 ## Deploying
-- Merging to main is shipping: once the merge's checks pass, the site
-  pins itself to the beta and production in about 3 minutes, watches
-  itself for 10 minutes and rolls back on failure (docs/DEPLOYMENT.md).
+- Merging to main is shipping: once the merge's checks pass, the
+  server puts the new site live within minutes, watches it for 10 minutes
+  and rolls back on failure (docs/DEPLOYMENT.md, `deploy/site-release/`).
   So a PR must be ready for students before it enters the queue.
-- api-v2 deploys separately, through a pin PR in Madgrades/dockerfiles.
+- api-v2 deploys separately, from its own repository.
   Deploy the server before site code that depends on it.
 - Confirm a deploy with `/version.json` (site, API and data versions;
   docs/DEPLOYMENT.md, "Versions"), then run the e2e suite against the live

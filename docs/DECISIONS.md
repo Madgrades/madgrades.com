@@ -1298,3 +1298,6 @@ a new entry, not an edit.
   `deploy/site-release/` releases the site and undoes a bad release (#984);
   there is no percentage to lower. Code that still names the beta or
   `v2_rollout` goes with v1 (#537).
+- **No warm paper theme** (2026-12-24, owner, #1023). It was in Labs
+  (`warm-theme`) from 2026-12-13, to compare with the white and black
+  default (#931). A cookie that still names it changes nothing.

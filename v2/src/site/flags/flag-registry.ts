@@ -151,20 +151,6 @@ export const flagRegistry = [
     removal:
       "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
   },
-  {
-    name: "warm-theme",
-    description:
-      "Switches the site to the warm paper light mode, warm charcoal dark mode, and rounded pill controls.",
-    owner: "thekeenant",
-    stage: {
-      kind: "labs",
-      title: m.warmThemeTitle,
-      summary: m.warmThemeSummary,
-    },
-    added: "2026-12-13",
-    removal:
-      "Delete src/theme/warm.css and the flag check in src/ui/page-layout/page-layout.astro once theme experiments wrap up.",
-  },
 ] as const satisfies readonly FlagDefinition[];
 
 export type FlagName = (typeof flagRegistry)[number]["name"];

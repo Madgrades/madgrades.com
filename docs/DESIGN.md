@@ -106,8 +106,8 @@ only.
 The site reads like an almanac of the registrar's record: printed
 reference, not a dashboard.
 
-- Paper and ink. The page is warm paper (`--color-bg`, `#f7f5f0` light,
-  `#14120f` dark) with near-black ink text. The header sits on the same
+- Paper and ink. The page is plain paper (`--color-bg`, `#ffffff` light,
+  `#000000` dark) with near-black ink text. The header sits on the same
   paper with the Madgrades wordmark; the browser bar (`theme-color`)
   matches the page in each theme.
 - Serif for names and numbers. Course, instructor and subject names,

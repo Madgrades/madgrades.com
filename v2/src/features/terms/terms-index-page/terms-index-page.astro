@@ -130,7 +130,7 @@ const yearAnchorIds = index.years.map((group) => {
   .decades {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-5);
+    gap: var(--space-2);
     margin-bottom: var(--space-6);
   }
 
@@ -139,11 +139,13 @@ const yearAnchorIds = index.years.map((group) => {
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    padding: 0;
+    padding: 0 var(--space-3);
     font-size: var(--font-size-sm);
-    font-weight: 400;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
     border-radius: var(--radius-sm);
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -154,6 +156,7 @@ const yearAnchorIds = index.years.map((group) => {
   .decade-link:hover,
   .decade-link:active {
     color: var(--color-accent);
+    background: var(--color-surface-hover);
   }
 
   .sections {

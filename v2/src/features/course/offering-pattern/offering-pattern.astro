@@ -205,14 +205,15 @@ const seasons = [
     min-height: 24px;
     padding: 0.15rem 0.55rem;
     font-size: var(--font-size-xs);
-    font-weight: 400;
+    font-weight: 600;
     color: var(--color-text-faint);
     border-radius: var(--radius-sm);
   }
 
   .op-term.offered {
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-link-accent);
+    background: var(--color-accent-soft);
   }
 
   .op-term.missing,
@@ -251,6 +252,7 @@ const seasons = [
   }
 
   .op-link {
+    text-decoration: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -274,7 +276,6 @@ const seasons = [
   }
 
   .op-link.active {
-    text-decoration: none;
     color: var(--color-accent-text);
     background: var(--color-accent);
   }

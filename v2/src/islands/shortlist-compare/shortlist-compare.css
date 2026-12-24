@@ -248,6 +248,14 @@
   padding: 0.25rem 0.75rem;
 }
 
+.shortlist-view-icon {
+  opacity: 0.78;
+}
+
+.segment[aria-pressed="true"] .shortlist-view-icon {
+  opacity: 1;
+}
+
 .shortlist-table-scroll {
   width: 100%;
   max-width: 100%;

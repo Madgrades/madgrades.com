@@ -3,6 +3,7 @@ export type IconName =
   | "search"
   | "moon"
   | "sun"
+  | "monitor"
   | "contrast"
   | "menu"
   | "external"
@@ -36,4 +37,6 @@ export type IconName =
   | "user"
   | "reset"
   | "flag"
+  | "dots"
+  | "table"
   | "award";

@@ -347,6 +347,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
     font-weight: 600;
     color: var(--color-text);
     text-decoration: none;
+    background: var(--color-tint);
     border-radius: var(--radius-sm);
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -368,7 +369,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
 
   .letter-link[aria-current="page"] {
     color: var(--color-heading);
-    background: var(--color-tint);
+    background: var(--color-accent-soft);
   }
 
   .sort-form {

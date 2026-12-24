@@ -82,8 +82,7 @@ const { axes, tiles } = instructorTilesMarkup(
   .ci-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3) 0;
-    margin-inline: calc(-1 * var(--space-3));
+    gap: var(--space-3);
   }
 
   .show-all-input:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
@@ -96,6 +95,7 @@ const { axes, tiles } = instructorTilesMarkup(
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-3);
+    background: var(--color-tint);
     border-radius: var(--radius-md);
     transition:
       background-color var(--duration-fast),
@@ -104,7 +104,7 @@ const { axes, tiles } = instructorTilesMarkup(
   }
 
   .ci-tile:hover {
-    background: var(--color-tint);
+    background: var(--color-surface-hover);
   }
 
   .ci-tile:active {
@@ -156,6 +156,7 @@ const { axes, tiles } = instructorTilesMarkup(
     font-weight: 700;
     line-height: 1.25;
     color: var(--color-heading);
+    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition:
       color var(--duration-fast),
@@ -164,6 +165,7 @@ const { axes, tiles } = instructorTilesMarkup(
 
   .ci-profile:hover {
     color: var(--color-link-accent);
+    text-decoration: underline;
   }
 
   .ci-profile:active {
@@ -196,7 +198,7 @@ const { axes, tiles } = instructorTilesMarkup(
   @media (max-width: 1119px) {
     .ci-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: var(--space-2);
+      gap: var(--space-2);
     }
 
     .ci-tile {

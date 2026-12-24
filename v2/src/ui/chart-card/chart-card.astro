@@ -91,6 +91,7 @@ const hasToolbar =
                   data-chart-view="dots"
                   aria-pressed="true"
                 >
+                  <Icon name="dots" size={14} />
                   <span>{t(m.dots)}</span>
                 </button>
                 <button
@@ -99,6 +100,7 @@ const hasToolbar =
                   data-chart-view="chart"
                   aria-pressed="false"
                 >
+                  <Icon name="chart" size={14} />
                   <span>{t(m.bars)}</span>
                 </button>
               </>
@@ -109,6 +111,7 @@ const hasToolbar =
                 data-chart-view="chart"
                 aria-pressed="true"
               >
+                <Icon name="chart" size={14} />
                 <span>{t(m.bars)}</span>
               </button>
             )}
@@ -118,6 +121,7 @@ const hasToolbar =
               data-chart-view="table"
               aria-pressed="false"
             >
+              <Icon name="table" size={14} />
               <span>{t(m.table)}</span>
             </button>
           </div>
@@ -350,6 +354,15 @@ const hasToolbar =
   .segment {
     min-width: 0;
     overflow-wrap: anywhere;
+    gap: 0.3rem;
+  }
+
+  .segment :global(.icon) {
+    opacity: 0.78;
+  }
+
+  .segment[aria-pressed="true"] :global(.icon) {
+    opacity: 1;
   }
 
   /* A table row's sources: its report PDF, CSV rows and a report link, and

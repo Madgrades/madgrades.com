@@ -1,17 +1,31 @@
 import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
-import {
-  LeadKind,
-  ShowCoursePrerequisitesPageResponseSchema,
-} from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
+import { ShowCoursePrerequisitesPageResponseSchema } from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
 import { CourseRequisites_ParseCoverage as Coverage } from "../../gen/madgrades/v2/requisites_pb.ts";
+import { isMet } from "../../domain/prerequisites/checklist.ts";
+import { guideCitation } from "../../domain/prerequisites/guide-requisites.ts";
+import { requisiteListings } from "../../domain/prerequisites/prerequisites-view.ts";
+import { suggestedOnly } from "../../domain/prerequisites/starting-course.ts";
+import {
+  and,
+  audience,
+  course,
+  or,
+  view,
+  type LaterFixture,
+} from "./prerequisites-view.fixtures.ts";
+import { ShowSubjectPageResponseSchema } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import {
   prerequisitesViewFromWire,
   requirementFromTree,
+  whereToStartFromWire,
 } from "./prerequisites-wire.ts";
 
 const codes: Readonly<Record<string, string>> = { "COMP SCI 300": "bdqr" };
-const codeOf = (listing: string) => codes[listing];
+const keys = {
+  codeOf: (listing: string) => codes[listing],
+  courseCode: "kfxb",
+};
 
 // COMP SCI 400's tree from course-db release db-2026-12-11-266437a.
 const cs400 = {
@@ -35,17 +49,18 @@ const cs400 = {
   ],
 };
 
+const cs = (code: string) => ({ type: "course", code });
+
 describe("requirementFromTree", () => {
   it("reads courses and conditions with their tick keys", () => {
-    expect(requirementFromTree(cs400, codeOf)).toEqual({
+    expect(requirementFromTree(cs400, keys)).toEqual({
       kind: "any",
-      sameTime: false,
       parts: [
         {
           kind: "course",
           listing: "COMP SCI 300",
           key: "course:bdqr",
-          sameTimeOk: false,
+          timing: "before",
           minGrade: undefined,
         },
         {
@@ -70,7 +85,7 @@ describe("requirementFromTree", () => {
 
   it("keys a listing no course has by the listing", () => {
     expect(
-      requirementFromTree({ type: "course", code: "Math 999" }, codeOf),
+      requirementFromTree({ type: "course", code: "Math 999" }, keys),
     ).toMatchObject({ key: "listing:MATH 999" });
   });
 
@@ -83,9 +98,35 @@ describe("requirementFromTree", () => {
           min_grade: "C",
           concurrent_ok: true,
         },
-        codeOf,
+        keys,
       ),
-    ).toMatchObject({ minGrade: "C", sameTimeOk: true });
+    ).toMatchObject({ minGrade: "C", timing: "before-or-with" });
+  });
+
+  it("keeps a course to take in the same semester apart from one taken", () => {
+    const parts = { type: "concurrent", args: [cs("COMP SCI 300")] };
+    expect(requirementFromTree(parts, keys)).toEqual({
+      kind: "course",
+      listing: "COMP SCI 300",
+      key: "with:course:bdqr",
+      timing: "with",
+      minGrade: undefined,
+    });
+  });
+
+  it("reads 'X, or concurrent enrollment in X' as one option", () => {
+    expect(
+      requirementFromTree(
+        {
+          type: "or",
+          args: [
+            cs("COMP SCI 300"),
+            { type: "concurrent", args: [cs("COMP SCI 300")] },
+          ],
+        },
+        keys,
+      ),
+    ).toMatchObject({ key: "course:bdqr", timing: "before-or-with" });
   });
 
   it.each([
@@ -103,7 +144,43 @@ describe("requirementFromTree", () => {
       },
     ],
   ])("can't check %s", (_, tree) => {
-    expect(requirementFromTree(tree, codeOf)).toBeUndefined();
+    expect(requirementFromTree(tree, keys)).toBeUndefined();
+  });
+});
+
+describe("tick keys", () => {
+  it("counts consent for one course only", () => {
+    const consent = { type: "consent", of: "instructor" };
+    const key = (courseCode: string) =>
+      requirementFromTree(consent, { ...keys, courseCode });
+    expect(key("kfxb")).toMatchObject({ key: "consent:instructor@kfxb" });
+    expect(key("bdqr")).not.toEqual(key("kfxb"));
+  });
+
+  it("keys 'A or B' by both, in any order, and never as A alone", () => {
+    const standing = (...ids: string[]) =>
+      requirementFromTree({ type: "standing", levels: ["x"], ids }, keys);
+    expect(standing("standing:junior", "standing:senior")).toEqual(
+      standing("standing:senior", "standing:junior"),
+    );
+    expect(standing("standing:junior", "standing:senior")).not.toEqual(
+      standing("standing:junior"),
+    );
+  });
+
+  it("needs every course of 'concurrent enrollment in A and B'", () => {
+    const both = requirementFromTree(
+      { type: "concurrent", args: [cs("A 1"), cs("A 2")] },
+      keys,
+    );
+    expect(both).toMatchObject({ kind: "all" });
+    expect(both && isMet(both, new Set(["with:listing:A 1"]))).toBe(false);
+  });
+
+  it("keeps a credit condition's count", () => {
+    expect(
+      requirementFromTree({ type: "credits", count: 9, subject: "ENGL" }, keys),
+    ).toMatchObject({ condition: { count: 9 } });
   });
 });
 
@@ -142,7 +219,6 @@ describe("prerequisitesViewFromWire", () => {
         {
           course: { name: "courses/y", code: "hcmz", title: "Intro to AI" },
           codes: ["COMP SCI 540"],
-          kind: LeadKind.ONE_OF,
           parseCoverage: Coverage.FULL,
           tree: { type: "course", code: "COMP SCI 400" },
         },
@@ -160,10 +236,10 @@ describe("prerequisitesViewFromWire", () => {
     });
     expect(view?.later[0]).toMatchObject({
       code: "hcmz",
-      kind: "one-of",
       key: "course:hcmz",
+      requirement: { kind: "understood", optional: false },
     });
-    expect(view?.citation).toEqual({
+    expect(guideCitation(view?.guide)).toEqual({
       academicYear: "2026-27",
       archiveUrl:
         "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
@@ -179,8 +255,99 @@ describe("prerequisitesViewFromWire", () => {
     });
   });
 
-  it("has no requirement without a tree", () => {
+  it("says none only on the Guide's word, never when the words are missing", () => {
     const view = prerequisitesViewFromWire(page(Coverage.NONE, undefined));
     expect(view?.requirement).toEqual({ kind: "none" });
+    const silent = page(Coverage.NONE, undefined);
+    if (silent.requisites !== undefined) {
+      silent.requisites.text = "";
+    }
+    expect(prerequisitesViewFromWire(silent)?.requirement).toEqual({
+      kind: "unknown",
+    });
+    silent.requisites = undefined;
+    expect(prerequisitesViewFromWire(silent)).toMatchObject({
+      requirement: { kind: "unknown" },
+      guide: undefined,
+    });
+  });
+
+  it("names the courses an unread text asks for, not a placement's target or an exclusion", () => {
+    // CHEM 103's shape: placement into MATH 114, and a course.
+    const partly = view(
+      Coverage.PARTIAL,
+      "Placement into MATH 114, or PSYCH 202, or something else",
+      or({ type: "placement", targets: ["MATH 114"] }, course("PSYCH 202"), {
+        type: "unparsed",
+        text: "x",
+        mentions: ["MATH 118"],
+      }),
+      { exclusions: ["X 1"] },
+    );
+    expect(requisiteListings(partly)).toEqual(["PSYCH 202"]);
+    const unread = view(Coverage.UNPARSED, "ECON 101 prior to Fall 2024", {
+      type: "unparsed",
+      text: "x",
+      mentions: ["ECON 101"],
+    });
+    expect(requisiteListings(unread)).toEqual(["ECON 101"]);
+  });
+
+  it("keeps the Guide's words for a later course it can't sum up", () => {
+    const own = course("PSYCH 403");
+    const text = "PSYCH 403 and two courses";
+    const later = (row: Omit<LaterFixture, "listing">) =>
+      view(Coverage.NONE, "None", undefined, {
+        later: [{ listing: "L 1", text, ...row }],
+      }).later[0]?.requirement;
+    const words = { kind: "words", text };
+    expect(later({ tree: own })?.kind).toBe("understood");
+    // Unread, partly read, or without the page's course.
+    expect(later({})).toEqual(words);
+    expect(later({ tree: own, coverage: Coverage.PARTIAL })).toEqual(words);
+    expect(later({ tree: course("Z 9") })).toEqual(words);
+    // A grade, a course that counted before some semester, a restriction,
+    // and an exclusion that holds for a while.
+    expect(later({ tree: { ...own, min_grade: "C" } })).toEqual(words);
+    expect(later({ tree: { ...own, before_term: "Fall 2024" } })).toEqual(
+      words,
+    );
+    expect(
+      later({ tree: and(own, audience("Not open to graduate students")) }),
+    ).toEqual(words);
+    const limited =
+      "PSYCH 403. Not open to students with credit for X 1 prior to fall 2024.";
+    expect(later({ tree: own, text: limited, exclusions: ["X 1"] })).toEqual({
+      kind: "words",
+      text: limited,
+    });
+    // An API that doesn't send the words: said so, never "none".
+    expect(later({ text: "" })).toEqual({ kind: "words", text: undefined });
+  });
+});
+
+describe("whereToStartFromWire", () => {
+  it("keeps starting courses and next steps apart, with their counts", () => {
+    const wire = (code: string, number: string, laterCount: number) => ({
+      course: { name: `courses/${code}`, code, title: code },
+      codes: [`MATH ${number}`],
+      laterCount,
+      laterSubjectCount: 2,
+    });
+    const shown = suggestedOnly(
+      whereToStartFromWire(
+        create(ShowSubjectPageResponseSchema, {
+          startingCourses: [wire("start", "300", 9), wire("grad", "700", 9)],
+          nextSteps: [wire("next", "300", 5), wire("few", "300", 1)],
+        }),
+      ),
+    );
+    expect(
+      shown.starting.map(({ code, laterSubjectCount }) => [
+        code,
+        laterSubjectCount,
+      ]),
+    ).toEqual([["start", 2]]);
+    expect(shown.nextSteps.map(({ code }) => code)).toEqual(["next"]);
   });
 });

@@ -6,8 +6,17 @@ import {
 
 const changeEvent = "madgrades:prereq-ticks";
 
+/**
+ * The ticks while the browser refuses to store them (blocked site data, a
+ * full disk), so the page still works until it's left.
+ */
+let unstored: ReadonlySet<string> | undefined;
+
 /** The ticks stored in this browser. */
 export function readTicks(): ReadonlySet<string> {
+  if (unstored !== undefined) {
+    return unstored;
+  }
   try {
     return parseTicks(localStorage.getItem(ticksStorageKey));
   } catch {
@@ -23,12 +32,11 @@ export function writeTicks(ticks: ReadonlySet<string>): void {
     } else {
       localStorage.setItem(ticksStorageKey, serializeTicks(ticks));
     }
+    unstored = undefined;
   } catch {
-    // Private windows may refuse storage; this tab still updates below.
+    unstored = ticks;
   }
-  window.dispatchEvent(
-    new CustomEvent<ReadonlySet<string>>(changeEvent, { detail: ticks }),
-  );
+  window.dispatchEvent(new Event(changeEvent));
 }
 
 /**

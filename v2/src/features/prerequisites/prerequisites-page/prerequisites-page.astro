@@ -1,13 +1,11 @@
 ---
 // A course's requisites page, a subpage of its course page: the breadcrumb
-// through the course page, the heading, the requisites as one sentence in the Guide's style
-// with the count of courses that list it, the notice, then the two
-// directions (the checklist island, a switch on phones and side by side on
-// wide screens), the Guide's exact words and the source line.
-import { formatAcademicYear } from "../../../i18n/format.ts";
+// through the course page, the heading, the requisites in the Guide's own words,
+// the notice, then the two directions (the checklist island, one after the
+// other on phones and side by side on wide screens) and the source line.
+import { guideCitation } from "../../../domain/prerequisites/guide-requisites.ts";
+import { nextRequisites } from "../../../domain/prerequisites/next-requisites.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
-import { requiredFor } from "../../../domain/prerequisites/required-for.ts";
-import { requisiteSummary } from "../../../domain/prerequisites/requisite-summary.ts";
 import "../../../ui/primitives/grade-spark/grade-spark.css";
 import {
   coursePath,
@@ -20,33 +18,27 @@ import { t } from "../../../i18n/i18n.ts";
 import { PrerequisiteChecklist } from "../../../islands/prerequisite-checklist/prerequisite-checklist.tsx";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
-import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
-import type { RequisiteChain } from "../requisite-chain.ts";
-import {
-  requiredForSentence,
-  summaryLines,
-} from "../requisite-copy/requisite-copy.ts";
-import RequisiteSummary from "../requisite-copy/requisite-summary.astro";
-import RequisiteChainList from "../requisite-chain-list/requisite-chain-list.astro";
-import RequisiteGraph from "../requisite-graph/requisite-graph.astro";
+import NextRequisites from "../next-requisites/next-requisites.astro";
+import GuideWording from "../requisite-copy/guide-wording.astro";
+import { requiredForSentence } from "../requisite-copy/requisite-copy.ts";
+import RequisiteSource from "../requisite-copy/requisite-source.astro";
 import { checklistProps } from "./checklist-props.ts";
 import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
 
 interface Props {
   view: PrerequisitesView;
-  chain: RequisiteChain;
   gradeRange: { first: string; last: string } | undefined;
 }
-const { view, chain, gradeRange } = Astro.props;
+const { view, gradeRange } = Astro.props;
 const code = view.codes[0] ?? view.course.number;
-const citation = view.citation;
+const citation = guideCitation(view.guide);
 // Madgrades' archived copy, opened at the page on this site when it can be:
 // the Guide no longer serves its own PDFs.
 const guideHref =
   citation === undefined
     ? "https://guide.wisc.edu/courses/"
     : guideArchiveHref(citation.archiveUrl, citation.page);
-// One short line, so the switch and first rows fit on a phone's first
+// One short line, so the first rows fit on a phone's first
 // screen; the advisor link waits in the footer.
 const noticeLinks = [
   { href: guideHref, external: true },
@@ -60,30 +52,14 @@ const resultNoticeLinks = [
   { href: "https://registrar.wisc.edu/dars/", external: true },
 ];
 const props = checklistProps(view);
-const summary =
-  view.requirement.kind === "understood"
-    ? summaryLines(requisiteSummary(view.requirement.tree))
-    : [];
-const later = requiredFor(view.later);
-const laterLine = requiredForSentence(
-  code,
-  later.total,
-  later.groups.length,
-  citation?.academicYear ?? "",
-);
-const quote = view.text.replace(/^Requisites:\s*/, "");
 ---
 
 <div class="container prerequisites-page" data-prerequisites-page>
-  {/* Without JavaScript, nothing promises a tap will do something, and
-      both directions show, one after the other. */}
+  {/* Without JavaScript, nothing promises a tap will do something. */}
   <noscript>
     <style>
       [data-js-only] {
         display: none !important;
-      }
-      [data-prerequisites-page] [role="tabpanel"][hidden] {
-        display: flex !important;
       }
     </style>
   </noscript>
@@ -106,9 +82,7 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
     </div>
   </header>
 
-  <div class="pp-summary" data-requisite-summary>
-    <RequisiteSummary lines={summary} />
-  </div>
+  {view.guide?.kind === "stated" && <GuideWording requisites={view.guide} />}
 
   <p class="pp-notice" data-prereq-notice>
     <Icon name="info" size={14} />
@@ -117,41 +91,20 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
     </span>
   </p>
 
-  <RequisiteGraph view={view} chain={chain} later={later} />
-
   <PrerequisiteChecklist client:idle {...props}>
     <p class="pp-notice-text" slot="notice">
       <RichText message={t(m.resultNotice)} links={resultNoticeLinks} />
     </p>
-    <RequisiteChainList slot="deeper" view={view} chain={chain} />
+    <NextRequisites slot="deeper" {...nextRequisites(view)} />
   </PrerequisiteChecklist>
 
-  {later.total === 0 && <p class="pp-later-none">{laterLine}</p>}
-
-  {quote !== "" && (
-    <figure class="pp-guide" data-prereq-wording>
-      <blockquote class="pp-quote">{quote}</blockquote>
-    </figure>
+  {view.later.length === 0 && (
+    <p class="pp-later-none">{requiredForSentence(code, 0, 0)}</p>
   )}
 
   {citation !== undefined && (
-    <SourceAttribution
-      links={[
-        {
-          label:
-            citation.page === undefined
-              ? t(m.citationNoPage, {
-                  year: formatAcademicYear(citation.academicYear),
-                })
-              : t(m.citation, {
-                  year: formatAcademicYear(citation.academicYear),
-                  page: String(citation.page),
-                }),
-          href: guideHref,
-          external: !guideHref.startsWith("/"),
-          archived: true,
-        },
-      ]}
+    <RequisiteSource
+      citation={citation}
       report={{
         entityKind: "course",
         entityName: `${code}: ${view.course.title}`,
@@ -206,17 +159,6 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
     color: var(--color-text-muted);
   }
 
-  .pp-summary {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .pp-summary {
-    line-height: 1.45;
-    color: var(--color-text);
-  }
-
   .pp-later-none {
     margin: 0;
     font-size: var(--font-size-sm);
@@ -256,19 +198,6 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
     color: var(--color-text-muted);
   }
 
-  .pp-guide {
-    margin: var(--space-4) 0 0;
-  }
-
-  .pp-quote {
-    margin: 0;
-    padding: var(--space-2) 0;
-    font-family: var(--font-serif);
-    line-height: 1.5;
-    color: var(--color-text);
-    overflow-wrap: anywhere;
-  }
-
   .pp-footer {
     margin: 0;
     font-size: var(--font-size-xs);
@@ -282,10 +211,6 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
 
     h1 {
       font-size: var(--font-size-lg);
-    }
-
-    .pp-summary {
-      font-size: var(--font-size-sm);
     }
   }
 

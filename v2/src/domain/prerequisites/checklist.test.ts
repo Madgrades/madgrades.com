@@ -7,18 +7,16 @@ const course = (listing: string): Requirement => ({
   kind: "course",
   listing,
   key: listing,
-  sameTimeOk: false,
+  timing: "before",
   minGrade: undefined,
 });
 const any = (...parts: Requirement[]): Requirement => ({
   kind: "any",
   parts,
-  sameTime: false,
 });
 const all = (...parts: Requirement[]): Requirement => ({
   kind: "all",
   parts,
-  sameTime: false,
 });
 const standing: Requirement = {
   kind: "condition",
@@ -170,4 +168,40 @@ describe("neededGroupKind", () => {
     });
     expect(neededGroupKind([standing])).toEqual({ kind: "only-other" });
   });
+});
+
+describe("stillNeeded with groups inside groups", () => {
+  it("follows the way with the fewest groups open, counting a choice by its easiest way", () => {
+    const first = all(course("A 1"), course("A 2"), course("A 3"));
+    const second = all(
+      course("B 1"),
+      any(all(course("C 1"), course("C 2"), course("C 3")), course("D 1")),
+    );
+    expect(
+      stillNeeded(any(first, second), ticks("A 1", "B 1")).otherWays[0],
+    ).toBe(first);
+  });
+
+  it("keeps the other ways of a choice inside the way followed", () => {
+    const inner = any(all(course("A 1"), course("A 2")), standing);
+    const way = all(course("M 1"), inner);
+    expect(stillNeeded(way, ticks()).otherWays).toEqual([standing]);
+    expect(stillNeeded(any(way, course("Z 1")), ticks()).otherWays).toEqual([
+      course("Z 1"),
+      standing,
+    ]);
+  });
+
+  it("sees a check two groups deep", () => {
+    const deep = any(
+      all(course("A 1"), course("A 2")),
+      all(course("B 1"), any(course("C 1"), course("C 2"))),
+    );
+    expect(stillNeeded(deep, ticks("C 1")).groups).toEqual([[course("B 1")]]);
+  });
+});
+
+it("keeps 30 checks through storage", () => {
+  const many = ticks(...Array.from({ length: 30 }, (_, i) => `c:${String(i)}`));
+  expect(parseTicks(serializeTicks(many))).toEqual(many);
 });

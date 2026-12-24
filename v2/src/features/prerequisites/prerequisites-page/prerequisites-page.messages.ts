@@ -27,7 +27,7 @@ export const prerequisitesPageMessages = {
     id: "requisites.requiredForTab",
     message: "Required for ({count})",
     comment:
-      "Other side of the switch: the courses that list this course as a requisite, with how many",
+      "Link on phones from a course's requisites down to the courses that list it as a requisite, with how many",
   },
   requisitesHeading: /*i18n*/ {
     id: "requisites.sectionHeading",
@@ -123,11 +123,47 @@ export const prerequisitesPageMessages = {
     id: "prerequisites.showMore",
     message: "Show {count} more",
   },
+  showFewer: /*i18n*/ {
+    id: "prerequisites.showFewer",
+    message: "Show fewer",
+    comment:
+      "In place of 'Show 4 more' or 'Show all 12' while the list is open",
+  },
   youConfirm: /*i18n*/ {
-    id: "requisites.checkYourself",
-    message: "Check this yourself",
+    id: "requisites.cannotCheck",
+    message: "We can't check this for you",
     comment:
       "Line on a card for a condition Madgrades can't check, such as class standing",
+  },
+  applies: /*i18n*/ {
+    id: "requisites.applies",
+    message: "Applies to me",
+    comment:
+      "Chip on a checked standing, program or other condition that isn't a course",
+  },
+  planned: /*i18n*/ {
+    id: "requisites.planned",
+    message: "Planned",
+    comment:
+      "Chip on a checked course that must be taken in the same semester as the page's course",
+  },
+  checkWith: /*i18n*/ {
+    id: "requisites.checkWith",
+    message: "I'll take {name} in the same semester",
+    comment:
+      "Screen reader name of the checkbox on a course that must be taken in the same semester",
+  },
+  sameSemester: /*i18n*/ {
+    id: "requisites.sameSemester",
+    message: "Take it in the same semester",
+    comment:
+      "Note on a course the catalog wants taken at the same time as the page's course, not before",
+  },
+  metRestricted: /*i18n*/ {
+    id: "requisites.metRestricted",
+    message: "Also read the note above: some students can't take this course.",
+    comment:
+      "After 'Based on what you checked, you've met the requisites.' when the catalog keeps some students out",
   },
   sameTimeOk: /*i18n*/ {
     id: "requisites.sameTimeOk",
@@ -285,18 +321,65 @@ export const prerequisitesPageMessages = {
     comment:
       "On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites",
   },
-  laterPartial: /*i18n*/ {
-    id: "requisites.laterPartialCount",
-    message:
-      "{count, plural, one {Partly met · needs # more course} other {Partly met · needs # more courses}}",
-    comment:
-      "On a course in the 'Required for' list when some of its other requisites are checked; # counts the requirements left, each one course or a choice of courses",
-  },
   laterAlso: /*i18n*/ {
     id: "requisites.laterAlso",
     message: "Also requires {needs}",
     comment:
       "On a course in the 'Required for' list: what it requires besides this page's course; {needs} is such as 'CHEM 344 and one of MATH 211, 221, or 217'",
+  },
+  laterAlsoInstead: /*i18n*/ {
+    id: "requisites.laterAlsoInstead",
+    message: "Also requires {needs}. Or instead: {ways}.",
+    comment:
+      "As 'Also requires {needs}', then the other ways, each enough by itself; {ways} is such as 'FINANCE 700 or ECON 703'",
+  },
+  laterAlsoOtherWays: /*i18n*/ {
+    id: "requisites.laterAlsoOtherWays",
+    message: "Also requires {needs}. There are other ways too.",
+    comment:
+      "As 'Also requires {needs}', when the other ways are too many to name",
+  },
+  laterPartly: /*i18n*/ {
+    id: "requisites.laterPartly",
+    message: "Partly met",
+    comment:
+      "On a course in the 'Required for' list when some of its other requisites are checked, before a dot and 'Also requires {needs}'",
+  },
+  laterWords: /*i18n*/ {
+    id: "requisites.laterWords",
+    message: "Its requisites:",
+    comment:
+      "On a course in the 'Required for' list, before the catalog's exact words, which stay in English",
+  },
+  laterNoWords: /*i18n*/ {
+    id: "requisites.laterNoWords",
+    message: "See its page for its requisites",
+    comment:
+      "On a course in the 'Required for' list when we couldn't read its requisites and have no words to show",
+  },
+  laterOption: /*i18n*/ {
+    id: "requisites.laterOption",
+    message: "{code} is one option",
+    comment:
+      "On a course in the 'Required for' list that also accepts something else in place of this page's course",
+  },
+  laterMaySameTime: /*i18n*/ {
+    id: "requisites.laterSameTimeOk",
+    message: "Can be taken at the same time",
+    comment:
+      "On a course in the 'Required for' list that may be taken in the same semester as this page's course",
+  },
+  laterMustSameTime: /*i18n*/ {
+    id: "requisites.laterSameTimeMust",
+    message: "Take at the same time as {code}",
+    comment:
+      "On a course in the 'Required for' list that must be taken in the same semester as this page's course",
+  },
+  laterOptionSameTime: /*i18n*/ {
+    id: "requisites.laterOptionSameTime",
+    message: "{code} is one option, if taken at the same time",
+    comment:
+      "On a course in the 'Required for' list that accepts this page's course only in the same semester, or something else instead",
   },
   laterNone: /*i18n*/ {
     id: "requisites.laterNone",
@@ -316,31 +399,20 @@ export const prerequisitesPageMessages = {
     comment:
       "After a list of requisites when the rest aren't named, as in 'MATH 222 and one of CHEM 116, 327, or 329 (and 1 more)'",
   },
-  laterSameTime: /*i18n*/ {
-    id: "requisites.laterSameTimeOk",
-    message: "Can be taken at the same time",
-    comment:
-      "Chip on a course in the 'Required for' list that may be taken in the same semester as this page's course",
-  },
   unclear: /*i18n*/ {
-    id: "requisites.unclear",
+    id: "requisites.unclearAbove",
     message:
-      "We couldn't fully read these requisites, so we can't check them for you. The catalog's exact words are below.",
+      "We couldn't fully read these requisites, so we can't check them for you. Go by the catalog's exact words above.",
   },
   none: /*i18n*/ {
     id: "requisites.noneInGuide",
     message: "The catalog lists no requisites for this course.",
   },
-  citation: /*i18n*/ {
-    id: "requisites.citation",
-    message: "This course's requisites: {year} course catalog, page {page}",
+  noneElse: /*i18n*/ {
+    id: "requisites.noneElse",
+    message: "The catalog lists nothing else for this course.",
     comment:
-      "Source link to the Guide's PDF at the page with this course, such as 'This course's requisites: 2026-27 course catalog, page 834': what the link shows, then the source",
-  },
-  citationNoPage: /*i18n*/ {
-    id: "requisites.citationNoPage",
-    message: "This course's requisites: {year} course catalog",
-    comment: "Source link to the Guide's PDF when its page is unknown",
+      "In place of the checklist when the catalog only says who can't take the course, which is shown above",
   },
   footer: /*i18n*/ {
     id: "requisites.footer",
@@ -397,6 +469,62 @@ export const prerequisitesPageMessages = {
     message: "Completed {requirement}",
     comment:
       "General education card; {requirement} such as Quantitative Reasoning A",
+  },
+  levelFirstYear: /*i18n*/ {
+    id: "requisites.levelFirstYear",
+    message: "first-year",
+    comment: "A class standing inside '{levels} standing', in lower case",
+  },
+  levelFreshman: /*i18n*/ {
+    id: "requisites.levelFreshman",
+    message: "freshman",
+  },
+  levelSophomore: /*i18n*/ {
+    id: "requisites.levelSophomore",
+    message: "sophomore",
+  },
+  levelJunior: /*i18n*/ { id: "requisites.levelJunior", message: "junior" },
+  levelSenior: /*i18n*/ { id: "requisites.levelSenior", message: "senior" },
+  levelGraduate: /*i18n*/ {
+    id: "requisites.levelGraduate",
+    message: "graduate",
+  },
+  levelProfessional: /*i18n*/ {
+    id: "requisites.levelProfessional",
+    message: "professional",
+  },
+  levelGraduateProfessional: /*i18n*/ {
+    id: "requisites.levelGraduateProfessional",
+    message: "graduate/professional",
+  },
+  levelSpecial: /*i18n*/ {
+    id: "requisites.levelSpecial",
+    message: "special student",
+    comment: "UW-Madison's name for students not seeking a degree",
+  },
+  programDeclaredIn: /*i18n*/ {
+    id: "requisites.programDeclaredIn",
+    message: "Declared in {names}",
+    comment: "{names} are university program names, kept in English",
+  },
+  programDeclared: /*i18n*/ {
+    id: "requisites.programDeclared",
+    message: "Declared {names}",
+    comment: "{names} are university program names, kept in English",
+  },
+  programMemberOf: /*i18n*/ {
+    id: "requisites.programMemberOf",
+    message: "Member of {names}",
+    comment: "{names} are university program names, kept in English",
+  },
+  programClassifiedAs: /*i18n*/ {
+    id: "requisites.programClassifiedAs",
+    message: "Classified as {names}",
+    comment: "{names} are university program names, kept in English",
+  },
+  consentInstructor: /*i18n*/ {
+    id: "requisites.consentInstructor",
+    message: "Consent of instructor",
   },
   consent: /*i18n*/ {
     id: "prerequisites.consent",

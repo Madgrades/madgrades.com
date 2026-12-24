@@ -1,4 +1,5 @@
 import type { Grades } from "../../domain/grades/grades.ts";
+import type { LaterRequirement } from "../../domain/prerequisites/later-requirement.ts";
 import type { Requirement } from "../../domain/prerequisites/requirement.ts";
 
 /** A course card, ready to draw: the page worked out its link and bars. */
@@ -25,14 +26,18 @@ export interface ConditionData {
   readonly kind: string;
   /** Such as "Graduate or professional standing". */
   readonly label: string;
+  /** The label inside a sentence, such as "graduate/professional standing". */
+  readonly inline: string;
 }
 
 /** A course that lists the page's course as a requisite. */
 export interface LaterData {
   readonly card: CardData;
-  /** Set when the course may be taken in the same semester as this one. */
-  readonly sameTime: boolean;
-  readonly requirement: Requirement | undefined;
+  /** Such as "Last taught Spring 2004", for a course not taught in years. */
+  readonly lastTaught: string | undefined;
+  /** How it takes the page's course, such as "MATH 340 is one option". */
+  readonly role: string | undefined;
+  readonly requirement: LaterRequirement;
 }
 
 /** The courses of one subject that list the page's course as a requisite. */
@@ -42,12 +47,33 @@ export interface LaterGroupData {
   readonly courses: readonly LaterData[];
 }
 
+/** The words of a "Required for" row's line. */
+export interface LaterLabels {
+  /** "You'd meet the requisites". */
+  readonly met: string;
+  /** Before `also` once some of it is checked: "Partly met". */
+  readonly partly: string;
+  /** "Also requires {needs}". */
+  readonly also: string;
+  /** "Also requires {needs}. Or instead: {ways}." */
+  readonly alsoInstead: string;
+  /** "Also requires {needs}. There are other ways too." */
+  readonly alsoOtherWays: string;
+  /** "No other requisites". */
+  readonly none: string;
+  /** Before the Guide's words: "Its requisites:". */
+  readonly words: string;
+  /** In place of the Guide's words when we don't have them. */
+  readonly noWords: string;
+  /** "Not open to students with credit for {courses}." */
+  readonly excluded: string;
+}
+
 /** The island's copy, translated on the server. */
 export interface ChecklistLabels {
-  /** The switch's two sides, with their counts: "Requisites (18)". */
-  readonly requisitesTab: string;
-  readonly requiredForTab: string;
-  /** The panels' headings. */
+  /** Phones' link down to the other list: "Required for (18)". */
+  readonly requiredForLink: string;
+  /** The lists' headings. */
   readonly requisitesHeading: string;
   readonly checkHint: string;
   /** Unticks every course: "Clear ({count})", filled in the browser. */
@@ -69,6 +95,18 @@ export interface ChecklistLabels {
   readonly checkCondition: string;
   readonly done: string;
   readonly taken: string;
+  /** The chip on a checked condition: "Applies to me". */
+  readonly applies: string;
+  /** The chip on a checked course to take in the same semester. */
+  readonly planned: string;
+  /** That course's checkbox name, with `{name}`. */
+  readonly checkWith: string;
+  /** Its note: "Take it in the same semester". */
+  readonly sameSemester: string;
+  /** Its name in a list, with `{name}`: "JOURN 202 at the same time". */
+  readonly atSameTime: string;
+  /** After `met`, when the catalog keeps some students out. */
+  readonly metRestricted: string;
   readonly or: string;
   readonly youConfirm: string;
   readonly sameTimeOk: string;
@@ -76,6 +114,8 @@ export interface ChecklistLabels {
   readonly minGrades: Readonly<Record<string, string>>;
   /** By number hidden: "Show 2 more". */
   readonly showMore: Readonly<Record<number, string>>;
+  /** Closes any "Show ... more" again. */
+  readonly showFewer: string;
   readonly met: string;
   readonly stillNeededOne: string;
   readonly stillNeededEach: string;
@@ -112,39 +152,25 @@ export interface ChecklistLabels {
   readonly showAllLater: Readonly<Record<number, string>>;
   /** By number of subjects hidden: "Show 4 more subjects". */
   readonly moreSubjects: Readonly<Record<number, string>>;
-  /** A "Required for" row's status lines. */
-  readonly laterStatus: {
-    /** The language lists are joined in, such as "en". */
-    readonly locale: string;
-    /** "You'd meet the requisites". */
-    readonly met: string;
-    /** By number of requisites left: "Partly met · needs 1 more course". */
-    readonly partial: Readonly<Record<number, string>>;
-    /** "Also requires {needs}". */
-    readonly also: string;
-    /** "No other requisites". */
-    readonly none: string;
-    /** "one of {options}". */
-    readonly oneOf: string;
-    /** By count: "2 others". */
-    readonly others: Readonly<Record<number, string>>;
-    /** By count: "2 more". */
-    readonly andMore: Readonly<Record<number, string>>;
-    /** "Can be taken at the same time". */
-    readonly sameTime: string;
-  };
+  readonly later: LaterLabels;
+  /** "one of {options}". */
+  readonly oneOf: string;
+  /** By count: "2 others", ending a list of options. */
+  readonly others: Readonly<Record<number, string>>;
+  /** By count: "(and 2 more)", after the needs named. */
+  readonly andMore: Readonly<Record<number, string>>;
   /** In place of the chart on a card for a course with no A to F grades. */
   readonly noGrades: string;
 }
 
 /** What the page's requirement section shows. */
 export type RequirementSection =
-  | { readonly kind: "none"; readonly text: string }
+  /** Nothing to check: the catalog lists none, or we have no words for it. */
+  | { readonly kind: "line"; readonly text: string }
   | { readonly kind: "understood"; readonly tree: Requirement }
   | {
       readonly kind: "unclear";
       readonly sentence: string;
-      readonly quote: string;
       readonly named: readonly string[];
     };
 
@@ -161,6 +187,8 @@ export interface ChecklistProps {
   readonly conditions: Readonly<Record<string, ConditionData>>;
   readonly exclusions: readonly CardData[];
   readonly exclusionsLabel: string;
+  /** Who the Guide keeps out, in its words; never a checkbox. */
+  readonly restrictions: readonly string[];
   /** By subject, largest first. */
   readonly later: readonly LaterGroupData[];
 }

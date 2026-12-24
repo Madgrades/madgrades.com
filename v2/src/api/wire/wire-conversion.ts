@@ -2,6 +2,7 @@
  * The one conversion from the API's wire messages to the site's models.
  * Everything above the API layer uses the models, never the wire types.
  */
+import { guideRequisitesFromWire } from "./requisites-wire.ts";
 import {
   offeringOf,
   type CourseCues,
@@ -338,6 +339,8 @@ export function coursePageCourseFromWire(
       }),
       latestSubjectCodes: page.latestSubjects.map(idOf),
       hasPrerequisitesPage: page.hasPrerequisitesPage,
+      requisites: guideRequisitesFromWire(page.requisites),
+      laterCourseCount: page.laterCourseCount,
       cumulative: gpaGradesFromWire(page.cumulative),
       grades: gpaGradesFromWire(page.grades),
       range:

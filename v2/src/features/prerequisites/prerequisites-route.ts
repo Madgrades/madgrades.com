@@ -6,14 +6,11 @@ import { byCode } from "../../domain/terms/term.ts";
 import { termName } from "../../i18n/term-name.ts";
 import type { PrerequisitesView } from "../../domain/prerequisites/prerequisites-view.ts";
 import { loadPrerequisites } from "./load-prerequisites.ts";
-import { loadRequisiteChain, type RequisiteChain } from "./requisite-chain.ts";
 
 /** What the page renders once its route resolves. */
 export interface PrerequisitesPageData {
   readonly view: PrerequisitesView;
   readonly chrome: Awaited<ReturnType<typeof loadChrome>>;
-  /** Its requisites' requisites, a few levels deep. */
-  readonly chain: RequisiteChain;
   /** The terms the small grade charts span, such as Fall 1996 to Spring 2026. */
   readonly gradeRange:
     { readonly first: string; readonly last: string } | undefined;
@@ -52,9 +49,6 @@ export async function prerequisitesRoute(
       return {
         view: route.view,
         chrome,
-        chain: await loadRequisiteChain(route.view, (code) =>
-          api.coursePrerequisites(code),
-        ),
         gradeRange:
           first === undefined || chrome.updatedTerm === undefined
             ? undefined

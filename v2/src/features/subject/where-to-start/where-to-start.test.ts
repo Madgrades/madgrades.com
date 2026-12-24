@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import type { GuideCitation } from "../../../domain/prerequisites/prerequisites-view.ts";
+import type { GuideCitation } from "../../../domain/prerequisites/guide-requisites.ts";
 import WhereToStart from "./where-to-start.astro";
 
 const source: GuideCitation = {

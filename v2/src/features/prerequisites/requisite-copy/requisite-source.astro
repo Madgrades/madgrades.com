@@ -1,0 +1,47 @@
+---
+// The source line under a course's requisites, on its course page and its
+// requisites page: Madgrades' archived copy of the Guide, opened at the
+// course, and the report link, which names that page.
+import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
+import type { GuideCitation } from "../../../domain/prerequisites/guide-requisites.ts";
+import { formatAcademicYear } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { requisiteCopyMessages as m } from "./requisite-copy.messages.ts";
+
+interface Props {
+  citation: GuideCitation;
+  report: DataIssueContext;
+}
+const { citation, report } = Astro.props;
+const { academicYear, archiveUrl, page } = citation;
+const href = guideArchiveHref(archiveUrl, page);
+const year = formatAcademicYear(academicYear);
+---
+
+<SourceAttribution
+  links={[
+    {
+      label:
+        page === undefined
+          ? t(m.citationNoPage, { year })
+          : t(m.citation, { year, page: String(page) }),
+      href,
+      external: !href.startsWith("/"),
+      archived: true,
+    },
+  ]}
+  report={{
+    ...report,
+    cited: [
+      {
+        label:
+          page === undefined
+            ? `Guide ${academicYear}`
+            : `Guide ${academicYear} (p. ${String(page)})`,
+        url: archiveUrl,
+      },
+    ],
+  }}
+/>

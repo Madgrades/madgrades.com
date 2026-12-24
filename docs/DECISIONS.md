@@ -1289,3 +1289,14 @@ a new entry, not an edit.
   `deploy/site-release/` releases the site and undoes a bad release (#984);
   there is no percentage to lower. Code that still names the beta or
   `v2_rollout` goes with v1 (#537).
+- **The warm paper theme's colors apply on screens only** (2026-12-24).
+  Its selectors name the look and the theme, so they outranked the print
+  palette and the forced-colors tokens: printing from dark mode gave
+  near-white text on white paper on every page. `src/theme/warm.css` now
+  sets colors inside `@media screen and (forced-colors: none)`. Not chosen:
+  raising the specificity of the print and forced-colors rules, which every
+  later look would have to outbid again. Its gray chart marks went from
+  2.55:1 to 3.34:1 on the page (WCAG 1.4.11 asks 3:1). The page corner and
+  the rings around chart dots use the page's color in every theme; they
+  used the surface color, which showed as a white square on warm paper and
+  a gray one in dark mode.

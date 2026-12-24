@@ -97,19 +97,23 @@ feature it has, faster.
 ## 3. Foundations
 
 Tokens live in `v2/src/theme/tokens.css` (light on `:root`, dark on
-`:root[data-theme="dark"]`); the trial look overrides them in
-`v2/src/theme/clean.css` under `[data-look="clean"]`. Components use tokens
-only.
+`:root[data-theme="dark"]`). Two looks override them:
+`v2/src/theme/clean.css` under `[data-look="clean"]`, in development only,
+and `v2/src/theme/warm.css` under `[data-look="warm"]`, the Labs warm paper
+theme, whose colors apply on screens only, so print and forced colors keep
+their own. Components use tokens only.
 
 ### Visual language
 
 The site reads like an almanac of the registrar's record: printed
 reference, not a dashboard.
 
-- Paper and ink. The page is warm paper (`--color-bg`, `#f7f5f0` light,
-  `#14120f` dark) with near-black ink text. The header sits on the same
-  paper with the Madgrades wordmark; the browser bar (`theme-color`)
-  matches the page in each theme.
+- Paper and ink. The page is plain paper (`--color-bg`, `#ffffff` light,
+  `#000000` dark; `#f7f5f0` and `#14120f` in the warm paper theme) with
+  near-black ink text. The header sits on the same paper with the Madgrades
+  wordmark; the browser bar (`theme-color`) matches the page in each theme.
+  What is cut out of the page, such as its folded corner or the ring around
+  a chart's dot, is `--color-bg`; `--color-surface` is for what lies on it.
 - Serif for names and numbers. Course, instructor and subject names,
   page titles, GPAs and big counts use `--font-serif` (Source Serif 4).
   Everything else, labels, controls and body text, uses `--font-sans`

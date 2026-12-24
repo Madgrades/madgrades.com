@@ -83,7 +83,7 @@ export const enrollmentHistoryCss = minifyCss(`
   display: block;
   width: 0.65rem;
   height: 0.65rem;
-  border: 2px solid var(--color-surface);
+  border: 2px solid var(--color-bg);
   border-radius: 50%;
   background: var(--color-chart-bar-compare);
   transform: translate(-50%, -50%);

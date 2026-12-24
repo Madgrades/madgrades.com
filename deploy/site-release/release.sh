@@ -118,14 +118,22 @@ apply_live() {
   [ "$(running_id)" = "$want" ]
 }
 
+# What a service does to keep answering while its container is replaced, in its
+# SERVICE_FILE. after_swap also runs on every pass, to finish a cut short one,
+# and as "after_swap now" in a watch, which must judge the live image alone.
+before_swap() { :; }
+after_swap() { :; }
+
 # Puts the last good image back, when can_go_back. Safe to repeat until it works.
 restore_good() {
+  before_swap
   good=$(image_id "$GOOD_TAG") && docker tag "$GOOD_TAG" "$LIVE_TAG" && apply_live &&
     { wait_healthy "$CONTAINER" || ! api_up; } && [ "$(running_id)" = "$good" ] || {
     log "ROLLBACK FAILED: the $NAME is not healthy on the last good image"
     return 1
   }
   rm -f "$WATCHING"
+  after_swap
   log "ROLLED BACK: live again on $(short "$good")"
 }
 
@@ -241,6 +249,7 @@ watch_live() {
     rest "$WATCH_STEP"
     [ -n "$stopping" ] && return
     [ "$(running_id)" = "$id" ] || return # the main loop puts it right
+    after_swap now
     now=$(counts) || now=''
     if [ -z "$now" ] && [ -z "$warned" ]; then
       log "no request counts from the proxy; watching health only"
@@ -344,6 +353,7 @@ release() {
     judge_errors=''
     log "requests were failing before $NAME $(short "$id"); judging its health only"
   fi
+  before_swap
   previous=$(image_id "$LIVE_TAG")
   watched=$(cat "$WATCHING" 2>/dev/null)
   echo "$id" >"$WATCHING"
@@ -356,6 +366,7 @@ release() {
     echo "$watched" >"$WATCHING"
     apply_live || log "THE $(echo "$NAME" | tr '[:lower:]' '[:upper:]') IS DOWN or on another image, and could not be started"
   elif wait_healthy "$CONTAINER" || ! api_up; then
+    after_swap
     log "$NAME $(short "$id") is live; watching it for $WATCH_SECONDS seconds"
     watch_live "$id"
   else
@@ -376,6 +387,7 @@ pass() {
     apply_live || log "THE $(echo "$NAME" | tr '[:lower:]' '[:upper:]') IS DOWN or on another image, and could not be started"
     return
   fi
+  after_swap
   note_counts
   if id=$(next_image) && [ "$id" != "$live" ]; then
     if take_turn; then

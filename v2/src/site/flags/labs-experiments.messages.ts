@@ -23,10 +23,4 @@ export const labsExperimentsMessages = {
       'Shows what the course catalog says a course counts toward, such as "Breadth: Humanities" or "Quantitative Reasoning A", under its grades, with a link to every course that counts for the same thing.',
     comment: "One line on the Labs page saying what the catalog tags do",
   },
-  catalogTagsPictureAlt: /*i18n*/ {
-    id: "labsExperiments.catalogTags.pictureAlt",
-    message:
-      "A course's details listing what UW-Madison's course catalog says it counts toward, such as \"Breadth: Social Science\", each with a short note on what it means.",
-    comment: "Alt text of the catalog tags' picture on the Labs page",
-  },
 };

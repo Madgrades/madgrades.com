@@ -146,6 +146,12 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
       heading,
     );
     await expect(page.locator(".course-card")).toHaveCount(25);
+    // The link says why it shows every course, and where to turn it on.
+    await expect(
+      page.locator("[data-lab-off]").getByRole("link"),
+    ).toHaveAttribute("href", "/labs#flag-catalog-tags");
+    await page.goto("/search?query=psych");
+    await expect(page.locator("[data-lab-off]")).toHaveCount(0);
   });
 
   test("the search box suggests a list and opens it", async ({

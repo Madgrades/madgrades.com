@@ -1,5 +1,6 @@
 import type { AstroGlobal } from "astro";
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { labOff } from "../flags/lab-off/lab-off.ts";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
 import { byCode } from "../../domain/terms/term.ts";
@@ -30,7 +31,7 @@ export async function prerequisitesRoute(
   label: string,
 ): Promise<Response | PrerequisitesPageData> {
   if (!isFlagOn(astro.locals.flags, "prerequisites")) {
-    return astro.rewrite("/404");
+    return labOff(astro, "prerequisites");
   }
   const api = apiForRequest(
     astro.request,

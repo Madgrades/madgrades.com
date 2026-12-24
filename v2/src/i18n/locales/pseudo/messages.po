@@ -1017,18 +1017,6 @@ msgstr ""
 msgid "about.methodologyMatching"
 msgstr ""
 
-#. Alt text of the catalog tags' picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr ""
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.requisitesAlt"
-msgstr ""
-
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -2631,6 +2619,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.open"
+msgstr ""
+
+#. Button to the experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.button"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4939,6 +4933,12 @@ msgstr ""
 msgid "pageCorner.seeAll"
 msgstr ""
 
+#. Link on /labs to a page that shows an experiment, once it is on
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.example"
+msgstr ""
+
 #. {term} is a semester such as Fall 2026.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new.messages.ts
@@ -5248,12 +5248,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
-msgstr ""
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartAltBefore"
 msgstr ""
 
 #. Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026
@@ -5843,6 +5837,12 @@ msgstr ""
 msgid "leave.intro"
 msgstr ""
 
+#. Line above search results when the link filters by a course catalog tag, such as Breadth: Humanities, and the visitor hasn't turned that experiment on; <0> links to it on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.search"
+msgstr ""
+
 #. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
 #. js-lingui-explicit-id
 #: src/features/majors/major-not-found/major-not-found.messages.ts
@@ -5858,6 +5858,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
+msgstr ""
+
+#. Heading when a link leads to an experimental page this visitor hasn't turned on. Labs is the page listing experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.title"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5964,6 +5970,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.turnOn"
+msgstr ""
+
+#. Line under 'This page is in Labs'; {title} is the experiment's name on the Labs page, like 'Majors'
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.text"
 msgstr ""
 
 #. js-lingui-explicit-id

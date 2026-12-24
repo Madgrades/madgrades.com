@@ -202,4 +202,10 @@ describe("isCrawler", () => {
     expect(isCrawler(browser)).toBe(false);
     expect(isCrawler(null)).toBe(false);
   });
+
+  it("tells a Cubot phone from a crawler that names one", () => {
+    const phone = "Mozilla/5.0 (Linux; Android 12; CUBOT P60) Chrome/126.0";
+    expect(isCrawler(phone)).toBe(false);
+    expect(isCrawler(`${phone} (compatible; Googlebot/2.1)`)).toBe(true);
+  });
 });

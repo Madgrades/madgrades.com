@@ -1,5 +1,6 @@
 ---
 import { apiForRequest } from "../api/server/site-api.ts";
+import LabOffNote from "../features/flags/lab-off/lab-off-note.astro";
 import DesignationGone from "../features/search/designation-list/designation-gone.astro";
 import { designationListTitle } from "../features/search/designation-list/designation-list-name.ts";
 import { loadMatches } from "../features/search/load-matches.ts";
@@ -12,6 +13,7 @@ import {
 } from "../features/search/search-query.ts";
 import { t } from "../i18n/i18n.ts";
 import { isFlagOn } from "../site/flags/flag-evaluation.ts";
+import { openLab } from "../site/flags/flag-settings.ts";
 import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
@@ -54,6 +56,11 @@ const designationTitle =
   results === undefined || results.designations.length === 0
     ? undefined
     : designationListTitle(results.designations);
+// A shared tag list link, opened without the experiment that reads it.
+const tagsOff =
+  !catalogTags &&
+  openLab("catalog-tags") !== undefined &&
+  Astro.url.searchParams.has("designation");
 const searchBar = {
   query: query.query,
   keep: [
@@ -93,6 +100,11 @@ const searchBar = {
   chrome={chrome}
   searchBar={searchBar}
 >
+  {tagsOff && (
+    <div class="container">
+      <LabOffNote />
+    </div>
+  )}
   {results === undefined ? (
     <DesignationGone />
   ) : (

@@ -1020,18 +1020,6 @@ msgstr "700+"
 msgid "about.methodologyMatching"
 msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各院系页面显示相同的成绩。教师信息来自 UW-Madison 的教学报告和课程表：合授班级计入每位教师，由助教主讲或未列出教师的班级可能不会显示在任何教师名下。"
 
-#. Alt text of the catalog tags' picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr "课程成绩图下方的小标签，例如“Breadth: Humanities”和“Level: Intermediate”，并提示查看 UW-Madison 官方课程目录和 DARS。"
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.requisitesAlt"
-msgstr "课程的先修要求以行显示，附小型成绩图，并分组放在方框中"
-
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -2635,6 +2623,12 @@ msgstr "返回首页"
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.open"
 msgstr "前往{title}"
+
+#. Button to the experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.button"
+msgstr "前往实验室"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -4942,6 +4936,12 @@ msgstr "查看全部结果"
 msgid "pageCorner.seeAll"
 msgstr "查看全部更新"
 
+#. Link on /labs to a page that shows an experiment, once it is on
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.example"
+msgstr "查看示例"
+
 #. {term} is a semester such as Fall 2026.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new.messages.ts
@@ -5252,12 +5252,6 @@ msgstr "跳到正文"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "请放慢速度"
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartAltBefore"
-msgstr "小型课程卡片，显示每门课程是多少门课程的前置课程"
 
 #. Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026
 #. js-lingui-explicit-id
@@ -5846,6 +5840,12 @@ msgstr "这并不限制因故意或鲁莽行为造成损害的责任，也不限
 msgid "leave.intro"
 msgstr "此链接将前往："
 
+#. Line above search results when the link filters by a course catalog tag, such as Breadth: Humanities, and the visitor hasn't turned that experiment on; <0> links to it on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.search"
+msgstr "此链接的课程目录标签筛选在此浏览器中未开启。<0>在实验室中开启</0>"
+
 #. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
 #. js-lingui-explicit-id
 #: src/features/majors/major-not-found/major-not-found.messages.ts
@@ -5862,6 +5862,12 @@ msgstr "这里只计算你在本页勾选的课程。你的 <0>Degree Audit (DAR
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
 msgstr "此页面不存在或已移动。"
+
+#. Heading when a link leads to an experimental page this visitor hasn't turned on. Labs is the page listing experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.title"
+msgstr "此页面属于实验室功能"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5968,6 +5974,12 @@ msgstr "关闭"
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.turnOn"
 msgstr "开启"
+
+#. Line under 'This page is in Labs'; {title} is the experiment's name on the Labs page, like 'Majors'
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.text"
+msgstr "开启“{title}”即可查看。"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts

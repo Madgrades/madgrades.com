@@ -1300,3 +1300,14 @@ a new entry, not an edit.
   the rings around chart dots use the page's color in every theme; they
   used the surface color, which showed as a white square on warm paper and
   a gray one in dark mode.
+- **Labs links to an example of each feature instead of a picture**
+  (2026-12-24). Two of the three pictures on `/labs` showed features as
+  they no longer were, they were drawn 128 px wide, where their text can't
+  be read, and they were in English only. A link to a real page can't go
+  out of date. Turning a feature on or off posts in place and reloads, so
+  one Back leaves the page; each press used to add a step.
+- **A link to a feature in Labs says so** (2026-12-24). The page is still
+  a 404 for a visitor who hasn't turned it on, never cached as anything
+  else, but names the feature and links to its row, because people share
+  the address they are on. It doesn't check that the page exists: that
+  would cost an API call for each bad address.

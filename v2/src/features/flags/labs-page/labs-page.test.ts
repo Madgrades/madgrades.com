@@ -17,12 +17,7 @@ const trends: FlagDefinition = {
     kind: "labs",
     title: { id: "test.trends", message: "GPA over time" },
     summary: { id: "test.trendsLine", message: "See if a course got harder." },
-    picture: {
-      src: "/labs/trends.webp",
-      width: 640,
-      height: 400,
-      alt: { id: "test.trendsAlt", message: "A line chart of GPA by term" },
-    },
+    example: "/courses/gxsj",
   },
   added: "2026-12-11",
   removal: "test",
@@ -48,15 +43,17 @@ async function render(
 }
 
 describe("LabsPage", () => {
-  it("lists each experiment with its picture and a button to turn it on", async () => {
+  it("lists each experiment with a button to turn it on", async () => {
     const html = await render([trends, unfinished]);
     expect(html).toContain("GPA over time");
     expect(html).toContain("See if a course got harder.");
     expect(html).not.toContain("Experimental");
+    expect(html).not.toContain("See an example");
+    // Without JavaScript the answer lands on the row that was pressed.
     expect(html).toMatch(
-      /<img[^>]*src="\/labs\/trends\.webp"[^>]*width="640"[^>]*height="400"[^>]*alt="A line chart of GPA by term"/,
+      /<form[^>]*method="post"[^>]*action="\/labs#flag-trends"/,
     );
-    expect(html).toMatch(/<form[^>]*method="post"[^>]*action="\/labs"/);
+    expect(html).toContain('id="flag-trends"');
     expect(html).toMatch(/name="flag" value="trends"/);
     expect(html).toMatch(/name="on" value="1"/);
     expect(html).toContain("Turn on");
@@ -72,6 +69,27 @@ describe("LabsPage", () => {
     expect(html).toMatch(/data-flag="trends"[^>]*data-flag-on/);
     expect(html).toMatch(/name="on" value="0"/);
     expect(html).toContain("Turn off");
+    expect(html).toMatch(
+      /<a[^>]*href="\/courses\/gxsj"[^>]*>\s*See an example/,
+    );
+  });
+
+  it("links an experiment that is on to the page it adds, by name", async () => {
+    const majors: FlagDefinition = {
+      ...trends,
+      stage: {
+        kind: "labs",
+        title: { id: "test.majors", message: "Majors" },
+        summary: { id: "test.majorsLine", message: "See each major." },
+        page: "/majors",
+      },
+    };
+    const html = await render([majors], {
+      on: new Set(["trends"]),
+      optedIn: ["trends"],
+      owner: undefined,
+    });
+    expect(html).toMatch(/<a[^>]*href="\/majors"[^>]*>\s*Go to Majors/);
   });
 
   it("shows a paused experiment without a button", async () => {

@@ -2,12 +2,13 @@ import type { AstroCookies } from "astro";
 import { MADGRADES_FLAG_KEY, MADGRADES_FLAGS_OFF } from "astro:env/server";
 import {
   evaluateFlags,
+  isKilled,
   labsCookieName,
   parseKillSwitch,
   type FlagSettings,
   type FlagState,
 } from "./flag-evaluation.ts";
-import { flagRegistry } from "./flag-registry.ts";
+import { flagNamed, flagRegistry, type FlagStage } from "./flag-registry.ts";
 import { ownerCookieName, usableFlagKey } from "./flag-signing.ts";
 
 const killSwitch = parseKillSwitch(MADGRADES_FLAGS_OFF, flagRegistry);
@@ -24,6 +25,19 @@ export const flagSettings: FlagSettings = {
   key: usableFlagKey(MADGRADES_FLAG_KEY),
   killSwitch: killSwitch.killSwitch,
 };
+
+/**
+ * A flag visitors can turn on at /labs now: in the labs stage and not
+ * switched off for everyone.
+ */
+export function openLab(
+  name: string,
+): Extract<FlagStage, { kind: "labs" }> | undefined {
+  const stage = flagNamed(name)?.stage;
+  return stage?.kind === "labs" && !isKilled(flagSettings.killSwitch, name)
+    ? stage
+    : undefined;
+}
 
 /** The flags for one request, from its cookies and user agent. */
 export function flagsForRequest(

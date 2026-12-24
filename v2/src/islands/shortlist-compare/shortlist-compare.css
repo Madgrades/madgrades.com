@@ -943,6 +943,24 @@
   background: var(--color-accent-soft);
 }
 
+/* Hatched like the course page's terms without data (offering-pattern.astro). */
+.shortlist-term-pill.missing {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--color-text) 10%, transparent) 4px 5.5px
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+
+@media (forced-colors: active) {
+  .shortlist-term-pill.missing {
+    border: 1px dashed GrayText;
+    box-shadow: none;
+  }
+}
+
 .shortlist-empty,
 .shortlist-state {
   display: flex;

@@ -36,6 +36,7 @@ import {
   shortlistTimeframeAvailability,
   shortlistViews,
   type ShortlistCourse,
+  type ShortlistOfferingCell,
   type ShortlistView,
 } from "../../domain/shortlist/shortlist.ts";
 import {
@@ -176,6 +177,35 @@ function openShortlistShare(
     title,
   };
   window.dispatchEvent(new CustomEvent(shareDrawerEvent, { detail }));
+}
+
+/** One term of a course's recent years: run, not run, or not in the data. */
+function TermPill({
+  cell,
+  season,
+}: {
+  readonly cell: ShortlistOfferingCell;
+  readonly season: string;
+}) {
+  if (cell.status === "missing") {
+    return (
+      <span className="shortlist-term-pill missing" title={cell.label}>
+        <span aria-hidden="true">{season}</span>
+        <span className="visually-hidden">{cell.label}</span>
+      </span>
+    );
+  }
+  return (
+    <span
+      className={
+        cell.status === "offered"
+          ? "shortlist-term-pill offered"
+          : "shortlist-term-pill"
+      }
+    >
+      {season}
+    </span>
+  );
 }
 
 function SmallGradeChart({
@@ -738,33 +768,18 @@ export function ShortlistCompare({
                             {row.year}
                           </span>
                           <div className="shortlist-year-terms">
-                            <span
-                              className={
-                                row.spring
-                                  ? "shortlist-term-pill offered"
-                                  : "shortlist-term-pill"
-                              }
-                            >
-                              {labels.springShort}
-                            </span>
-                            <span
-                              className={
-                                row.summer
-                                  ? "shortlist-term-pill offered"
-                                  : "shortlist-term-pill"
-                              }
-                            >
-                              {labels.summerShort}
-                            </span>
-                            <span
-                              className={
-                                row.fall
-                                  ? "shortlist-term-pill offered"
-                                  : "shortlist-term-pill"
-                              }
-                            >
-                              {labels.fallShort}
-                            </span>
+                            <TermPill
+                              cell={row.spring}
+                              season={labels.springShort}
+                            />
+                            <TermPill
+                              cell={row.summer}
+                              season={labels.summerShort}
+                            />
+                            <TermPill
+                              cell={row.fall}
+                              season={labels.fallShort}
+                            />
                           </div>
                         </div>
                       ))}

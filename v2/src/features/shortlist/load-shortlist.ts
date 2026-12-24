@@ -13,7 +13,9 @@ import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
 import {
   normalizeShortlistCodes,
   type ShortlistCourse,
+  type ShortlistOfferingCell,
 } from "../../domain/shortlist/shortlist.ts";
+import type { Term } from "../../domain/terms/term.ts";
 import {
   defaultTimeframe,
   type Timeframe,
@@ -28,7 +30,11 @@ import { headingListings } from "../course/course-page/course-labels.ts";
 import { coursePageMessages } from "../course/course-page/course-page.messages.ts";
 import { designationRow } from "../course/course-tags/designation-rows.ts";
 import { scopeCourseToTimeframe } from "../course/course-page/course-timeframe.ts";
-import { summarizeOfferings } from "../course/offering-pattern/offering-pattern.ts";
+import { offeringPatternMessages } from "../course/offering-pattern/offering-pattern.messages.ts";
+import {
+  summarizeOfferings,
+  type OfferingCell,
+} from "../course/offering-pattern/offering-pattern.ts";
 
 function formatGpaPlace(gpa: number): string {
   const place = gpaScalePlace(gpa);
@@ -37,21 +43,22 @@ function formatGpaPlace(gpa: number): string {
     : t(gpaScaleMessages.between, { lower: place.lower, upper: place.upper });
 }
 
+/**
+ * Students graded a year on average, over the three academic years that end
+ * at the newest term with grades. Counting from the newest scheduled term
+ * would average in one that has no grades yet.
+ */
 function gradedPerYearOf(entry: CoursePageCourse): number {
   const series =
     entry.view.cumulativeGpaSeries.length > 0
       ? entry.view.cumulativeGpaSeries
       : entry.view.gpaSeries;
-  if (series.length === 0) {
-    return 0;
-  }
-  const latestYear = Math.max(...series.map((p) => p.term.year));
-  let total = 0;
-  for (const point of series) {
-    if (point.kind === "graded" && point.term.year >= latestYear - 2) {
-      total += gradedTotal(point.counts);
-    }
-  }
+  const graded = series.filter((point) => point.kind === "graded");
+  const newest = Math.max(...graded.map((point) => point.term.code));
+  // Term codes step by 10 a year, so Fall 2023 is 30 after Fall 2020.
+  const total = graded
+    .filter((point) => point.term.code > newest - 30)
+    .reduce((sum, point) => sum + gradedTotal(point.counts), 0);
   return roughly(Math.round(total / 3));
 }
 
@@ -105,9 +112,22 @@ export interface ShortlistLoadOptions {
   readonly anchorTermCode?: number | undefined;
 }
 
+function shortlistCell(
+  cell: OfferingCell,
+  term: Pick<Term, "season" | "year">,
+): ShortlistOfferingCell {
+  return cell.status === "missing"
+    ? {
+        status: "missing",
+        label: t(offeringPatternMessages.missingTerm, { term: termName(term) }),
+      }
+    : { status: cell.status };
+}
+
 function toShortlistCourse(
   entry: CoursePageCourse,
   subjects: ReadonlyMap<string, Subject>,
+  knownTerms: readonly Term[],
   options: ShortlistLoadOptions,
 ): ShortlistCourse {
   const { course, view } = entry;
@@ -129,7 +149,7 @@ function toShortlistCourse(
       : view.gpaSeries.length > 0
         ? view.gpaSeries.map((p) => p.term)
         : view.termOptions;
-  const summary = summarizeOfferings(allTerms, options.currentYear);
+  const summary = summarizeOfferings(allTerms, options.currentYear, knownTerms);
   const gpa =
     scoped.cumulative.kind === "graded"
       ? gpaOf(scoped.cumulative.counts)
@@ -181,9 +201,9 @@ function toShortlistCourse(
       .slice(0, 3)
       .map(({ year, spring, summer, fall }) => ({
         year,
-        spring: spring.status === "offered",
-        summer: summer.status === "offered",
-        fall: fall.status === "offered",
+        spring: shortlistCell(spring, { season: "spring", year }),
+        summer: shortlistCell(summer, { season: "summer", year }),
+        fall: shortlistCell(fall, { season: "fall", year }),
       })),
     gradedPerYear: gradedPerYearOf(entry),
     lastTaught,
@@ -194,7 +214,7 @@ function toShortlistCourse(
 
 /** Loads up to 20 courses in parallel for the /shortlist comparison view. */
 export async function loadShortlistCourses(
-  api: Pick<VisitorApi, "coursePage" | "subjects">,
+  api: Pick<VisitorApi, "coursePage" | "subjects" | "terms">,
   rawCodes: readonly string[],
   optionsOrYear?: number | ShortlistLoadOptions,
 ): Promise<readonly ShortlistCourse[]> {
@@ -206,8 +226,9 @@ export async function loadShortlistCourses(
   if (codes.length === 0) {
     return [];
   }
-  const [subjects, pages] = await Promise.all([
+  const [subjects, terms, pages] = await Promise.all([
     api.subjects(),
+    api.terms(),
     Promise.all(
       codes.map((code) =>
         api.coursePage(
@@ -218,6 +239,7 @@ export async function loadShortlistCourses(
       ),
     ),
   ]);
+  const knownTerms = [...terms.values()];
   const courses: ShortlistCourse[] = [];
   const seen = new Set<string>();
   for (const page of pages) {
@@ -225,7 +247,7 @@ export async function loadShortlistCourses(
       continue;
     }
     seen.add(page.course.course.code);
-    courses.push(toShortlistCourse(page.course, subjects, options));
+    courses.push(toShortlistCourse(page.course, subjects, knownTerms, options));
   }
   return courses;
 }

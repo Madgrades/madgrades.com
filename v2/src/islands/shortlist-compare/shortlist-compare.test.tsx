@@ -144,7 +144,14 @@ const sampleCourses: readonly ShortlistCourse[] = [
     totalGraded: 980,
     range: "Fall 1996 to Spring 2026",
     offering: "every-term",
-    recentYears: [{ year: 2026, spring: true, summer: false, fall: true }],
+    recentYears: [
+      {
+        year: 2026,
+        spring: { status: "offered" },
+        summer: { status: "not-offered" },
+        fall: { status: "offered" },
+      },
+    ],
     gradedPerYear: 1200,
     lastTaught: "Spring 2026",
     level: 500,
@@ -163,7 +170,14 @@ const sampleCourses: readonly ShortlistCourse[] = [
     totalGraded: 1000,
     range: "Fall 1996 to Spring 2026",
     offering: "every-term",
-    recentYears: [{ year: 2026, spring: true, summer: true, fall: true }],
+    recentYears: [
+      {
+        year: 2026,
+        spring: { status: "offered" },
+        summer: { status: "offered" },
+        fall: { status: "offered" },
+      },
+    ],
     gradedPerYear: 1600,
     lastTaught: "Spring 2026",
     level: 300,
@@ -737,5 +751,38 @@ describe("ShortlistCompare", () => {
       />,
     );
     expect(container.querySelector(".shortlist-catalog-source")).toBeNull();
+  });
+
+  it("says when a term has no data instead of showing it as not offered", () => {
+    const [course] = sampleCourses;
+    if (course === undefined) throw new Error("there is a sample course");
+    const { container } = render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        initialView="cards"
+        sharedCourses={[
+          {
+            ...course,
+            recentYears: [
+              {
+                year: 2025,
+                spring: { status: "offered" },
+                summer: { status: "missing", label: "Summer 2025: no data" },
+                fall: { status: "not-offered" },
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    const pills = [...container.querySelectorAll(".shortlist-term-pill")];
+    expect(pills.map((pill) => pill.className)).toEqual([
+      "shortlist-term-pill offered",
+      "shortlist-term-pill missing",
+      "shortlist-term-pill",
+    ]);
+    expect(pills[1]?.textContent).toContain("Summer 2025: no data");
   });
 });

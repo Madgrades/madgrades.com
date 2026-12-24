@@ -140,11 +140,13 @@ const { axes, tiles } = instructorTilesMarkup(
   }
 
   /* Sized by its longest word, so the badge wraps under a name only when
-     that word would not fit beside it. */
+     that word would not fit beside it, and no wider than the name, so the
+     blank space next to it still picks the instructor. */
   .ci-profile {
     position: relative;
     flex: 1 1 min-content;
     min-width: 0;
+    max-width: max-content;
     overflow-wrap: break-word;
     z-index: 2;
     display: block;

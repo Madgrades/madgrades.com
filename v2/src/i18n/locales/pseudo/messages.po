@@ -331,12 +331,6 @@ msgstr ""
 msgid "courseCues.perYear"
 msgstr ""
 
-#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.comesBefore"
-msgstr ""
-
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1066,6 +1060,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.addCourseAdded"
+msgstr ""
+
+#. One line on the Labs page saying what the Where to start filter on subject pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartSummaryFilter"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2149,21 +2149,9 @@ msgstr ""
 msgid "requisites.requiredForHeading"
 msgstr ""
 
-#. Subheading on a subject page for courses that follow the starting courses and lead to many others
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.nextHeadingTakeNext"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
-msgstr ""
-
-#. One line under the Where to start heading on a subject page
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineOption"
 msgstr ""
 
 #. Heading of a list of courses with many of UW's course catalog tags picked at once, too many to name; removable filter chips under it name them.
@@ -2568,6 +2556,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
+msgstr ""
+
+#. One line above the Where to start list on a subject page. 'Others' are other courses in the subject.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.lineFirstCourses"
 msgstr ""
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
@@ -4015,12 +4009,6 @@ msgstr ""
 msgid "nonLetterGrades.definition.NR"
 msgstr ""
 
-#. Filter chip on a subject page's course list: narrows it to courses that need no other course first, ranked by how many later courses build on them
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.chipNoRequisites"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -4029,6 +4017,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.empty"
+msgstr ""
+
+#. Subheading on Where to start for courses whose requisites don't require any particular course, though they may ask for something else, such as Quantitative Reasoning A
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.noCourseHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4471,6 +4465,12 @@ msgstr ""
 msgid "prerequisites.placement"
 msgstr ""
 
+#. Subheading on Where to start for courses a student enters by a placement test score or after one or more other courses
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.anotherFirstHeading"
+msgstr ""
+
 #. Chip on a checked course that must be taken in the same semester as the page's course
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4760,6 +4760,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/next-requisites/next-requisites.messages.ts
 msgid "requisites.chainOfThese"
+msgstr ""
+
+#. Line on a course card. {text} is the catalog's own English wording, such as 'MATH 217 or 221'
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.requisites"
 msgstr ""
 
 #. Text link that puts filters back to their defaults, used where a default is not empty, such as the timeframe.
@@ -5076,12 +5082,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.requisitesSummary"
-msgstr ""
-
-#. One line on the Labs page saying what the Where to start section on subject pages does
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartSummaryRequisites"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -6656,6 +6656,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
+msgstr ""
+
+#. Filter chip on a subject page's course list: narrows it to first courses a new student can take
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.chip"
 msgstr ""
 
 #. Name of an experiment on the Labs page

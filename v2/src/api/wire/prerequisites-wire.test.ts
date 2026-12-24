@@ -5,7 +5,6 @@ import { CourseRequisites_ParseCoverage as Coverage } from "../../gen/madgrades/
 import { isMet } from "../../domain/prerequisites/checklist.ts";
 import { guideCitation } from "../../domain/prerequisites/guide-requisites.ts";
 import { requisiteListings } from "../../domain/prerequisites/prerequisites-view.ts";
-import { suggestedOnly } from "../../domain/prerequisites/starting-course.ts";
 import {
   and,
   audience,
@@ -327,27 +326,52 @@ describe("prerequisitesViewFromWire", () => {
 });
 
 describe("whereToStartFromWire", () => {
-  it("keeps starting courses and next steps apart, with their counts", () => {
-    const wire = (code: string, number: string, laterCount: number) => ({
-      course: { name: `courses/${code}`, code, title: code },
-      codes: [`MATH ${number}`],
-      laterCount,
-      laterSubjectCount: 2,
-    });
-    const shown = suggestedOnly(
-      whereToStartFromWire(
-        create(ShowSubjectPageResponseSchema, {
-          startingCourses: [wire("start", "300", 9), wire("grad", "700", 9)],
-          nextSteps: [wire("next", "300", 5), wire("few", "300", 1)],
-        }),
-      ),
+  const math221 = {
+    course: {
+      name: "courses/mmmm",
+      code: "mmmm",
+      title: "Calculus and Analytic Geometry 1",
+    },
+    codes: ["MATH 221"],
+    laterCount: 900,
+    laterSubjectCount: 60,
+  };
+
+  it("keeps the two groups apart, with the Guide's words", () => {
+    const view = whereToStartFromWire(
+      create(ShowSubjectPageResponseSchema, {
+        firstCourses: [{ ...math221, requisitesText: "None" }],
+        gatedFirstCourses: [
+          {
+            ...math221,
+            course: { ...math221.course, code: "nnnn" },
+            requisitesText: "MATH 114 or placement into MATH 221",
+          },
+        ],
+      }),
     );
+    expect(view.starting).toEqual([
+      {
+        code: "mmmm",
+        title: "Calculus and Analytic Geometry 1",
+        codes: ["MATH 221"],
+        grades: { kind: "none" },
+        requisites: "None",
+      },
+    ]);
     expect(
-      shown.starting.map(({ code, laterSubjectCount }) => [
-        code,
-        laterSubjectCount,
-      ]),
-    ).toEqual([["start", 2]]);
-    expect(shown.nextSteps.map(({ code }) => code)).toEqual(["next"]);
+      view.afterAnother.map((course) => [course.code, course.requisites]),
+    ).toEqual([["nnnn", "MATH 114 or placement into MATH 221"]]);
+  });
+
+  it("shows nothing from an api-v2 that sends only the older lists", () => {
+    const view = whereToStartFromWire(
+      create(ShowSubjectPageResponseSchema, {
+        startingCourses: [math221],
+        nextSteps: [math221],
+      }),
+    );
+    expect(view.starting).toEqual([]);
+    expect(view.afterAnother).toEqual([]);
   });
 });

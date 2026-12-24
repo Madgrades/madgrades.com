@@ -118,7 +118,7 @@ export const flagRegistry = [
   {
     name: "where-to-start",
     description:
-      "Adds a Where to start section to subject pages: the courses with no requisites that the most other courses list as a requisite, then courses to take next.",
+      "Adds a Where to start filter to subject pages: first courses that at least 3 others build on, with each one's requisites as the catalog prints them.",
     owner: "thekeenant",
     stage: {
       kind: "labs",

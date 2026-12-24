@@ -466,19 +466,22 @@ function startingCourseFromWire(wire: WireStartingCourse): StartingCourse[] {
       title: wire.course.title,
       codes: wire.codes,
       grades: gpaGradesFromWire(wire.grades),
-      laterCount: wire.laterCount,
-      laterSubjectCount: wire.laterSubjectCount,
+      requisites: wire.requisitesText,
     },
   ];
 }
 
-/** A subject page response's "Where to start". */
+/**
+ * A subject page response's "Where to start". An api-v2 without these lists
+ * sends only `starting_courses` and `next_steps`, which hold courses that
+ * need consent or a program, so those are never read and the chip is hidden.
+ */
 export function whereToStartFromWire(
   page: ShowSubjectPageResponse,
 ): WhereToStart {
   return {
-    starting: page.startingCourses.flatMap(startingCourseFromWire),
-    nextSteps: page.nextSteps.flatMap(startingCourseFromWire),
+    starting: page.firstCourses.flatMap(startingCourseFromWire),
+    afterAnother: page.gatedFirstCourses.flatMap(startingCourseFromWire),
     source: citationFromWire(page.startingCoursesSource),
   };
 }

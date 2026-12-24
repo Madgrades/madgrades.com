@@ -370,40 +370,24 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     expect((await response?.text()) ?? "").not.toContain("where-to-start");
   });
 
-  test("narrows the course list from a chip, leaving the list alone until then", async ({
+  // No course in the fixture qualifies: that takes 3 later courses, and
+  // only MATH 340 has them, which needs another MATH course first. The
+  // chip and its list are covered by subject-page.test.ts until the fixture
+  // holds COMP SCI 300 and 400 (docs/TESTING.md, "The fixture").
+  test("offers no chip where no course qualifies, and a shared link shows every course", async ({
     page,
   }) => {
     await turnOn(page, "where-to-start");
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/subjects/600");
-    // Until it's chosen, only the chip is new: nothing in or after the list.
-    await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
-    const chip = page.locator("[data-where-to-start-chip]");
-    await expect(chip).toHaveText("No requisites needed");
-    await chip.click();
-    await expect(page).toHaveURL(/[?&]start=1/);
-    await expect(chip).toHaveAttribute("aria-current", "true");
-    const view = page.locator("[data-where-to-start]");
-    await expect(view).toContainText(
-      "ranked by how many other courses list them as a requisite or as one option",
-    );
-    await expect(view).toContainText("MATH 340");
-    await expect(view).toContainText("Comes before 3 courses in 3 subjects");
-    // MATH 758 needs graduate/professional standing: never a place to start.
-    await expect(view).not.toContainText("MATH 758");
-    await expect(view).toContainText("Report a data issue");
-    // The link is shareable, and choosing the chip again shows every course.
-    await chip.click();
-    await expect(page).not.toHaveURL(/start=1/);
-    await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
-    // PSYCH 202 leads to only one course, too few to suggest: no chip, and
-    // a shared link shows the whole list.
-    await page.goto("/subjects/820?start=1");
-    await expect(page.locator("[data-where-to-start-chip]")).toHaveCount(0);
-    await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
-    await expect(
-      page.getByText("No requisites needed", { exact: true }),
-    ).toHaveCount(0);
+    for (const path of ["/subjects/600", "/subjects/600?start=1"]) {
+      await page.goto(path);
+      await expect(page.locator("#courses")).toContainText("MATH 340");
+      await expect(page.locator("#courses")).toContainText("MATH 758");
+      await expect(page.locator("[data-where-to-start-chip]")).toHaveCount(0);
+      await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
+      await expect(
+        page.getByText("Where to start", { exact: true }),
+      ).toHaveCount(0);
+    }
   });
 
   for (const labs of [false, true]) {

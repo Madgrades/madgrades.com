@@ -1417,3 +1417,31 @@ a new entry, not an edit.
   fixture moves to one, so nothing is claimed from an old list. The file
   goes away once the data carries these facts. It also cuts two majors
   short where the data adds the next program's requirements to them.
+- **"Where to start" lists first courses in two groups, with the catalog's
+  words** (2026-12-24). Replaces the order and next steps of #649, the count
+  of #731 and #779, and the chip's old name; it is still a filter chip. The
+  list was called "No requisites needed", but 62 of its 168 courses had a
+  requisite: consent, a declared program, standing, a placement or a Gen Ed.
+  It also passed over a subject's usual first course where that takes a
+  placement (CHEM 103, MATH 221), and half its "Courses to take next"
+  followed none of the courses above them. Now:
+  - **Who can get in** is read from the whole requisite, for a student with no
+    university credit. "No specific course needed first" is open without a
+    placement or a course; "Placement or other courses needed first" is
+    open by placement, or is numbered under 400 and needs only another
+    subject's courses, such as PHYSICS 201 after calculus. Courses open only
+    by consent, a program, or junior or higher standing are left out, and so
+    is any course whose requisites weren't read.
+  - **Which of those are shown**: at least 3 courses offered in the last 5
+    years build on it, directly or through others; numbered under 700;
+    offered in the last 3 academic years. All of them, in course number
+    order, so nothing reads as a ranking. 101 subjects have a list. Subjects
+    with none, such as MUSIC, show no chip.
+  - **Each card prints the requisites as the catalog does**, in English in
+    every language, so no condition is lost in a summary. The count of later
+    courses is gone: it credited every option of a "one of" in full, which
+    one short line can't say.
+  - api-v2 applies the rules and sends the lists in new fields
+    (`first_courses`, `first_courses_after_another`). The site never falls
+    back to the older fields: against an api-v2 without the new ones, the
+    chip is hidden.

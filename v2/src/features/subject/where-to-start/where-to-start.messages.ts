@@ -1,28 +1,34 @@
 export const whereToStartMessages = {
   chip: /*i18n*/ {
-    id: "whereToStart.chipNoRequisites",
-    message: "No requisites needed",
+    id: "whereToStart.chip",
+    message: "Where to start",
     comment:
-      "Filter chip on a subject page's course list: narrows it to courses that need no other course first, ranked by how many later courses build on them",
+      "Filter chip on a subject page's course list: narrows it to first courses a new student can take",
   },
   line: /*i18n*/ {
-    id: "whereToStart.lineOption",
+    id: "whereToStart.lineFirstCourses",
     message:
-      "Courses with no requisites, ranked by how many other courses list them as a requisite or as one option, directly or through another course.",
-    comment: "One line under the Where to start heading on a subject page",
-  },
-  nextHeading: /*i18n*/ {
-    id: "whereToStart.nextHeadingTakeNext",
-    message: "Courses to take next",
+      "First courses here that at least 3 other courses build on. Others may be open to you too.",
     comment:
-      "Subheading on a subject page for courses that follow the starting courses and lead to many others",
+      "One line above the Where to start list on a subject page. 'Others' are other courses in the subject.",
   },
-  laterCourses: /*i18n*/ {
-    id: "whereToStart.comesBefore",
-    message:
-      "{count, plural, one {Comes before # course} other {Comes before # courses}} {subjects, plural, one {in # subject} other {in # subjects}}",
+  noCourseHeading: /*i18n*/ {
+    id: "whereToStart.noCourseHeading",
+    message: "No specific course needed first",
     comment:
-      "Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years",
+      "Subheading on Where to start for courses whose requisites don't require any particular course, though they may ask for something else, such as Quantitative Reasoning A",
+  },
+  anotherFirstHeading: /*i18n*/ {
+    id: "whereToStart.anotherFirstHeading",
+    message: "Placement or other courses needed first",
+    comment:
+      "Subheading on Where to start for courses a student enters by a placement test score or after one or more other courses",
+  },
+  requisites: /*i18n*/ {
+    id: "whereToStart.requisites",
+    message: "Requisites: {text}",
+    comment:
+      "Line on a course card. {text} is the catalog's own English wording, such as 'MATH 217 or 221'",
   },
   notice: /*i18n*/ {
     id: "whereToStart.notice",

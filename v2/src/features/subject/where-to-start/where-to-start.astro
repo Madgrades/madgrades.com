@@ -1,11 +1,11 @@
 ---
 // A subject's course list narrowed to "Where to start", chosen from a chip
-// in the list's filter row: a line saying how they're ranked, the ranked
-// rows the page passes in, then the notice and the Guide edition they come
-// from. Ordered by how many courses each leads to, never by grades. Shown
-// only with the `where-to-start` flag on and only when some course
-// qualifies; its rules are written beside it, so a subject page without
-// it is unchanged (docs/FEATURE-FLAGS.md).
+// in the list's filter row: a line saying which courses these are, the
+// groups of rows the page passes in, then the notice and the Guide edition
+// they come from. In course number order, never ranked. Shown only with the
+// `where-to-start` flag on and only when some course qualifies; its rules
+// are written beside it, so a subject page without it is unchanged
+// (docs/FEATURE-FLAGS.md).
 import { formatAcademicYear } from "../../../i18n/format.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import type { GuideCitation } from "../../../domain/prerequisites/guide-requisites.ts";

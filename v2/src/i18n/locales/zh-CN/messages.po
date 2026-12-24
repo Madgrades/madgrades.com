@@ -334,12 +334,6 @@ msgstr "{count, plural, other {# 个学期}}"
 msgid "courseCues.perYear"
 msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 
-#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.comesBefore"
-msgstr "{count, plural, other {是 # 门课程的前置课程}}，{subjects, plural, other {涉及 # 个学科}}"
-
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1070,6 +1064,12 @@ msgstr "添加课程（如 COMP SCI 300）"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.addCourseAdded"
 msgstr "已添加"
+
+#. One line on the Labs page saying what the Where to start filter on subject pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartSummaryFilter"
+msgstr "在学科的课程列表上方添加“从哪里开始”筛选：可以先修哪些课程，以及每门课程的要求。"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
@@ -2152,22 +2152,10 @@ msgstr "按学期排列的授课课程"
 msgid "requisites.requiredForHeading"
 msgstr "把 {code} 列为先修要求的课程"
 
-#. Subheading on a subject page for courses that follow the starting courses and lead to many others
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.nextHeadingTakeNext"
-msgstr "接下来可修的课程"
-
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
 msgstr "课程数据更新至{term}。"
-
-#. One line under the Where to start heading on a subject page
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineOption"
-msgstr "没有先修要求的课程，按有多少其他课程（直接或通过另一门课程）把它们列为先修要求或选项之一排序。"
 
 #. Heading of a list of courses with many of UW's course catalog tags picked at once, too many to name; removable filter chips under it name them.
 #. js-lingui-explicit-id
@@ -2572,6 +2560,12 @@ msgstr "筛选"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
 msgstr "筛选"
+
+#. One line above the Where to start list on a subject page. 'Others' are other courses in the subject.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.lineFirstCourses"
+msgstr "本学科中至少有 3 门其他课程以其为基础的入门课程。其他课程也可能对你开放。"
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -4018,12 +4012,6 @@ msgstr "未报告"
 msgid "nonLetterGrades.definition.NR"
 msgstr "未报告：教务处成绩报告发布时该成绩尚未提交。"
 
-#. Filter chip on a subject page's course list: narrows it to courses that need no other course first, ranked by how many later courses build on them
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.chipNoRequisites"
-msgstr "无需先修课程"
-
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -4033,6 +4021,12 @@ msgstr "未找到结果。"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.empty"
 msgstr "未找到学期。"
+
+#. Subheading on Where to start for courses whose requisites don't require any particular course, though they may ask for something else, such as Quantitative Reasoning A
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.noCourseHeading"
+msgstr "无需先修特定课程"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -4474,6 +4468,12 @@ msgstr "分级"
 msgid "prerequisites.placement"
 msgstr "分级进入 {courses}"
 
+#. Subheading on Where to start for courses a student enters by a placement test score or after one or more other courses
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.anotherFirstHeading"
+msgstr "需要分级考试成绩或先修其他课程"
+
 #. Chip on a checked course that must be taken in the same semester as the page's course
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4764,6 +4764,12 @@ msgstr "{code} 的先修要求"
 #: src/features/prerequisites/next-requisites/next-requisites.messages.ts
 msgid "requisites.chainOfThese"
 msgstr "这些课程的先修要求"
+
+#. Line on a course card. {text} is the catalog's own English wording, such as 'MATH 217 or 221'
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.requisites"
+msgstr "先修要求：{text}"
 
 #. Text link that puts filters back to their defaults, used where a default is not empty, such as the timeframe.
 #. js-lingui-explicit-id
@@ -5080,12 +5086,6 @@ msgstr "请看上方的说明。"
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.requisitesSummary"
 msgstr "查看每门课程的要求，以及哪些课程要求它。勾选你修过的课程，看看还差什么。"
-
-#. One line on the Labs page saying what the Where to start section on subject pages does
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartSummaryRequisites"
-msgstr "查看一个学科中哪些课程没有先修要求，并且是最多其他课程的前置课程。"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -6660,6 +6660,12 @@ msgstr "每个数字的来源"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "数据来源"
+
+#. Filter chip on a subject page's course list: narrows it to first courses a new student can take
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.chip"
+msgstr "从哪里开始"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id

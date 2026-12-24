@@ -108,83 +108,108 @@ async function render(props: {
   });
 }
 
-// COMP SCI 100 leads to 12 courses: worth suggesting. COMP SCI 577 is
-// a next step leading to 4.
 const introStart = {
   code: introCourse.code,
   title: introCourse.title,
   codes: ["COMP SCI 100"],
   grades: { kind: "none" },
-  laterCount: 12,
-  laterSubjectCount: 2,
+  requisites: "Satisfied Quantitative Reasoning (QR) A",
+} as const;
+const algoStart = {
+  code: algoCourse.code,
+  title: algoCourse.title,
+  codes: ["COMP SCI 577"],
+  grades: { kind: "none" },
+  requisites: "MATH 217 or 221",
 } as const;
 const whereToStart: WhereToStart = {
   starting: [introStart],
-  nextSteps: [
-    {
-      code: algoCourse.code,
-      title: algoCourse.title,
-      codes: ["COMP SCI 577"],
-      grades: { kind: "none" },
-      laterCount: 4,
-      laterSubjectCount: 1,
-    },
-  ],
+  afterAnother: [algoStart],
   source: undefined,
 };
+const noCourseHeading = "No specific course needed first";
+const anotherFirstHeading = "Placement or other courses needed first";
 
 describe("SubjectPage's Where to start chip", () => {
   it("leaves the default list unchanged, with only a chip added", async () => {
     const plain = await render({ view });
     const html = await render({ view, whereToStart });
-    expect(html).toContain("data-where-to-start-chip");
-    expect(html).toContain("No requisites needed");
+    expect(html).toMatch(
+      /data-where-to-start-chip[^>]*>\s*<span[^>]*>Where to start<\/span>/,
+    );
     expect(html).toContain(
       'href="/subjects/266/computer-sciences?start=1#courses"',
     );
     // Nothing above or in the list: no section, no line, no row markers.
     expect(html).not.toContain("data-where-to-start=");
-    expect(html).not.toContain("ranked by");
+    expect(html).not.toContain(noCourseHeading);
     const list = (page: string) =>
       page.slice(page.indexOf('class="levels"'), page.indexOf("gpa-by-term"));
     expect(list(html)).toBe(list(plain));
   });
 
-  it("narrows the list to the ranked courses, saying how they're ranked", async () => {
+  it("narrows the list to two groups, each card with its requisites", async () => {
     const html = await render({
       view,
       whereToStart,
       query: { ...query, start: true },
     });
     expect(html).toContain('aria-current="true"');
-    expect(html).toContain("ranked by");
     expect(html).toContain("2 courses");
-    expect(html.indexOf("COMP SCI 100")).toBeLessThan(
-      html.indexOf("Courses to take next"),
-    );
-    expect(html.indexOf("Courses to take next")).toBeLessThan(
-      html.indexOf("COMP SCI 577"),
-    );
-    expect(html).toContain("Comes before 12 courses in 2 subjects");
+    expect(html).toContain("Clear (1)");
+    // Each heading, then its course, then that course's requisites.
+    const order = [
+      noCourseHeading,
+      "Programming Fundamentals",
+      "Requisites: Satisfied Quantitative Reasoning (QR) A",
+      anotherFirstHeading,
+      "Introduction to Algorithms",
+      "Requisites: MATH 217 or 221",
+    ].map((text) => html.indexOf(text));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
     // Tapping it again, or another chip, leaves it.
     expect(html).toContain('href="/subjects/266/computer-sciences#courses"');
     expect(html).not.toContain("start=1&amp;");
   });
 
+  it.each([
+    [
+      "placement or other courses",
+      { starting: [], afterAnother: [algoStart] },
+      anotherFirstHeading,
+      noCourseHeading,
+    ],
+    [
+      "no specific course",
+      { starting: [introStart], afterAnother: [] },
+      noCourseHeading,
+      anotherFirstHeading,
+    ],
+  ])(
+    "leaves out the empty group's heading when all need %s",
+    async (_, groups, shown, hidden) => {
+      const html = await render({
+        view,
+        whereToStart: { ...groups, source: undefined },
+        query: { ...query, start: true },
+      });
+      expect(html).toContain("1 course");
+      expect(html).toContain(shown);
+      expect(html).not.toContain(hidden);
+    },
+  );
+
   it("offers nothing when no course qualifies", async () => {
-    const html = await render({
-      view,
-      whereToStart: {
-        starting: [{ ...introStart, laterCount: 1 }],
-        nextSteps: [],
-        source: undefined,
-      },
-      query: { ...query, start: true },
-    });
+    const none = { starting: [], afterAnother: [], source: undefined };
+    const start = { ...query, start: true };
+    const html = await render({ view, whereToStart: none, query: start });
+    // A shared link shows the whole list, the same page as with Labs off.
+    const catalog = (page: string) =>
+      page.slice(page.indexOf('id="courses"'), page.indexOf("gpa-by-term"));
+    expect(catalog(html)).toBe(catalog(await render({ view, query: start })));
     expect(html).not.toContain("data-where-to-start");
-    expect(html).not.toContain("No requisites needed");
     expect(html).not.toContain("start=1");
-    // A shared link to it shows the whole list.
     expect(html).toContain("Introduction to Algorithms");
     expect(html).toContain("Programming Fundamentals");
   });

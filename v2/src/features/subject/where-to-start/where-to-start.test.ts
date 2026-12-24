@@ -26,12 +26,14 @@ async function render(citation: GuideCitation | undefined): Promise<string> {
 }
 
 describe("WhereToStart", () => {
-  it("says how the rows are ranked, above them", async () => {
+  it("says which courses these are, above them", async () => {
     const html = await render(source);
     expect(html).toContain(
-      "ranked by how many other courses list them as a requisite or as one option",
+      "First courses here that at least 3 other courses build on. Others may be open to you too.",
     );
-    expect(html.indexOf("ranked by")).toBeLessThan(html.indexOf("MATH 340"));
+    expect(html.indexOf("First courses here")).toBeLessThan(
+      html.indexOf("MATH 340"),
+    );
   });
 
   it("cites the catalog edition by its archived copy, with Report a data issue", async () => {

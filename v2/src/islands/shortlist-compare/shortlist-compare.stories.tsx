@@ -39,6 +39,7 @@ const labels: ShortlistCompareLabels = {
   occasionally: "Occasionally",
   springShort: "Spr",
   summerShort: "Sum",
+  missingTerms: "No data for shaded terms",
   fallShort: "Fall",
   tableGrade: "Grade",
   tableShare: "Share",

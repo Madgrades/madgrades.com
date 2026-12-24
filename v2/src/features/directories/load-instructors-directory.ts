@@ -102,7 +102,10 @@ function instructorEntry(instructor: Instructor): InstructorDirectoryEntry {
 export async function loadInstructorsDirectory(
   api: Pick<
     VisitorApi,
-    "searchInstructors" | "listInstructors" | "explorePage"
+    | "searchInstructors"
+    | "instructorNameRange"
+    | "listInstructors"
+    | "explorePage"
   >,
   query: InstructorsDirectoryQuery,
 ): Promise<InstructorsDirectory> {

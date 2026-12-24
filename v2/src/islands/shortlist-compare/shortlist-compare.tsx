@@ -121,6 +121,8 @@ export interface ShortlistCompareLabels
   readonly perYear: string;
   readonly springShort: string;
   readonly summerShort: string;
+  /** Under the recent terms when one has no data. */
+  readonly missingTerms: string;
   readonly fallShort: string;
   readonly tableGrade: string;
   readonly tableShare: string;
@@ -783,6 +785,15 @@ export function ShortlistCompare({
                           </div>
                         </div>
                       ))}
+                      {course.recentYears.some((row) =>
+                        [row.spring, row.summer, row.fall].some(
+                          ({ status }) => status === "missing",
+                        ),
+                      ) && (
+                        <p className="shortlist-years-note">
+                          {labels.missingTerms}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>

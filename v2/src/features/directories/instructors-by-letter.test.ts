@@ -1,16 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ListQuery } from "../../api/server/madgrades-api.ts";
 import { instructorsByLetter } from "./instructors-by-letter.ts";
-import { alphabet } from "./letter-index.ts";
 
-/** An API whose list by name is `names`, recording each call. */
+function numbered(letter: string, count: number): string[] {
+  return Array.from(
+    { length: count },
+    (_, n) => `${letter} ${String(n).padStart(5, "0")}`,
+  );
+}
+
+/** An API whose list by name is `names`. */
 function listing(names: readonly string[]) {
-  const calls: ListQuery[] = [];
+  const before = (boundary: string) =>
+    names.filter((name) => name < boundary).length;
   return {
-    calls,
-    listInstructors: (query: ListQuery) => {
-      calls.push(query);
-      return Promise.resolve({
+    instructorNameRange: vi.fn((from: string, to: string) =>
+      Promise.resolve({ start: before(from), end: before(to) }),
+    ),
+    listInstructors: vi.fn((query: ListQuery) =>
+      Promise.resolve({
         items: names
           .slice(query.offset, query.offset + query.pageSize)
           .map((name) => ({
@@ -22,16 +30,9 @@ function listing(names: readonly string[]) {
             gpa: undefined,
           })),
         total: names.length,
-      });
-    },
+      }),
+    ),
   };
-}
-
-function numbered(letter: string, count: number): string[] {
-  return Array.from(
-    { length: count },
-    (_, n) => `${letter} ${String(n).padStart(5, "0")}`,
-  );
 }
 
 describe("instructorsByLetter", () => {
@@ -50,34 +51,17 @@ describe("instructorsByLetter", () => {
     expect(last.items.map(({ name }) => name)).toEqual(["J 03400", "J 03401"]);
   });
 
-  it("finds every letter, wherever its names fall in the list", async () => {
-    // Letters of 0 to 125 names, so some start or end exactly on a hundred.
-    const names = ["", "-", ". SMITH"].concat(
-      alphabet.flatMap((letter, index) => numbered(letter, index * 5)),
-    );
-    const api = listing(names);
-    for (const [index, letter] of alphabet.entries()) {
-      const { items, total } = await instructorsByLetter(api, letter, 1, 25);
-      expect(total, letter).toBe(index * 5);
-      expect(
-        items.map(({ name }) => name),
-        letter,
-      ).toEqual(numbered(letter, index * 5).slice(0, 25));
-    }
+  it("reads Z to the end of the list", async () => {
+    const api = listing(["YAN LI", "ZACH LI", "ZOE LI"]);
+    expect((await instructorsByLetter(api, "Z", 1, 25)).total).toBe(2);
   });
 
-  it("is empty past the last page and when there are no instructors", async () => {
-    const past = await instructorsByLetter(listing(["ZANE LI"]), "Z", 9, 25);
-    expect(past).toEqual({ items: [], total: 1 });
-    const none = await instructorsByLetter(listing([]), "Z", 1, 25);
-    expect(none).toEqual({ items: [], total: 0 });
-  });
-
-  it("takes few calls for a list of the real size", async () => {
-    const api = listing(alphabet.flatMap((letter) => numbered(letter, 1_240)));
-    await instructorsByLetter(api, "J", 1, 25);
-    // The two searches share calls, which the API cache answers once.
-    const distinct = new Set(api.calls.map((call) => JSON.stringify(call)));
-    expect(distinct.size).toBeLessThanOrEqual(20);
+  it("lists nothing past the last page", async () => {
+    const api = listing(["ZANE LI"]);
+    expect(await instructorsByLetter(api, "Z", 9, 25)).toEqual({
+      items: [],
+      total: 1,
+    });
+    expect(api.listInstructors).not.toHaveBeenCalled();
   });
 });

@@ -910,6 +910,12 @@
   gap: 0.2rem;
 }
 
+.shortlist-years-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
 .shortlist-year-row {
   display: flex;
   align-items: center;

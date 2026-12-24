@@ -55,6 +55,7 @@ const labels: ShortlistCompareLabels = {
   occasionally: "Occasionally",
   springShort: "Spr",
   summerShort: "Sum",
+  missingTerms: "No data for shaded terms",
   fallShort: "Fall",
   tableGrade: "Grade",
   tableShare: "Share",
@@ -784,5 +785,6 @@ describe("ShortlistCompare", () => {
       "shortlist-term-pill",
     ]);
     expect(pills[1]?.textContent).toContain("Summer 2025: no data");
+    expect(container.textContent).toContain("No data for shaded terms");
   });
 });

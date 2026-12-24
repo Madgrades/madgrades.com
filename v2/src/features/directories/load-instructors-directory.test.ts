@@ -100,6 +100,7 @@ describe("loadInstructorsDirectory", () => {
           ]),
         explorePage: unused,
         listInstructors: unused,
+        instructorNameRange: unused,
       },
       instructorsQueryFromUrl(new URLSearchParams("query=renault")),
     );
@@ -120,6 +121,7 @@ describe("loadInstructorsDirectory", () => {
       {
         searchInstructors: unused,
         explorePage: unused,
+        instructorNameRange: () => Promise.resolve({ start: 1, end: 31 }),
         listInstructors: ({ offset, pageSize }) =>
           Promise.resolve({
             items: names.slice(offset, offset + pageSize).map((name) => ({
@@ -147,6 +149,7 @@ describe("loadInstructorsDirectory", () => {
       {
         searchInstructors: unused,
         listInstructors: unused,
+        instructorNameRange: unused,
         explorePage: () =>
           Promise.resolve({
             rows: [
@@ -183,6 +186,7 @@ describe("loadInstructorsDirectory", () => {
       {
         searchInstructors: unused,
         listInstructors: unused,
+        instructorNameRange: unused,
         explorePage: (request) => {
           requests.push(request);
           return Promise.resolve({
@@ -212,6 +216,7 @@ describe("loadInstructorsDirectory", () => {
       {
         searchInstructors: unused,
         listInstructors: unused,
+        instructorNameRange: unused,
         explorePage: (request) => {
           requests.push(request);
           return Promise.resolve({

@@ -537,7 +537,7 @@ describe("SearchPage majors (Labs)", () => {
         latestTerm,
       },
     });
-    expect(groups(html)).toEqual(["Majors", "Course catalog tags"]);
+    expect(groups(html)).toEqual(["Majors", "Catalog tags"]);
   });
 
   it("links every matching major when there may be more than shown", async () => {

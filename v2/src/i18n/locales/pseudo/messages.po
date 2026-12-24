@@ -1598,6 +1598,12 @@ msgstr ""
 msgid "shortlist.viewCards"
 msgstr ""
 
+#. Label of the links to lists of courses a search's words name by their course catalog tag, such as Communication B, above the search results; short, as it sits in a narrow column beside 'Subjects' and 'Majors'
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.catalogTags"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.changesTitle"
@@ -2030,12 +2036,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.catalogTags"
-msgstr ""
-
-#. Label of the links to lists of courses a search's words name by their course catalog tag, such as Communication B, above the search results; the same words as the search filters' heading
-#. js-lingui-explicit-id
-#: src/features/search/entity-matches/entity-matches.messages.ts
-msgid "entityMatches.catalogTags"
 msgstr ""
 
 #. js-lingui-explicit-id

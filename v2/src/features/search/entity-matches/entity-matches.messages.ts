@@ -7,8 +7,8 @@ export const entityMatchesMessages = {
   catalogTags: /*i18n*/ {
     id: "entityMatches.catalogTags",
     comment:
-      "Label of the links to lists of courses a search's words name by their course catalog tag, such as Communication B, above the search results; the same words as the search filters' heading",
-    message: "Course catalog tags",
+      "Label of the links to lists of courses a search's words name by their course catalog tag, such as Communication B, above the search results; short, as it sits in a narrow column beside 'Subjects' and 'Majors'",
+    message: "Catalog tags",
   },
   majors: /*i18n*/ {
     id: "entityMatches.majors",

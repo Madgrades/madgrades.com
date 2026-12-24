@@ -937,12 +937,6 @@ msgstr ""
 msgid "course.offeringCadenceHelp"
 msgstr ""
 
-#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
-msgstr ""
-
 #. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -5211,12 +5205,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
-msgstr ""
-
-#. Eyebrow above the home headline when the exact date range is unavailable.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
 msgstr ""
 
 #. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW-Madison by fall and spring enrollment in 2025–26'.

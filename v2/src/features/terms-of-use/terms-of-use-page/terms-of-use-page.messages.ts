@@ -89,7 +89,7 @@ export const termsOfUseMessages = {
   useBulk: /*i18n*/ {
     id: "termsOfUse.useBulk",
     message:
-      "Do not use software to copy pages in bulk or to visit pages that our <0>robots.txt</0> file disallows. Use the <1>free data download</1> or the <2>API</2> instead.",
+      "Do not use software to copy pages in bulk or to visit pages that our <0>robots.txt</0> file disallows. Use the <1>free data download</1> or the <2>API</2> instead. Search engines and AI assistants that follow robots.txt are welcome.",
   },
   useLimits: /*i18n*/ {
     id: "termsOfUse.useLimits",

@@ -937,12 +937,6 @@ msgstr "{title} - Madgrades"
 msgid "course.offeringCadenceHelp"
 msgstr "{years, plural, one {Based on the last academic year of course schedules.} other {Based on the last # academic years of course schedules.}}"
 
-#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
-msgstr "{years} years · {firstYear} to {lastYear}"
-
 #. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -2330,7 +2324,7 @@ msgstr "Do not use Madgrades to harass or threaten anyone."
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.useBulk"
-msgstr "Do not use software to copy pages in bulk or to visit pages that our <0>robots.txt</0> file disallows. Use the <1>free data download</1> or the <2>API</2> instead."
+msgstr "Do not use software to copy pages in bulk or to visit pages that our <0>robots.txt</0> file disallows. Use the <1>free data download</1> or the <2>API</2> instead. Search engines and AI assistants that follow robots.txt are welcome."
 
 #. Chip on a group the student's marked courses meet
 #. js-lingui-explicit-id
@@ -5212,12 +5206,6 @@ msgstr "Shows what the course catalog says a course counts toward, such as \"Bre
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
 msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
-
-#. Eyebrow above the home headline when the exact date range is unavailable.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
-msgstr "Since 1996"
 
 #. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW-Madison by fall and spring enrollment in 2025–26'.
 #. js-lingui-explicit-id

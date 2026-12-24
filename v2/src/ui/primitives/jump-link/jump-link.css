@@ -1,0 +1,28 @@
+/* One of a row of short jumps, such as a directory's letters or the
+   semesters page's decades: a tinted box, since it is picked rather than
+   read. Each row sets its own size. A global class name, so it carries the
+   prefix. */
+.jump-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-tint);
+  border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, color, opacity;
+  transition-duration: var(--duration-fast);
+}
+
+.jump-link:hover,
+.jump-link:active {
+  color: var(--color-link-accent);
+  background: var(--color-surface-hover);
+}
+
+.jump-link:active {
+  opacity: 0.8;
+}

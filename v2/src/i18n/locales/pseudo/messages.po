@@ -2068,11 +2068,6 @@ msgid "whereToStart.citation"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/projects.ts
-msgid "project.madspace"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.courses"
 msgstr ""

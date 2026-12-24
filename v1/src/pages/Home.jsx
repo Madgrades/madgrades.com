@@ -280,12 +280,6 @@ const Home = () => {
             dateAdded="2026-03-01"
           />
           <PromoCard
-            title="MadSpace"
-            description="Course review platform for UW-Madison with searchable reviews, multi‑dimension ratings, and GPA/grade-distribution context."
-            link="https://madspace.app"
-            dateAdded="2026-02-13"
-          />
-          <PromoCard
             title="BadgerBase"
             description="Aggregates Madgrades grade data, live enrollment, and RateMyProfessor ratings into a single connected dataset for advanced querying."
             link="https://badgerbase.app"

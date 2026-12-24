@@ -2071,11 +2071,6 @@ msgid "whereToStart.citation"
 msgstr "Requisitos de los cursos: catálogo de cursos {year}"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/projects.ts
-msgid "project.madspace"
-msgstr "Plataforma de reseñas de cursos de UW-Madison con búsquedas, calificaciones multidimensionales y contexto de GPA y distribución de notas."
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.courses"
 msgstr "Cursos"

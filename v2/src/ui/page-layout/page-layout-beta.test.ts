@@ -120,6 +120,12 @@ describe("PageLayout's beta preview", () => {
     );
   });
 
+  it("separates the printed address from the date, so crawlers don't join them", async () => {
+    const html = await render("https://madgrades.com", "/about");
+    const text = html.replace(/<[^>]*>/g, "");
+    expect(text).toMatch(/https:\/\/madgrades\.com\/about\s+Retrieved /);
+  });
+
   it("shows the rollout bar instead on madgrades.com, linking to the same page on classic.madgrades.com", async () => {
     const html = await render("https://madgrades.com", "/search?query=calc");
     expect(html).toMatch(/<aside[^>]*data-rollout-banner/);

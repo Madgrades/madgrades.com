@@ -117,9 +117,10 @@ is marked `fixme` with a reason and an issue.
 ## Checks against the live site
 
 Every automated run against a deployed site (Playwright with `BASE_URL`,
-`npm run check-examples`, `npm run url-parity`, a load script) sends the
-check key in the check cookie, `madgrades_check`, so its pages never spend
-real visitors' API budget. The API limits the site key per network, and our
+`npm run check-examples`, a load script) sends the check key
+in the check cookie, `madgrades_check`, so its pages never spend real
+visitors' API budget. `npm run url-parity` and `npm run lighthouse` don't
+send it yet, so run them from a network no one else is using. The API limits the site key per network, and our
 machines share theirs with people: on 2026-12-11 a check at 3 pages a second
 from a home network gave a person on the same network "Slow down".
 
@@ -137,8 +138,9 @@ from a home network gave a person on the same network "Slow down".
   loads a deployed site's pages must too. Without a check key a run sends
   `madgrades_check=agent`.
 - The edge cache skips requests with the check cookie (docs/DEPLOYMENT.md,
-  "Edge cache"), so a check sees the site's own answer. Any agent or one-off script that loads madgrades.com sends it,
-  with the key or with `agent`.
+  "Edge cache"), so a check sees the site's own answer. Any agent or
+  one-off script that loads madgrades.com sends it, with the key or with
+  `agent`.
 - A run that tests the visitors' limit itself (how fast one visitor may
   go) leaves the cookie off on purpose, keeps it short, and says so.
 - Cloudflare may answer a static file from its cache, which reaches

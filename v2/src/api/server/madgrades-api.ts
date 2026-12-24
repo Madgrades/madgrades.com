@@ -689,8 +689,7 @@ export class VisitorApi {
   }
 
   /**
-   * Every major the newest Guide prints whose requirements Madgrades found,
-   * in its order. ListPrograms pages by
+   * Every major the newest Guide prints, in its order. ListPrograms pages by
    * token, so the pages are read one after another; the answer is cached by
    * data version.
    */
@@ -705,11 +704,7 @@ export class VisitorApi {
             { pageSize: maxPageSize, pageToken, filter: "kind = KIND_MAJOR" },
             o,
           );
-          majors.push(
-            ...page.programs
-              .filter((program) => program.found)
-              .map(majorSummaryFromWire),
-          );
+          majors.push(...page.programs.map(majorSummaryFromWire));
           pageToken = page.nextPageToken;
         } while (pageToken !== "");
         return majors;

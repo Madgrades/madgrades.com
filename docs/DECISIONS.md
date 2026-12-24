@@ -1289,3 +1289,23 @@ a new entry, not an edit.
   `deploy/site-release/` releases the site and undoes a bad release (#984);
   there is no percentage to lower. Code that still names the beta or
   `v2_rollout` goes with v1 (#537).
+- **A major's page keeps the Guide's words, and no computed order of
+  courses** (2026-12-24). The page said "Take all of these" over 145 lists,
+  on 53 of 210 majors, that the Guide doesn't ask students to take whole:
+  the data gives an unlabelled list the rule "all", which is a guess. The
+  page now says "all" only when the Guide's label does, shows the Guide's
+  sentence when it says more than a count, and otherwise says to check the
+  catalog. `domain/program/requirement-outline.ts` puts this together for
+  data with and without the sentence above each table. The suggested order
+  by term is gone: it was ours, not the Guide's, and left out at least one
+  group of 171 of 185 majors. 204 of 220 majors have a "Four-Year Plan"
+  in the Guide, which their pages now point to.
+- **Closing notices are read by hand for each Guide edition**
+  (2026-12-24). The program data has no field for "no longer admits new
+  students", online degrees, who may apply, new names or sample plans.
+  `domain/program/catalog-notes.ts` lists them for the edition they were
+  read from (19 closing majors, 12 closing options). A newer edition says
+  that nobody has checked it, and `e2e/majors.spec.ts` fails when the
+  fixture moves to one, so nothing is claimed from an old list. The file
+  goes away once the data carries these facts. It also cuts two majors
+  short where the data adds the next program's requirements to them.

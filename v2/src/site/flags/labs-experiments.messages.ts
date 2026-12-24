@@ -8,8 +8,7 @@ export const labsExperimentsMessages = {
   },
   majorsSummary: /*i18n*/ {
     id: "labsExperiments.majors.summary",
-    message:
-      "See the courses a major asks for, with each course's grades and one order to take them in.",
+    message: "See the courses a major asks for, with each course's grades.",
     comment: "One line on the Labs page saying what the Majors pages do",
   },
   catalogTagsTitle: /*i18n*/ {

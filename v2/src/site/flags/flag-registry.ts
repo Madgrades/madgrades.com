@@ -79,7 +79,7 @@ export const flagRegistry = [
   {
     name: "majors",
     description:
-      "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades and a typical order from the requisite links (#650).",
+      "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades (#650).",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -89,7 +89,7 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn checks in src/pages/majors/ and add /majors to the sitemap and llms.txt; if it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts and VisitorApi.majors and majorPage.",
+      "On launch, drop the isFlagOn checks in src/pages/majors/ and add /majors to the sitemap and llms.txt; if it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts and VisitorApi.majors and majorPage. Each new Guide edition needs its closing notices read into src/domain/program/catalog-notes.ts until the program data carries them.",
   },
   {
     name: "catalog-tags",

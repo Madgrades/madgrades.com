@@ -1,7 +1,9 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { majorPath, majorSlug } from "../../domain/url/entity-path.ts";
 import MajorNotFound from "../../features/majors/major-not-found/major-not-found.astro";
 import { majorNotFoundMessages as notFound } from "../../features/majors/major-not-found/major-not-found.messages.ts";
+import { similarMajors } from "../../features/majors/major-not-found/similar-majors.ts";
 import MajorPage from "../../features/majors/major-page/major-page.astro";
 import { majorPageMessages as m } from "../../features/majors/major-page/major-page.messages.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -12,28 +14,46 @@ import PageLayout from "../../ui/page-layout/page-layout.astro";
 if (!isFlagOn(Astro.locals.flags, "majors")) {
   return Astro.rewrite("/404");
 }
-const slug = Astro.params.slug ?? "";
-if (!/^[a-z0-9-]+$/.test(slug)) {
+const asked = Astro.params.slug ?? "";
+const slug = majorSlug(asked);
+if (slug === "") {
   return Astro.rewrite("/404");
+}
+if (slug !== asked) {
+  return Astro.redirect(majorPath(slug), 301);
 }
 const api = apiForRequest(
   Astro.request,
   Astro.clientAddress,
   Astro.locals.apiTiming,
 );
-const [chrome, major] = await Promise.all([
+const [chrome, program] = await Promise.all([
   loadChrome(api),
   api.majorPage(slug),
 ]);
-// Minors and certificates are programs too; this page is for majors.
-if (major !== undefined && !major.isMajor) {
-  return Astro.rewrite("/404");
-}
-// A slug the newest catalog doesn't have is often a renamed or
-// discontinued major's old link: still a 404, with a way on.
+// Options, minors and certificates are programs too; this page is for majors.
+const major = program?.isMajor === true ? program : undefined;
+// A slug the newest catalog doesn't have is often a renamed major's old
+// link: still a 404, with a way on.
 if (major === undefined) {
   Astro.response.status = 404;
 }
+const similar =
+  major === undefined
+    ? await Promise.all([api.majors(), api.subjects()]).then(
+        ([majors, subjects]) =>
+          similarMajors(slug, majors, [...subjects.values()]),
+      )
+    : [];
+// The majors a closing notice names, in its order.
+const named =
+  major?.notes.admissions.kind === "ending"
+    ? major.notes.admissions.instead
+    : [];
+const majors = named.length === 0 ? [] : await api.majors();
+const instead = named.flatMap((other) =>
+  majors.filter((summary) => summary.slug === other),
+);
 ---
 
 {major === undefined ? (
@@ -44,7 +64,7 @@ if (major === undefined) {
     chrome={chrome}
     noindex
   >
-    <MajorNotFound slug={slug} />
+    <MajorNotFound slug={slug} similar={similar} />
   </PageLayout>
 ) : (
   <PageLayout
@@ -54,6 +74,6 @@ if (major === undefined) {
     chrome={chrome}
     noindex
   >
-    <MajorPage major={major} />
+    <MajorPage major={major} instead={instead} />
   </PageLayout>
 )}

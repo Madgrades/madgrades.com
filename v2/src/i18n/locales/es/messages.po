@@ -1412,7 +1412,7 @@ msgstr "Auditorías y reporte de errores"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.summary"
-msgstr "Las visitas automatizadas llevaron a Madgrades de unas 390,000 solicitudes al día la semana pasada a un máximo de 1.9 millones esta semana. En la mañana del 24 de diciembre, una ráfaga hizo que las páginas cargaran lento o fallaran durante unos tres minutos."
+msgstr "Las visitas automatizadas llevaron a Madgrades de unas 390,000 solicitudes al día la semana pasada a un máximo de 1.9 millones esta semana. Dos ráfagas, una en la madrugada del 22 de diciembre y otra en la mañana del 24, hicieron que las páginas fallaran durante unos minutos cada vez."
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -5923,7 +5923,7 @@ msgstr "Sigue la disponibilidad de cursos y secciones de UW-Madison con alertas 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.changes"
-msgstr "El tráfico que se parece a esa ráfaga ahora debe pasar una verificación rápida. Si el sitio está saturado, es posible que veas una página breve de aviso que vuelve a intentarlo por sí sola."
+msgstr "El tráfico que se parece a la última ráfaga ahora debe pasar una verificación rápida. Si el sitio está saturado, es posible que veas una página breve de aviso que vuelve a intentarlo por sí sola."
 
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
@@ -6392,7 +6392,7 @@ msgstr "Qué significan estas etiquetas: catálogo de cursos {year}, páginas {f
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.sources"
-msgstr "Lo que vemos sigue el mismo patrón que describen otros sitios web y foros. Una de las principales teorías es que son bots de IA que extraen datos para empresas o gobiernos, pero no hemos visto pruebas sólidas de quién está detrás."
+msgstr "Lo que vemos sigue el mismo patrón que describen otros sitios web y foros. La teoría más común es que son bots que recopilan datos para la IA, pero no hemos visto pruebas sólidas de quién está detrás."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

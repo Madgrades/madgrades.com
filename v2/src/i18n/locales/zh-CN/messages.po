@@ -1412,7 +1412,7 @@ msgstr "核查与报错"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.summary"
-msgstr "自动化访问使 Madgrades 的请求量从上周的每天约 39 万次增加到本周最高每天 190 万次。12 月 24 日上午，一波突发访问使页面在大约三分钟内加载缓慢或无法打开。"
+msgstr "自动化访问使 Madgrades 的请求量从上周的每天约 39 万次增加到本周最高每天 190 万次。12 月 22 日凌晨和 12 月 24 日上午的两波突发访问，各使页面在几分钟内无法打开。"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -5923,7 +5923,7 @@ msgstr "跟踪 UW-Madison 课程和班级的名额，有空位时发邮件提醒
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.changes"
-msgstr "与那波访问相似的流量现在需要先通过一次快速验证。如果网站负载过高，你可能会看到一个简短的繁忙页面，它会自动重试。"
+msgstr "与最近那波访问相似的流量现在需要先通过一次快速验证。如果网站负载过高，你可能会看到一个简短的繁忙页面，它会自动重试。"
 
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
@@ -6392,7 +6392,7 @@ msgstr "这些标签的含义：{year} 课程目录，第 {first}–{last} 页"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.sources"
-msgstr "我们看到的情况与其他网站和论坛报告的模式相同。一种主要的推测是，这些是由公司或政府运行的 AI 抓取程序，但我们尚未看到能说明幕后是谁的有力证据。"
+msgstr "我们看到的情况与其他网站和论坛报告的模式相同。最常见的推测是，这些是为 AI 收集数据的抓取程序，但我们尚未看到能说明幕后是谁的有力证据。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

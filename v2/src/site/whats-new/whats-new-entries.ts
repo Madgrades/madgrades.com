@@ -17,7 +17,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
     summary: /*i18n*/ {
       id: "whatsNew.botTraffic.summary",
       message:
-        "Automated visits pushed Madgrades from about 390,000 requests a day last week to as many as 1.9 million this week. On the morning of December 24, one burst made pages slow or fail for about three minutes.",
+        "Automated visits pushed Madgrades from about 390,000 requests a day last week to as many as 1.9 million this week. Two bursts, early on December 22 and on the morning of December 24, made pages fail for a few minutes each.",
     },
     paragraphs: [
       /*i18n*/ {
@@ -25,7 +25,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
         comment:
           "The busy page is what a visitor sees when the site has too many visits at once.",
         message:
-          "Traffic that looks like that burst now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself.",
+          "Traffic that looks like the latest one now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself.",
       },
       /*i18n*/ {
         id: "whatsNew.botTraffic.crawlers",
@@ -35,7 +35,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
       /*i18n*/ {
         id: "whatsNew.botTraffic.sources",
         message:
-          "What we're seeing follows the same pattern that other websites and forums report. A leading theory is AI scrapers run by companies or governments, but we haven't seen strong evidence of who is behind it.",
+          "What we're seeing follows the same pattern that other websites and forums report. The most common theory is that it's scrapers collecting data for AI, but we haven't seen strong evidence of who is behind it.",
       },
       /*i18n*/ {
         id: "whatsNew.botTraffic.greeting",
@@ -43,7 +43,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
         message: "Merry Christmas (Eve)!",
       },
     ],
-    reportHref: "https://github.com/Madgrades/madgrades.com/issues/992",
+    reportHref: "https://github.com/Madgrades/madgrades.com/issues/1012",
   },
   {
     kind: "launch",

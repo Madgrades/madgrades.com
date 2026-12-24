@@ -119,7 +119,8 @@ apply_live() {
 }
 
 # What a service does to keep answering while its container is replaced, in its
-# SERVICE_FILE. after_swap also runs on every pass, to finish a cut short one.
+# SERVICE_FILE. after_swap also runs on every pass, to finish a cut short one,
+# and as "after_swap now" in a watch, which must judge the live image alone.
 before_swap() { :; }
 after_swap() { :; }
 
@@ -248,6 +249,7 @@ watch_live() {
     rest "$WATCH_STEP"
     [ -n "$stopping" ] && return
     [ "$(running_id)" = "$id" ] || return # the main loop puts it right
+    after_swap now
     now=$(counts) || now=''
     if [ -z "$now" ] && [ -z "$warned" ]; then
       log "no request counts from the proxy; watching health only"

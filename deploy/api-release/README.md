@@ -23,9 +23,9 @@ work, and the live database is never replaced:
 Something answers throughout. Before each swap, and before the last good image
 comes back, a stand-in (`api-stand-in`) starts from the last good image on the
 live database, under the same names on the network. It stops once the API's own
-container is healthy. If it can't start, the swap goes on without it and the
-log says `no stand-in`. Then the API is gone for a few seconds, which the site
-bridges by trying again.
+container is healthy. When the stand-in doesn't become healthy within 20
+seconds, the swap goes on without it and the log says `no stand-in`. Then the
+API is gone until the container is replaced, and pages can fail.
 
 The old image runs on the changed database only when the migration says it can
 (`PRAGMA user_version`, api.madgrades.com's `v2/CONTRIBUTING.md`).
@@ -53,7 +53,7 @@ is a decision for a person.
   `docker compose up -d api` where the API's compose file is, and start
   `api-release` again.
 - Test a change: `sh release.test.sh` and `sh ../site-release/release.test.sh`
-  (they need Docker and take under a minute).
+  (they need Docker and take a few minutes).
 
 ## Setting it up
 

@@ -138,7 +138,7 @@ start() { # docker run flags
     -e REMOTE_IMAGE=$id:latest -e LIVE_TAG=$id:live -e GOOD_TAG=$id:good -e NEXT_TAG=$id:next \
     -e METRICS_URL=http://$id-peer/metrics -e SITE_HOST="madgrades.com api.madgrades.com" \
     -e CHECK_PATHS="/ /docs/" -e PAGE_RETRY_SECONDS=1 -e POLL_SECONDS=1 -e MIN_FREE_MB="${min_free:-0}" \
-    -e START_SECONDS=20 -e WATCH_SECONDS="${watch:-3}" -e WATCH_STEP=1 -e HOLD_SECONDS="${hold:-1}" -e BASELINE_SECONDS=2 \
+    -e START_SECONDS=20 -e STAND_IN_SECONDS="${stand_in_seconds:-20}" -e WATCH_SECONDS="${watch:-3}" -e WATCH_STEP=1 -e HOLD_SECONDS="${hold:-1}" -e BASELINE_SECONDS=2 \
     -v /var/run/docker.sock:/var/run/docker.sock -v "$tmp/bin:/fake:ro" \
     -v "$here/../site-release/release.sh:/release.sh:ro" -v "$here/api.sh:/api.sh:ro" \
     -v "$tmp/trial.yml:/compose.trial.yml:ro" -v "${stand_in:-$here/compose.stand-in.yml}:/compose.stand-in.yml:ro" -v "$tmp/app:$tmp/app:ro" -v "$tmp/state:/state" \
@@ -297,6 +297,21 @@ no-gap)
   once_live "docker exec $id-api rm /w/healthz"
   out=$(stand_in=$tmp/broken.yml watch=20 run)
   expect "undoes a version without a stand-in" slow-1 "5 4 " "no stand-in for the api"
+  # One that hangs must not hold it up for long either.
+  echo 'services: { api: { healthcheck: { test: ["CMD", "false"], start_period: 15m } } }' >"$tmp/hangs.yml"
+  build one-way 5 4 'touch /w/hangs'
+  ship one-way
+  once_live "docker exec $id-api rm /w/healthz"
+  out=$(stand_in=$tmp/hangs.yml stand_in_seconds=4 watch=20 run)
+  expect "undoes a version when the stand-in hangs" slow-1 "5 4 " "ROLLED BACK"
+  started=$(date -d "$(echo "$out" | sed -n 's/ ROLLING BACK.*//p')" +%s)
+  ended=$(date -d "$(echo "$out" | sed -n 's/ ROLLED BACK.*//p')" +%s)
+  [ $((ended - started)) -lt 20 ] || fail "waited $((ended - started)) seconds for a stand-in that hangs"
+  # Left by a swap that was cut short, it would answer for the new version.
+  build v2 5 4 'touch /w/other'
+  ship v2
+  once_live "docker run -d --name $id-api-stand-in busybox sleep 600 >/dev/null"
+  out=$(watch=12 run); expect "watches a version without the stand-in" v2 "5 4 " "is good"
   ;;
 turns)
   build v2 4 0

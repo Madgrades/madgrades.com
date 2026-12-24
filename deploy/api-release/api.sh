@@ -10,6 +10,8 @@ API_USER=${API_USER:-65532}             # who the image runs as
 TRIAL_COMPOSE=${TRIAL_COMPOSE:-/compose.trial.yml}
 STAND_IN=${STAND_IN:-$CONTAINER-stand-in}
 STAND_IN_COMPOSE=${STAND_IN_COMPOSE:-/compose.stand-in.yml}
+# It starts in a few seconds, and an undo waits for it.
+STAND_IN_SECONDS=${STAND_IN_SECONDS:-20}
 TRIAL_ORIGIN=https://release-trial.invalid
 # Kept free for the live site: a trial that needs more memory waits.
 MIN_FREE_MB=${MIN_FREE_MB:-600}
@@ -85,24 +87,25 @@ try_candidate() {
 # same names on the network, so something answers while the API's container is
 # replaced. The last good image, because it is the one known to run on the
 # database both before and after the swap. Without it the swap still goes on:
-# the site tries again for a few seconds, and an undo must not wait.
+# the site tries again for a few seconds, and an undo must not wait long.
 before_swap() {
-  [ "$(docker inspect -f '{{.State.Health.Status}}' "$STAND_IN" 2>/dev/null)" = healthy ] && return
+  [ "$(docker inspect -f '{{.State.Health.Status}} {{.Image}}' "$STAND_IN" 2>/dev/null)" = "healthy $(image_id "$GOOD_TAG")" ] && return
   docker rm -f "$STAND_IN" >/dev/null 2>&1
   if ! output=$(export "$IMAGE_VAR=$GOOD_TAG" COMPOSE_FILE="compose.yml:$STAND_IN_COMPOSE" &&
     compose run -d --no-deps --use-aliases --name "$STAND_IN" "$SERVICE"); then
     log "no stand-in for the $NAME during the swap: $output"
     docker rm -f "$STAND_IN" >/dev/null 2>&1
-  elif ! wait_healthy "$STAND_IN"; then
+  elif ! (START_SECONDS=$STAND_IN_SECONDS && wait_healthy "$STAND_IN"); then
     log "no stand-in for the $NAME during the swap: it did not become healthy"
     docker rm -f "$STAND_IN" >/dev/null 2>&1
   fi
 }
 
-# Stops the stand-in once the API itself answers, letting its calls finish.
+# Stops the stand-in once the API itself answers, or now, letting its calls
+# finish.
 after_swap() {
   docker inspect "$STAND_IN" >/dev/null 2>&1 || return 0
-  [ "$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null)" = healthy ] || return 0
+  [ "${1:-}" = now ] || [ "$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null)" = healthy ] || return 0
   docker stop "$STAND_IN" >/dev/null 2>&1
   docker rm -f "$STAND_IN" >/dev/null 2>&1
 }

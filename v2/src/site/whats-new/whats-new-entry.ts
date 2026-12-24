@@ -30,8 +30,9 @@ interface EntryBase {
 
 /**
  * An entry in the What's new changelog. Each kind carries only what it
- * shows: a launch lists highlights, a feature links to where it lives, and
- * new grades name their term (the copy is shared, so a new semester is one
+ * shows: a launch lists highlights, a feature links to where it lives, news
+ * tells what happened and links to its full report, and new grades name
+ * their term (the copy is shared, so a new semester is one
  * line in whats-new-entries.ts).
  */
 export type WhatsNewEntry =
@@ -46,6 +47,15 @@ export type WhatsNewEntry =
       readonly title: MessageDescriptor;
       readonly summary: MessageDescriptor;
       readonly href: string;
+    })
+  | (EntryBase & {
+      readonly kind: "news";
+      readonly title: MessageDescriptor;
+      /** The short version, which the page corner shows alone. */
+      readonly summary: MessageDescriptor;
+      /** The rest of the story, only on the What's new page. */
+      readonly paragraphs: readonly MessageDescriptor[];
+      readonly reportHref: string;
     })
   | (EntryBase & {
       readonly kind: "grades";

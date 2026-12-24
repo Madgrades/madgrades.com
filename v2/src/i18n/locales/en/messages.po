@@ -1407,6 +1407,11 @@ msgid "about.methodologyAuditsHeading"
 msgstr "Audits and reporting errors"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.summary"
+msgstr "Automated visits pushed Madgrades from about 390,000 requests a day early last week to as many as 1.9 million this week. Two bursts, early on December 22 and on the morning of December 24, made pages fail for a few minutes each."
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "Average GPA"
@@ -2142,6 +2147,11 @@ msgstr "Courses with no requisites, ranked by how many other courses list them a
 #: src/ui/pandemic-band/pandemic-band.messages.ts
 msgid "pandemicBand.key"
 msgstr "COVID-19 semesters"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.crawlers"
+msgstr "Crawlers that say who they are and follow our robots.txt are still welcome. The main problem is the ones posing as ordinary visitors."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3157,6 +3167,11 @@ msgstr "Keep the courses you're deciding between and compare them side by side, 
 msgid "privacy.use2"
 msgstr "Keep the service secure and available, including limiting very heavy use."
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.title"
+msgstr "Keeping up with a flood of bots"
+
 #. Label of a row in a course's 'Course details' section, for liberal arts and science credit in the College of Letters & Science (L&S). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
 #: src/i18n/designation-label.messages.ts
@@ -3524,6 +3539,12 @@ msgstr "Meet the new Madgrades"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
 msgstr "Menu"
+
+#. Greeting that ends an entry dated December 24.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.greeting"
+msgstr "Merry Christmas (Eve)!"
 
 #. Short link to /about#methodology in source attribution.
 #. js-lingui-explicit-id
@@ -4435,6 +4456,12 @@ msgstr "Quick filters"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
 msgstr "Raw CSV"
+
+#. Link from a news update to the full report on GitHub.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.readReport"
+msgstr "Read the report"
 
 #. What UW's course catalog says the course designation 'Literature' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -5883,6 +5910,12 @@ msgstr "Total grades"
 msgid "project.madenroll"
 msgstr "Track UW-Madison course and section availability with email alerts for seat openings."
 
+#. The busy page is what a visitor sees when the site has too many visits at once.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.changes"
+msgstr "Traffic that looks like the latest burst now has to pass a quick check. If the site is overloaded, you may see a short busy page that tries again by itself."
+
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -6346,6 +6379,11 @@ msgstr "What these tags mean: {year} course catalog, pages {first}⁠–⁠{last
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.glossSource"
 msgstr "What these tags mean: {year} course catalog, pages {first}–{last}"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.sources"
+msgstr "What we're seeing follows the same pattern that other websites and forums report. The most common theory is that it's scrapers collecting data for AI, but we haven't seen strong evidence of who is behind it."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

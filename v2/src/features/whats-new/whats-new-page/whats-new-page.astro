@@ -38,6 +38,9 @@ const entries = whatsNewEntries.map(showEntry).map((entry) => ({
             {entry.title}
           </h2>
           <p class="summary">{entry.summary}</p>
+          {entry.paragraphs.map((paragraph) => (
+            <p class="summary">{paragraph}</p>
+          ))}
           {entry.featured.length > 0 && (
             <ul class="features">
               {entry.featured.map((highlight) => (
@@ -84,9 +87,9 @@ const entries = whatsNewEntries.map(showEntry).map((entry) => ({
               )}
             </ul>
           )}
-          {entry.href !== undefined && (
-            <a class="button try" href={entry.href}>
-              {t(m.tryIt)}
+          {entry.link !== undefined && (
+            <a class="button try" href={entry.link.href}>
+              {t(entry.link.kind === "report" ? m.readReport : m.tryIt)}
               <Icon name="chevron-right" size={14} />
             </a>
           )}

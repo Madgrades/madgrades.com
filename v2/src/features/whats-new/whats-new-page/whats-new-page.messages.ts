@@ -20,4 +20,9 @@ export const whatsNewPageMessages = {
     comment: "Link from an update to the page where it can be used.",
     message: "Try it",
   },
+  readReport: /*i18n*/ {
+    id: "whatsNewPage.readReport",
+    comment: "Link from a news update to the full report on GitHub.",
+    message: "Read the report",
+  },
 };

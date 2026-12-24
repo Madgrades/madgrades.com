@@ -1407,6 +1407,11 @@ msgid "about.methodologyAuditsHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.summary"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr ""
@@ -2141,6 +2146,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/pandemic-band/pandemic-band.messages.ts
 msgid "pandemicBand.key"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.crawlers"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3157,6 +3167,11 @@ msgstr ""
 msgid "privacy.use2"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.title"
+msgstr ""
+
 #. Label of a row in a course's 'Course details' section, for liberal arts and science credit in the College of Letters & Science (L&S). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
 #: src/i18n/designation-label.messages.ts
@@ -3523,6 +3538,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
+msgstr ""
+
+#. Greeting that ends an entry dated December 24.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.greeting"
 msgstr ""
 
 #. Short link to /about#methodology in source attribution.
@@ -4434,6 +4455,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
+msgstr ""
+
+#. Link from a news update to the full report on GitHub.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.readReport"
 msgstr ""
 
 #. What UW's course catalog says the course designation 'Literature' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
@@ -5883,6 +5910,12 @@ msgstr ""
 msgid "project.madenroll"
 msgstr ""
 
+#. The busy page is what a visitor sees when the site has too many visits at once.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.changes"
+msgstr ""
+
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -6345,6 +6378,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.glossSource"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.botTraffic.sources"
 msgstr ""
 
 #. js-lingui-explicit-id

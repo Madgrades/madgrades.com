@@ -572,7 +572,8 @@ const printDate = formatCampusDate(chrome.now);
     </main>
     <div class="print-colophon" aria-hidden="true">
       <div class="container print-colophon-inner">
-        <span class="print-url">{printUrl}</span>
+        {/* The space keeps crawlers from reading "Retrieved" as part of the address (#995). */}
+        <span class="print-url">{printUrl}</span>{" "}
         <span class="print-date">
           {t(m.printRetrieved, { date: printDate })}
         </span>

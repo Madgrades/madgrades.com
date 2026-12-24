@@ -1244,3 +1244,15 @@ a new entry, not an edit.
   link to how to get a mistake fixed. The terms bar bulk copying of the
   site but say plainly that the downloaded data stays CC0. The English
   text governs, so there is one version to review.
+- **An API release is undone without restoring the database** (2026-12-24,
+  #1006). A new api-v2 migrates `api.sqlite` as it starts, and the one
+  before refuses a database with a migration it doesn't know. Restoring a
+  backup would lose accounts and tokens made since, and down migrations are
+  code that runs only in an emergency and can lose data too. So migrations
+  expand before they contract, each says the oldest server it is safe for
+  (Madgrades/api.madgrades.com#334), and `deploy/api-release/` checks that
+  by running the last good image on a copy the new one has migrated. A
+  release that fails this is refused rather than released with no way back.
+  It runs the site's `release.sh` with the differences in one file, so there
+  is one mechanism, and a shared lock makes the two take turns: a bad API
+  shows up as site errors, which would undo a good site release.

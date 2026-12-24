@@ -271,7 +271,8 @@ fix forward if it goes red. How to run each kind of test is in
   server puts the new site live within minutes, watches it for 10 minutes
   and rolls back on failure (docs/DEPLOYMENT.md, `deploy/site-release/`).
   So a PR must be ready for students before it enters the queue.
-- api-v2 deploys separately, from its own repository.
+- api-v2 deploys separately, from its own repository, and is undone the
+  same way (`deploy/api-release/`).
   Deploy the server before site code that depends on it.
 - Confirm a deploy with `/version.json` (site, API and data versions;
   docs/DEPLOYMENT.md, "Versions"), then run the e2e suite against the live

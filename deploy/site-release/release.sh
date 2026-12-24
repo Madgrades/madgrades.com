@@ -1,23 +1,27 @@
 #!/bin/sh
-# Ships new site-v2 images and undoes a bad one (README.md).
+# Ships new images of a service and undoes a bad one (README.md). It is written
+# for the site; SERVICE_FILE names a script that adapts it to another service.
 #
-# LIVE_TAG is the image the site should run, and each step moves that tag
+# LIVE_TAG is the image the service should run, and each step moves that tag
 # before touching a container. So whatever interrupts this script, the next
-# pass compares the site with the tag and finishes the job.
+# pass compares the service with the tag and finishes the job.
 set -u
 
+NAME=${NAME:-site}
+SERVICE_FILE=${SERVICE_FILE:-}
 REMOTE_IMAGE=${REMOTE_IMAGE:-ghcr.io/madgrades/site-v2:latest}
 LIVE_TAG=${LIVE_TAG:-madgrades-site:live}
 GOOD_TAG=${GOOD_TAG:-madgrades-site:good}
 NEXT_TAG=${NEXT_TAG:-madgrades-site:next}
-APP_DIR=${APP_DIR:?the directory of the compose file that defines the site}
+IMAGE_VAR=${IMAGE_VAR:-SITE_IMAGE} # what the compose file reads the image from
+APP_DIR=${APP_DIR:?the directory of the compose file that defines the service}
 SERVICE=${SERVICE:-web}
 CONTAINER=${CONTAINER:-$SERVICE}
 CANDIDATE=${CANDIDATE:-$CONTAINER-candidate}
 SITE_PORT=${SITE_PORT:-8080}
-API_CHECK=${API_CHECK:?a URL that answers 200 when the API is up}
+[ -n "$SERVICE_FILE" ] || : "${API_CHECK:?a URL that answers 200 when the API is up}"
 METRICS_URL=${METRICS_URL:?Caddy metrics URL}
-SITE_HOST=${SITE_HOST:-madgrades.com}
+SITE_HOST=${SITE_HOST:-madgrades.com} # or several, separated by spaces
 # Not /readyz, which also fails when an outside service is slow.
 HEALTH_PATH=${HEALTH_PATH:-/healthz}
 CHECK_PATHS=${CHECK_PATHS:-/ /search?query=calculus /subjects}
@@ -33,6 +37,9 @@ MAX_FAILED_CHECKS=${MAX_FAILED_CHECKS:-3}
 MIN_BAD_STEPS=${MIN_BAD_STEPS:-3}
 MIN_ERRORS=${MIN_ERRORS:-10}
 MAX_ERROR_PERCENT=${MAX_ERROR_PERCENT:-2}
+MAX_RESTARTS=${MAX_RESTARTS:-3}
+BASELINE_SECONDS=${BASELINE_SECONDS:-300}
+LOCK_FILE=${LOCK_FILE:-} # shared by services that must take turns
 
 BAD="$STATE_DIR/bad"           # images never to release again
 ATTEMPTS="$STATE_DIR/attempts" # an image ID a line for each failed try
@@ -68,6 +75,14 @@ can_go_back() {
 # keep interrupting the watch on the live one.
 hold() { held=$1 held_until=$(($(date +%s) + HOLD_SECONDS)); }
 held='' held_until=0
+# Whether Docker keeps restarting a container, because it keeps exiting.
+keeps_restarting() {
+  [ "$(docker inspect -f '{{.RestartCount}}' "$1" 2>/dev/null || echo 0)" -ge "$MAX_RESTARTS" ]
+}
+# Held from a trial to the end of the watch, so only one service at a time has
+# a release that could be undone. Docker or a crash ending this script ends it.
+take_turn() { [ -z "$LOCK_FILE" ] || flock -n 9; }
+end_turn() { [ -z "$LOCK_FILE" ] || flock -u 9; }
 compose() { (cd "$APP_DIR" && docker compose "$@" 2>&1); }
 
 wait_healthy() {
@@ -77,13 +92,14 @@ wait_healthy() {
       "running healthy") return 0 ;;
       exited* | dead* | *unhealthy) return 1 ;;
     esac
+    keeps_restarting "$1" && return 1
     sleep 2
     left=$((left - 2))
   done
   return 1
 }
 
-# Makes the site run LIVE_TAG, whatever state its containers are in.
+# Makes the service run LIVE_TAG, whatever state its containers are in.
 apply_live() {
   want=$(image_id "$LIVE_TAG") || { log "no image is tagged $LIVE_TAG"; return 1; }
   project=$(compose config | sed -n 's/^name: *//p')
@@ -106,7 +122,7 @@ apply_live() {
 restore_good() {
   good=$(image_id "$GOOD_TAG") && docker tag "$GOOD_TAG" "$LIVE_TAG" && apply_live &&
     { wait_healthy "$CONTAINER" || ! api_up; } && [ "$(running_id)" = "$good" ] || {
-    log "ROLLBACK FAILED: the site is not healthy on the last good image"
+    log "ROLLBACK FAILED: the $NAME is not healthy on the last good image"
     return 1
   }
   rm -f "$WATCHING"
@@ -114,8 +130,9 @@ restore_good() {
 }
 
 roll_back() {
-  log "ROLLING BACK site $(short "$1"): $2"
+  log "ROLLING BACK $NAME $(short "$1"): $2"
   echo "$1" >>"$BAD"
+  forget_counts # its errors aren't the next one's baseline
   if can_go_back; then
     restore_good
   else
@@ -129,9 +146,9 @@ failed_try() {
   echo "$1" >>"$ATTEMPTS"
   if [ "$(grep -cxF "$1" "$ATTEMPTS")" -ge "$MAX_ATTEMPTS" ]; then
     echo "$1" >>"$BAD"
-    log "NOT RELEASED site $(short "$1"): $2; the live site is unchanged"
+    log "NOT RELEASED $NAME $(short "$1"): $2; the live $NAME is unchanged"
   else
-    log "site $(short "$1"): $2; trying again later"
+    log "$NAME $(short "$1"): $2; trying again later"
     hold "$1"
   fi
 }
@@ -146,18 +163,18 @@ page_ok() {
 
 remove_candidate() { docker rm -f "$CANDIDATE" >/dev/null 2>&1; }
 
-# Tries the image beside the live site, where no visitor reaches it. Fails with
+# Runs the image beside the live one, where no visitor reaches it. Fails with
 # 2 when the trial itself could not run, which says nothing about the image.
-try_candidate() {
+try_image() {
   remove_candidate
   docker tag "$1" "$NEXT_TAG" || return 2
-  if ! output=$(export SITE_IMAGE="$NEXT_TAG" && compose run -d --no-deps --name "$CANDIDATE" "$SERVICE"); then
+  if ! output=$(export "$IMAGE_VAR=$NEXT_TAG" && compose run -d --no-deps --name "$CANDIDATE" "$SERVICE"); then
     log "could not start a trial container: $output"
     remove_candidate
     return 2
   fi
   if [ "$(docker inspect -f '{{.Image}}' "$CANDIDATE" 2>/dev/null)" != "$1" ]; then
-    log "the trial ran another image: the site's compose file must use \${SITE_IMAGE:-$LIVE_TAG}"
+    log "the trial ran another image: its compose file must use \${$IMAGE_VAR:-$LIVE_TAG}"
     remove_candidate
     return 2
   fi
@@ -167,17 +184,26 @@ try_candidate() {
     [ "$result" = 0 ] || break
     page_ok "http://$CANDIDATE:$SITE_PORT$path" || { result=1; log "the trial container failed on $path"; }
   done
+  [ "$result" != 0 ] || check_candidate || result=1
   [ "$result" = 0 ] || docker logs --tail 20 "$CANDIDATE" 2>&1 | sed 's/^/trial: /'
   remove_candidate
   return "$result"
 }
 
+# What a service needs beyond its pages loading, in its SERVICE_FILE.
+check_candidate() { :; }
+try_candidate() { try_image "$1"; }
+
 # Total and 5xx requests the proxy has answered for the site. Fails when it
 # doesn't say.
 counts() {
   metrics=$(wget -q -T 10 -O - "$METRICS_URL" 2>/dev/null) || return 1
-  echo "$metrics" | awk -v host="host=\"$SITE_HOST\"" '
-    /^caddy_http_request_duration_seconds_count\{/ && index($0, host) {
+  echo "$metrics" | awk -v hosts="$SITE_HOST" '
+    BEGIN { n = split(hosts, host, " ") }
+    /^caddy_http_request_duration_seconds_count\{/ {
+      ours = 0
+      for (i = 1; i <= n; i++) if (index($0, "host=\"" host[i] "\"")) ours = 1
+      if (!ours) next
       found = 1
       total += $NF
       if ($0 ~ /code="5[0-9][0-9]"/) errors += $NF
@@ -188,6 +214,22 @@ counts() {
 over_limit() { # errors, total
   [ $(($1 * 100)) -gt $(($2 * MAX_ERROR_PERCENT)) ]
 }
+
+# Remembers the counts from 5 to 10 minutes ago, to tell errors a release
+# brings from errors that were there before it.
+older='' recent='' noted_at=0
+note_counts() {
+  [ $(($(date +%s) - noted_at)) -ge "$BASELINE_SECONDS" ] || return 0
+  older=$recent recent=$(counts) noted_at=$(date +%s)
+}
+forget_counts() { older='' recent='' noted_at=0; }
+already_failing() {
+  from=${older:-$recent}
+  [ -n "$from" ] && to=$(counts) || return 1
+  was_errors=$((${to#* } - ${from#* })) was_total=$((${to% *} - ${from% *}))
+  [ "$was_errors" -ge "$MIN_ERRORS" ] && over_limit "$was_errors" "$was_total"
+}
+judge_errors=1
 
 # Watches the live image until it is proven, undone or replaced by a newer one.
 # A step that touches an API outage doesn't count either way: every version of
@@ -210,6 +252,10 @@ watch_live() {
       api_was_up=1 failed=0
     else
       passed=$((passed + WATCH_STEP))
+      if keeps_restarting "$CONTAINER"; then
+        roll_back "$id" "it keeps restarting"
+        return
+      fi
       if fetch "http://$CONTAINER:$SITE_PORT$HEALTH_PATH"; then
         failed=0
       elif api_up; then
@@ -227,21 +273,23 @@ watch_live() {
           if over_limit "$step_errors" "$step_total"; then bad_steps=$((bad_steps + 1)); fi
         fi
       fi
-      if [ "$bad_steps" -ge "$MIN_BAD_STEPS" ] && [ "$errors" -ge "$MIN_ERRORS" ] &&
+      if [ -n "$judge_errors" ] && [ "$bad_steps" -ge "$MIN_BAD_STEPS" ] && [ "$errors" -ge "$MIN_ERRORS" ] &&
         over_limit "$errors" "$total"; then
         roll_back "$id" "$errors of $total requests failed"
         return
       fi
     fi
     before=$now
-    if newer=$(next_image) && [ "$newer" != "$id" ]; then
-      log "newer site $(short "$newer") is waiting; $(short "$id") was fine so far"
+    # One that was tried already waits for the end, or it would start the watch
+    # over each time and nothing would ever be proven.
+    if newer=$(next_image) && [ "$newer" != "$id" ] && [ "$newer" != "$held" ]; then
+      log "newer $NAME $(short "$newer") is waiting; $(short "$id") was fine so far"
       return
     fi
   done
   [ "$(running_id)" = "$id" ] && docker tag "$id" "$GOOD_TAG" || return
   rm -f "$WATCHING"
-  log "site $(short "$id") is good"
+  log "$NAME $(short "$id") is good"
   delete_old_images
 }
 
@@ -270,14 +318,14 @@ release() {
   id=$1
   # Without its notes this could release a bad image again and again.
   if ! echo "$id" >>"$SHIPPED"; then
-    log "NOT RELEASED site $(short "$id"): cannot write to $STATE_DIR"
+    log "NOT RELEASED $NAME $(short "$id"): cannot write to $STATE_DIR"
     return
   fi
   if ! api_up; then
-    log "the API is down; site $(short "$id") waits"
+    log "the API is down; $NAME $(short "$id") waits"
     return
   fi
-  log "trying site $(short "$id")"
+  log "trying $NAME $(short "$id")"
   try_candidate "$id"
   case $? in
     0) ;;
@@ -291,47 +339,64 @@ release() {
       ;;
   esac
   [ -n "$stopping" ] && return
+  judge_errors=1
+  if already_failing; then
+    judge_errors=''
+    log "requests were failing before $NAME $(short "$id"); judging its health only"
+  fi
   previous=$(image_id "$LIVE_TAG")
   watched=$(cat "$WATCHING" 2>/dev/null)
   echo "$id" >"$WATCHING"
   docker tag "$id" "$LIVE_TAG"
   if ! apply_live; then
     # Docker's trouble, not the image's.
-    log "site $(short "$id") could not be swapped in; trying again later"
+    log "$NAME $(short "$id") could not be swapped in; trying again later"
     hold "$id"
     docker tag "$previous" "$LIVE_TAG"
     echo "$watched" >"$WATCHING"
-    apply_live || log "THE SITE IS DOWN or on another image, and could not be started"
+    apply_live || log "THE $(echo "$NAME" | tr '[:lower:]' '[:upper:]') IS DOWN or on another image, and could not be started"
   elif wait_healthy "$CONTAINER" || ! api_up; then
-    log "site $(short "$id") is live; watching it for $WATCH_SECONDS seconds"
+    log "$NAME $(short "$id") is live; watching it for $WATCH_SECONDS seconds"
     watch_live "$id"
   else
     roll_back "$id" "it did not start"
   fi
 }
 
-# One look at the site: first finish anything left undone, then ship.
+# One look at the service: first finish anything left undone, then ship.
 pass() {
   live=$(image_id "$LIVE_TAG")
   if is_bad "$live" && can_go_back; then
-    log "site $(short "$live") is live but failed before"
+    log "$NAME $(short "$live") is live but failed before"
     restore_good
     return
   fi
   if [ "$(running_id)" != "$live" ]; then
-    log "the site is not running $(short "$live"); starting it"
-    apply_live || log "THE SITE IS DOWN or on another image, and could not be started"
+    log "the $NAME is not running $(short "$live"); starting it"
+    apply_live || log "THE $(echo "$NAME" | tr '[:lower:]' '[:upper:]') IS DOWN or on another image, and could not be started"
     return
   fi
+  note_counts
   if id=$(next_image) && [ "$id" != "$live" ]; then
-    release "$id"
+    if take_turn; then
+      release "$id"
+    elif [ "$id" != "$waiting" ]; then
+      waiting=$id
+      log "$NAME $(short "$id") waits for another service's release"
+    fi
   fi
   # Cut short by a restart, or by a newer image that then failed its trial.
   current=$(running_id)
   if [ -z "$stopping" ] && [ -n "$current" ] && [ "$(cat "$WATCHING" 2>/dev/null)" = "$current" ]; then
-    if [ "$current" = "$(image_id "$GOOD_TAG")" ]; then rm -f "$WATCHING"; else watch_live "$current"; fi
+    if [ "$current" = "$(image_id "$GOOD_TAG")" ]; then
+      rm -f "$WATCHING"
+    else
+      take_turn # if it's free; a release that is already live is watched anyway
+      watch_live "$current"
+    fi
   fi
 }
+waiting=''
 
 main() {
   mkdir -p "$STATE_DIR" && touch "$BAD" "$ATTEMPTS" "$SHIPPED" || exit 1
@@ -349,14 +414,20 @@ main() {
       docker tag "$LIVE_TAG" "$GOOD_TAG"
     fi
   fi
-  log "started; live site is $(short "$(image_id "$LIVE_TAG")")"
+  log "started; live $NAME is $(short "$(image_id "$LIVE_TAG")")"
   api_up || log "the API does not answer $API_CHECK; nothing is released until it does"
   while [ -z "$stopping" ]; do
     pass
+    # Kept while a watch is to go on, with the same image or after a newer one.
+    [ "$(cat "$WATCHING" 2>/dev/null)" = "$(running_id)" ] || end_turn
     [ "${ONCE:-}" = 1 ] && return
     rest "$POLL_SECONDS"
   done
   log "stopped"
 }
 
-main
+# shellcheck source=/dev/null
+[ -z "$SERVICE_FILE" ] || . "$SERVICE_FILE"
+[ -z "$LOCK_FILE" ] || exec 9>"$LOCK_FILE"
+# On one line, so the shell doesn't read on in a file that changed meanwhile.
+main; exit

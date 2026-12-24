@@ -42,14 +42,14 @@ runs, and it runs the same way locally (needs Docker):
   every flag on; it skips against a deployed site, whose key it never has.
 - Chromium resolves no host but 127.0.0.1 and localhost
   (`--host-resolver-rules`), so a request to anything else fails at once.
-  The beta and production are never called.
+  Production is never called.
 
 Arguments go to Playwright: `npm run e2e:hermetic -- --project=phone
 course`. The run stops only the container it started.
 
 `npm run e2e` alone reuses a dev server (`npm run dev` with a local api-v2,
-see docs/DEPLOYMENT.md, Local) or `BASE_URL`, such as the beta after a
-deploy.
+see docs/DEPLOYMENT.md, Local) or `BASE_URL`, such as madgrades.com
+after a deploy.
 
 - Each checkout runs its own stack on its own ports. Never stop a stack you
   did not start.
@@ -114,47 +114,34 @@ for the island's text box, since a click on the native select it replaces
 is lost on a slow hydration (a cold `npm run dev`). A known broken spec
 is marked `fixme` with a reason and an issue.
 
-## Checks against the beta
-
-The beta sends its visitors to madgrades.com: every request answers 302 to
-the same page there with `variant=new`, which opts them in to the new
-variant (Madgrades/dockerfiles, `moved_site` in `caddy/Caddyfile`). It
-still serves, as before, any request with either cookie:
-
-- `mg_staging=1`, the staging cookie. People set it by visiting
-  `https://beta.madgrades.com/?staging=1` once (it lasts a year) and clear
-  it with `https://beta.madgrades.com/?staging=0`.
-- `madgrades_check`, the check cookie below, with any value.
-
-`/robots.txt` and `/healthz` always answer on the beta itself. Since the
-answer depends on cookies, beta pages are no longer kept by Cloudflare.
+## Checks against the live site
 
 Every automated run against a deployed site (Playwright with `BASE_URL`,
-`npm run check-examples`, `npm run lighthouse`, `npm run url-parity`, a
-load script) sends the staging cookie, so it tests the beta and not
-madgrades.com, and the check key, so its pages never spend real visitors'
-API budget. The API limits the site key per network, and our machines
-share theirs with people: on 2026-12-11 a check at 3 pages a second from a
-home network gave a person on the same network "Slow down" on the beta.
+`npm run check-examples`, a load script) sends the check key in the check
+cookie, `madgrades_check`, so its pages never spend real visitors' API
+budget. `npm run url-parity` doesn't send it yet, and `npm run lighthouse`
+sends it only on each page's warm-up load, so run them from a network no
+one else is using. The API limits the site key per network, and our
+machines share theirs with people: on 2026-12-11 a check at 3 pages a
+second from a home network gave a person on the same network "Slow down".
 
-- The key is `MADGRADES_CHECK_KEY` in the beta's `.env`, read by api-v2.
+- The key is `MADGRADES_CHECK_KEY` in api-v2's environment.
   Agents keep a copy in `~/.config/madgrades/check-key` (mode 600), or set
   `MADGRADES_CHECK_KEY` in the shell; never print it or commit it.
 - Send it in the `madgrades_check` cookie. The site forwards it to the API
   as `madgrades-check`, and the API counts the run's calls in one bucket
   for all checks, the size of one network's. A wrong or missing key is an
   ordinary visitor.
-- `scripts/check-identity.ts` does both: `checkHeaders()` for `fetch`,
-  `checkCookies(baseUrl)` for a browser, and `stagingCookieHeader` alone
-  for a tool that sends its headers to every host (Lighthouse).
+- `scripts/check-identity.ts` sends it: `checkHeaders()` for `fetch` and
+  `checkCookies(baseUrl)` for a browser. It also sends `mg_staging`, a
+  cookie left from the beta that the site ignores.
   `playwright.config.ts` and the scripts above use it; a new script that
   loads a deployed site's pages must too. Without a check key a run sends
   `madgrades_check=agent`.
-- The check cookie also marks the run as ours on madgrades.com: Caddy logs
-  that it was there (never its value) and the rollout report leaves those
-  requests out (Madgrades/dockerfiles README, "Our own traffic", 2026-12-12).
-  Any agent or one-off script that loads madgrades.com or the beta sends it,
-  with the key or with `agent`.
+- The edge cache skips requests with the check cookie (docs/DEPLOYMENT.md,
+  "Edge cache"), so a check sees the site's own answer. Any agent or
+  one-off script that loads madgrades.com sends it, with the key or with
+  `agent`.
 - A run that tests the visitors' limit itself (how fast one visitor may
   go) leaves the cookie off on purpose, keeps it short, and says so.
 - Cloudflare may answer a static file from its cache, which reaches
@@ -230,5 +217,6 @@ CLS failures name each shifted element and its time.
 
 Screenshots and Lighthouse run locally before merge. `npm run
 check-examples` checks the home page's search examples against
-madgrades.com only, since their ranking needs the whole catalogue. Read a failed run with
+madgrades.com, since their ranking needs the whole catalogue. Read a
+failed run with
 `gh run view <id> --log-failed`.

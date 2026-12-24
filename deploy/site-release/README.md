@@ -10,12 +10,14 @@ Every minute it looks for a new `site-v2:latest`. For a new one it:
    site is left alone.
 2. Swaps it in.
 3. Watches it for 10 minutes. It puts the last good image back when the site
-   fails its health check 3 times in a row, or when over 2% of requests, and
-   at least 10, fail with a 5xx across at least 3 checks.
+   fails its health check 3 times in a row, keeps restarting, or when over 2%
+   of requests, and at least 10, fail with a 5xx across at least 3 checks. If
+   that many failed in the minutes before the release too, the errors aren't
+   blamed on it and only its health counts.
 
 An image that was given up on or undone is never released again, so a
 rollback cannot loop: ship a fix or a revert, which is a new image. A newer
-image does not wait for the 10 minutes to end, and the last good image stays
+image does not wait for the 10 minutes to end unless it failed a first try, and the last good image stays
 the last one that passed a full watch. While the API is down nothing is
 released or judged, because every version of the site fails then.
 
@@ -24,8 +26,9 @@ moves the tag before it touches a container, so if it is stopped at any point
 it finishes the job when it starts again. That also means it starts the site
 again if someone stops it: stop `site-release` first.
 
-It covers the site only. The API keeps a database, so an older version of it
-is not always safe to start.
+The API has its own release service, [`../api-release`](../api-release/README.md),
+which runs the same script. The two take turns, so a new site waits while an API
+release is being watched.
 
 ## Using it
 

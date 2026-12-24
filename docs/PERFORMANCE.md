@@ -166,8 +166,9 @@ search get page methods").
 - Third parties stay off the critical path (#233, #286). gtag.js loads
   after the load event, then 3 s, then idle (docs/DECISIONS.md, "No
   Cloudflare Zaraz"); its calls queue in `dataLayer` until then. AdSense
-  loads only on pages with an ad slot (search), after load and once the
-  slot is within 400 px of the screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
+  loads only on pages with an ad slot (search), after load, the visitor's
+  first scroll or tap on the page, and once the slot is within 400 px of the
+  screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
 - A picker's choices are in the page once: the island reads them from the
   native select the server renders (`option-select-native.astro`), not
   from props as well.
@@ -188,9 +189,10 @@ search get page methods").
   swap mid-read and warm navigations paint from cache with CLS 0. Body text
   and controls use the system font stack (`--font-sans`). Automated CLS
   checks (`v2/e2e/cls.spec.ts`) enforce `CLS < 0.001` on desktop and phone.
-- HTML: English pages are `public, max-age=0, s-maxage=300,
-  stale-while-revalidate=60`, so on staging Cloudflare's nearest location
-  answers repeat loads (a Cache Rule makes HTML cacheable; Chinese pages,
+- HTML: English pages are `public, max-age=0, s-maxage=3600,
+  stale-while-revalidate=3600`, so Cloudflare's nearest location answers
+  repeat loads of course, subject and instructor pages (a Cache Rule makes
+  their HTML cacheable; Chinese pages,
   cookies, errors and `/lang` are `private, no-store`; docs/DEPLOYMENT.md,
   "Edge cache"). Fingerprinted `/_astro/` assets: `public,
   max-age=31536000, immutable` (the Node adapter sets it), and each image

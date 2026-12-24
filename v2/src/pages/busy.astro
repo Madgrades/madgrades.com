@@ -1,0 +1,108 @@
+---
+// What a visitor sees when the server has more pages to build than it can
+// (src/site/overload/page-limit.ts). Each worker renders it once per
+// language as it starts, so it knows nothing of the page asked for and
+// leaves out the shared header and footer, whose links name the page
+// they're on.
+import "../theme/global.css";
+import { htmlLang, t } from "../i18n/i18n.ts";
+import { busyRenderHeader } from "../site/overload/busy-pages.ts";
+import { busyMessages as m } from "../site/overload/busy.messages.ts";
+import Logo from "../ui/logo/logo.astro";
+import ThemeScript from "../ui/page-layout/theme-script.astro";
+
+// Its own address shows nothing, only the server's own request does.
+if (!Astro.request.headers.has(busyRenderHeader)) {
+  return Astro.redirect("/", 302);
+}
+Astro.response.status = 503;
+---
+
+<!doctype html>
+<html lang={htmlLang()}>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{t(m.title)}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" />
+    <ThemeScript />
+  </head>
+  <body>
+    <main class="container busy">
+      <Logo size={48} />
+      <h1>{t(m.title)}</h1>
+      <p role="status" data-busy-status data-retrying={t(m.retrying)}>
+        {t(m.stopped)}
+      </p>
+      {/* An empty href is the page asked for, so it works with no script. */}
+      <a class="button button-primary" href="">
+        {t(m.tryAgain)}
+      </a>
+    </main>
+    <script>
+      import {
+        formatRetryRecord,
+        parseRetryRecord,
+        planRetry,
+      } from "../site/overload/busy-retry.ts";
+
+      const key = "madgrades-busy";
+      const status = document.querySelector<HTMLElement>("[data-busy-status]");
+
+      function retry(): void {
+        const now = Date.now();
+        const plan = planRetry(
+          parseRetryRecord(sessionStorage.getItem(key)),
+          now,
+          Math.random(),
+        );
+        if (plan.kind === "stop") {
+          return;
+        }
+        sessionStorage.setItem(key, formatRetryRecord(plan.record));
+        if (status !== null) {
+          status.textContent = status.dataset.retrying ?? "";
+        }
+        setTimeout(() => {
+          // A tab in the background waits until someone looks at it.
+          if (document.visibilityState === "visible") {
+            location.reload();
+          } else {
+            document.addEventListener(
+              "visibilitychange",
+              () => {
+                location.reload();
+              },
+              { once: true },
+            );
+          }
+        }, plan.ms);
+      }
+
+      try {
+        retry();
+      } catch {
+        // Storage is blocked, so tries can't be counted: the button stays.
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .busy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+  }
+  .busy h1,
+  .busy p {
+    margin: 0;
+  }
+</style>

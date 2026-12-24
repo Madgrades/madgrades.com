@@ -1,12 +1,12 @@
-# Analytics: comparing the beta (v2) with v1
+# Analytics: reading v2 and classic (v1)
 
-v1 (madgrades.com) and the beta (beta.madgrades.com) send to the same GA4
-property. This is the plan for reading them side by side. No traffic or
+v2 (madgrades.com) and v1 (classic.madgrades.com) send to the same GA4
+property. This is the plan for reading them. No traffic or
 revenue figures go in this repo.
 
 ## What each site sends
 
-| | v1 (classic) | v2 (new; the beta) |
+| | v1 (classic) | v2 (new) |
 | --- | --- | --- |
 | gtag.js loads | at once | 3 s after load (docs/DECISIONS.md); a page left sooner carries its hits to the next page |
 | `page_view` per full page load | 1, the router's (2 before #632) | 1 |
@@ -14,10 +14,9 @@ revenue figures go in this repo.
 | `view_search_results` | only when a visit lands on `/search?query=...`; a search typed in the box changes the route and sends none | every `/search?query=...` load; also `/subjects?q=` and `/instructors?q=` filters, which change the URL as you type |
 | `experiment`, `variant` params and user properties | `v2_rollout`, `classic` on every event | `v2_rollout`, `new` on every event |
 | `flags` param and user property | none | the visitor's own experiments that are on, such as `demo-flag,catalog-tags`, on every event; left out when none (docs/FEATURE-FLAGS.md). The user property keeps the first 36 characters |
-| `experiment_exposure` | once per session (`experiment_id: v2_rollout`, `variant: classic`) | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`); none on the beta |
-| Content group | none | `beta` on the beta only |
+| `experiment_exposure` | once per session (`experiment_id: v2_rollout`, `variant: classic`) | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`) |
 | Action events | `beta_invite_view`, `beta_invite_click`, `beta_invite_dismiss` | the list below |
-| Ad request | on load of `/search`; `ad_slot_view` (`ad_placement: sidebar`) at half visible | when the slot comes near the screen; `ad_slot_view` at half visible |
+| Ad request | on load of `/search`; `ad_slot_view` (`ad_placement: sidebar`) at half visible | after the first scroll, or tap on the page outside its links and controls, when the slot comes near the screen; `ad_slot_view` at half visible, also only after that |
 | AdSense ad unit | `9736279986` | the same `9736279986` |
 
 Enhanced measurement (on in the property: page changes from browser
@@ -26,10 +25,6 @@ clicks, file downloads, form interactions) applies to both. v2's search
 and course filters are HTML forms, so v2 also sends `form_start` and
 `form_submit`; v1 sends none. Source PDFs and CSVs also send
 `file_download` beside `source_open`.
-
-Hits from the beta were blocked by its Content-Security-Policy until #613
-was deployed. Start every comparison at that deploy, not at the beta's
-launch.
 
 ## v2 events
 
@@ -46,7 +41,7 @@ launch.
 | `data_issue_report` | a data issue report link is clicked | `report_channel` (`email`, `github`) |
 | `language_change` | a language is chosen | `chosen_language` (`en`, `es`, `zh-CN`) |
 | `theme_change` | the theme is switched | `chosen_theme` (`system`, `light`, `dark`) |
-| `ad_slot_view` | half the ad slot is on screen, once per page | `ad_placement` (`sidebar`, `inline`) |
+| `ad_slot_view` | half the ad slot is on screen, once per page; since #1007 only after a first scroll, or tap outside links and controls, so counts from before it, and classic's, run higher | `ad_placement` (`sidebar`, `inline`) |
 
 ## Register in GA Admin
 
@@ -96,68 +91,49 @@ engagement rate.
 
 ## Which report answers each question
 
-Compare by **Hostname** (`madgrades.com` against `beta.madgrades.com`),
-added as a comparison on any standard report. "/" and "/search" have the
-same path on both sites, so also use **Content group** (built in: `beta`
-for the beta, `(not set)` elsewhere), which needs no registration. Once
-madgrades.com serves both variants at the same host (the v2 rollout,
-docs/DEPLOYMENT.md), Hostname no longer splits them: use the **Variant**
-user dimension, which also works in Realtime, with **Experiment** =
-`v2_rollout`.
+Compare by the **Variant** user dimension, with **Experiment** =
+`v2_rollout`; it also works in Realtime. Hostname can't split them from
+December 11, 2026 until madgrades.com reached 100% later that month, since it
+served both. For that time also filter Hostname = `madgrades.com`: the old
+beta sent `variant: new` too, from visitors who chose it. The rollout's own
+results are in #957.
 
 **Ad clicks and the ad's placement.**
 - Reports, Monetization, Publisher ads: publisher ad impressions, clicks
-  and total ad revenue, with a comparison on Hostname. If a metric there
-  does not break down by Hostname, use Page location, which starts with the
-  host.
+  and total ad revenue, with a comparison on Variant.
 - Both sites use ad unit `9736279986`, so the Ad unit dimension cannot
-  split them. To split revenue by ad unit, make a second unit in AdSense for
-  the beta and set it as the beta's `ADSENSE_SEARCH_SLOT` (Madgrades/
-  dockerfiles); AdSense's own reports can also split by a URL channel for
-  `beta.madgrades.com`.
-- Explore, Free form: rows Hostname, values Views of `/search` (filter Page
+  split them.
+- Explore, Free form: rows Variant, values Views of `/search` (filter Page
   path = `/search`), `ad_slot_view` count, publisher ad clicks. Ad clicks
   per search page view and per `ad_slot_view` say whether fewer clicks come
   from fewer search pages (people going straight to courses) or from the
   ad itself.
-- Explore, Funnel on the beta: `search_submit` or `suggestion_choose`,
+- Explore, Funnel on v2: `search_submit` or `suggestion_choose`,
   broken down by `suggestion_kind` and `search_target`: the share of
   searches that never see the results page, so never the ad. If most go
   straight to a course, the course page is where an ad would be seen.
 
 **Engagement.**
 - Reports, Engagement, Pages and screens, and Overview, compared by
-  Hostname: average engagement time per active user, engaged sessions per
+  Variant: average engagement time per active user, engaged sessions per
   active user, views per active user.
 - v1 counts each full page load twice. Its views per user are overstated
   by about one per session; compare views per session minus one for v1, or
   rely on engagement time, which the double view does not change. The same
   double view makes almost every v1 session "engaged" (two page views), so
   engagement rate is not comparable.
-- Return visits: Explore, Cohort exploration, inclusion "first session on
-  this hostname" where the builder allows a Hostname condition (otherwise a
-  user segment on Hostname), return criterion any event, weekly. Compare
-  the two cohorts' week 1 to week 4 retention.
+- Return visits: Explore, Cohort exploration, on a user segment per
+  Variant, return criterion any event, weekly. Compare the two cohorts' week
+  1 to week 4 retention.
 
 **What people do on v2.** Events report, or Free form with the event and
 its custom dimension (for example `suggestion_choose` by Suggestion kind).
 
 ## Selection bias
 
-This is not an A/B test. Beta visitors chose to click the invite on v1:
-they are returning, engaged users by construction, and they arrive
-already knowing the site. Raw averages will flatter the beta. The _ga
-cookie is shared across the two hosts, so the same person can appear in
-both and the beta's visitors all look like returning users.
-
-A fairer comparison:
-- Per-user metrics for comparable entry points: compare v1 users who
-  landed on a course page with beta users who landed on a course page (and
-  likewise for search), not all users.
-- Restrict v1 to returning users who saw the invite (`beta_invite_view`)
-  but did not click it, as the closest group to the beta's visitors.
-- Compare the same users before and after: beta visitors' engagement on
-  v1 in the weeks before they joined against their engagement on the beta.
-- For a real answer, a later randomized split: send a random share of v1
-  visitors (for example by a cookie set once) to v2 without asking, and
-  compare the two groups by the same per-user metrics.
+Since madgrades.com serves v2 to everyone, comparing it with classic is not
+an A/B test: classic's visitors chose to go back to it, so they are
+returning, engaged users by construction. Only the rollout's dates had
+randomly assigned groups, and only among visitors who had not picked a
+variant themselves (#957). For a change to v2, compare the same per-user
+metrics before and after it, at the same point in the semester.

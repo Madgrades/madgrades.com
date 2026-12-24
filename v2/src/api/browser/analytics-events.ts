@@ -27,8 +27,8 @@ export type CourseFilter = "instructor" | "term" | "timeframe" | "term_range";
  * view and web vitals. Names are snake_case; parameters are a few short
  * enums and never anything typed by or about the visitor. A parameter shows
  * in GA reports only once it is registered as a custom dimension
- * (docs/ANALYTICS.md lists them). `ad_slot_view` (`ad_placement`: sidebar
- * or inline) is sent by the ad slot's inline script (ui/ad-slot), which
+ * (docs/ANALYTICS.md lists them). `ad_slot_view` (`ad_placement`: sidebar,
+ * inline or instructors) is sent by the ad slot's inline script (ui/ad-slot), which
  * cannot import this module.
  */
 export type AnalyticsEvent =

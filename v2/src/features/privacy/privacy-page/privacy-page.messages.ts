@@ -13,7 +13,7 @@ export const privacyMessages = {
   },
   updated: /*i18n*/ {
     id: "privacy.updated",
-    message: "Last updated: December 10, 2026",
+    message: "Last updated: December 24, 2026",
   },
   scope: /*i18n*/ {
     id: "privacy.scope",
@@ -42,7 +42,7 @@ export const privacyMessages = {
   summary4: /*i18n*/ {
     id: "privacy.summary4",
     message:
-      "The website uses Google Analytics to understand how it is used, and Google AdSense to show an ad on the search page. Both use cookies.",
+      "The website uses Google Analytics to understand how it is used, and Google AdSense to show an ad on the search and course pages. Both use cookies.",
   },
   summary5: /*i18n*/ {
     id: "privacy.summary5",
@@ -86,7 +86,7 @@ export const privacyMessages = {
   collectAnalyticsText: /*i18n*/ {
     id: "privacy.collectAnalyticsText",
     message:
-      "Google Analytics collects information about how visitors use madgrades.com, such as which pages are viewed, how long pages take to load, and general device and location information. Google AdSense collects information to show and measure the ad on the search page.",
+      "Google Analytics collects information about how visitors use madgrades.com, such as which pages are viewed, how long pages take to load, and general device and location information. Google AdSense collects information to show and measure the ads on the search and course pages.",
   },
   useTitle: /*i18n*/ {
     id: "privacy.useTitle",
@@ -108,7 +108,8 @@ export const privacyMessages = {
   },
   use4: /*i18n*/ {
     id: "privacy.use4",
-    message: "Show an ad on the search page, which helps pay for hosting.",
+    message:
+      "Show an ad on the search and course pages, which helps pay for hosting.",
   },
   use5: /*i18n*/ {
     id: "privacy.use5",

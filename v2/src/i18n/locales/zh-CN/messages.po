@@ -1105,7 +1105,7 @@ msgstr "已添加"
 msgid "termDetail.termNav"
 msgstr "相邻学期"
 
-#. Shown above the ad on the search page.
+#. Shown above the ad on the search and course pages.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
 msgid "adSlot.label"
@@ -2649,7 +2649,7 @@ msgstr "进入 Settings（设置），然后选择 Connectors（连接器）。"
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsText"
-msgstr "Google Analytics 会收集访客使用 madgrades.com 的相关信息，例如访问的页面、页面加载时间以及大致的设备和地区信息。Google AdSense 会收集信息以在搜索页展示并衡量广告效果。"
+msgstr "Google Analytics 会收集访客使用 madgrades.com 的相关信息，例如访问的页面、页面加载时间以及大致的设备和地区信息。Google AdSense 会收集信息以在搜索页和课程页展示并衡量广告效果。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3287,14 +3287,14 @@ msgid "course.fallbackRetired"
 msgstr "最后开课于 {term}，因此显示全部年份。"
 
 #. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.updated"
-msgstr "最后更新：2026年12月10日"
-
-#. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.updated"
 msgstr "最后更新：2026年12月23日"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.updated"
+msgstr "最后更新：2026年12月24日"
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
@@ -5027,7 +5027,7 @@ msgstr "服务器日志会短暂保留用于故障排查和安全审计，随后
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
-msgstr "服务器和域名都要花钱，搜索页上的一个广告用来支付这些费用。我们不出售其他广告位，但如果你为同学做了有用的工具，我们很乐意加上链接。"
+msgstr "服务器和域名都要花钱，搜索页和课程页上的广告用来支付这些费用。我们不出售其他广告位，但如果你为同学做了有用的工具，我们很乐意加上链接。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -5174,7 +5174,7 @@ msgstr "显示全部课程"
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
-msgstr "在搜索页展示广告，帮助支付服务器托管费用。"
+msgstr "在搜索页和课程页展示广告，帮助支付服务器托管费用。"
 
 #. Button below an expanded course list on a subject page to collapse back to the initial courses.
 #. js-lingui-explicit-id
@@ -5749,7 +5749,7 @@ msgstr "UW-Madison 教务处公开的成绩报告是 PDF，列出每个班级的
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
-msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSense 在搜索页展示广告，两者均会使用 Cookie。"
+msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSense 在搜索页和课程页展示广告，两者均会使用 Cookie。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts

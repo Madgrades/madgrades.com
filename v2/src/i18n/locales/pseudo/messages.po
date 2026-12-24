@@ -1102,7 +1102,7 @@ msgstr ""
 msgid "termDetail.termNav"
 msgstr ""
 
-#. Shown above the ad on the search page.
+#. Shown above the ad on the search and course pages.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
 msgid "adSlot.label"
@@ -3284,13 +3284,13 @@ msgid "course.fallbackRetired"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.updated"
+#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
+msgid "termsOfUse.updated"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
-msgid "termsOfUse.updated"
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.updated"
 msgstr ""
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.

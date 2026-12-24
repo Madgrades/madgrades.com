@@ -1105,7 +1105,7 @@ msgstr "Agregado"
 msgid "termDetail.termNav"
 msgstr "Semestres adyacentes"
 
-#. Shown above the ad on the search page.
+#. Shown above the ad on the search and course pages.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
 msgid "adSlot.label"
@@ -2649,7 +2649,7 @@ msgstr "Ve a Configuración y luego a Conectores."
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsText"
-msgstr "Google Analytics recopila información sobre cómo los visitantes usan madgrades.com, como qué páginas ven, cuánto tardan en cargar e información general del dispositivo y la ubicación. Google AdSense recopila información para mostrar y medir el anuncio en la página de búsqueda."
+msgstr "Google Analytics recopila información sobre cómo los visitantes usan madgrades.com, como qué páginas ven, cuánto tardan en cargar e información general del dispositivo y la ubicación. Google AdSense recopila información para mostrar y medir los anuncios en las páginas de búsqueda y de cursos."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3287,14 +3287,14 @@ msgid "course.fallbackRetired"
 msgstr "Se impartió por última vez en {term}, así que se muestran todos los años."
 
 #. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.updated"
-msgstr "Última actualización: 10 de diciembre de 2026"
-
-#. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.updated"
 msgstr "Última actualización: 23 de diciembre de 2026"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.updated"
+msgstr "Última actualización: 24 de diciembre de 2026"
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
@@ -5027,7 +5027,7 @@ msgstr "Los registros del servidor se conservan brevemente para diagnóstico y s
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
-msgstr "Los servidores y el dominio cuestan dinero. Un anuncio en la página de búsqueda ayuda a pagarlos. No vendemos otros espacios publicitarios, pero si creaste algo para estudiantes, con gusto lo enlazamos."
+msgstr "Los servidores y el dominio cuestan dinero. Los anuncios en las páginas de búsqueda y de cursos ayudan a pagarlos. No vendemos otros espacios publicitarios, pero si creaste algo para estudiantes, con gusto lo enlazamos."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -5174,7 +5174,7 @@ msgstr "Mostrar todos los cursos"
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
-msgstr "Mostrar un anuncio en la página de búsqueda, lo que ayuda a pagar el alojamiento."
+msgstr "Mostrar un anuncio en las páginas de búsqueda y de cursos, lo que ayuda a pagar el alojamiento."
 
 #. Button below an expanded course list on a subject page to collapse back to the initial courses.
 #. js-lingui-explicit-id
@@ -5749,7 +5749,7 @@ msgstr "Los reportes públicos de calificaciones del Registro de UW-Madison son 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
-msgstr "El sitio web usa Google Analytics para entender cómo se utiliza y Google AdSense para mostrar un anuncio en la página de búsqueda. Ambos usan cookies."
+msgstr "El sitio web usa Google Analytics para entender cómo se utiliza y Google AdSense para mostrar un anuncio en las páginas de búsqueda y de cursos. Ambos usan cookies."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts

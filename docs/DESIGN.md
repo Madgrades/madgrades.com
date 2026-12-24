@@ -158,7 +158,7 @@ reference, not a dashboard.
 | Subject and number chip | `SubjectChip` | `v2/src/ui/subject-chip/` |
 | Menu of links ("Explore ▾") | `DropdownMenu` | `v2/src/ui/dropdown-menu/` |
 | Icons | `Icon` (inline SVG); islands use `islands/icon` with the shapes from `ui/primitives/icon` | `v2/src/ui/icon/` |
-| Ad slot with reserved size (sidebar, or inline after results on phones) | `AdSlot` | `v2/src/ui/ad-slot/` |
+| Ad slot with reserved size (search: sidebar, or inline after results on phones; course pages: a text ad that ends the instructors) | `AdSlot` | `v2/src/ui/ad-slot/` |
 | Removable chips for the filters a page shows (a FilterSheet's summary) | `FilterChips` | `v2/src/ui/filter-chips/` |
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
 | A chart in a card, with a corner action | `ChartCard` | `v2/src/ui/chart-card/` |

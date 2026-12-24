@@ -17,7 +17,7 @@ revenue figures go in this repo.
 | `experiment_exposure` | once per session (`experiment_id: v2_rollout`, `variant: classic`) | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`) |
 | Action events | `beta_invite_view`, `beta_invite_click`, `beta_invite_dismiss` | the list below |
 | Ad request | on load of `/search`; `ad_slot_view` (`ad_placement: sidebar`) at half visible | after the first scroll, or tap on the page outside its links and controls, when the slot comes near the screen; `ad_slot_view` at half visible, also only after that |
-| AdSense ad unit | `9736279986` | the same `9736279986` |
+| AdSense ad unit | `9736279986` | the same `9736279986` on search; course pages have a text ad, in-feed unit `4956998845`, in the light theme only |
 
 Enhanced measurement (on in the property: page changes from browser
 history, site search on `q,s,search,query,keyword`, scrolls, outbound
@@ -41,7 +41,7 @@ and course filters are HTML forms, so v2 also sends `form_start` and
 | `data_issue_report` | a data issue report link is clicked | `report_channel` (`email`, `github`) |
 | `language_change` | a language is chosen | `chosen_language` (`en`, `es`, `zh-CN`) |
 | `theme_change` | the theme is switched | `chosen_theme` (`system`, `light`, `dark`) |
-| `ad_slot_view` | half the ad slot is on screen, once per page; since #1007 only after a first scroll, or tap outside links and controls, so counts from before it, and classic's, run higher | `ad_placement` (`sidebar`, `inline`) |
+| `ad_slot_view` | half the ad slot is on screen, once per page; since #1007 only after a first scroll, or tap outside links and controls, so counts from before it, and classic's, run higher | `ad_placement` (`sidebar`, `inline`, `instructors`) |
 
 ## Register in GA Admin
 
@@ -101,8 +101,8 @@ results are in #957.
 **Ad clicks and the ad's placement.**
 - Reports, Monetization, Publisher ads: publisher ad impressions, clicks
   and total ad revenue, with a comparison on Variant.
-- Both sites use ad unit `9736279986`, so the Ad unit dimension cannot
-  split them.
+- Both sites use ad unit `9736279986` on search, so the Ad unit dimension
+  cannot split them. Course pages have their own unit, only on v2.
 - Explore, Free form: rows Variant, values Views of `/search` (filter Page
   path = `/search`), `ad_slot_view` count, publisher ad clicks. Ad clicks
   per search page view and per `ad_slot_view` say whether fewer clicks come
@@ -110,8 +110,8 @@ results are in #957.
   ad itself.
 - Explore, Funnel on v2: `search_submit` or `suggestion_choose`,
   broken down by `suggestion_kind` and `search_target`: the share of
-  searches that never see the results page, so never the ad. If most go
-  straight to a course, the course page is where an ad would be seen.
+  searches that never see the results page, so never the search ad, only
+  the course page's.
 
 **Engagement.**
 - Reports, Engagement, Pages and screens, and Overview, compared by

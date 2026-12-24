@@ -1,5 +1,6 @@
 ---
 import { t } from "../../../i18n/i18n.ts";
+import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import ShowAll from "../../../ui/show-all/show-all.astro";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
@@ -63,6 +64,7 @@ const { axes, tiles } = instructorTilesMarkup(
         set:html={tiles.html}
       />
     </ShowAll>
+    <AdSlot placement="instructors" />
   </section>
 )}
 

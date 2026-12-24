@@ -1102,7 +1102,7 @@ msgstr "Added"
 msgid "termDetail.termNav"
 msgstr "Adjacent semesters"
 
-#. Shown above the ad on the search page.
+#. Shown above the ad on the search and course pages.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
 msgid "adSlot.label"
@@ -2646,7 +2646,7 @@ msgstr "Go to Settings, then Connectors."
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsText"
-msgstr "Google Analytics collects information about how visitors use madgrades.com, such as which pages are viewed, how long pages take to load, and general device and location information. Google AdSense collects information to show and measure the ad on the search page."
+msgstr "Google Analytics collects information about how visitors use madgrades.com, such as which pages are viewed, how long pages take to load, and general device and location information. Google AdSense collects information to show and measure the ads on the search and course pages."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3284,14 +3284,14 @@ msgid "course.fallbackRetired"
 msgstr "Last taught {term}, so this shows all years."
 
 #. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.updated"
-msgstr "Last updated: December 10, 2026"
-
-#. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
 msgid "termsOfUse.updated"
 msgstr "Last updated: December 23, 2026"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.updated"
+msgstr "Last updated: December 24, 2026"
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
@@ -5024,7 +5024,7 @@ msgstr "Server logs are kept briefly for troubleshooting and security, then rota
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
-msgstr "Servers and the domain cost money. One ad on the search page pays for them. We don't sell other ad spots, but if you've built something for students, we're glad to link to it."
+msgstr "Servers and the domain cost money. Ads on the search and course pages pay for them. We don't sell other ad spots, but if you've built something for students, we're glad to link to it."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -5171,7 +5171,7 @@ msgstr "Show all courses"
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
-msgstr "Show an ad on the search page, which helps pay for hosting."
+msgstr "Show an ad on the search and course pages, which helps pay for hosting."
 
 #. Button below an expanded course list on a subject page to collapse back to the initial courses.
 #. js-lingui-explicit-id
@@ -5746,7 +5746,7 @@ msgstr "The UW-Madison Registrar's public grade reports are PDFs that list each 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
-msgstr "The website uses Google Analytics to understand how it is used, and Google AdSense to show an ad on the search page. Both use cookies."
+msgstr "The website uses Google Analytics to understand how it is used, and Google AdSense to show an ad on the search and course pages. Both use cookies."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts

@@ -1,7 +1,7 @@
 /**
  * Baseline browser security headers applied to every response in middleware.
  * HTML pages get a Content-Security-Policy compatible with Astro's inlined
- * styles and layout scripts, GA4 analytics, search ads, and chart PNG export.
+ * styles and layout scripts, GA4 analytics, ads, and chart PNG export.
  * Non-HTML responses (including inline registrar PDFs at `/sources/pdf/*.pdf`)
  * receive `frame-ancestors 'none'` without `object-src 'none'` so browser PDF
  * viewers still render them inline in top-level tabs.

@@ -1289,3 +1289,15 @@ a new entry, not an edit.
   `deploy/site-release/` releases the site and undoes a bad release (#984);
   there is no percentage to lower. Code that still names the beta or
   `v2_rollout` goes with v1 (#537).
+- **Course pages have one text ad, at the end of the instructors**
+  (2026-12-24, #977). Most visits open a course page and never see the
+  search page's ad. A display ad there can be a large picture, and AdSense
+  has no text-only display unit, so this is an in-feed unit with a text-only
+  style. AdSense allows in-feed
+  units only inside a list or at its start or end, which is why it ends the
+  instructors, and a course without that list has no ad. A unit's colours are
+  fixed in AdSense and this one's are light, so the dark theme shows no
+  course ad rather than a white box; that needs a second, dark unit. The
+  unit's IDs are in `v2/src/ui/ad-slot/text-ad-unit.ts`: they are public and
+  describe a look, and a server setting would have to reach the host before
+  the release.

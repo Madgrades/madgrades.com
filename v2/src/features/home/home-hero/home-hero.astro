@@ -22,31 +22,16 @@ import { selectTryChips } from "./try-chips.ts";
 
 interface Props {
   search: Chrome["search"];
-  firstTerm?: Term | undefined;
-  updatedTerm?: string | undefined;
   nextTerm?: Term | undefined;
   specimen?: HomeSpecimen | undefined;
   specimens?: readonly HomeSpecimen[] | undefined;
 }
-const { search, firstTerm, updatedTerm, nextTerm, specimen, specimens } =
-  Astro.props;
+const { search, nextTerm, specimen, specimens } = Astro.props;
 const deterministic = process.env.E2E_HERMETIC === "true";
 const tryChips = selectTryChips({
   nextTerm,
   deterministic,
 });
-
-const lastYearMatch = /\b(\d{4})\b/.exec(updatedTerm ?? "");
-const lastYear =
-  lastYearMatch?.[1] !== undefined ? Number(lastYearMatch[1]) : undefined;
-const kicker =
-  firstTerm !== undefined && lastYear !== undefined && lastYear > firstTerm.year
-    ? t(m.range, {
-        years: String(lastYear - firstTerm.year),
-        firstYear: String(firstTerm.year),
-        lastYear: String(lastYear),
-      })
-    : t(m.fallbackRange);
 const orderedSpecimens = selectSpecimens(specimens ?? [], { deterministic });
 const initialSpecimen = specimen ?? orderedSpecimens[0];
 const shares =
@@ -78,7 +63,6 @@ const headlineWords = t(m.headline)
 <section class="home-hero">
   <div class="container hero-inner">
     <div class="lead">
-      <p class="kicker">{kicker}</p>
       <h1 class="title">
         {headlineWords.map((word, index) => (
           <>
@@ -229,15 +213,6 @@ const headlineWords = t(m.headline)
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: end;
     gap: var(--space-8);
-  }
-
-  .kicker {
-    margin: 0 0 var(--space-4);
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-link-accent);
   }
 
   .title {

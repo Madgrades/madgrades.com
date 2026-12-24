@@ -50,9 +50,14 @@ function gate() {
 /**
  * A fake api-v2 for the client's call pattern: 250 subjects, 205 terms,
  * courses, and the course page of `c1`. It records each List request and the most
- * List calls it had open at once; GetVersion waits on `version`.
+ * List calls it had open at once; GetVersion waits on `version`. The course
+ * list's item `n` is the course `courseIdAt(n)`, which may throw.
  */
-function fakeApi(version: () => Promise<string>, buildRevision = "") {
+function fakeApi(
+  version: () => Promise<string>,
+  buildRevision = "",
+  courseIdAt: (n: number) => number = (n) => n,
+) {
   const requests: { method: string; request: Page }[] = [];
   const pageRequests: (ShowExplorePageRequest | ShowSearchPageRequest)[] = [];
   const counts = { open: 0, mostOpen: 0, getVersion: 0, getCourseGrades: 0 };
@@ -313,6 +318,14 @@ function fakeApi(version: () => Promise<string>, buildRevision = "") {
         counts.getCourseGrades++;
         return { name: request.name };
       },
+      listCourses: (request) =>
+        listed("courses", request, () => ({
+          courses: pageOf(1_150, request).map((n) => ({
+            name: `courses/${String(courseIdAt(n))}`,
+            code: `code${String(courseIdAt(n))}`,
+          })),
+          totalSize: 1_150,
+        })),
     });
   });
   return { transport, requests, pageRequests, counts };
@@ -352,6 +365,65 @@ describe("MadgradesApi lists", () => {
 
     expect((await api.terms()).size).toBe(205);
     expect(fake.requests).toHaveLength(3);
+  });
+
+  it("reads every graded course's code a few pages at a time, once a version", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport);
+    const read = () =>
+      api.forVisitor(undefined, new ApiTiming()).gradedCourseCodes();
+
+    const [codes] = await Promise.all([read(), read()]);
+
+    expect(codes).toEqual(
+      Array.from({ length: 1_150 }, (_, n) => `code${String(n)}`),
+    );
+    expect(fake.counts.mostOpen).toBe(4);
+    await read();
+    expect(fake.requests).toHaveLength(12);
+    expect(fake.requests[0]?.request).toMatchObject({ filter: "graded >= 1" });
+  });
+
+  it("stops reading courses at the first failed page, and reads again next time", async () => {
+    let failing = true;
+    const fake = fakeApi(
+      () => Promise.resolve("v1"),
+      "",
+      (n) => {
+        if (failing && n === 200) {
+          throw new ConnectError("no data", Code.Internal);
+        }
+        return n;
+      },
+    );
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+
+    await expect(api.gradedCourseCodes()).rejects.toThrow("no data");
+    // Long enough for the pages still open to answer and start others.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fake.requests.length).toBeLessThan(12);
+    failing = false;
+    expect(await api.gradedCourseCodes()).toHaveLength(1_150);
+  });
+
+  it("refuses a course list with one read twice and another missed", async () => {
+    // A release that lands mid-read shifts what is on the later pages.
+    const fake = fakeApi(
+      () => Promise.resolve("v1"),
+      "",
+      (n) => (n < 500 ? n : n - 1),
+    );
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+
+    await expect(api.gradedCourseCodes()).rejects.toThrow(
+      "Read 1149 of 1150 courses with grades",
+    );
   });
 
   it("shares one read between identical calls in flight", async () => {

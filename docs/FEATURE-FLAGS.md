@@ -38,8 +38,8 @@ other visitors no page weight.
   `<meta name="robots" content="noindex">`. Nothing a flagged visitor
   sees is kept by Cloudflare or a shared cache or indexed.
 - **Routes behind a flag are 404** when it is off, and never go in the
-  sitemap (`v2/src/site/machine-readable/sitemap-xml.ts` lists fixed
-  pages only).
+  sitemap (`v2/src/site/machine-readable/sitemap-xml.ts` lists the
+  fixed pages it names, subjects and courses).
 - **The footer's Labs link.** While any of their own flags are on, the
   footer's Labs link reads "Labs · 2 on" and goes to `/flags` (the owner)
   or `/labs` (everyone else). The header shows nothing, so it looks the

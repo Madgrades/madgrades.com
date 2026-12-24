@@ -277,19 +277,54 @@ a new entry, not an edit.
     read and cite it, citations should match across users, and `.md` URLs
     can then be shared at the edge. It is built inside `withLocale("en")`,
     so numbers still go through `src/i18n/format.ts`.
-  - The sitemap lists the fixed pages and every subject with grades, from
-    the one cached `subjects()` call. Subject pages link every course and
-    courses link their instructors, so crawlers find the rest without the
-    site paging through every course on each sitemap request.
+  - The sitemap lists the fixed pages, and every subject and course with
+    grades; see "What search engines index" below. (Until 2026-12-23 it
+    left courses out, so as not to page through them on each request.)
   - JSON-LD names UW-Madison only as a course's `provider` and an
     instructor's `worksFor`, by name, and the Dataset says it is
     unofficial, so nothing reads as an affiliation.
-  - robots.txt allows everything but `/lang` and `/suggest/` (not pages),
+  - robots.txt allows everything but paths that aren't pages, filter and
+    preference URLs and, except to search engines, instructor pages,
     with `Crawl-delay: 1` to match the per-visitor page rate, and
     `Content-Signal: search=yes, ai-input=yes`; `ai-train` was left unset
     for the owner to decide (now `no`, see "No AI training" below). Sources: RFC 9309, llmstxt.org,
     schema.org Course, Person and Dataset, Google's Course structured data
     docs, Cloudflare's Content Signals Policy.
+
+- **What search engines index: courses are in the sitemap, instructor
+  pages are `noindex`** (2026-12-23, #981).
+  - Each instructor's page carries the robots meta tag, and its markdown
+    `X-Robots-Tag: noindex`. Links on them are still followed, and the
+    `/instructors` list stays indexable. robots.txt disallowed them before,
+    which stops crawling, not indexing: a search engine that may not fetch
+    a page never sees its `noindex` and can still list the bare URL.
+  - So Googlebot, Bingbot, Applebot and DuckDuckBot have a robots.txt group
+    of their own without `Disallow: /instructors/`. A crawler follows only
+    the group that names it, so that group repeats every other rule. All
+    other crawlers keep the Disallow: they gain nothing from the pages'
+    `noindex`, and crawling thousands of pages is load.
+  - The sitemap lists every course with A to F grades (about 11,600) at
+    `/courses/<code>`, which with the rest is a quarter of the 50,000 URLs
+    a file may have. Courses without grades are left out, as subjects are.
+  - Reading them takes about 120 `ListCourses` calls of 100, the API's
+    largest page, each an index scan of a few milliseconds. That is
+    affordable because it happens once per data release in each worker: the
+    codes are cached under the data version, as subjects are, requests at
+    the same time share one read, and Cloudflare keeps the answer for an
+    hour. The read makes 4 calls at a time and counts against the
+    visitor's rate limit like any page.
+  - A sitemap is whole or it is an error. A failed call stops the read and
+    answers with the uncached error page, and so does a list whose distinct
+    courses don't match the API's total, as when a release lands mid-read.
+    Crawlers keep the last sitemap they read.
+  - Rejected: a sitemap index with a file per subject (many more requests,
+    and cross-listed courses repeat), and a new API method that lists only
+    codes (one call instead of 120, not worth an API change for work done
+    once a release).
+  - Sources: Google's docs on
+    [noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing),
+    [robots.txt groups](https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt)
+    and [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
 
 - **Links prerender on press, not hover; no client router; gtag.js stays
   on the main thread** (2026-12-08, owner, #241). Hover loading stays off
@@ -739,7 +774,7 @@ a new entry, not an edit.
   Google-Extended, Applebot-Extended, CCBot, Bytespider and
   meta-externalagent (`trainingCrawlers` in
   `v2/src/site/machine-readable/robots-txt.ts`). Search and answer agents
-  stay in the open group: Googlebot, Bingbot, Applebot, DuckDuckBot,
+  stay open: Googlebot, Bingbot, Applebot, DuckDuckBot,
   OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User,
   PerplexityBot and Perplexity-User.
   - ClaudeBot is Anthropic's training crawler; Claude-SearchBot (search)

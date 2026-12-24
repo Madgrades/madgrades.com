@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  answerCrawlers,
   disallowedPaths,
-  namedCrawlers,
+  instructorPages,
   robotsTxt,
+  searchCrawlers,
   trainingCrawlers,
 } from "./robots-txt.ts";
 
@@ -41,13 +43,36 @@ function groups(text: string) {
 
 describe("robotsTxt", () => {
   const text = robotsTxt(origin);
+  /** The paths a group may not fetch. */
+  const disallowedIn = (group: ReturnType<typeof groups>[number] | undefined) =>
+    group?.rules.filter(([f]) => f === "disallow").map(([, path]) => path);
 
-  it("lets search engines and AI assistants read every page", () => {
-    const [group] = groups(text);
-    expect(group?.agents).toEqual(["*", ...namedCrawlers]);
-    for (const bot of [
+  it("names each crawler in exactly one group", () => {
+    const agents = groups(text).flatMap((group) => group.agents);
+    expect(new Set(agents).size).toBe(agents.length);
+    expect(groups(text)).toHaveLength(3);
+  });
+
+  it("lets search engines crawl instructor pages, to see their noindex", () => {
+    const [everyone, search] = groups(text);
+    expect(search?.agents).toEqual([
       "Googlebot",
       "Bingbot",
+      "Applebot",
+      "DuckDuckBot",
+    ]);
+    expect(search?.agents).toEqual([...searchCrawlers]);
+    expect(disallowedIn(search)).not.toContain(instructorPages);
+    // A crawler follows only its own group, so every other rule is repeated.
+    expect(search?.rules).toEqual(
+      everyone?.rules.filter(([, path]) => path !== instructorPages),
+    );
+  });
+
+  it("lets every other crawler but AI training read the rest", () => {
+    const [group] = groups(text);
+    expect(group?.agents).toEqual(["*", ...answerCrawlers]);
+    for (const bot of [
       "OAI-SearchBot",
       "ChatGPT-User",
       "Claude-SearchBot",
@@ -61,7 +86,7 @@ describe("robotsTxt", () => {
   });
 
   it("keeps AI training crawlers out of every page", () => {
-    const [, training, ...others] = groups(text);
+    const [, , training, ...others] = groups(text);
     expect(others).toEqual([]);
     expect(training?.agents).toEqual([...trainingCrawlers]);
     expect(training?.rules).toEqual([["disallow", "/"]]);
@@ -78,42 +103,48 @@ describe("robotsTxt", () => {
       "Amazonbot",
     ]) {
       expect(training?.agents).toContain(bot);
-      expect(namedCrawlers).not.toContain(bot);
+      expect([...searchCrawlers, ...answerCrawlers]).not.toContain(bot);
     }
   });
 
   it("signals search and AI input yes, AI training no", () => {
-    expect(text).toContain(
-      "\nContent-Signal: search=yes, ai-input=yes, ai-train=no\n",
-    );
+    for (const group of groups(text).slice(0, 2)) {
+      expect(group.rules).toContainEqual([
+        "content-signal",
+        "search=yes, ai-input=yes, ai-train=no",
+      ]);
+    }
   });
 
   it("disallows non-page paths, instructor pages, and filter/rollout query traps", () => {
-    const disallowed = groups(text)[0]?.rules.filter(([f]) => f === "disallow");
-    expect(disallowed?.map(([, path]) => path)).toEqual([...disallowedPaths]);
-    expect(
-      disallowed?.some(([, path]) => "/instructors/1".startsWith(path)),
-    ).toBe(true);
-    expect(disallowed?.map(([, path]) => path)).toContain("/*?variant=");
-    expect(disallowed?.map(([, path]) => path)).toContain("/*?instructorId=");
-    expect(disallowed?.map(([, path]) => path)).toContain("/*?termCode=");
-    expect(disallowed?.map(([, path]) => path)).toContain("/*?compare=");
+    const disallowed = disallowedIn(groups(text)[0]);
+    expect(disallowed).toEqual([...disallowedPaths, instructorPages]);
+    expect(disallowed?.some((path) => "/instructors/1".startsWith(path))).toBe(
+      true,
+    );
+    expect(disallowed).toContain("/*?variant=");
+    expect(disallowed).toContain("/*?instructorId=");
+    expect(disallowed).toContain("/*?termCode=");
+    expect(disallowed).toContain("/*?compare=");
     for (const page of [
       "/",
       "/courses/x",
       "/courses/x.md",
       "/subjects/266",
+      "/instructors",
       "/search",
       "/explore/course",
       "/about",
       "/llms.txt",
     ]) {
-      expect(disallowed?.some(([, path]) => page.startsWith(path))).toBe(false);
+      expect(disallowed?.some((path) => page.startsWith(path))).toBe(false);
     }
   });
 
   it("asks for no more than a page a second, the site's per-visitor rate", () => {
-    expect(text).toContain("\nCrawl-delay: 1\n");
+    for (const group of groups(text).slice(0, 2)) {
+      expect(group.rules).toContainEqual(["crawl-delay", "1"]);
+    }
   });
 
   it("points to the sitemap and llms.txt on the same host", () => {

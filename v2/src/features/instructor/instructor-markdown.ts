@@ -89,6 +89,7 @@ export async function loadInstructorMarkdown(
   }
   return {
     kind: "ready",
+    noindex: true,
     path: instructorCanonicalPath(view.instructor),
     markdown: withLocale("en", () => instructorMarkdown(view, subjects)),
   };

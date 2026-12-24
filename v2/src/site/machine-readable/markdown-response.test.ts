@@ -32,6 +32,7 @@ const ready: MarkdownPage = {
   kind: "ready",
   path: "/courses/abc",
   markdown: "# COMP SCI 577\n",
+  noindex: false,
 };
 
 describe("markdownResponse", () => {
@@ -47,6 +48,16 @@ describe("markdownResponse", () => {
     );
     expect(await response.text()).toBe("# COMP SCI 577\n");
   });
+
+  it.each(["md-url", "negotiated"] as const)(
+    "tells search engines to leave out a noindex page's copy (%s), and only that",
+    (route) => {
+      const robots = (page: MarkdownPage) =>
+        markdownResponse(page, route).headers.get("x-robots-tag");
+      expect(robots({ ...ready, noindex: true })).toBe("noindex");
+      expect(robots(ready)).toBeNull();
+    },
+  );
 
   it("keeps markdown at the HTML URL out of shared caches", () => {
     const response = markdownResponse(ready, "negotiated");

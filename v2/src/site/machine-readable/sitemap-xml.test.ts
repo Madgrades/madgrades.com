@@ -10,10 +10,11 @@ function subject(code: string, graded: number): [string, Subject] {
 }
 
 describe("sitemapXml", () => {
-  it("lists the fixed pages and every subject with grades", () => {
+  it("lists the fixed pages and every subject and course with grades", () => {
     const xml = sitemapXml(
       "https://staging.madgrades.com",
       new Map([subject("266", 100), subject("999", 0), subject("A&B", 5)]),
+      ["gxsj", "abcd"],
     );
     const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual([
@@ -30,6 +31,8 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com/terms",
       "https://staging.madgrades.com/subjects/266/266",
       "https://staging.madgrades.com/subjects/A%26B/a-and-b",
+      "https://staging.madgrades.com/courses/abcd",
+      "https://staging.madgrades.com/courses/gxsj",
     ]);
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset /);
   });

@@ -87,6 +87,7 @@ export async function loadSubjectMarkdown(
   }
   return {
     kind: "ready",
+    noindex: false,
     path: subjectPath(view.subject),
     markdown: withLocale("en", () => subjectMarkdown(view, subjects)),
   };

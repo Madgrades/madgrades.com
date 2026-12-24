@@ -13,7 +13,14 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("User-agent: OAI-SearchBot");
     expect(robots).toContain("Allow: /");
-    expect(robots).toContain("Disallow: /instructors/");
+    // Search engines alone may crawl instructor pages, to see their noindex.
+    expect(robots.match(/^Disallow: \/instructors\/$/gm)).toHaveLength(1);
+    expect(robots).toMatch(
+      /^User-agent: \*\n(.+\n)*Disallow: \/instructors\/$/m,
+    );
+    expect(robots).not.toMatch(
+      /^User-agent: Googlebot\n(.+\n)*Disallow: \/instructors\/$/m,
+    );
     expect(robots).toMatch(
       /^User-agent: GPTBot\n(User-agent: .+\n)*Disallow: \/$/m,
     );
@@ -22,6 +29,50 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     const xml = await (await request.get(new URL(sitemap).pathname)).text();
     expect(xml).toContain("/subjects/266/computer-sciences</loc>");
     expect(xml).toContain("/ai</loc>");
+    expect(xml).toContain(`/courses/${algorithms}</loc>`);
+    expect(xml).toContain("/instructors</loc>");
+    expect(xml).not.toContain("/instructors/");
+  });
+
+  test("instructor pages are noindex; courses, subjects and the list aren't", async ({
+    request,
+  }) => {
+    const courseMarkdown = await (
+      await request.get(`/courses/${algorithms}.md`)
+    ).text();
+    const link =
+      /\]\(https:\/\/madgrades\.com(\/instructors\/[^)]+)\)/.exec(
+        courseMarkdown,
+      )?.[1] ?? "";
+    // Where the link leads: the instructor's code, then their name's label.
+    const labelled = new URL((await request.get(link)).url()).pathname;
+    expect(labelled).toMatch(/^\/instructors\/[a-z]+\/[a-z-]+$/);
+    const bare = labelled.split("/").slice(0, 3).join("/");
+    const noindexMeta = '<meta name="robots" content="noindex">';
+    for (const path of [labelled, bare]) {
+      expect(await (await request.get(path)).text(), path).toContain(
+        noindexMeta,
+      );
+    }
+    const instructorCopies = [
+      await request.get(`${bare}.md`),
+      await request.get(bare, { headers: { accept: "text/markdown" } }),
+    ];
+    for (const copy of instructorCopies) {
+      expect(copy.headers()["content-type"]).toContain("text/markdown");
+      expect(copy.headers()["x-robots-tag"]).toBe("noindex");
+    }
+    for (const path of [
+      `/courses/${algorithms}`,
+      `/courses/${algorithms}.md`,
+      "/subjects/266/computer-sciences",
+      "/instructors",
+    ]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["x-robots-tag"], path).toBeUndefined();
+      expect(await response.text(), path).not.toContain('name="robots"');
+    }
   });
 
   test("traffic-advice lets Chrome's prefetch proxy prefetch pages", async ({

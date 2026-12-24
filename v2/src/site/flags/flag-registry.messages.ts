@@ -23,16 +23,4 @@ export const flagRegistryMessages = {
     comment:
       "One line on the Labs page saying what the Where to start filter on subject pages does",
   },
-  warmThemeTitle: /*i18n*/ {
-    id: "flagRegistry.warmThemeTitle",
-    message: "Warm paper theme",
-    comment: "Name of an experiment on the Labs page",
-  },
-  warmThemeSummary: /*i18n*/ {
-    id: "flagRegistry.warmThemeSummary",
-    message:
-      "Warm paper pages, softer dark mode, and rounded pill buttons across the site.",
-    comment:
-      "One line on the Labs page saying what the Warm paper theme experiment changes",
-  },
 };

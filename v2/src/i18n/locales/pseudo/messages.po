@@ -6440,18 +6440,6 @@ msgstr ""
 msgid "course.compareToLast5Years"
 msgstr ""
 
-#. One line on the Labs page saying what the Warm paper theme experiment changes
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.warmThemeSummary"
-msgstr ""
-
-#. Name of an experiment on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.warmThemeTitle"
-msgstr ""
-
 #. Line on a card for a condition Madgrades can't check, such as class standing
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts

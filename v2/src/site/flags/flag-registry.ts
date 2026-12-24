@@ -130,20 +130,6 @@ export const flagRegistry = [
     removal:
       "After launch, delete the isFlagOn check in src/pages/subjects/[...path].astro and keep what it guards. If it is dropped instead, delete src/features/subject/where-to-start/, the subject page's start parameter and VisitorApi.subjectWhereToStart.",
   },
-  {
-    name: "warm-theme",
-    description:
-      "Switches the site to the warm paper light mode, warm charcoal dark mode, and rounded pill controls.",
-    owner: "thekeenant",
-    stage: {
-      kind: "labs",
-      title: m.warmThemeTitle,
-      summary: m.warmThemeSummary,
-    },
-    added: "2026-12-13",
-    removal:
-      "After launch, move the values of src/theme/warm.css into src/theme/tokens.css (and its theme-color values into page-layout.astro), then delete warm.css and the check. If it is dropped instead, delete src/theme/warm.css and the check in src/ui/page-layout/page-layout.astro.",
-  },
 ] as const satisfies readonly FlagDefinition[];
 
 export type FlagName = (typeof flagRegistry)[number]["name"];

@@ -5,9 +5,8 @@
 import serifFontUrl from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
-import warmLook from "../../theme/warm.css?url";
 import cleanLook from "../../theme/clean.css?url";
-import { isFlagOn, isLaunched } from "../../site/flags/flag-evaluation.ts";
+import { isLaunched } from "../../site/flags/flag-evaluation.ts";
 import { labsOpen } from "../../site/flags/flag-settings.ts";
 import {
   ANALYTICS,
@@ -105,13 +104,12 @@ const fullTitle =
 const canonical = canonicalUrl(canonicalPath ?? Astro.url.pathname);
 const ogImage =
   ogImagePath === undefined ? undefined : canonicalUrl(ogImagePath);
-// Alternate look stylesheets load only when picked, so visitors on
-// the default look never download them.
+// The clean look's stylesheet loads only when picked, so visitors on the
+// default look never download it.
 const clean = Astro.locals.look === "clean";
-const warmTheme = !clean && isFlagOn(Astro.locals.flags, "warm-theme");
-const look = clean ? "clean" : warmTheme ? "warm" : undefined;
-const themeLight = warmTheme ? "#f7f5f0" : "#ffffff";
-const themeDark = warmTheme ? "#14120f" : "#000000";
+const look = clean ? "clean" : undefined;
+const themeLight = "#ffffff";
+const themeDark = "#000000";
 const seasonParam = Astro.url.searchParams.get("season");
 const season = resolveSeason(chrome.now, seasonParam);
 // Winter snow starts on once Madison has its first snowfall of the season
@@ -240,7 +238,6 @@ const printDate = formatCampusDate(chrome.now);
       />
     ))}
     {clean && <link rel="stylesheet" href={cleanLook} />}
-    {warmTheme && <link rel="stylesheet" href={warmLook} />}
     {classic !== undefined && <script
       is:inline
       define:vars={{ key: barHiddenKey, ms: barHiddenMs }}

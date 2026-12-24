@@ -1298,17 +1298,9 @@ a new entry, not an edit.
   `deploy/site-release/` releases the site and undoes a bad release (#984);
   there is no percentage to lower. Code that still names the beta or
   `v2_rollout` goes with v1 (#537).
-- **The warm paper theme's colors apply on screens only** (2026-12-24).
-  Its selectors name the look and the theme, so they outranked the print
-  palette and the forced-colors tokens: printing from dark mode gave
-  near-white text on white paper on every page. `src/theme/warm.css` now
-  sets colors inside `@media screen and (forced-colors: none)`. Not chosen:
-  raising the specificity of the print and forced-colors rules, which every
-  later look would have to outbid again. Its gray chart marks went from
-  2.55:1 to 3.34:1 on the page (WCAG 1.4.11 asks 3:1). The page corner and
-  the rings around chart dots use the page's color in every theme; they
-  used the surface color, which showed as a white square on warm paper and
-  a gray one in dark mode.
+- **No warm paper theme** (2026-12-24, owner, #1023). It was in Labs
+  (`warm-theme`) from 2026-12-13, to compare with the white and black
+  default (#931). A cookie that still names it changes nothing.
 - **Labs links to an example of each feature instead of a picture**
   (2026-12-24). Two of the three pictures on `/labs` showed features as
   they no longer were, they were drawn 128 px wide, where their text can't
@@ -1428,20 +1420,21 @@ a new entry, not an edit.
   - **Who can get in** is read from the whole requisite, for a student with no
     university credit. "No specific course needed first" is open without a
     placement or a course; "Placement or other courses needed first" is
-    open by placement, or is numbered under 400 and needs only another
-    subject's courses, such as PHYSICS 201 after calculus. Courses open only
-    by consent, a program, or junior or higher standing are left out, and so
-    is any course whose requisites weren't read.
+    open by placement, also one into QR-A or Communication A (COMP SCI
+    200), or is numbered under 400 and needs only other subjects' courses
+    that need none themselves, such as PHYSICS 201 after calculus. Courses
+    open only by consent, a program, or a higher standing are left out, and
+    so is any course whose requisites weren't read.
   - **Which of those are shown**: at least 3 courses offered in the last 5
     years build on it, directly or through others; numbered under 700;
     offered in the last 3 academic years. All of them, in course number
-    order, so nothing reads as a ranking. 101 subjects have a list. Subjects
+    order, so nothing reads as a ranking. 92 subjects have a list. Subjects
     with none, such as MUSIC, show no chip.
   - **Each card prints the requisites as the catalog does**, in English in
     every language, so no condition is lost in a summary. The count of later
     courses is gone: it credited every option of a "one of" in full, which
     one short line can't say.
   - api-v2 applies the rules and sends the lists in new fields
-    (`first_courses`, `first_courses_after_another`). The site never falls
+    (`first_courses`, `gated_first_courses`). The site never falls
     back to the older fields: against an api-v2 without the new ones, the
     chip is hidden.

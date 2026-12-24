@@ -6443,18 +6443,6 @@ msgstr "vs. Últimos 5 años"
 msgid "course.compareToLast5Years"
 msgstr "vs. Últimos 5 años"
 
-#. One line on the Labs page saying what the Warm paper theme experiment changes
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.warmThemeSummary"
-msgstr "Páginas en tono papel cálido, modo oscuro más suave y botones redondeados en todo el sitio."
-
-#. Name of an experiment on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.warmThemeTitle"
-msgstr "Tema papel cálido"
-
 #. Line on a card for a condition Madgrades can't check, such as class standing
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts

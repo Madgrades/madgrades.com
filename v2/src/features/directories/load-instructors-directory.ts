@@ -1,4 +1,5 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
+import type { Instructor } from "../../domain/course/course.ts";
 import type { Grades } from "../../domain/grades/grades.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import type { FilterChoice } from "../../domain/listing/list-views.ts";
@@ -14,12 +15,8 @@ import {
   exploreSortOf,
   type DirectorySort,
 } from "./directory-sort.ts";
-import {
-  alphabet,
-  initialLetter,
-  letterParam,
-  type Letter,
-} from "./letter-index.ts";
+import { instructorsByLetter } from "./instructors-by-letter.ts";
+import { letterParam, type Letter } from "./letter-index.ts";
 
 /** One instructor in the `/instructors` directory (no GPA). */
 export interface InstructorDirectoryEntry {
@@ -64,8 +61,7 @@ export interface InstructorsDirectory {
   readonly total?: number | undefined;
 }
 
-const searchPageSize = 25;
-const letterPrefixLimit = 25;
+const listPageSize = 25;
 
 /** Parses `/instructors` query parameters. */
 export function instructorsQueryFromUrl(
@@ -84,37 +80,43 @@ export function instructorsQueryFromUrl(
   };
 }
 
+function instructorEntry(instructor: Instructor): InstructorDirectoryEntry {
+  return {
+    id: instructor.id,
+    code: instructor.code,
+    name: instructor.name,
+    href: instructorPath(instructor),
+    graded: instructor.graded,
+    grades: instructor.grades,
+    activity: undefined,
+  };
+}
+
 /**
  * Loads a page of the `/instructors` directory:
  * - with a search query: searches instructors by name with pagination
- * - with a letter A to Z: finds instructors for that letter, sorted A to Z
+ * - with a letter A to Z: pages every instructor whose name starts with it, A to Z
  * - otherwise: pages instructors (optionally filtered by subject) with grade
  *   sparklines in the query's sort, never ordered by GPA.
  */
 export async function loadInstructorsDirectory(
-  api: Pick<VisitorApi, "searchInstructors" | "explorePage">,
+  api: Pick<
+    VisitorApi,
+    "searchInstructors" | "listInstructors" | "explorePage"
+  >,
   query: InstructorsDirectoryQuery,
-  locale: string,
 ): Promise<InstructorsDirectory> {
   if (query.query !== "") {
-    const skip = (query.page - 1) * searchPageSize;
+    const skip = (query.page - 1) * listPageSize;
     const found = await api.searchInstructors(
       query.query,
-      searchPageSize + 1,
+      listPageSize + 1,
       skip,
     );
-    const hasNext = found.length > searchPageSize;
-    const slice = found.slice(0, searchPageSize);
+    const hasNext = found.length > listPageSize;
+    const slice = found.slice(0, listPageSize);
     return {
-      entries: slice.map((instructor) => ({
-        id: instructor.id,
-        code: instructor.code,
-        name: instructor.name,
-        href: instructorPath(instructor),
-        graded: instructor.graded,
-        grades: instructor.grades,
-        activity: undefined,
-      })),
+      entries: slice.map(instructorEntry),
       pages: hasNext ? query.page + 1 : query.page,
       subjects: [],
       instructors: [],
@@ -123,54 +125,18 @@ export async function loadInstructorsDirectory(
   }
 
   if (query.letter !== undefined) {
-    // api-v2 treats a lone 1-letter query as a whole-word match (so "Z" only
-    // matches middle initials), while 2-letter queries run as FTS5 prefixes.
-    // Querying the letter plus each 2-letter prefix finds every leading-letter
-    // match, cached per data version by MadgradesApi.
-    const prefixes = [
+    const { items, total } = await instructorsByLetter(
+      api,
       query.letter,
-      ...alphabet.map((second) => `${query.letter}${second}`),
-    ];
-    const batches = await Promise.all(
-      prefixes.map((prefix) =>
-        api.searchInstructors(prefix, letterPrefixLimit, 0),
-      ),
+      query.page,
+      listPageSize,
     );
-    const seen = new Set<string>();
-    const startsWith = [];
-    for (const batch of batches) {
-      for (const instructor of batch) {
-        if (
-          initialLetter(instructor.name) === query.letter &&
-          !seen.has(instructor.id)
-        ) {
-          seen.add(instructor.id);
-          startsWith.push(instructor);
-        }
-      }
-    }
-    const collator = new Intl.Collator(locale, { sensitivity: "base" });
-    const sorted = [...startsWith].sort((a, b) =>
-      collator.compare(a.name, b.name),
-    );
-    const pages = Math.max(1, Math.ceil(sorted.length / searchPageSize));
-    const start = (query.page - 1) * searchPageSize;
     return {
-      entries: sorted
-        .slice(start, start + searchPageSize)
-        .map((instructor) => ({
-          id: instructor.id,
-          code: instructor.code,
-          name: instructor.name,
-          href: instructorPath(instructor),
-          graded: instructor.graded,
-          grades: instructor.grades,
-          activity: undefined,
-        })),
-      pages,
+      entries: items.map(instructorEntry),
+      pages: Math.max(1, Math.ceil(total / listPageSize)),
       subjects: [],
       instructors: [],
-      total: sorted.length,
+      total,
     };
   }
 

@@ -958,6 +958,16 @@ export class VisitorApi {
     );
   }
 
+  listInstructors(query: ListQuery): Promise<ListPage<Instructor>> {
+    return this.#list(`list-instructors`, query, async (request, o) => {
+      const r = await this.#api.clients.instructors.listInstructors(request, o);
+      return {
+        items: r.instructors.map(instructorFromWire),
+        total: r.totalSize,
+      };
+    });
+  }
+
   /** Subjects whose names or codes match what someone is typing, best first. */
   searchSubjects(query: string, pageSize: number): Promise<readonly Subject[]> {
     return this.#cached(`search-subjects:${String(pageSize)}:${query}`, (o) =>

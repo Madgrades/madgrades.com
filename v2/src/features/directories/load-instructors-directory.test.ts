@@ -16,6 +16,11 @@ const sampleGrades = gradesFromCounts({
   F: 1,
 });
 
+/** A call the case under test must not make. */
+const unused = () => {
+  throw new Error("should not be called");
+};
+
 describe("instructorsQueryFromUrl", () => {
   it("reads the sort", () => {
     expect(
@@ -93,12 +98,10 @@ describe("loadInstructorsDirectory", () => {
               gpa: undefined,
             },
           ]),
-        explorePage: () => {
-          throw new Error("should not call explorePage");
-        },
+        explorePage: unused,
+        listInstructors: unused,
       },
       instructorsQueryFromUrl(new URLSearchParams("query=renault")),
-      "en",
     );
     expect(dir.entries).toHaveLength(2);
     expect(dir.entries[0]?.href).toBe("/instructors/vzghw/marc-renault");
@@ -107,139 +110,43 @@ describe("loadInstructorsDirectory", () => {
     expect(dir.pages).toBe(1);
   });
 
-  it("filters and sorts A to Z when a letter is chosen", async () => {
+  it("pages every instructor with the chosen letter, with their total", async () => {
+    const names = [
+      "ALAN SMITH",
+      ...Array.from({ length: 30 }, (_, n) => `MARC ${String(n + 10)}`),
+      "NINA LI",
+    ];
     const dir = await loadInstructorsDirectory(
       {
-        searchInstructors: () =>
-          Promise.resolve([
-            {
-              id: "1",
+        searchInstructors: unused,
+        explorePage: unused,
+        listInstructors: ({ offset, pageSize }) =>
+          Promise.resolve({
+            items: names.slice(offset, offset + pageSize).map((name) => ({
+              id: name,
               code: "aaaa",
-              name: "MIKE Z",
-              graded: 500,
+              name,
+              graded: 50,
               averageGraded: 50,
               gpa: 3.1,
-            },
-            {
-              id: "2",
-              code: "bbbb",
-              name: "MARC RENAULT",
-              graded: 600,
-              averageGraded: 50,
-              gpa: 3.0,
               grades: sampleGrades,
-            },
-            {
-              id: "3",
-              code: "cccc",
-              name: "ALAN SMITH",
-              graded: 700,
-              averageGraded: 50,
-              gpa: 3.2,
-            },
-          ]),
-        explorePage: () => {
-          throw new Error("should not call explorePage");
-        },
+            })),
+            total: names.length,
+          }),
       },
-      instructorsQueryFromUrl(new URLSearchParams("letter=M")),
-      "en",
+      instructorsQueryFromUrl(new URLSearchParams("letter=M&page=2")),
     );
-    expect(dir.entries.map((e) => e.name)).toEqual(["MARC RENAULT", "MIKE Z"]);
+    expect(dir.entries.map((entry) => entry.name)).toEqual(names.slice(26, 31));
     expect(dir.entries[0]?.grades).toEqual(sampleGrades);
-    expect(dir.entries[1]?.grades).toBeUndefined();
-  });
-
-  it("matches only names starting with Z and never falls back to middle initials", async () => {
-    const dir = await loadInstructorsDirectory(
-      {
-        searchInstructors: () =>
-          Promise.resolve([
-            {
-              id: "1",
-              code: "aaaa",
-              name: "SWANSON,SONA Z",
-              graded: 500,
-              averageGraded: 50,
-              gpa: 3.1,
-            },
-            {
-              id: "2",
-              code: "bbbb",
-              name: "WENG,Z KEVIN",
-              graded: 600,
-              averageGraded: 50,
-              gpa: 3.0,
-            },
-            {
-              id: "3",
-              code: "cccc",
-              name: "zachary smith",
-              graded: 700,
-              averageGraded: 50,
-              gpa: 3.2,
-            },
-            {
-              id: "4",
-              code: "dddd",
-              name: "ZANE LI",
-              graded: 400,
-              averageGraded: 50,
-              gpa: 3.4,
-            },
-          ]),
-        explorePage: () => {
-          throw new Error("should not call explorePage");
-        },
-      },
-      instructorsQueryFromUrl(new URLSearchParams("letter=Z")),
-      "en",
-    );
-    expect(dir.entries.map((e) => e.name)).toEqual([
-      "zachary smith",
-      "ZANE LI",
-    ]);
-  });
-
-  it("returns empty entries when no instructor starts with the selected letter", async () => {
-    const dir = await loadInstructorsDirectory(
-      {
-        searchInstructors: () =>
-          Promise.resolve([
-            {
-              id: "1",
-              code: "aaaa",
-              name: "SWANSON,SONA Z",
-              graded: 500,
-              averageGraded: 50,
-              gpa: 3.1,
-            },
-            {
-              id: "2",
-              code: "bbbb",
-              name: "WENG,Z KEVIN",
-              graded: 600,
-              averageGraded: 50,
-              gpa: 3.0,
-            },
-          ]),
-        explorePage: () => {
-          throw new Error("should not call explorePage");
-        },
-      },
-      instructorsQueryFromUrl(new URLSearchParams("letter=Z")),
-      "en",
-    );
-    expect(dir.entries).toEqual([]);
-    expect(dir.pages).toBe(1);
+    expect(dir.pages).toBe(2);
+    expect(dir.total).toBe(30);
   });
 
   it("loads default pages with sparklines and subject filter chips", async () => {
     const dir = await loadInstructorsDirectory(
       {
-        searchInstructors: () => {
-          throw new Error("should not call searchInstructors");
-        },
+        searchInstructors: unused,
+        listInstructors: unused,
         explorePage: () =>
           Promise.resolve({
             rows: [
@@ -264,7 +171,6 @@ describe("loadInstructorsDirectory", () => {
           }),
       },
       instructorsQueryFromUrl(new URLSearchParams("subjects=266")),
-      "en",
     );
     expect(dir.pages).toBe(3);
     expect(dir.subjects).toEqual([{ id: "266", label: "Computer Sciences" }]);
@@ -275,9 +181,8 @@ describe("loadInstructorsDirectory", () => {
     const requests: unknown[] = [];
     const dir = await loadInstructorsDirectory(
       {
-        searchInstructors: () => {
-          throw new Error("should not call searchInstructors");
-        },
+        searchInstructors: unused,
+        listInstructors: unused,
         explorePage: (request) => {
           requests.push(request);
           return Promise.resolve({
@@ -290,7 +195,6 @@ describe("loadInstructorsDirectory", () => {
         },
       },
       instructorsQueryFromUrl(new URLSearchParams("instructors=3024902")),
-      "en",
     );
     expect(requests).toEqual([
       expect.objectContaining({
@@ -306,9 +210,8 @@ describe("loadInstructorsDirectory", () => {
     const requests: unknown[] = [];
     const dir = await loadInstructorsDirectory(
       {
-        searchInstructors: () => {
-          throw new Error("should not call searchInstructors");
-        },
+        searchInstructors: unused,
+        listInstructors: unused,
         explorePage: (request) => {
           requests.push(request);
           return Promise.resolve({
@@ -335,7 +238,6 @@ describe("loadInstructorsDirectory", () => {
         },
       },
       instructorsQueryFromUrl(new URLSearchParams("sort=name")),
-      "en",
     );
     expect(requests).toEqual([
       expect.objectContaining({ sort: "name", ascending: true }),

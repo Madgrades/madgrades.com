@@ -1,5 +1,8 @@
 import type { Subject } from "../../domain/course/course.ts";
-import { subjectPath } from "../../domain/url/entity-path.ts";
+import {
+  courseCanonicalPath,
+  subjectPath,
+} from "../../domain/url/entity-path.ts";
 
 /** Pages that exist whatever the data. */
 const fixedPaths = [
@@ -24,20 +27,24 @@ function escapeXml(text: string): string {
 }
 
 /**
- * The sitemap: the fixed pages and every subject with grades. Subject
- * pages link to their courses and courses to their instructors, so a
- * crawler finds the rest from here without the site listing every course
- * (one cached API call, not hundreds).
+ * The sitemap: the fixed pages, and every subject and course with grades,
+ * at their canonical URLs. About 12,000 in all, well inside the format's
+ * 50,000 URLs and 50 MB a file. Instructor pages are noindex, so they are
+ * never listed.
  */
 export function sitemapXml(
   origin: string,
   subjects: ReadonlyMap<string, Subject>,
+  courseCodes: readonly string[],
 ): string {
   const subjectPaths = [...subjects.values()]
     .filter((s) => s.graded > 0)
     .map((s) => subjectPath(s))
     .sort();
-  const urls = [...fixedPaths, ...subjectPaths].map(
+  const coursePaths = courseCodes
+    .map((code) => courseCanonicalPath({ code }))
+    .sort();
+  const urls = [...fixedPaths, ...subjectPaths, ...coursePaths].map(
     (path) =>
       `  <url><loc>${escapeXml(new URL(path, origin).href)}</loc></url>`,
   );

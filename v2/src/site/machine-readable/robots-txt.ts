@@ -1,14 +1,22 @@
 /**
- * Search and answer crawlers, named so their operators see them welcomed
- * by name. The `*` group already lets every crawler in; a crawler that
- * finds its own name follows that group instead, so every name shares the
- * same rules.
+ * Search engines. They get a group of their own, because they alone may
+ * crawl instructor pages: those carry `noindex`, and a search engine that
+ * may not fetch a page can't see that, and can still list its bare URL. A
+ * crawler follows only the group that names it, so the group repeats every
+ * other rule.
  */
-export const namedCrawlers = [
+export const searchCrawlers = [
   "Googlebot",
   "Bingbot",
   "Applebot",
   "DuckDuckBot",
+] as const;
+
+/**
+ * AI search and answer crawlers, named so their operators see them welcomed
+ * by name. They share the `*` group's rules.
+ */
+export const answerCrawlers = [
   "OAI-SearchBot",
   "ChatGPT-User",
   "Claude-SearchBot",
@@ -46,16 +54,15 @@ export const trainingCrawlers = [
 ] as const;
 
 /**
- * Paths that are excluded from crawlers: preference switches set a cookie
- * and redirect, search suggestions are JSON for the browser, instructor
- * pages are excluded from indexing, and rollout/filter/compare query params
- * would otherwise create a combinatorial spider trap on every course page.
+ * Paths no crawler may fetch: preference switches set a cookie and redirect,
+ * search suggestions are JSON for the browser, and rollout/filter/compare
+ * query params would otherwise create a combinatorial spider trap on every
+ * course page.
  */
 export const disallowedPaths = [
   "/lang",
   "/timeframe",
   "/suggest/",
-  "/instructors/",
   "/*?variant=",
   "/*&variant=",
   "/*?instructorId=",
@@ -67,25 +74,50 @@ export const disallowedPaths = [
 ] as const;
 
 /**
- * The site's robots.txt: every page is open to search engines and AI
- * assistants, and closed to AI training crawlers. The crawl delay matches what one visitor may load (a page a
- * second, docs/DEPLOYMENT.md "Crawlers"), so a crawler that honors it is
- * never answered 429.
+ * Each instructor's page, for every crawler but the search engines: it is
+ * out of search results, so crawling the many thousands of them would only
+ * be load. The `/instructors` list, without the slash, stays open.
+ */
+export const instructorPages = "/instructors/";
+
+/**
+ * A group of crawlers that may read the site, except `disallowed`. The crawl
+ * delay matches what one visitor may load (a page a second,
+ * docs/DEPLOYMENT.md "Crawlers"), so a crawler that honors it is never
+ * answered 429.
+ */
+function openGroup(
+  crawlers: readonly string[],
+  disallowed: readonly string[],
+): string[] {
+  return [
+    ...crawlers.map((name) => `User-agent: ${name}`),
+    "Allow: /",
+    ...disallowed.map((path) => `Disallow: ${path}`),
+    "Crawl-delay: 1",
+    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+    "",
+  ];
+}
+
+/**
+ * The site's robots.txt: open to search engines and AI assistants, with
+ * instructor pages for search engines only, and closed to AI training
+ * crawlers.
  */
 export function robotsTxt(origin: string): string {
   return [
     "# Madgrades: UW-Madison grade distributions by course, instructor and subject.",
-    "# Search engines and AI assistants may crawl, index and quote every page.",
+    "# Search engines and AI assistants may crawl, index and quote the pages allowed below.",
+    "# Search engines may crawl instructor pages only to see that they are noindex.",
     "# AI training is not allowed.",
     `# A guide for language models: ${origin}/llms.txt`,
     "",
-    "User-agent: *",
-    ...namedCrawlers.map((name) => `User-agent: ${name}`),
-    "Allow: /",
-    ...disallowedPaths.map((path) => `Disallow: ${path}`),
-    "Crawl-delay: 1",
-    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
-    "",
+    ...openGroup(
+      ["*", ...answerCrawlers],
+      [...disallowedPaths, instructorPages],
+    ),
+    ...openGroup(searchCrawlers, disallowedPaths),
     ...trainingCrawlers.map((name) => `User-agent: ${name}`),
     "Disallow: /",
     "",

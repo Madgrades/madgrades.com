@@ -331,7 +331,9 @@ the zone's settings is the owner's call.
   served from the edge cost no API calls at all.
 - robots.txt disallows AI training crawlers (GPTBot, ClaudeBot, CCBot and
   others, docs/DECISIONS.md "No AI training") and says `ai-train=no`;
-  search and answer crawlers stay allowed.
+  search and answer crawlers stay allowed. Only search engines may crawl
+  `/instructors/`, whose pages are `noindex` (docs/DECISIONS.md, "What
+  search engines index").
 - Cloudflare's bot and AI crawler settings for the zone allow search,
   answer and agent crawlers; they are documented in the private ops repo. Markdown
   for Agents (Cloudflare converting HTML on `Accept: text/markdown`) needs

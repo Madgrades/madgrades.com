@@ -98,6 +98,7 @@ export async function loadCourseMarkdown(
       }
       return {
         kind: "ready",
+        noindex: false,
         path: courseCanonicalPath(first.course),
         markdown: withLocale("en", () =>
           courseMarkdown(first.course, first.subjects, first.view),

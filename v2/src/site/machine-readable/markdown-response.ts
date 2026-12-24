@@ -11,6 +11,8 @@ export type MarkdownPage =
       /** The HTML page's path, such as `/courses/<id>`. */
       readonly path: string;
       readonly markdown: string;
+      /** Whether search engines must leave it out, as they do its HTML page. */
+      readonly noindex: boolean;
     }
   /** A legacy ID: the HTML path of where the page is now. */
   | { readonly kind: "moved"; readonly path: string }
@@ -76,6 +78,9 @@ export function markdownResponse(
     case "ready":
       // Search engines index the HTML page, not this copy of it.
       headers.set("link", `<${canonicalUrl(page.path)}>; rel="canonical"`);
+      if (page.noindex) {
+        headers.set("x-robots-tag", "noindex");
+      }
       return new Response(page.markdown, { headers });
     case "moved":
       return new Response(null, {

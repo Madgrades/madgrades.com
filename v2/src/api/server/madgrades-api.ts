@@ -117,20 +117,42 @@ export type Warmup = (version: string, signal: AbortSignal) => Promise<void>;
 /** The longest visitors stay on a release the API has moved past. */
 const warmLimitMs = 60_000;
 
+/** How many pages of the whole course list are read at once. */
+const allCoursesConcurrency = 4;
+
 /**
- * Every item of a List: the first page says how many there are, then every
- * other page is read at once with `skip` (AIP-158), not one after another.
+ * Every item of a List: the first page says how many there are, then the
+ * other pages are read with `skip` (AIP-158), `atOnce` at a time (all of
+ * them unless a long list says fewer). The first page to fail fails the
+ * read, and no more pages start.
  */
 async function readAll<T>(
   page: (skip: number) => Promise<ListPage<T>>,
+  atOnce = Number.POSITIVE_INFINITY,
 ): Promise<T[]> {
   const first = await page(0);
   const skips: number[] = [];
   for (let skip = maxPageSize; skip < first.total; skip += maxPageSize) {
     skips.push(skip);
   }
-  const rest = await Promise.all(skips.map(page));
-  return [first, ...rest].flatMap((p) => p.items);
+  const rest: (readonly T[])[] = [];
+  // The readers share one queue, so each page is read once.
+  const waiting = [...skips.entries()];
+  const reader = async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift()) {
+      const [index, skip] = next;
+      try {
+        rest[index] = (await page(skip)).items;
+      } catch (error) {
+        waiting.length = 0;
+        throw error;
+      }
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(atOnce, skips.length) }, reader),
+  );
+  return [first.items, ...rest].flat();
 }
 
 /** A page of a list, with how many items match in all. */
@@ -942,6 +964,40 @@ export class VisitorApi {
       this.#api.clients.subjects
         .searchSubjects({ query, pageSize }, o)
         .then((r) => r.subjects.map(subjectFromWire)),
+    );
+  }
+
+  /**
+   * The code of every course with A to F grades, for the sitemap: over 100
+   * calls, so it is read once per data version, a few pages at a time, and
+   * only the codes are kept. It throws rather than answer with some missing,
+   * as when a release replaces the data between two pages.
+   */
+  gradedCourseCodes(): Promise<readonly string[]> {
+    return this.#cached(
+      "graded-course-codes",
+      async (o) => {
+        let total = 0;
+        const courses = await readAll(async (skip) => {
+          const page = await this.#api.clients.courses.listCourses(
+            { pageSize: maxPageSize, skip, filter: "graded >= 1" },
+            o,
+          );
+          total = page.totalSize;
+          return {
+            items: page.courses.map(({ name, code }) => ({ name, code })),
+            total,
+          };
+        }, allCoursesConcurrency);
+        const read = new Set(courses.map((course) => course.name)).size;
+        if (read !== total) {
+          throw new Error(
+            `Read ${String(read)} of ${String(total)} courses with grades`,
+          );
+        }
+        return courses.map((course) => course.code);
+      },
+      "metadata",
     );
   }
 

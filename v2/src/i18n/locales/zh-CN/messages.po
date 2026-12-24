@@ -2160,7 +2160,7 @@ msgstr "新冠疫情学期"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.crawlers"
-msgstr "我们仍然欢迎表明身份并遵守 robots.txt 的爬虫。问题在于那些伪装成普通访客的爬虫。"
+msgstr "我们仍然欢迎表明身份并遵守 robots.txt 的爬虫。主要问题在于那些伪装成普通访客的爬虫。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

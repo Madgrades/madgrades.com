@@ -30,7 +30,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
       /*i18n*/ {
         id: "whatsNew.botTraffic.crawlers",
         message:
-          "Crawlers that say who they are and follow our robots.txt are still welcome. The ones posing as ordinary visitors are the problem.",
+          "Crawlers that say who they are and follow our robots.txt are still welcome. The main problem is the ones posing as ordinary visitors.",
       },
       /*i18n*/ {
         id: "whatsNew.botTraffic.sources",

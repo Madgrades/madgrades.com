@@ -2160,7 +2160,7 @@ msgstr "Semestres de COVID-19"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.botTraffic.crawlers"
-msgstr "Los rastreadores que dicen quiénes son y respetan nuestro robots.txt siguen siendo bienvenidos. El problema son los que se hacen pasar por visitantes comunes."
+msgstr "Los rastreadores que dicen quiénes son y respetan nuestro robots.txt siguen siendo bienvenidos. El principal problema son los que se hacen pasar por visitantes comunes."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

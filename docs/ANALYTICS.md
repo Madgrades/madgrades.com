@@ -17,7 +17,7 @@ revenue figures go in this repo.
 | `experiment_exposure` | once per session (`experiment_id: v2_rollout`, `variant: classic`) | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`); none on the beta |
 | Content group | none | `beta` on the beta only |
 | Action events | `beta_invite_view`, `beta_invite_click`, `beta_invite_dismiss` | the list below |
-| Ad request | on load of `/search`; `ad_slot_view` (`ad_placement: sidebar`) at half visible | when the slot comes near the screen; `ad_slot_view` at half visible |
+| Ad request | on load of `/search`; `ad_slot_view` (`ad_placement: sidebar`) at half visible | after the first scroll, or tap on the page outside its links and controls, when the slot comes near the screen; `ad_slot_view` at half visible, also only after that |
 | AdSense ad unit | `9736279986` | the same `9736279986` |
 
 Enhanced measurement (on in the property: page changes from browser
@@ -46,7 +46,7 @@ launch.
 | `data_issue_report` | a data issue report link is clicked | `report_channel` (`email`, `github`) |
 | `language_change` | a language is chosen | `chosen_language` (`en`, `es`, `zh-CN`) |
 | `theme_change` | the theme is switched | `chosen_theme` (`system`, `light`, `dark`) |
-| `ad_slot_view` | half the ad slot is on screen, once per page | `ad_placement` (`sidebar`, `inline`) |
+| `ad_slot_view` | half the ad slot is on screen, once per page; since #1007 only after a first scroll, or tap outside links and controls, so counts from before it, and classic's, run higher | `ad_placement` (`sidebar`, `inline`) |
 
 ## Register in GA Admin
 

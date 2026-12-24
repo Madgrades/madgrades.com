@@ -166,8 +166,9 @@ search get page methods").
 - Third parties stay off the critical path (#233, #286). gtag.js loads
   after the load event, then 3 s, then idle (docs/DECISIONS.md, "No
   Cloudflare Zaraz"); its calls queue in `dataLayer` until then. AdSense
-  loads only on pages with an ad slot (search), after load and once the
-  slot is within 400 px of the screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
+  loads only on pages with an ad slot (search), after load, the visitor's
+  first scroll or tap on the page, and once the slot is within 400 px of the
+  screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
 - A picker's choices are in the page once: the island reads them from the
   native select the server renders (`option-select-native.astro`), not
   from props as well.

@@ -404,7 +404,7 @@ function courseCuesFromWire(row: {
   grades?: GradeDistribution | undefined;
   lastTerm?: WireTerm | undefined;
   recentTerms: readonly WireTerm[];
-  recentGradedPerYear: number;
+  gradedPerYear: number;
 }): CourseCues {
   return {
     grades: gradesFromWire(row.grades),
@@ -413,7 +413,7 @@ function courseCuesFromWire(row: {
     recentTerms: row.recentTerms
       .map(termFromWire)
       .filter((term) => term !== undefined),
-    gradedPerYear: row.recentGradedPerYear,
+    gradedPerYear: row.gradedPerYear,
   };
 }
 

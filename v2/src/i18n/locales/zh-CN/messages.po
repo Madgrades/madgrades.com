@@ -1973,12 +1973,6 @@ msgstr "复制 APA"
 msgid "share.copyBibtex"
 msgstr "复制 BibTeX"
 
-#. Accessible label for the copy comparison link button.
-#. js-lingui-explicit-id
-#: src/features/course/course-comparison/course-comparison.messages.ts
-msgid "compare.copyLinkAria"
-msgstr "复制对比链接"
-
 #. Accessible label for the link bar's Copy button in the Share drawer
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts

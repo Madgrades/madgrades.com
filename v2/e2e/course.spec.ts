@@ -204,9 +204,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       "href",
       `/shortlist?courses=${algorithms}%2C${linearAlgebra}`,
     );
-    await expect(
-      page.getByRole("button", { name: "Copy comparison link" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Remove comparison" }),
     ).toBeVisible();

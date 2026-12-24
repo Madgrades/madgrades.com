@@ -107,6 +107,77 @@ test.describe("page width", { tag: "@journey:page-width" }, () => {
   }
 });
 
+// A reader who doubles their text size still gets a page that fits: labels
+// wrap instead of pushing it sideways (WCAG 1.4.4).
+test.describe(
+  "page width with 200% text",
+  { tag: "@journey:page-width" },
+  () => {
+    test.use({ viewport: { width: 375, height: 800 } });
+
+    for (const path of pages) {
+      test(`${path} does not scroll sideways`, async ({ page }, info) => {
+        test.skip(info.project.name !== "phone", "phone widths only");
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        await page.addStyleTag({ content: "html { font-size: 200%; }" });
+        const scrollWidth = await page.evaluate(
+          () => document.documentElement.scrollWidth,
+        );
+        expect(scrollWidth).toBeLessThanOrEqual(375);
+      });
+    }
+  },
+);
+
+// Names have broken in the middle of a word where a column was too narrow, on
+// tablets most of all, without the page growing any wider.
+test.describe("whole words", { tag: "@journey:page-width" }, () => {
+  for (const width of [375, 768, 900, 1024]) {
+    for (const path of pages) {
+      test(`${path} keeps words whole at ${String(width)} px`, async ({
+        page,
+      }, info) => {
+        test.skip(info.project.name !== "desktop", "one browser is enough");
+        await page.setViewportSize({ width, height: 900 });
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        const broken = await page.evaluate(() => {
+          const found = new Set<string>();
+          const texts = document.createTreeWalker(
+            document.body,
+            NodeFilter.SHOW_TEXT,
+          );
+          while (texts.nextNode()) {
+            const node = texts.currentNode as Text;
+            const parent = node.parentElement;
+            if (
+              parent === null ||
+              !parent.checkVisibility() ||
+              parent.closest(".visually-hidden, script, style, math") !== null
+            ) {
+              continue;
+            }
+            for (const word of node.data.matchAll(/[\p{L}\p{N}]+/gu)) {
+              const range = document.createRange();
+              range.setStart(node, word.index);
+              range.setEnd(node, word.index + word[0].length);
+              const lines = new Set(
+                [...range.getClientRects()].map((r) => Math.round(r.top)),
+              );
+              if (lines.size > 1) {
+                found.add(word[0]);
+              }
+            }
+          }
+          return [...found];
+        });
+        expect(broken).toEqual([]);
+      });
+    }
+  }
+});
+
 // Between the phone layout and a wide desktop, the header's links and the
 // footer's settings once ran past the window (#745). Tablet widths, in
 // English and in Spanish, which has the longest labels.

@@ -114,5 +114,11 @@ const { trail } = Astro.props;
       min-height: 44px;
       padding-top: var(--space-4);
     }
+
+    /* A 44px target that overhangs its line. */
+    .breadcrumb a {
+      padding-block: 12px;
+      margin-block: -12px;
+    }
   }
 </style>

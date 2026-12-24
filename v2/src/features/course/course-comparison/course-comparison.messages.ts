@@ -26,11 +26,6 @@ export const courseComparisonMessages = {
     message: "Copy link",
     comment: "Button that copies the shareable comparison URL.",
   },
-  copyLinkAria: /*i18n*/ {
-    id: "compare.copyLinkAria",
-    message: "Copy comparison link",
-    comment: "Accessible label for the copy comparison link button.",
-  },
   copied: /*i18n*/ {
     id: "compare.copied",
     message: "Copied",

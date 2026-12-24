@@ -59,7 +59,7 @@ export function ShortlistDagger({
       <a
         className="shortlist-gpa-footnote"
         href={footnote.href}
-        aria-label={ariaLabel}
+        aria-label={`${footnote.mark} ${ariaLabel}`}
       >
         {footnote.mark}
       </a>

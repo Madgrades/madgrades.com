@@ -76,7 +76,7 @@ const {
   /* One size for every section, chart cards included; a phone keeps a
      chart's longest title on one line at 375px (course-above-fold spec). */
   .has-action {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
   }
 
   h2 {
@@ -137,7 +137,6 @@ const {
     font-size: var(--font-size-sm);
     font-weight: 650;
     color: var(--color-link-accent);
-    white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
     transition:
       color var(--duration-fast),

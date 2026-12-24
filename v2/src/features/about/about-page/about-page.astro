@@ -162,6 +162,9 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   }
 
   .feedback {
+    /* The address breaks only when large text leaves it no room. */
+    white-space: normal;
+    overflow-wrap: anywhere;
     min-height: 48px;
   }
 
@@ -198,8 +201,13 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
     list-style: none;
   }
 
+  .contributors-list li {
+    max-width: 100%;
+  }
+
   .contributor-pill {
     display: inline-flex;
+    max-width: 100%;
     align-items: center;
     gap: var(--space-2);
     min-height: 36px;

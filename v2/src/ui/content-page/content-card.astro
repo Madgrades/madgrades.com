@@ -29,6 +29,8 @@ const { title, level: Heading, icon, id } = Astro.props;
 <style>
   .content-card {
     min-width: 0;
+    /* Addresses in the text break when large text leaves them no room. */
+    overflow-wrap: break-word;
     padding: var(--space-5) 0;
     /* A link to the card (the footer's #data) keeps it clear of the top. */
     scroll-margin-top: var(--space-4);
@@ -53,6 +55,7 @@ const { title, level: Heading, icon, id } = Astro.props;
   }
 
   .title {
+    min-width: 0;
     margin: 0;
     font-size: var(--font-size-lg);
   }

@@ -1,5 +1,7 @@
 ---
 import { apiForRequest } from "../api/server/site-api.ts";
+import { designationListPath } from "../domain/url/entity-path.ts";
+import LabOffNote from "../features/flags/lab-off/lab-off-note.astro";
 import DesignationGone from "../features/search/designation-list/designation-gone.astro";
 import { designationListTitle } from "../features/search/designation-list/designation-list-name.ts";
 import { loadMatches } from "../features/search/load-matches.ts";
@@ -12,6 +14,7 @@ import {
 } from "../features/search/search-query.ts";
 import { t } from "../i18n/i18n.ts";
 import { isFlagOn } from "../site/flags/flag-evaluation.ts";
+import { openLab } from "../site/flags/flag-settings.ts";
 import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
@@ -54,6 +57,20 @@ const designationTitle =
   results === undefined || results.designations.length === 0
     ? undefined
     : designationListTitle(results.designations);
+// One catalog tag's plain list is a page of its own to search engines; any
+// other search is indexed as /search.
+const [onlyTag] = query.designations;
+const canonicalPath =
+  results !== undefined &&
+  onlyTag !== undefined &&
+  Astro.url.search === new URL(designationListPath(onlyTag), Astro.url).search
+    ? designationListPath(onlyTag)
+    : "/search";
+// A shared tag list link, opened without the experiment that reads it.
+const tagsOff =
+  !catalogTags &&
+  openLab("catalog-tags") !== undefined &&
+  Astro.url.searchParams.has("designation");
 const searchBar = {
   query: query.query,
   keep: [
@@ -92,7 +109,14 @@ const searchBar = {
   active="courses"
   chrome={chrome}
   searchBar={searchBar}
+  canonicalPath={canonicalPath}
+  noindex={results === undefined}
 >
+  {tagsOff && (
+    <div class="container">
+      <LabOffNote />
+    </div>
+  )}
   {results === undefined ? (
     <DesignationGone />
   ) : (

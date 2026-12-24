@@ -7,7 +7,7 @@ import type {
   MajorView,
 } from "../../../domain/program/major.ts";
 import type { Grades } from "../../../domain/grades/grades.ts";
-import { coursePath } from "../../../domain/url/entity-path.ts";
+import { courseCanonicalPath } from "../../../domain/url/entity-path.ts";
 
 /** A course a requirement names, ready for a course card. */
 export interface CourseEntry {
@@ -95,7 +95,9 @@ export function majorSections(view: MajorView): MajorSections {
       listing,
       codes: listingCodes(listing),
       title: course?.title ?? title,
-      href: course === undefined ? undefined : coursePath(course),
+      // Without the title in the address: a major lists up to 850 courses,
+      // and repeating each title was a tenth of the page.
+      href: course === undefined ? undefined : courseCanonicalPath(course),
       grades: course === undefined ? undefined : card?.grades,
       courseId: course?.id,
       taken: course?.graded ?? 0,

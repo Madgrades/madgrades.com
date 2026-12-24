@@ -44,4 +44,31 @@ export const htmlBudgets: readonly {
     budgetKb: 29.0,
     labs: "majors",
   },
+  // Pages and parts still in Labs, at their size on 2026-12-24 plus 5%, so
+  // a feature is inside its budget before it launches. The fixture holds few
+  // of a major's courses: with every course this one is 84.3 KB, the largest.
+  {
+    name: "major Elementary Education and Special Education, BSE",
+    path: "/majors/elementary-education-and-special-education-bse",
+    budgetKb: 39.8,
+    labs: "majors",
+  },
+  {
+    name: "course PSYCH 202, every lab",
+    path: "/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943",
+    budgetKb: 65.5,
+    labs: "catalog-tags_majors_prerequisites_where-to-start",
+  },
+  {
+    name: "requisites COMP SCI 566",
+    path: "/courses/pmlx/prerequisites",
+    budgetKb: 26.7,
+    labs: "prerequisites",
+  },
+  {
+    name: "tag list Natural Science",
+    path: "/search?designation=breadth%2Fnatural-science",
+    budgetKb: 28.5,
+    labs: "catalog-tags",
+  },
 ];

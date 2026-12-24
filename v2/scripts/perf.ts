@@ -110,16 +110,21 @@ async function startSite(
 
 let visitor = 0;
 
-/** Renders a page as a new visitor; returns the milliseconds to the last byte. */
+/**
+ * Renders a page as a new visitor, with these Labs flags on; returns the
+ * milliseconds to the last byte.
+ */
 async function render(
   base: string,
   path: string,
+  labs?: string,
 ): Promise<{ ms: number; html: string }> {
   visitor++;
   const started = performance.now();
   const response = await fetch(`${base}${path}`, {
     headers: {
       "x-forwarded-for": `10.${String((visitor >> 16) & 255)}.${String((visitor >> 8) & 255)}.${String(visitor & 255)}`,
+      ...(labs === undefined ? {} : { cookie: `mg_labs=${labs}` }),
     },
     redirect: "manual",
   });
@@ -202,9 +207,12 @@ try {
           ? page.path
           : withPage(
               page.path,
-              pickPage((await render(warm.base, page.path)).html, page.pick),
+              pickPage(
+                (await render(warm.base, page.path, page.labs)).html,
+                page.pick,
+              ),
             );
-      await render(warm.base, path);
+      await render(warm.base, path, page.labs);
       timings.push({ page, path, samples: [] });
     }
   } finally {
@@ -218,7 +226,9 @@ try {
         if (timing.page.coldProcess !== true) {
           await render(site.base, "/about");
         }
-        timing.samples.push((await render(site.base, timing.path)).ms);
+        timing.samples.push(
+          (await render(site.base, timing.path, timing.page.labs)).ms,
+        );
       } finally {
         await site.stop();
       }

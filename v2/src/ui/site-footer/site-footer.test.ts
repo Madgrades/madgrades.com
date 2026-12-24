@@ -108,6 +108,25 @@ describe("SiteFooter links", () => {
     expect(html).not.toContain("data-seasonal-toggle");
   });
 
+  it("links Labs while it has something and Majors once launched", async () => {
+    async function links(props: { labs: boolean; majors: boolean }) {
+      const container = await AstroContainer.create();
+      const html = await container.renderToString(SiteFooter, {
+        props: {
+          updatedTerm: "Fall 2025",
+          uptime: { kind: "up", percent: 99.9 },
+          now: new Date("2031-03-01T12:00:00Z"),
+          ...props,
+        },
+      });
+      return ["/labs", "/majors"].filter((href) =>
+        html.includes(`href="${href}"`),
+      );
+    }
+    expect(await links({ labs: true, majors: false })).toEqual(["/labs"]);
+    expect(await links({ labs: false, majors: true })).toEqual(["/majors"]);
+  });
+
   it("renders a seasonal opt-out toggle only when a season is active", async () => {
     const now = new Date("2031-03-01T12:00:00Z");
     const winter = await render("en", now, "winter");

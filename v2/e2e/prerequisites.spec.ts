@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { isLab, turnOn } from "./labs.ts";
 
 // The prerequisites Labs experiment: requisites pages and sections. In the fixture, PSYCH 403 needs PSYCH
 // 202, and CHEM 361, COMP SCI 566 and MATH 467 each take MATH 340 as one
@@ -7,13 +8,6 @@ const psych403 = "/courses/nzbq/psychology-of-personality";
 const psych403Prerequisites = `${psych403}/prerequisites`;
 const storageKey = "madgrades.prereq-ticks.v1";
 
-async function turnOn(page: Page, name: string): Promise<void> {
-  await page.goto("/labs");
-  const row = page.locator(`[data-flag='${name}']`);
-  await row.getByRole("button", { name: "Turn on" }).click();
-  await expect(row).toHaveAttribute("data-flag-on", "");
-}
-
 /** Waits until the checklist island has read the saved ticks. */
 async function hydrated(page: Page): Promise<void> {
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
@@ -21,6 +15,7 @@ async function hydrated(page: Page): Promise<void> {
 
 test.describe("requisites pages", { tag: "@journey:course" }, () => {
   test("are missing, and unlinked, while off", async ({ page }) => {
+    test.skip(!isLab("prerequisites"), "launched");
     const response = await page.goto(psych403Prerequisites);
     expect(response?.status()).toBe(404);
     const course = await page.goto(psych403);
@@ -335,6 +330,7 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
 
 test.describe("where to start", { tag: "@journey:subject" }, () => {
   test("is absent from subject pages while off", async ({ page }) => {
+    test.skip(!isLab("where-to-start"), "launched");
     const response = await page.goto("/subjects/600");
     expect((await response?.text()) ?? "").not.toContain("where-to-start");
   });

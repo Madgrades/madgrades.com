@@ -51,6 +51,8 @@ export interface DirectorySearch {
   readonly showClear: boolean;
   readonly filterKey: DirectoryFilterKind;
   readonly showSpinner?: boolean | undefined;
+  /** Words a "local" filter skips, such as "major" on /majors. */
+  readonly ignored?: readonly string[] | undefined;
   /** Parameters a submitted search keeps, such as the sort. */
   readonly keep?:
     readonly { readonly name: string; readonly value: string }[] | undefined;
@@ -106,6 +108,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
       {subtitle !== undefined && (
         <p
           class="subtitle"
+          role={subtitle.dataAttr === "local" ? "status" : undefined}
           data-local-count={subtitle.dataAttr === "local" ? "" : undefined}
           data-instructors-subtitle={
             subtitle.dataAttr === "instructors" ? "" : undefined
@@ -125,6 +128,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
       role="search"
       aria-label={search.label}
       data-local-filter={search.filterKey === "local" ? "" : undefined}
+      data-filter-ignored={search.ignored?.join(" ")}
       data-instructors-filter={
         search.filterKey === "instructors" ? "" : undefined
       }

@@ -1,0 +1,89 @@
+# Check that every link the v2 site renders to another host still answers:
+# v2/scripts/link-check.ts loads about 200 of the site's course,
+# prerequisites, major, subject and instructor pages with every Labs
+# experiment on, then requests each distinct outbound link once, a second
+# apart, never guide.wisc.edu. A dead link fails the run and opens or
+# updates the one issue titled "Dead outbound links"; a run with none closes
+# it.
+#
+# Run by hand only: hosted runners are for jobs started by hand (CLAUDE.md,
+# "CI minutes"), and no self-hosted runner is registered yet. Once one is,
+# move the job to it and turn the daily schedule below back on.
+name: Outbound links
+
+on:
+  # Daily, once the self-hosted runner is registered:
+  # schedule:
+  #   - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: outbound-links
+  cancel-in-progress: false
+
+jobs:
+  links:
+    name: Outbound links
+    runs-on: ubuntu-latest
+    # About 200 pages and up to several hundred links at one request a second.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The script imports only Node's own modules and the repo's source, so
+      # it needs no npm install.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: v2/.nvmrc
+      # The one issue is found again by this exact title. Its dead links are
+      # checked again on each run, so it closes only once they answer.
+      - name: Find the dead-links issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          number=$(gh issue list -R "$REPO" --state open --limit 1000 --json number,title \
+            --jq '[.[] | select(.title == "Dead outbound links") | .number][0] // empty')
+          echo "number=$number" >>"$GITHUB_OUTPUT"
+          if [ -n "$number" ]; then
+            gh issue view "$number" -R "$REPO" --json body --jq .body >"$RUNNER_TEMP/listed.md"
+          fi
+      - name: Check outbound links
+        id: check
+        env:
+          LISTED: ${{ steps.issue.outputs.number != '' }}
+        run: |
+          recheck=()
+          if [ "$LISTED" = true ]; then recheck=(--recheck "$RUNNER_TEMP/listed.md"); fi
+          node scripts/link-check.ts --report "$RUNNER_TEMP/dead-links.md" "${recheck[@]}"
+      - name: Open, update or close the dead-links issue
+        if: ${{ !cancelled() && steps.check.outcome != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.issue.outputs.number }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          report="$RUNNER_TEMP/dead-links.md"
+          if [ -f "$report" ]; then
+            if [ -n "$NUMBER" ]; then
+              gh issue edit "$NUMBER" -R "$REPO" --body-file "$report"
+              echo "Updated #$NUMBER"
+            else
+              gh api "repos/$REPO/issues" -f title="Dead outbound links" -F body=@"$report" -f type=Bug \
+                -f "labels[]=area: web" -f "labels[]=P1" -f "labels[]=S3" --jq '"Opened #\(.number)"'
+            fi
+          elif [ "$OUTCOME" = success ] && [ -n "$NUMBER" ]; then
+            gh issue close "$NUMBER" -R "$REPO" --comment "Every outbound link answered on $RUN_URL, the ones this issue listed included."
+          fi

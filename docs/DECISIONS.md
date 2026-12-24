@@ -1237,6 +1237,24 @@ a new entry, not an edit.
   which is why this beat two site containers behind Caddy: those need two
   services or replicas in the rollout, upstream config in Caddy and twice
   the per-container overhead.
+- **Past its limit, the server answers with a busy page** (2026-12-24,
+  #992). A spike of three times what the two workers can build made every
+  page wait for every other until their API calls passed the 8 s deadline,
+  and 900 pages failed. Now each worker builds 8 pages at once, lets 24
+  wait up to 3 s, and answers the rest at once with a 503 busy page
+  (`src/site/overload/page-limit.ts`), which it rendered in each language
+  as it started. Files, the data an open page loads and the health checks
+  are never limited. On a copy at 1.7 times its capacity, pages built at
+  the same rate or faster, in 0.6 s at the median instead of 5 s and
+  growing. The page tries again by itself at most 3 times, after random
+  waits of 5 to 15 s, 15 to 45 s and 45 to 120 s, then leaves the button
+  (`src/site/overload/busy-retry.ts`). With every visitor turned away
+  retrying, waits stayed under 1 s and the last page was turned away
+  within 10 s of the spike's end; crawlers run no script and get
+  `Retry-After: 60`. Not chosen: a third worker or more memory, which the
+  production host doesn't have to spare (more memory also gained nothing
+  measurable), and a limit at Cloudflare or Caddy, which count per address
+  while the spike came from thousands.
 - **Terms of use at `/terms-of-use`, with the accuracy notice on the data
   pages** (2026-12-23, #654). `/terms` already lists the semesters. Courts
   often decline to enforce terms that are only a footer link, so the course

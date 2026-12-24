@@ -5,9 +5,11 @@ import {
   ShowCoursePrerequisitesPageResponseSchema,
 } from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
 import { CourseRequisites_ParseCoverage as Coverage } from "../../gen/madgrades/v2/requisites_pb.ts";
+import { ShowSubjectPageResponseSchema } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import {
   prerequisitesViewFromWire,
   requirementFromTree,
+  whereToStartFromWire,
 } from "./prerequisites-wire.ts";
 
 const codes: Readonly<Record<string, string>> = { "COMP SCI 300": "bdqr" };
@@ -182,5 +184,56 @@ describe("prerequisitesViewFromWire", () => {
   it("has no requirement without a tree", () => {
     const view = prerequisitesViewFromWire(page(Coverage.NONE, undefined));
     expect(view?.requirement).toEqual({ kind: "none" });
+  });
+});
+
+describe("whereToStartFromWire", () => {
+  const math221 = {
+    course: {
+      name: "courses/mmmm",
+      code: "mmmm",
+      title: "Calculus and Analytic Geometry 1",
+    },
+    codes: ["MATH 221"],
+    laterCount: 900,
+    laterSubjectCount: 60,
+  };
+
+  it("keeps the two groups apart, with the Guide's words", () => {
+    const view = whereToStartFromWire(
+      create(ShowSubjectPageResponseSchema, {
+        firstCourses: [{ ...math221, requisitesText: "None" }],
+        firstCoursesAfterAnother: [
+          {
+            ...math221,
+            course: { ...math221.course, code: "nnnn" },
+            requisitesText: "MATH 114 or placement into MATH 221",
+          },
+        ],
+      }),
+    );
+    expect(view.starting).toEqual([
+      {
+        code: "mmmm",
+        title: "Calculus and Analytic Geometry 1",
+        codes: ["MATH 221"],
+        grades: { kind: "none" },
+        requisites: "None",
+      },
+    ]);
+    expect(
+      view.afterAnother.map((course) => [course.code, course.requisites]),
+    ).toEqual([["nnnn", "MATH 114 or placement into MATH 221"]]);
+  });
+
+  it("shows nothing from an api-v2 that sends only the older lists", () => {
+    const view = whereToStartFromWire(
+      create(ShowSubjectPageResponseSchema, {
+        startingCourses: [math221],
+        nextSteps: [math221],
+      }),
+    );
+    expect(view.starting).toEqual([]);
+    expect(view.afterAnother).toEqual([]);
   });
 });

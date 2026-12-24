@@ -757,9 +757,10 @@ export class VisitorApi {
   }
 
   /**
-   * A subject's "Where to start": the courses that need no course first and
-   * lead to the most, then the key next steps. Undefined when the subject
-   * doesn't exist.
+   * A subject's "Where to start": first courses that others build on, those
+   * that need no particular course, then those entered by placement or
+   * after other subjects' courses. Undefined when the subject doesn't
+   * exist.
    */
   subjectWhereToStart(code: string): Promise<WhereToStart | undefined> {
     return this.#cached(`subject-where-to-start:${code}`, (o) =>

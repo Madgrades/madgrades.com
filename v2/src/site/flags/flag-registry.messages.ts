@@ -23,16 +23,16 @@ export const flagRegistryMessages = {
     comment: "Name of an experiment on the Labs page",
   },
   whereToStartSummary: /*i18n*/ {
-    id: "flagRegistry.whereToStartSummaryRequisites",
+    id: "flagRegistry.whereToStartSummaryFilter",
     message:
-      "See which courses in a subject have no requisites and come before the most other courses.",
+      'Adds a "Where to start" filter above a subject\'s courses: what you can take first, and what each course requires.',
     comment:
-      "One line on the Labs page saying what the Where to start section on subject pages does",
+      "One line on the Labs page saying what the Where to start filter on subject pages does",
   },
   whereToStartAlt: /*i18n*/ {
-    id: "flagRegistry.whereToStartAltBefore",
+    id: "flagRegistry.whereToStartAltFilter",
     message:
-      "Small course cards showing how many courses each one comes before",
+      'The "Where to start" filter turned on, with a course and its requisites below',
     comment: "Description of the experiment's screenshot on the Labs page",
   },
   warmThemeTitle: /*i18n*/ {

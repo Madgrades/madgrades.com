@@ -46,10 +46,9 @@ import {
 } from "../../../domain/course/enrollment-history.ts";
 import { termSourceMap } from "../../../domain/course/term-source.ts";
 import type { SubjectEnrollment } from "../../../domain/subject/subject-enrollment.ts";
-import {
-  suggestedOnly,
-  type StartingCourse,
-  type WhereToStart as WhereToStartView,
+import type {
+  StartingCourse,
+  WhereToStart as WhereToStartView,
 } from "../../../domain/prerequisites/starting-course.ts";
 import { whereToStartMessages } from "../where-to-start/where-to-start.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
@@ -275,33 +274,31 @@ const selectedLevels = showLevelFilters
 const selectedLevelSet = new Set(selectedLevels);
 const activeTermCode = filteringByTerm ? latestTerm.code : undefined;
 const activeSeason = filteringBySeason ? nextSeason : undefined;
-// "Where to start" is a chip of its own: a ranked list that replaces the
+// "Where to start" is a chip of its own: a short list that replaces the
 // course list, with no other filter beside it, offered only when some
 // course qualifies.
-const startView =
-  whereToStart === undefined ? undefined : suggestedOnly(whereToStart);
 const startCount =
-  startView === undefined
+  whereToStart === undefined
     ? 0
-    : startView.starting.length + startView.nextSteps.length;
+    : whereToStart.starting.length + whereToStart.afterAnother.length;
 const showStartChip = startCount > 0;
 const filteringByStart = query.start && showStartChip;
 const startRow = (course: StartingCourse) => ({
   course,
   cues: allRows.find((row) => row.course.code === course.code)?.cues,
-  detail: t(whereToStartMessages.laterCourses, {
-    count: course.laterCount,
-    subjects: course.laterSubjectCount,
-  }),
+  detail: t(whereToStartMessages.requisites, { text: course.requisites }),
 });
 const startGroups =
-  startView === undefined
+  whereToStart === undefined
     ? []
     : [
-        { heading: undefined, rows: startView.starting.map(startRow) },
         {
-          heading: t(whereToStartMessages.nextHeading),
-          rows: startView.nextSteps.map(startRow),
+          heading: t(whereToStartMessages.noCourseHeading),
+          rows: whereToStart.starting.map(startRow),
+        },
+        {
+          heading: t(whereToStartMessages.anotherFirstHeading),
+          rows: whereToStart.afterAnother.map(startRow),
         },
       ].filter((group) => group.rows.length > 0);
 const hasActiveFilter =
@@ -633,6 +630,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                   kind: "clear",
                   count:
                     selectedLevels.length +
+                    (filteringByStart ? 1 : 0) +
                     (filteringByTerm ? 1 : 0) +
                     (filteringBySeason ? 1 : 0),
                 }}
@@ -643,17 +641,15 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       </div>
 
       {filteringByStart ? (
-        <WhereToStart source={startView?.source} report={entityReportBase}>
+        <WhereToStart source={whereToStart?.source} report={entityReportBase}>
           {startGroups.map((group) => (
             <section class="level-group">
-              {group.heading !== undefined && (
-                <div class="level-head">
-                  <h3>{group.heading}</h3>
-                  <span class="level-count">
-                    {formatCount(group.rows.length)}
-                  </span>
-                </div>
-              )}
+              <div class="level-head">
+                <h3>{group.heading}</h3>
+                <span class="level-count">
+                  {formatCount(group.rows.length)}
+                </span>
+              </div>
               <div class="course-list">
                 {group.rows.map((row) => (
                   <CourseCard

@@ -138,10 +138,11 @@ reference, not a dashboard.
   decoration goes:
   - what you pick or filter by on a page is filled: a course's semesters
     and instructor tiles, filter chips, directory letters, decades;
-  - the chosen one is tinted or filled, and bold;
+  - the chosen one is tinted and bold, or filled;
   - a switch between views (Dots, Bars, Table; Columns, Cards; System,
     Light, Dark) shows each view's icon;
-  - the main action of a row or card is the filled red button.
+  - turning on a Labs feature or saving a shared list is the filled red
+    button.
 - No decoration (2026-12-24). None of these, which make a page look
   generated:
   - spaced-out capitals for labels, or course codes in red: a code is

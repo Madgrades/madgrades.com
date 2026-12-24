@@ -346,15 +346,17 @@ const hasToolbar =
     display: none;
   }
 
-  /* With large text the views narrow rather than widen the page. */
+  /* With large text the views narrow rather than widen the page, and an
+     icon moves above its label before the label breaks. */
   .view-toggle {
     max-width: 100%;
   }
 
   .segment {
+    flex-wrap: wrap;
     min-width: 0;
     overflow-wrap: anywhere;
-    gap: 0.3rem;
+    gap: 0 0.3rem;
   }
 
   .segment :global(.icon) {

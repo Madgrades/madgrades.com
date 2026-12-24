@@ -880,9 +880,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   }
 
   .controls-label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);
@@ -915,6 +912,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   }
 
   .filter-chip.active {
+    text-decoration: none;
     padding: 0 var(--space-3);
     color: var(--color-accent-text);
     background: var(--color-accent);

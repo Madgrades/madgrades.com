@@ -438,7 +438,6 @@
 .shortlist-row-label-text {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
 }
 
 .shortlist-spec-row-gpa .shortlist-row-label {
@@ -1130,7 +1129,6 @@
     left: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
     padding-left: var(--space-1);
   }
 

@@ -88,7 +88,6 @@ export const courseComparisonCss = minifyCss(`
   gap: var(--space-3);
 }
 
-
 .course-comparison .card-top {
   display: flex;
   align-items: flex-start;

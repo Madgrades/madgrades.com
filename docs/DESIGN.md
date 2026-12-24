@@ -142,8 +142,9 @@ reference, not a dashboard.
   - an icon beside a heading, a fact or a view name that says the same
     thing in words, or an icon on a tinted tile;
   - numbers in filled circles for steps: use a numbered list;
-  - a pink fill for the chosen filter: use weight and a check mark, or an
-    ink fill where there is no check mark;
+  - a pink fill for the chosen row in a list of filters: use weight and a
+    check mark, or an ink fill where there is no check mark. A chip that
+    turns a filter off keeps its red;
   - rounded chart bars.
 
   The home search box keeps its red focus ring.

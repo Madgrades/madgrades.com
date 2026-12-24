@@ -33,6 +33,19 @@ describe("matchGroups", () => {
     });
   });
 
+  it("finds a row by a nickname, and skips ignored words", () => {
+    const matched = matchGroups(
+      groups,
+      (s) => ({ ...fields(s), nicknames: s.code === "220" ? ["CHM"] : [] }),
+      "chm subject",
+      ["subject"],
+    );
+    expect(matched.map((g) => g.items.map((item) => item.visible))).toEqual([
+      [false, true],
+      [false],
+    ]);
+  });
+
   it("hides rows and groups the query doesn't match and marks code and name", () => {
     const matched = matchGroups(groups, fields, "comp");
     expect(visibleCount(matched)).toBe(1);

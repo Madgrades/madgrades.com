@@ -17,7 +17,11 @@ const api = apiForRequest(
   Astro.locals.apiTiming,
 );
 const query = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 200);
-const [chrome, majors] = await Promise.all([loadChrome(api), api.majors()]);
+const [chrome, majors, subjects] = await Promise.all([
+  loadChrome(api),
+  api.majors(),
+  api.subjects(),
+]);
 ---
 
 <PageLayout
@@ -27,5 +31,5 @@ const [chrome, majors] = await Promise.all([loadChrome(api), api.majors()]);
   chrome={chrome}
   canonicalPath="/majors"
 >
-  <MajorsPage majors={majors} query={query} />
+  <MajorsPage majors={majors} subjects={[...subjects.values()]} query={query} />
 </PageLayout>

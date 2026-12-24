@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SuggestResult } from "../../domain/course/course.ts";
+import { catalogNotes } from "../../domain/program/catalog-notes.ts";
 import { suggestionsFor, wantedGroups } from "./labs-suggestions.ts";
 
 const result: SuggestResult = {
@@ -23,6 +24,7 @@ const result: SuggestResult = {
         degree: "BS",
         school: "College of Letters & Science",
         page: undefined,
+        notes: catalogNotes("", "computer-sciences-bs"),
       },
     ],
     lead: true,

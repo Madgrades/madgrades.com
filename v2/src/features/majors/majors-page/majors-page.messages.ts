@@ -16,12 +16,6 @@ export const majorsPageMessages = {
     comment:
       "Count beside the heading of the list of majors: every major in the newest Undergraduate Guide",
   },
-  schoolAndPage: /*i18n*/ {
-    id: "majorsPage.schoolAndPage",
-    message: "{school} · {page}",
-    comment:
-      "Line under a major's name on the list of majors when another major has the same name and school: the school, then its page in the catalog, such as 'Page 12 in the catalog'",
-  },
   matchingCount: /*i18n*/ {
     id: "majorsPage.matchingCount",
     message:
@@ -55,10 +49,24 @@ export const majorsPageMessages = {
     message: "No majors match that.",
     comment: "Shown on the list of majors when the filter matches none",
   },
+  scope: /*i18n*/ {
+    id: "majorsPage.scope",
+    message:
+      "This list has majors only. For options within a major, certificates and minors, see the <0>course catalog</0>.",
+    comment:
+      "Under the list of majors, and right under 'No majors match that.'; <0> links to the university's catalog of undergraduate programs",
+  },
+  admissionsUnchecked: /*i18n*/ {
+    id: "majorsPage.admissionsUnchecked",
+    message:
+      "We haven't checked which of these majors still take new students.",
+    comment:
+      "Under the list of majors while nobody has read the newest catalog for closing notices",
+  },
   description: /*i18n*/ {
     id: "majorsPage.description",
     message:
-      "Every UW-Madison major, with the courses it needs and their grades.",
+      "Majors in UW-Madison's course catalog, with the courses it lists for each one and their grades.",
     comment: "Search engine description of the list of majors",
   },
   jumpNav: /*i18n*/ {

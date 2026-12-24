@@ -5,6 +5,7 @@ import {
   designationListPath,
   instructorPath,
   isCode,
+  majorSlug,
   prerequisitesCanonicalPath,
   prerequisitesPath,
   subjectCodePath,
@@ -106,6 +107,16 @@ describe("isCode", () => {
     expect(isCode("psych-202")).toBe(false);
     expect(isCode("0006043085")).toBe(false);
     expect(isCode("")).toBe(false);
+  });
+});
+
+describe("majorSlug", () => {
+  it("writes an address's major as slugs are written", () => {
+    expect(majorSlug("Computer Sciences BS")).toBe("computer-sciences-bs");
+    expect(majorSlug("Computer-Sciences-BS.")).toBe("computer-sciences-bs");
+    expect(majorSlug("Español")).toBe("espanol");
+    expect(majorSlug("biology-bs-l-s")).toBe("biology-bs-l-s");
+    expect(majorSlug("--")).toBe("");
   });
 });
 

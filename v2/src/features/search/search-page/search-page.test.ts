@@ -2,6 +2,7 @@ import { getContainerRenderer } from "@astrojs/preact/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
+import { catalogNotes } from "../../../domain/program/catalog-notes.ts";
 import type { CourseCardView } from "../../../domain/listing/list-views.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import type { SearchResults } from "../load-search.ts";
@@ -494,6 +495,7 @@ describe("SearchPage majors (Labs)", () => {
             degree: "BS",
             school: "College of Letters & Science",
             page: undefined,
+            notes: catalogNotes("", "computer-sciences-bs"),
           },
         ],
         lead,

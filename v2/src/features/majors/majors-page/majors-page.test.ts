@@ -1,5 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
+import type { Subject } from "../../../domain/course/course.ts";
+import { catalogNotes } from "../../../domain/program/catalog-notes.ts";
 import type { MajorSummary } from "../../../domain/program/major.ts";
 import { withLocale } from "../../../i18n/i18n.ts";
 import MajorsPage from "./majors-page.astro";
@@ -10,6 +12,10 @@ const major = (name: string, school: string, page?: number): MajorSummary => ({
   degree: "BS",
   school,
   page,
+  notes: catalogNotes(
+    "guide-catalog:ay:2026-27:2",
+    name.toLowerCase().replace(/\W+/g, "-"),
+  ),
 });
 
 const majors = [
@@ -22,11 +28,22 @@ const majors = [
   major("Biology, BS", ""),
 ];
 
-const render = (query = "") =>
+const subjects: readonly Subject[] = [
+  {
+    code: "266",
+    name: "Computer Sciences",
+    abbreviation: "COMP SCI",
+    graded: 0,
+    averageGraded: 0,
+    gpa: undefined,
+  },
+];
+
+const render = (query = "", shown: readonly MajorSummary[] = majors) =>
   withLocale("en", async () => {
     const container = await AstroContainer.create();
     return container.renderToString(MajorsPage, {
-      props: { majors, query },
+      props: { majors: shown, subjects, query },
     });
   });
 
@@ -75,5 +92,33 @@ describe("MajorsPage", () => {
     const html = await render("zzzz");
     expect(html).toMatch(/<p[^>]*data-local-empty(?![^>]*hidden)[^>]*>/);
     expect(html).toMatch(/<nav[^>]*data-local-letters[^>]*hidden/);
+  });
+
+  it("finds a major by its subject's or school's short name", async () => {
+    expect(await render("cs major")).toContain("1 matching major");
+    expect(await render("comp sci")).toContain("1 matching major");
+    expect(await render("L&S")).toContain("2 matching majors");
+    expect(await render()).toContain('data-filter-ignored="major majors"');
+  });
+
+  it("announces the count, and says what the list leaves out", async () => {
+    const html = await render();
+    expect(html).toMatch(/<p[^>]*role="status"[^>]*>\s*7 majors/);
+    expect(html).toContain("data-majors-scope");
+    expect(html).not.toContain("data-majors-unchecked");
+  });
+
+  it("says when a major takes no new students", async () => {
+    const html = await render("", [
+      major("Animal Sciences, BS", "College of Agricultural and Life Sciences"),
+    ]);
+    expect(html).toContain("No new students after Spring 2024");
+  });
+
+  it("says when nobody has read the catalog for closing notices", async () => {
+    const html = await render("", [
+      { ...major("Art, BS", ""), notes: catalogNotes("newer", "art-bs") },
+    ]);
+    expect(html).toContain("data-majors-unchecked");
   });
 });

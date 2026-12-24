@@ -10,6 +10,8 @@ export interface DirectoryGroupRow {
   readonly visible: boolean;
   /** Text the filter matches but the row doesn't show, such as a number. */
   readonly extra: string;
+  /** Other names that find the row, matched whole (`match-groups.ts`). */
+  readonly nicknames?: readonly string[] | undefined;
   readonly row: ComponentProps<typeof DirectoryRow>;
 }
 
@@ -55,6 +57,7 @@ const anyVisible = groups.some((group) => group.visible);
             <li
               data-local-item
               data-match-extra={entry.extra === "" ? undefined : entry.extra}
+              data-match-nicknames={entry.nicknames?.join("\n")}
               hidden={!entry.visible}
             >
               <DirectoryRow {...entry.row} />

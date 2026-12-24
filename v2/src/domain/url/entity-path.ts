@@ -181,6 +181,20 @@ export function designationListPath(
   return `/search?${params.toString()}`;
 }
 
+/**
+ * An address's major as slugs are written, so "Computer Sciences BS" finds
+ * `computer-sciences-bs`: lowercase letters and digits joined by dashes,
+ * without accents, or empty.
+ */
+export function majorSlug(segment: string): string {
+  return segment
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 /** A major's page: `/majors/<slug>`, with the program's slug. */
 export function majorPath(slug: string): string {
   return `/majors/${slug}`;

@@ -4,6 +4,7 @@
 import { beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import type { BrowserApi, LabsGroups } from "../../api/browser/browser-api.ts";
+import { catalogNotes } from "../../domain/program/catalog-notes.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 import type { DesignationList } from "../../domain/course/course-tags.ts";
 import type { MajorMatches } from "../../domain/program/major.ts";
@@ -23,6 +24,7 @@ const computerSciences = (lead: boolean): MajorMatches => ({
       degree: "BS",
       school: "College of Letters & Science",
       page: undefined,
+      notes: catalogNotes("", ""),
     },
     {
       slug: "computer-sciences-ba",
@@ -30,6 +32,7 @@ const computerSciences = (lead: boolean): MajorMatches => ({
       degree: "BA",
       school: "",
       page: undefined,
+      notes: catalogNotes("", ""),
     },
   ],
   lead,

@@ -4,6 +4,7 @@ import type {
   RequirementGroup,
 } from "../../../domain/program/major.ts";
 import { majorSections } from "./major-sections.ts";
+import { catalogNotes } from "../../../domain/program/catalog-notes.ts";
 
 const course = (id: string, code: string, title: string) => ({
   id,
@@ -25,11 +26,19 @@ const group = (
   section: "CORE",
   label: "",
   rule,
+  credits: undefined,
   lines: listings.map((listing) => ({
+    ownCredits: false,
     options: [{ listings: [listing], title: `Guide title of ${listing}` }],
   })),
   ranges: [],
 });
+
+/** The page's lists of courses, without its sections and statements. */
+const listsOf = (major: MajorView) =>
+  majorSections(major).flatMap((section) =>
+    section.entries.filter((entry) => entry.kind === "list"),
+  );
 
 const view: MajorView = {
   slug: "computer-sciences-bs",
@@ -39,6 +48,8 @@ const view: MajorView = {
   isMajor: true,
   found: true,
   citation: undefined,
+  notes: catalogNotes("", ""),
+  options: [],
   groups: [
     group(1, ["COMP SCI 300", "COMP SCI 400", "COMP SCI 999"]),
     group(2, []),
@@ -61,18 +72,18 @@ const view: MajorView = {
       },
     ],
   ]),
-  links: [{ courseId: "b", earlierId: "a", kind: "required" }],
 };
 
 describe("majorSections", () => {
   it("keeps a row naming no real course as a note, apart from the choices", () => {
-    const { groups } = majorSections({
+    const groups = listsOf({
       ...view,
       groups: [
         {
           ...group(1, ["COMP SCI 300"]),
           lines: [
             {
+              ownCredits: false,
               options: [
                 {
                   listings: [],
@@ -92,7 +103,7 @@ describe("majorSections", () => {
   });
 
   it("links known courses and keeps the Guide's title for unknown ones", () => {
-    const { groups } = majorSections(view);
+    const groups = listsOf(view);
     expect(groups[0]?.lines.map((line) => line[0]?.courses[0])).toEqual([
       {
         listing: "COMP SCI 300",
@@ -100,7 +111,6 @@ describe("majorSections", () => {
         title: "Programming II",
         href: "/courses/abcd",
         grades: { kind: "none" },
-        courseId: "a",
         taken: 0,
       },
       {
@@ -109,7 +119,6 @@ describe("majorSections", () => {
         title: "Programming III",
         href: "/courses/efgh",
         grades: { kind: "none" },
-        courseId: "b",
         taken: 0,
       },
       {
@@ -118,16 +127,13 @@ describe("majorSections", () => {
         title: "Guide title of COMP SCI 999",
         href: undefined,
         grades: undefined,
-        courseId: undefined,
         taken: 0,
       },
     ]);
   });
 
   it("leaves out groups that name no course", () => {
-    expect(majorSections(view).groups.map((group) => group.id)).toEqual([
-      "group-1",
-    ]);
+    expect(listsOf(view).map((group) => group.id)).toEqual(["group-1"]);
   });
 
   it("leaves advice out of the groups", () => {
@@ -138,9 +144,7 @@ describe("majorSections", () => {
         { ...group(3, ["COMP SCI 400"]), section: "RECOMMENDED ELECTIVES" },
       ],
     };
-    expect(majorSections(advised).groups.map((group) => group.id)).toEqual([
-      "group-1",
-    ]);
+    expect(listsOf(advised).map((group) => group.id)).toEqual(["group-1"]);
   });
 
   it("lists a choice's options most taken first", () => {
@@ -159,35 +163,69 @@ describe("majorSections", () => {
       courses: new Map([card("A 1", 10), card("B 2", 500), card("C 3", 90)]),
     };
     expect(
-      majorSections(pick).groups[0]?.lines.map(
-        (line) => line[0]?.courses[0]?.listing,
-      ),
+      listsOf(pick)[0]?.lines.map((line) => line[0]?.courses[0]?.listing),
     ).toEqual(["B 2", "C 3", "A 1"]);
   });
 
-  it("shows a run of unread groups under one heading as one", () => {
-    const pieces: MajorView = {
+  it("keeps a list with no rule in the Guide's order", () => {
+    const listed: MajorView = {
+      ...view,
+      groups: [group(1, ["COMP SCI 400", "COMP SCI 300"])],
+    };
+    expect(
+      listsOf(listed)[0]?.lines.map((line) => line[0]?.courses[0]?.listing),
+    ).toEqual(["COMP SCI 400", "COMP SCI 300"]);
+  });
+
+  it("keeps a list's ranges, and its courses in order of electives taken", () => {
+    const range = { subject: "BIOLOGY", first: 300, last: 699 };
+    const [electives] = listsOf({
       ...view,
       groups: [
-        group(1, ["COMP SCI 300"], { kind: "unstated" }),
-        group(2, ["COMP SCI 400"], { kind: "unstated" }),
-        group(3, ["COMP SCI 999"]),
+        {
+          ...group(1, ["COMP SCI 300", "COMP SCI 400"], {
+            kind: "credits",
+            count: 6,
+          }),
+          ranges: [range],
+        },
       ],
-    };
-    const { groups } = majorSections(pieces);
-    expect(groups.map((g) => [g.id, g.lines.length])).toEqual([
-      ["group-1", 2],
-      ["group-3", 1],
-    ]);
+    });
+    expect(electives?.ranges).toEqual([range]);
+    expect(electives?.rule).toEqual({ kind: "credits", count: 6 });
+  });
+
+  it("gives the two halves of a split group their own anchors", () => {
+    const row = (listing: string, ownCredits: boolean) => ({
+      ownCredits,
+      options: [{ listings: [listing], title: "" }],
+    });
+    const lists = listsOf({
+      ...view,
+      groups: [
+        {
+          ...group(9, [], { kind: "courses", count: 1 }),
+          label: "Select one of the following:",
+          credits: { min: 5, max: 9 },
+          lines: [row("A 1", false), row("A 2", false), row("B 1", true)],
+        },
+      ],
+    });
+    expect(lists.map((list) => list.id)).toEqual(["group-9", "group-9-2"]);
   });
 
   it("makes each option of a pick-one group its own line", () => {
     const choice: RequirementGroup = {
       ...group(1, []),
+      label: "Complete one:",
       rule: { kind: "courses", count: 1 },
       lines: [
-        { options: [{ listings: ["COMP SCI 300"], title: "" }] },
         {
+          ownCredits: false,
+          options: [{ listings: ["COMP SCI 300"], title: "" }],
+        },
+        {
+          ownCredits: false,
           options: [
             { listings: ["COMP SCI 400"], title: "" },
             { listings: ["COMP SCI 999", "COMP SCI 300"], title: "" },
@@ -198,9 +236,10 @@ describe("majorSections", () => {
     const both: RequirementGroup = {
       ...choice,
       number: 2,
+      label: "Complete all of the following:",
       rule: { kind: "all" },
     };
-    const { groups } = majorSections({ ...view, groups: [choice, both] });
+    const groups = listsOf({ ...view, groups: [choice, both] });
     expect(groups[0]?.lines.map((line) => line.length)).toEqual([1, 1, 1]);
     expect(groups[1]?.lines.map((line) => line.length)).toEqual([1, 2]);
   });

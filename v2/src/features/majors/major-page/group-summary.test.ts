@@ -10,7 +10,6 @@ const option = (...listings: string[]): OptionEntry => ({
     title: listing,
     href: undefined,
     grades: undefined,
-    courseId: undefined,
     taken: 0,
   })),
 });
@@ -20,13 +19,16 @@ const group = (
   lines: readonly (readonly OptionEntry[])[],
   ranges: GroupSection["ranges"] = [],
 ): GroupSection => ({
+  kind: "list",
   id: "group-1",
   heading: "Core",
+  sentence: undefined,
+  credits: undefined,
   rule,
   lines,
   ranges,
-  pieced: false,
   notes: [],
+  option: false,
 });
 
 const singles = (count: number) =>
@@ -86,10 +88,64 @@ describe("groupSummary", () => {
     ).toEqual({ kind: "credits", count: 12, total: undefined });
   });
 
-  it("counts an unread list's courses", () => {
-    expect(groupSummary(group({ kind: "unstated" }, singles(15)))).toEqual({
-      kind: "unstated",
-      total: 15,
+  it("says 2 for a Pick 2, and keeps a line's alternatives as one choice", () => {
+    expect(
+      groupSummary(group({ kind: "courses", count: 2 }, singles(5))),
+    ).toMatchObject({ kind: "pick", count: 2, total: 5 });
+  });
+
+  it("names a choice of one from up to 4 courses", () => {
+    expect(
+      groupSummary(group({ kind: "courses", count: 1 }, singles(4))),
+    ).toEqual({ kind: "either", codes: ["C 0", "C 1", "C 2", "C 3"] });
+  });
+});
+
+describe("groupSummary without a rule", () => {
+  const unstated: GroupRule = { kind: "unstated" };
+
+  it("names up to 4 courses, and counts more", () => {
+    expect(groupSummary(group(unstated, singles(2)))).toEqual({
+      kind: "names",
+      codes: ["C 0", "C 1"],
     });
+    expect(groupSummary(group(unstated, singles(15)))).toEqual({
+      kind: "counts",
+      total: 15,
+      pairs: false,
+    });
+  });
+
+  it('counts lines whose "or" or "with" a list of names would lose', () => {
+    expect(
+      groupSummary(
+        group(unstated, [[option("A"), option("B")], [option("C")]]),
+      ),
+    ).toEqual({ kind: "counts", total: 3, pairs: false });
+    expect(
+      groupSummary(group(unstated, [[option("A", "B")], [option("C")]])),
+    ).toEqual({ kind: "counts", total: 2, pairs: true });
+  });
+
+  it("names a pair that is all there is", () => {
+    expect(groupSummary(group(unstated, [[option("A", "B")]]))).toEqual({
+      kind: "names",
+      codes: ["A", "B"],
+    });
+  });
+
+  it("repeats the Guide's sentence when it is short", () => {
+    const said = (sentence: string) =>
+      groupSummary({ ...group(unstated, singles(9)), sentence }).kind;
+    expect(said("Complete at least one course")).toBe("sentence");
+    expect(said("x".repeat(121))).toBe("counts");
+  });
+
+  it("sends a list of only a range to the list", () => {
+    expect(
+      groupSummary(
+        group(unstated, [], [{ subject: "BIOLOGY", first: 300, last: 699 }]),
+      ),
+    ).toEqual({ kind: "seeList" });
   });
 });

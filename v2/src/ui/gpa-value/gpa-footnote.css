@@ -10,7 +10,7 @@
   justify-content: center;
   min-width: 24px;
   min-height: 24px;
-  margin: -6px -4px -6px -2px;
+  margin: -6px -4px -6px 0;
   font-size: 0.75em;
   font-weight: 500;
   color: var(--color-text-muted);

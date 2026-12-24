@@ -107,6 +107,29 @@ test.describe("page width", { tag: "@journey:page-width" }, () => {
   }
 });
 
+// A reader who doubles their text size still gets a page that fits: labels
+// wrap instead of pushing it sideways (WCAG 1.4.4).
+test.describe(
+  "page width with 200% text",
+  { tag: "@journey:page-width" },
+  () => {
+    test.use({ viewport: { width: 375, height: 800 } });
+
+    for (const path of pages) {
+      test(`${path} does not scroll sideways`, async ({ page }, info) => {
+        test.skip(info.project.name !== "phone", "phone widths only");
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        await page.addStyleTag({ content: "html { font-size: 200%; }" });
+        const scrollWidth = await page.evaluate(
+          () => document.documentElement.scrollWidth,
+        );
+        expect(scrollWidth).toBeLessThanOrEqual(375);
+      });
+    }
+  },
+);
+
 // Between the phone layout and a wide desktop, the header's links and the
 // footer's settings once ran past the window (#745). Tablet widths, in
 // English and in Spanish, which has the longest labels.

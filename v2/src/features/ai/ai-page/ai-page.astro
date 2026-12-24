@@ -229,17 +229,24 @@ const grokSteps = [m.grok2, m.grok3];
     border-radius: var(--radius-lg);
   }
 
-  /* The link stays on one line; on a phone the button wraps under it. */
+  /* The whole link always shows: on a phone the button wraps under it, and
+     a link too long for the line breaks. */
   .link-url {
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
-    overflow-x: auto;
+    overflow-wrap: anywhere;
     padding: var(--space-2) var(--space-3);
     font-size: 1.07rem;
-    white-space: nowrap;
+    line-height: 1.605rem;
     color: var(--color-text);
     user-select: all;
+  }
+
+  @media (max-width: 600px) {
+    .link-url {
+      font-size: 0.9rem;
+    }
   }
 
   .copy {

@@ -72,12 +72,20 @@ const aside = Astro.slots.has("aside")
     display: flex;
     align-items: flex-end;
     gap: var(--space-3);
+    min-width: 0;
     margin: 0;
   }
   .gpa-text {
     display: flex;
     flex-direction: column;
+    /* Makes up for the scale row's margin, so nothing further down moves. */
+    margin-top: -3px;
+    min-width: 0;
     line-height: 1.25;
+  }
+  /* Keeps the help button clear of the label's targets above it. */
+  .gpa-text > :global(:last-child) {
+    margin-top: 3px;
   }
   .gpa-scale-row {
     display: flex;
@@ -118,6 +126,10 @@ const aside = Astro.slots.has("aside")
     font-size: 2rem;
     line-height: 1;
     color: var(--color-heading);
+  }
+  .compact .gpa-text,
+  .compact .gpa-text > :global(:last-child) {
+    margin-top: 0;
   }
   .compact .gpa-text {
     display: inline-flex;

@@ -987,6 +987,11 @@
     gap: 0.4rem;
   }
 
+  .shortlist-shared-actions .button.shortlist-btn {
+    flex-shrink: 1;
+    white-space: normal;
+  }
+
   .shortlist-toolbar-shared {
     justify-content: flex-start;
   }

@@ -162,6 +162,7 @@ const {
     align-items: center;
     /* The pill's padding overhangs the letter scale's line rather than
        making it taller, so the hint moves nothing down. */
+    min-height: 24px;
     margin-block: -0.25rem;
     padding: 0.1rem 0.5rem;
     font-size: var(--font-size-xs);
@@ -170,7 +171,6 @@ const {
     background: var(--color-accent-soft);
     border-radius: var(--radius-pill);
     text-decoration: none;
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
   .drift-hint:hover {

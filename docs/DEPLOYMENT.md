@@ -189,9 +189,11 @@ it in a batch only delays it.
 - During the swap the old container finishes its requests in flight on
   SIGTERM, and Caddy holds new ones for up to 10 seconds until the new
   container answers.
-- api-v2 is deployed separately, from its own repository's
-  `api-v2:latest`, and is not rolled back automatically. Deploy the API
-  before site code that depends on it.
+- api-v2 is released separately, from its own repository's
+  `api-v2:latest`, by `deploy/api-release/`. It first proves on a copy of
+  the database that the release can be undone, then watches it as the
+  site's service does. The two take turns. Deploy the API before site code
+  that depends on it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.
 

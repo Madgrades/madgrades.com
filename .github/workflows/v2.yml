@@ -327,9 +327,10 @@ jobs:
           test "$(docker inspect -f '{{.State.ExitCode}}' site-smoke)" = 0
       # Main's runs no longer cancel each other, so an older run can finish
       # after a newer one. Every commit's sha tag is pushed; `latest` moves
-      # only from main and while this commit is still main's tip, so it never
-      # goes back. A merge group's head commit becomes main's, so its sha tag
-      # is the image main pins.
+      # only from main and while no newer commit there changes v2, so it never
+      # goes back. A newer commit that leaves v2 alone pushes no image, so
+      # this run still has to. A merge group's head commit becomes main's, so
+      # its sha tag is the image main publishes.
       - name: Push the checked image
         id: push
         if: steps.changes.outputs.v2 == 'true' && env.PUSH == 'true'
@@ -343,12 +344,14 @@ jobs:
           test -n "$digest"
           echo "image=ghcr.io/madgrades/site-v2:sha-${{ github.sha }}@$digest" >>"$GITHUB_OUTPUT"
           if [ "$EVENT" != push ]; then exit 0; fi
-          tip=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$tip" = "${{ github.sha }}" ]; then
-            docker push ghcr.io/madgrades/site-v2:latest
-          else
-            echo "main moved on to $tip; leaving latest to its run"
-          fi
+          git fetch --quiet origin main
+          newer=0
+          .github/actions/v2-changed/touches-v2.sh "$GITHUB_SHA" FETCH_HEAD || newer=$?
+          case "$newer" in
+            0) echo "a newer commit on main changes v2; leaving latest to its run" ;;
+            1) docker push ghcr.io/madgrades/site-v2:latest ;;
+            *) exit "$newer" ;;
+          esac
       - name: Reuse the merge queue's image
         id: reuse
         if: env.REUSE == 'true'
@@ -357,10 +360,12 @@ jobs:
           digest=$(docker buildx imagetools inspect "$image" --format '{{json .Manifest.Digest}}' | tr -d '"')
           [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
           echo "image=$image@$digest" >>"$GITHUB_OUTPUT"
-          tip=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$tip" = "${{ github.sha }}" ]; then
-            docker buildx imagetools create -t ghcr.io/madgrades/site-v2:latest "$image@$digest"
-          else
-            echo "main moved on to $tip; leaving latest to its run"
-          fi
+          git fetch --quiet origin main
+          newer=0
+          .github/actions/v2-changed/touches-v2.sh "$GITHUB_SHA" FETCH_HEAD || newer=$?
+          case "$newer" in
+            0) echo "a newer commit on main changes v2; leaving latest to its run" ;;
+            1) docker buildx imagetools create -t ghcr.io/madgrades/site-v2:latest "$image@$digest" ;;
+            *) exit "$newer" ;;
+          esac
 

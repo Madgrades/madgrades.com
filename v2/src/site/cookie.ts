@@ -31,3 +31,17 @@ export function formatPreferenceCookie(options: CookieOptions): string {
   }
   return parts.join("; ");
 }
+
+/** The value of the cookie `name` in a `Cookie` header, if it has one. */
+export function cookieValue(
+  header: string | null | undefined,
+  name: string,
+): string | undefined {
+  for (const cookie of header?.split(";") ?? []) {
+    const [found, ...value] = cookie.trim().split("=");
+    if (found === name) {
+      return value.join("=");
+    }
+  }
+  return undefined;
+}

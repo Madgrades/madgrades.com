@@ -7,7 +7,6 @@
 // so no line joins them (docs/DESIGN.md, Charts); a term with no count has
 // no mark. Its rules ride inline with it, so only pages that show it pay for
 // them (the course page's CSS is near its budget).
-import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import { termCitationId } from "../../../domain/course/term-citations.ts";
@@ -166,11 +165,10 @@ const tickLeft = (index: number) =>
       : index === points.length - 1
         ? 1
         : xOf(index);
-const minified = minifyCss(enrollmentHistoryCss);
 ---
 
 <section class="enrollment-history" data-enrollment-history>
-  <style is:inline set:html={minified} />
+  <style is:inline set:html={enrollmentHistoryCss} />
   <ChartCard
     title={t(m.title)}
     subtitle={span}

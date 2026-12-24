@@ -7,7 +7,7 @@ import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
 import { termPath } from "../domain/terms/term-slug.ts";
 import { designationTexts } from "../i18n/designation-label.ts";
-import { htmlLang, t } from "../i18n/i18n.ts";
+import { currentLocale, htmlLang, t, type RenderLocale } from "../i18n/i18n.ts";
 import type { Locale } from "../i18n/locale.ts";
 import { termName } from "../i18n/term-name.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
@@ -32,8 +32,20 @@ export interface Chrome {
   readonly now: Date;
 }
 
-/** The search box's text, translated here so the island ships no catalog. */
+const labelsByLocale = new Map<RenderLocale, SearchBoxLabels>();
+
+/**
+ * The search box's text, translated here so the island ships no catalog:
+ * once per language, since every page carries it.
+ */
 export function searchBoxLabels(): SearchBoxLabels {
+  const locale = currentLocale();
+  const labels = labelsByLocale.get(locale) ?? translatedLabels();
+  labelsByLocale.set(locale, labels);
+  return labels;
+}
+
+function translatedLabels(): SearchBoxLabels {
   return {
     label: t(m.label),
     placeholder: t(m.placeholder),

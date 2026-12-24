@@ -1,10 +1,7 @@
 ---
 // The course details section's rules, written into the HTML beside them (see
 // course-tags-css.ts). The page renders it once, before the first tag.
-import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import { courseTagsCss } from "./course-tags-css.ts";
-
-const minified = minifyCss(courseTagsCss);
 ---
 
-<style is:inline set:html={minified} />
+<style is:inline set:html={courseTagsCss} />

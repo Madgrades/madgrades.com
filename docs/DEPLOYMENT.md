@@ -343,6 +343,10 @@ the zone's settings is the owner's call.
 UptimeRobot watches the site and the API; the footer shows its uptime
 badge. Server errors are logged to stdout by Astro.
 
+In a traffic spike each site worker turns pages past its limit away with a
+503 and logs `Busy: turned away N pages` at most every 10 s
+(docs/DECISIONS.md, "Past its limit, the server answers with a busy page").
+
 ## The v2 rollout on madgrades.com
 
 madgrades.com moves from v1 (the classic variant) to v2 (the new variant)

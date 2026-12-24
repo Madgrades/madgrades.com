@@ -203,7 +203,7 @@ describe("whereToStartFromWire", () => {
     const view = whereToStartFromWire(
       create(ShowSubjectPageResponseSchema, {
         firstCourses: [{ ...math221, requisitesText: "None" }],
-        firstCoursesAfterAnother: [
+        gatedFirstCourses: [
           {
             ...math221,
             course: { ...math221.course, code: "nnnn" },

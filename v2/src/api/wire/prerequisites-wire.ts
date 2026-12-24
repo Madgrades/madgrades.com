@@ -300,7 +300,7 @@ export function whereToStartFromWire(
 ): WhereToStart {
   return {
     starting: page.firstCourses.flatMap(startingCourseFromWire),
-    afterAnother: page.firstCoursesAfterAnother.flatMap(startingCourseFromWire),
+    afterAnother: page.gatedFirstCourses.flatMap(startingCourseFromWire),
     source: citationFromWire(page.startingCoursesSource),
   };
 }

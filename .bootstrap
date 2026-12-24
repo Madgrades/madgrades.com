@@ -1,0 +1,5 @@
+# How much process this repo carries; scripts/dev/check-level.sh reads it.
+level critical
+parallel
+own merge CLAUDE.md  # GitHub's merge queue is the merge command
+own ci-timeouts .github/workflows/v2.yml  # every other workflow has them too, except the two v1 ones: editing either publishes v1 again, so they get theirs with the next v1 change

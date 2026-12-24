@@ -1,0 +1,23 @@
+# What each level needs, read by check-level.sh. Tab separated:
+#   level  item  test  where  pattern  what to do when it is missing
+# Tests: path (one of the files exists), grep (one of the files holds the
+# pattern), timeouts (every CI job has one). "|" separates files; * is a glob.
+# production includes basic, and critical includes production. The parallel
+# items are for repos that say "parallel", at any level.
+basic	rules	path	CLAUDE.md|AGENTS.md	-	Write the rules agents follow (template/base/CLAUDE.md).
+basic	check	path	scripts/dev/check.sh	-	Copy check.sh and list the fast checks in .claude/fast-checks.
+basic	conventions	grep	.claude/fast-checks	check-conventions	Copy check-conventions.sh and list it in .claude/fast-checks.
+basic	stop-hook	grep	.claude/settings.json	fast-checks	Copy .claude/hooks and settings.json, so agents cannot end on a broken check.
+basic	merge	path	scripts/dev/merge.sh	-	Copy merge.sh, the one way to merge.
+basic	ci	path	.github/workflows/*.yml|.github/workflows/*.yaml	-	Add a CI workflow (template/base/.github/workflows/ci.yml).
+basic	ci-timeouts	timeouts	.github/workflows/*.yml|.github/workflows/*.yaml	-	Give every CI job timeout-minutes, about twice its normal run.
+production	ci-tests	grep	.github/workflows/*.yml|.github/workflows/*.yaml	(cargo|npm|npx|uv run|flutter|vitest|playwright|pytest).*test	Run the tests in CI.
+production	audit	grep	.github/workflows/*.yml|.github/workflows/*.yaml	npm audit|cargo deny|cargo audit|pip-audit	Audit every lockfile in CI, and daily.
+production	deploy-doc	path	docs/DEPLOYMENT.md	-	Write how it is deployed (template/base/docs/DEPLOYMENT.md).
+production	rollback	grep	docs/DEPLOYMENT.md	[Rr]oll(ing)? ?back	Write the exact rollback command.
+production	testing-doc	path	docs/TESTING.md	-	Write what is tested and how to run it.
+production	decisions	path	docs/DECISIONS.md	-	Record choices and their reasons.
+critical	main-ci	path	scripts/dev/main-ci.sh	-	Copy main-ci.sh, so a red main is seen.
+critical	reviewer	path	.claude/agents/reviewer.md	-	Copy the reviewer agent: a second pair of eyes on each change.
+parallel	worktrees	path	scripts/dev/agent-worktree.sh	-	Copy agent-worktree.sh, so agents never share a checkout.
+parallel	labels	path	.github/labels.tsv	-	Copy labels.tsv, so agents do not pick up the same issue.

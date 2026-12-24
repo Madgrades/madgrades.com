@@ -1,0 +1,40 @@
+# Checks v2's lockfile for known vulnerabilities, high and critical, daily
+# and when it changes. v1 is left out: it is being replaced, and its known
+# findings are in #988. Never make it a required check: a new advisory
+# would then stop every merge, whatever the change. Hosted runners are free
+# for this public repository (docs/DECISIONS.md), and this takes seconds.
+name: Audit
+
+on:
+  schedule:
+    - cron: "41 12 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["v2/package-lock.json", ".github/workflows/audit.yml"]
+  push:
+    branches: [main]
+    paths: ["v2/package-lock.json", ".github/workflows/audit.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: v2/.nvmrc
+          package-manager-cache: false
+      - name: Audit the lockfile
+        working-directory: v2
+        run: npm audit --package-lock-only --audit-level=high

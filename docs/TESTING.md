@@ -194,6 +194,11 @@ required check pending and the pull request unmergeable.
 - `perf`: `npm run perf` on the self-hosted runner (docs/PERFORMANCE.md,
   "Server render check"). Not required.
 
+`.github/workflows/audit.yml` runs `npm audit` (every dependency, high and
+up) on v2's lockfile daily and when it changes; v1's findings are in #988.
+It is never a
+required check, so a new advisory cannot stop unrelated merges through it.
+
 A newer push to a pull request cancels its older run. Main and merge queue
 runs are never cancelled, so every commit on main gets a full result.
 

@@ -1289,3 +1289,33 @@ a new entry, not an edit.
   `deploy/site-release/` releases the site and undoes a bad release (#984);
   there is no percentage to lower. Code that still names the beta or
   `v2_rollout` goes with v1 (#537).
+- **A catalog tag says who it is for, and its list says "tagged"**
+  (2026-12-24, Labs `catalog-tags`). UW-Madison replaced its general
+  education requirements for students who start college in Summer 2026 or
+  later: they follow Core GenEd, and earlier students the older ones
+  (<https://gened.wisc.edu/summer-2026-and-later-core-gened/>,
+  <https://gened.wisc.edu/before-summer-2026/>). Until 2025-26 the catalog
+  printed the older ones as "Gen Ed", so "Gen Ed" as our label for Core
+  GenEd named the wrong set: COMP SCI 240 looked like it counted for
+  Quantitative Reasoning B. The label is now "Core GenEd" in every
+  language, and each general education tag has one small line on whose
+  requirement it is (`src/i18n/gen-ed-note.ts`). That line takes the place
+  of the area's definition, which the source link still opens: a row keeps
+  one line, and what an area covers is easier to guess than whose it is.
+  What counts for a degree varies by school and college, so a list is
+  headed "Courses tagged ...", not "Courses that count for ...". An "or"
+  tag's courses are in both areas' lists and + Lab courses in Natural
+  Science & Wellness, because the catalog defines those tags that way (the
+  2026-27 undergraduate PDF, page 440, and courses PDF, page 4; api-v2 does
+  the matching). Literature stays out of Humanities, and Biological and
+  Physical Science out of Natural Science: adding them is the College of
+  Letters & Science's rule (page 439), so the list says so in words.
+- **Tags a search names are links above its results, and picking one never
+  widens a search** (2026-12-24, Labs `catalog-tags`). "comm b" as words
+  finds 2,099 courses and as a tag 104, so the results page offers the tag
+  first. Enter still searches the words, because "comm" or "gen ed" name
+  several lists. api-v2 decides which names lead, for the box and the page,
+  so there is one copy of the names. A tag picked from either keeps the
+  other filters and takes the place of its own category's, as two of one
+  category mean either one. Under leading lists the box draws no large
+  course, which read as one of the list's.

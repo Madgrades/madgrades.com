@@ -71,7 +71,7 @@ const labelKeys: Readonly<Record<string, DesignationLabelKey | undefined>> = {
 
 /**
  * A designation's plain label and value, as a course page's row shows them:
- * "Gen Ed" and "Social & Behavioral Science" for Core GenEd: Social &
+ * "Core GenEd" and "Social & Behavioral Science" for Core GenEd: Social &
  * Behavioral Science. A category with no plain word keeps its printed name.
  */
 export function designationLabel(
@@ -93,9 +93,62 @@ export function designationLabel(
 }
 
 /**
- * A catalog designation as a list of courses: every course whose Course
+ * How a designation is named on its own, outside a course page's rows: its
+ * value alone when it has the label's words ("Communication B"), the L&S
+ * credit label alone, as its value is a sentence, and else both ("Breadth:
+ * Humanities").
+ */
+export type DesignationName =
+  | { readonly kind: "value"; readonly value: string }
+  | { readonly kind: "label"; readonly label: string }
+  | { readonly kind: "both"; readonly label: string; readonly value: string };
+
+export function designationNameParts(
+  designation: Pick<CatalogDesignation, "category" | "value">,
+  texts: DesignationTexts,
+): DesignationName {
+  const { label, value } = designationLabel(designation, texts);
+  if (designation.category === "L&S Credit") {
+    return { kind: "label", label };
+  }
+  return value.toLowerCase().includes(label.toLowerCase())
+    ? { kind: "value", value }
+    : { kind: "both", label, value };
+}
+
+/**
+ * Which students a general education category is for. UW-Madison replaced
+ * its requirements for students who start college, at any school, in Summer
+ * 2026 or later: they follow Core GenEd
+ * (https://gened.wisc.edu/summer-2026-and-later-core-gened/), and earlier
+ * students the older ones (https://gened.wisc.edu/before-summer-2026/),
+ * which most schools' and colleges' own degree requirements also use for
+ * everyone (2026-27 undergraduate PDF, such as pages 46, 288 and 438).
+ */
+export type GenEdAudience = "summer2026OrLater" | "earlierOrDegree";
+
+/** A category's students, or undefined when it isn't general education. */
+export function genEdAudience(category: string): GenEdAudience | undefined {
+  switch (category) {
+    case "Core GenEd":
+      return "summer2026OrLater";
+    case "Breadth":
+    case "Comm QR":
+    case "Ethnic St":
+      return "earlierOrDegree";
+    default:
+      return undefined;
+  }
+}
+
+/** UW-Madison's page on which students follow which requirements. */
+export const genEdUrl = "https://gened.wisc.edu/";
+
+/**
+ * A catalog designation as a list of courses: the courses whose Course
  * Designation line in the newest Guide has it, such as Core GenEd: Social &
- * Behavioral Science.
+ * Behavioral Science. The API also lists a course under each part of an "or"
+ * label, and + Lab courses under Natural Science & Wellness.
  */
 export interface DesignationList {
   /** The API's slug, which `/search?designation=` takes. */
@@ -104,7 +157,7 @@ export interface DesignationList {
   readonly category: string;
   /** Its value as the Guide prints it, such as "Social & Behavioral Science". */
   readonly value: string;
-  /** How many courses the newest Guide gives it. */
+  /** How many courses its list holds. */
   readonly courseCount: number;
 }
 

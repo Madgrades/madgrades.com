@@ -18,12 +18,21 @@ interface Props {
   look?: "rows" | "pills";
   /** Lets long labels wrap to more lines, as the catalog's values do. */
   wrap?: boolean;
+  /** What the choices are of, for screen readers, when no legend says it. */
+  groupLabel?: string;
 }
-const { type, name, choices, look = "rows", wrap = false } = Astro.props;
+const {
+  type,
+  name,
+  choices,
+  look = "rows",
+  wrap = false,
+  groupLabel,
+} = Astro.props;
 const pills = look === "pills";
 ---
 
-<ul class={pills ? "level-list" : "sort-list"}>
+<ul class={pills ? "level-list" : "sort-list"} aria-label={groupLabel}>
   {choices.map((choice) => (
     <li>
       <label class:list={[pills ? "level-choice" : "sort-choice", { wrap }]}>

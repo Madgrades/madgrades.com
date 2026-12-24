@@ -8,6 +8,8 @@ courses it leads to. The spec is in
 
 The screenshots are from a static prototype, not the built page, using the
 2026-27 Guide and grades from Fall 2021 to Spring 2026. All are light theme.
+The page has changed since: see "Requisites are quoted" in
+[DECISIONS.md](../../DECISIONS.md).
 
 | Course | What it shows | Desktop | Phone |
 | --- | --- | --- | --- |

@@ -201,7 +201,7 @@ function fakeApi(
                   year: 2026,
                 },
               ],
-              recentGradedPerYear: 15,
+              gradedPerYear: 15,
             },
           ],
           totalCount: 1,

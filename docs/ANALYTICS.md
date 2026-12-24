@@ -92,8 +92,10 @@ engagement rate.
 ## Which report answers each question
 
 Compare by the **Variant** user dimension, with **Experiment** =
-`v2_rollout`; it also works in Realtime. Hostname can't split them for
-December 11 to 22, 2026, when madgrades.com served both. The rollout's own
+`v2_rollout`; it also works in Realtime. Hostname can't split them from
+December 11, 2026 until madgrades.com reached 100% later that month, since it
+served both. For that time also filter Hostname = `madgrades.com`: the old
+beta sent `variant: new` too, from visitors who chose it. The rollout's own
 results are in #957.
 
 **Ad clicks and the ad's placement.**

@@ -183,15 +183,15 @@ Course, subject and instructor pages on madgrades.com are cached at
 Cloudflare (#952), so repeat loads come from its nearest location instead of
 the origin.
 
-Pages render in English or Simplified Chinese from the `lang` cookie or
+Pages render in English, Spanish or Simplified Chinese from the `lang` cookie or
 `Accept-Language`, at the same URL, with `Vary: Accept-Language, Cookie`.
-Cloudflare ignores that `Vary` for HTML, so two pieces keep a Chinese page
+Cloudflare ignores that `Vary` for HTML, so two pieces keep a translated page
 out of an English visitor's cache entry and the other way round:
 
 - The site (`v2/src/site/cache-control.ts`): an English `GET` 200 HTML page
   is `public, max-age=0, s-maxage=3600, stale-while-revalidate=3600`
-  (#967). Chinese pages, any response that sets a cookie, `/lang`, 404,
-  429, every other non-200 status and non-`GET` methods are `private,
+  (#967). Translated pages, a saved timeframe, any response that sets a cookie, `/lang`, 404,
+  429, every other non-200 status and methods other than `GET` and `HEAD` are `private,
   no-store`. Other types (JSON from `/suggest`, `/healthz`) keep their route's own header.
 - The zone: the Cache Rule "madgrades.com v2-only pages edge cache" makes
   those pages' HTML eligible. It skips the check cookie, the `lang`,
@@ -249,7 +249,7 @@ v2 sends page views and sampled web vitals to GA4 with Google's gtag.js
 
 New features ship turned off and the owner turns them on in their own
 browser on the live site; any visitor can turn on what `/labs` lists, and
-`MADGRADES_FLAGS_OFF` turns any of them off for everyone with a restart.
+`MADGRADES_FLAGS_OFF` turns any of them off for everyone once the container is recreated.
 The owner's steps, the kill switch and how to ship a feature behind a
 flag: [FEATURE-FLAGS.md](FEATURE-FLAGS.md).
 
@@ -263,8 +263,8 @@ footer choice is kept in `localStorage` and always wins over the default.
 
 To turn snow on by default (meant for the first real snowfall in
 Madison), set `SNOWFALL_DEFAULT_ON: "true"` in the site-v2 server's
-environment and restart site-v2. It is read at run time, so no rebuild
-or new image is needed. Remove it (or set `"false"`) and restart to turn
+environment and recreate its container. It is read at run time, so no rebuild
+or new image is needed. Remove it (or set `"false"`) and recreate it to turn
 the default off again.
 
 ## Crawlers
@@ -326,7 +326,8 @@ from a course-db release: each must be a 200 page, or one 301/302 to the
 right course, search or directory page (course codes as course-db maps the
 UUID, v1's parameters kept) that is then a 200. Read-only GETs, about three
 a second, honouring 429 Retry-After; a run of about 580 URLs takes about
-25 minutes. Never in CI.
+25 minutes. Never in CI. Run it from a network no one else is using
+(docs/TESTING.md, "Checks against the live site").
 
 ```sh
 gh release download -R Madgrades/madgrades-course-db -p course-db.sqlite.gz -D /tmp

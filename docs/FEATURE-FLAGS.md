@@ -29,8 +29,7 @@ other visitors no page weight.
   needs the cookie signed with `MADGRADES_FLAG_KEY` (HMAC-SHA256), which
   only the server holds; a forged, edited or expired cookie counts for
   nothing. `labs` needs the visitor's own press on `/labs`.
-- **Crawlers never get flags.** A crawler's user agent (the same list the
-  front door uses) gets launched flags only, whatever cookies it
+- **Crawlers never get flags.** A crawler's user agent gets launched flags only, whatever cookies it
   sends.
 - **Private pages.** While a visitor has any `internal` or `labs` flag
   on, every answer to them is `Cache-Control: private, no-store`,
@@ -85,7 +84,8 @@ container from the directory of its Compose file:
 echo 'MADGRADES_FLAGS_OFF=catalog-tags' >> .env && docker compose up -d web
 ```
 
-No build or deploy. The flag is off for everyone, launched flags
+No build or deploy. Pages Cloudflare already holds can show a launched flag
+for up to 2 hours (docs/DEPLOYMENT.md, "Edge cache"). The flag is off for everyone, launched flags
 included, and `/labs` shows it as paused. A name that matches no flag is
 logged as a warning and ignored, so a typo never stops the site. Remove
 the line and run `docker compose up -d web` again to undo.

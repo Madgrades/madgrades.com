@@ -182,6 +182,18 @@ export function superviseWorkers(options: PoolOptions): void {
   );
 }
 
+/** A server answering with `handler` on a free loopback port. */
+export async function listenOnLoopback(
+  handler: RequestListener,
+): Promise<{ readonly server: Server; readonly port: number }> {
+  const server = createServer(handler);
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen({ host: "127.0.0.1", port: 0, exclusive: true }, resolve);
+  });
+  return { server, port: (server.address() as AddressInfo).port };
+}
+
 /**
  * A server on a loopback port of this worker's own, answering with the
  * site's `handler`, whose port goes in WARMUP_PORT. The cache warm-up
@@ -192,11 +204,7 @@ export function superviseWorkers(options: PoolOptions): void {
 export async function listenForWarmup(
   handler: RequestListener,
 ): Promise<Server> {
-  const server = createServer(handler);
-  await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
-    server.listen({ host: "127.0.0.1", port: 0, exclusive: true }, resolve);
-  });
-  process.env.WARMUP_PORT = String((server.address() as AddressInfo).port);
+  const { server, port } = await listenOnLoopback(handler);
+  process.env.WARMUP_PORT = String(port);
   return server;
 }

@@ -54,6 +54,16 @@ const workerPoolImport = [
 ];
 
 /**
+ * Each worker builds a limited number of pages at once and answers the rest
+ * with a busy page it rendered before listening (src/site/overload/). The
+ * limit wraps the server's listeners, so a page turned away costs no render.
+ */
+const pageLimitImport = [
+  'import { renderBusyPages } from "../../src/site/overload/busy-pages.ts";',
+  'import { limitPages } from "../../src/site/overload/page-limit.ts";',
+];
+
+/**
  * Writes `dist/server/start.mjs`, which loads the middleware and every
  * page's code, then starts the server, with keep-alive longer than Caddy's. Astro loads them on a route's first
  * request, which cost the first visitor after a restart about 65 ms
@@ -87,6 +97,7 @@ export function preloadPages(): AstroIntegration {
             "// Written by integrations/preload-pages.ts.",
             'import cluster from "node:cluster";',
             ...workerPoolImport,
+            ...pageLimitImport,
             "const workers = workerCount(process.env.SITE_WORKERS);",
             "if (workers > 1 && cluster.isPrimary) {",
             "  superviseWorkers({",
@@ -101,7 +112,9 @@ export function preloadPages(): AstroIntegration {
             "await Promise.all([",
             imports,
             "]);",
+            "const busyPages = await renderBusyPages(handler);",
             "const { server, done } = startServer();",
+            "limitPages(server.server, busyPages);",
             "done.catch((error) => {",
             "  console.error(error);",
             "  process.exit(1);",

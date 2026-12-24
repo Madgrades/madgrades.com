@@ -3,7 +3,9 @@
 // every course page's CSS, which is at its size budget, though few visits
 // compare. Selectors start at .course-comparison so they stay as specific
 // as the scoped rules they replace.
-export const courseComparisonCss = `
+import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
+
+export const courseComparisonCss = minifyCss(`
 .course-comparison, .course-comparison .summary-card, .course-comparison .card-body, .course-comparison .filter-card {
   display: flex;
   flex-direction: column;
@@ -377,4 +379,4 @@ export const courseComparisonCss = `
     padding-top: var(--space-4);
   }
 }
-`;
+`);

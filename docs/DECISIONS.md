@@ -1244,3 +1244,11 @@ a new entry, not an edit.
   link to how to get a mistake fixed. The terms bar bulk copying of the
   site but say plainly that the downloaded data stays CC0. The English
   text governs, so there is one version to review.
+- **Ads wait for a scroll or a tap** (2026-12-24, #1007). The search ad
+  sits within 400 px of a computer's first screen, so its request went out
+  with every page load, including automated visits that run scripts and
+  leave, which Google can treat as invalid traffic. The slot now also waits
+  for the first scroll, or tap outside links and controls. gtag.js does not
+  wait like this because a tap on a link is often the first interaction and
+  leaves the page (above); the slot ignores those taps for the same reason.
+  The cost: a visitor who never scrolls or taps the page gets no ad.

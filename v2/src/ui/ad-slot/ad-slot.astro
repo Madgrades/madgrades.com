@@ -10,7 +10,7 @@
 // so no data-ad-format, per AdSense's guide), AdSense fits the creative to
 // that box; full-width responsive is off so phones keep it in the gutter.
 // AdSense's script loads only on pages with this slot, after the page has
-// loaded, once the visitor scrolls, taps or types, and once the slot comes
+// loaded, once the visitor scrolls or taps the page, and once the slot comes
 // near the screen. It costs several hundred milliseconds of main thread on a
 // phone, and automated visitors that open one page and leave would otherwise
 // request ads nobody sees, which Google can treat as invalid traffic.
@@ -82,32 +82,42 @@ const { placement } = Astro.props;
           );
           seen.observe(slot);
         };
-        const inputs = ["scroll", "pointerdown", "keydown"];
-        const onInput = () => {
-          for (const type of inputs) {
-            removeEventListener(type, onInput);
-          }
-          watch();
-        };
-        // A reload or a Back restores the scroll without a new gesture.
-        const waitForInput = () => {
-          if (scrollY > 0) {
-            watch();
-            return;
-          }
-          for (const type of inputs) {
-            addEventListener(type, onInput, { passive: true });
-          }
-        };
-        addEventListener("load", () => {
+        // The first scroll, or tap on the page itself: a tap on a link or a
+        // control often leaves the page, so it loads no ad.
+        const used = new Promise((resolve) => {
+          const onInput = (event) => {
+            if (
+              event.type === "pointerdown" &&
+              event.target.closest("a, button, input, select, label, summary")
+            ) {
+              return;
+            }
+            removeEventListener("scroll", onInput);
+            removeEventListener("pointerdown", onInput);
+            resolve();
+          };
+          addEventListener("scroll", onInput, { passive: true });
+          addEventListener("pointerdown", onInput, { passive: true });
+          // A reload or a Back can restore the scroll before this runs.
+          addEventListener("load", () => {
+            if (scrollY > 0) {
+              resolve();
+            }
+          });
+        });
+        const loaded = new Promise((resolve) => {
+          addEventListener("load", resolve, { once: true });
+        });
+        const activated = new Promise((resolve) => {
           if (document.prerendering) {
-            document.addEventListener("prerenderingchange", waitForInput, {
+            document.addEventListener("prerenderingchange", resolve, {
               once: true,
             });
           } else {
-            waitForInput();
+            resolve();
           }
         });
+        void Promise.all([used, loaded, activated]).then(watch);
       })();
     </script>
   </div>

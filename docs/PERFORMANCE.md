@@ -167,7 +167,7 @@ search get page methods").
   after the load event, then 3 s, then idle (docs/DECISIONS.md, "No
   Cloudflare Zaraz"); its calls queue in `dataLayer` until then. AdSense
   loads only on pages with an ad slot (search), after load, the visitor's
-  first scroll, tap or key press, and once the slot is within 400 px of the
+  first scroll or tap on the page, and once the slot is within 400 px of the
   screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
 - A picker's choices are in the page once: the island reads them from the
   native select the server renders (`option-select-native.astro`), not

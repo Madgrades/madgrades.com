@@ -49,7 +49,7 @@ const experiments = registry.flatMap((flag) =>
     <>
       <ul class="experiments" aria-label={t(m.experiments)}>
         {experiments.map((experiment) => (
-          <FlagRow {...experiment} stage="labs" action="/labs" />
+          <FlagRow {...experiment} action="/labs" />
         ))}
       </ul>
       <p class="note">{t(m.browserOnly)}</p>

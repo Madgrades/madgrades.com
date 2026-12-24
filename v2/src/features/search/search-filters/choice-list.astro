@@ -1,7 +1,7 @@
 ---
-// A list of filter choices, the checked ones tinted: rows with a check mark,
+// A list of filter choices, the checked ones bold: rows with a check mark,
 // as radio buttons for one choice (sort, when offered) or checkboxes for any
-// number (catalog tags), or checkbox pills for short labels (levels).
+// number (catalog tags), or checkbox pills for short labels (levels), filled when checked.
 import Icon from "../../../ui/icon/icon.astro";
 
 export interface FilterOption {
@@ -104,7 +104,11 @@ const pills = look === "pills";
   .level-choice:has(.choice-input:checked) {
     font-weight: 700;
     color: var(--color-heading);
-    background: var(--color-accent-soft);
+  }
+
+  .level-choice:has(.choice-input:checked) {
+    color: var(--color-bg);
+    background: var(--color-text);
   }
 
   .sort-choice:has(.choice-input:focus-visible) {

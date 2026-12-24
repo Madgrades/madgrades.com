@@ -4,7 +4,6 @@ import type { Term } from "../../../domain/terms/term.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import HelpTip from "../../../ui/help-tip/help-tip.astro";
-import Icon from "../../../ui/icon/icon.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import {
   summarizeOfferings,
@@ -79,16 +78,12 @@ const seasons = [
       </SectionHeader>
       {summary.cadence !== undefined ? (
         <span class="op-cadence">
-          <Icon name="calendar" size={13} />
-          <span>{t(m.cadence, { cadence: selectKey[summary.cadence] })}</span>
+          {t(m.cadence, { cadence: selectKey[summary.cadence] })}
         </span>
       ) : (
         summary.lastTerm !== undefined && (
           <span class="op-cadence">
-            <Icon name="calendar" size={13} />
-            <span>
-              {t(m.notOfferedRecently, { term: termName(summary.lastTerm) })}
-            </span>
+            {t(m.notOfferedRecently, { term: termName(summary.lastTerm) })}
           </span>
         )
       )}
@@ -167,16 +162,9 @@ const seasons = [
   }
 
   .op-cadence {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
     font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-muted);
-  }
-
-  .op-cadence :global(.icon) {
-    opacity: 0.72;
   }
 
   .op-rows {
@@ -217,15 +205,14 @@ const seasons = [
     min-height: 24px;
     padding: 0.15rem 0.55rem;
     font-size: var(--font-size-xs);
-    font-weight: 600;
+    font-weight: 400;
     color: var(--color-text-faint);
     border-radius: var(--radius-sm);
   }
 
   .op-term.offered {
     font-weight: 700;
-    color: var(--color-link-accent);
-    background: var(--color-accent-soft);
+    color: var(--color-text);
   }
 
   .op-term.missing,
@@ -264,7 +251,6 @@ const seasons = [
   }
 
   .op-link {
-    text-decoration: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -288,6 +274,7 @@ const seasons = [
   }
 
   .op-link.active {
+    text-decoration: none;
     color: var(--color-accent-text);
     background: var(--color-accent);
   }

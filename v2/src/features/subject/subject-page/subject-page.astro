@@ -557,7 +557,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           showStartChip) && (
           <div class="controls" role="group" aria-label={t(m.filterCourses)}>
             <span class="controls-label" aria-hidden="true">
-              <Icon name="sliders" size={14} />
               {t(m.filterLabel)}
             </span>
             {showOfferedChip && (
@@ -570,7 +569,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 href={offeredToggleHref}
                 aria-current={filteringByTerm ? "true" : undefined}
               >
-                <Icon name="calendar" size={14} />
                 <span>
                   {t(m.offeredFilter, { term: termName(latestTerm) })}
                 </span>
@@ -586,7 +584,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 href={seasonToggleHref}
                 aria-current={filteringBySeason ? "true" : undefined}
               >
-                <Icon name="calendar" size={14} />
                 <span>{t(m.usuallySeasonFilter, { season: nextSeason })}</span>
               </a>
             )}
@@ -606,7 +603,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 aria-current={filteringByStart ? "true" : undefined}
                 data-where-to-start-chip
               >
-                <Icon name="flag" size={14} />
                 <span>{t(whereToStartMessages.chip)}</span>
               </a>
             )}
@@ -880,17 +876,13 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-2) var(--space-5);
   }
 
   .controls-label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);
-    margin-right: var(--space-1);
   }
 
   .chip {
@@ -898,14 +890,12 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     align-items: center;
     gap: 0.35rem;
     min-height: 40px;
-    padding: 0 var(--space-3);
+    padding: 0;
     font-size: var(--font-size-sm);
-    font-weight: 600;
+    font-weight: 400;
     color: var(--color-text);
     white-space: nowrap;
-    background: var(--color-tint);
     border-radius: var(--radius-pill);
-    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--duration-fast),
@@ -914,8 +904,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   }
 
   .chip:hover {
-    background: var(--color-surface-hover);
-    color: var(--color-heading);
+    color: var(--color-link-hover);
   }
 
   .chip:active {
@@ -923,6 +912,8 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   }
 
   .filter-chip.active {
+    text-decoration: none;
+    padding: 0 var(--space-3);
     color: var(--color-accent-text);
     background: var(--color-accent);
   }
@@ -1067,12 +1058,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       gap: var(--space-2);
     }
 
-    .controls {
-      gap: 0.375rem;
-    }
-
     .chip {
-      padding: 0 0.7rem;
       white-space: normal;
     }
 

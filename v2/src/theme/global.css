@@ -78,12 +78,10 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* A subject and number, such as COMP SCI 577: small, spaced capitals. */
+/* A subject and number, such as COMP SCI 577. */
 .course-code {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
 }
 
 p {
@@ -358,6 +356,14 @@ p a,
 .content-card li a,
 .about-page li a,
 .ai-page li a,
+.chip-link-name,
+.ci-profile,
+.contributor-name,
+.decade-link,
+.filter-chip,
+.op-link,
+.search-box-try-chip,
+.term-pill-name,
 .course-tag-list {
   text-decoration: underline;
   text-decoration-color: var(--link-underline-color, var(--color-text-faint));
@@ -518,8 +524,6 @@ p a:hover,
   .print-tagline {
     font-size: var(--font-size-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--color-text-muted);
   }
 

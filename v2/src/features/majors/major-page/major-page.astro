@@ -480,15 +480,12 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   .nested {
     margin-block: var(--space-2);
     padding-left: var(--space-3);
-    border-left: 2px solid var(--color-divider);
   }
 
   .nested-label {
     margin: var(--space-2) 0 0;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .choice + .choice {
@@ -510,7 +507,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     overflow-wrap: anywhere;
     font-size: var(--font-size-xs);
     font-weight: 700;
-    letter-spacing: 0.06em;
     color: var(--color-text-muted);
   }
 

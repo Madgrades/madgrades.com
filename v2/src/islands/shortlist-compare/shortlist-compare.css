@@ -248,14 +248,6 @@
   padding: 0.25rem 0.75rem;
 }
 
-.shortlist-view-icon {
-  opacity: 0.78;
-}
-
-.segment[aria-pressed="true"] .shortlist-view-icon {
-  opacity: 1;
-}
-
 .shortlist-table-scroll {
   width: 100%;
   max-width: 100%;
@@ -439,8 +431,6 @@
   vertical-align: middle;
   font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-divider);
 }
@@ -448,12 +438,6 @@
 .shortlist-row-label-text {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-}
-
-.shortlist-row-icon {
-  flex-shrink: 0;
-  opacity: 0.72;
 }
 
 .shortlist-spec-row-gpa .shortlist-row-label {
@@ -667,7 +651,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  color: var(--color-link-accent);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
   padding-top: 0.35rem;
 }
 
@@ -854,7 +839,6 @@
 .shortlist-bar {
   width: 100%;
   background: var(--color-chart-hist-bar);
-  border-radius: 4px 4px 0 0;
 }
 
 .shortlist-grade {
@@ -1145,7 +1129,6 @@
     left: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
     padding-left: var(--space-1);
   }
 

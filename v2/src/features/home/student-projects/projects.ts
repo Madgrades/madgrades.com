@@ -48,17 +48,6 @@ export const projects: readonly Project[] = [
     added: "2026-03-01",
   },
   {
-    name: "MadSpace",
-    category: "courses",
-    description: /*i18n*/ {
-      id: "project.madspace",
-      message:
-        "Course review platform for UW-Madison with searchable reviews, multi‑dimension ratings, and GPA/grade-distribution context.",
-    },
-    url: "https://madspace.app",
-    added: "2026-02-13",
-  },
-  {
     name: "BadgerBase",
     category: "courses",
     description: /*i18n*/ {

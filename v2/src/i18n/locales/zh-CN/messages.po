@@ -2071,11 +2071,6 @@ msgid "whereToStart.citation"
 msgstr "课程先修要求：{year} 课程目录"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/projects.ts
-msgid "project.madspace"
-msgstr "UW-Madison 课程评价平台，提供可搜索的评价、多维度评分以及 GPA 和成绩分布参考。"
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.courses"
 msgstr "课程"

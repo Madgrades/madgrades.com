@@ -49,12 +49,21 @@ export function parseShortlistViewSearch(
   return parseShortlistViewParam(new URLSearchParams(search).get("view"));
 }
 
+/**
+ * Whether a course ran in one term. `missing` is a term the course data
+ * doesn't cover, with the words that say so in the page's language.
+ */
+export type ShortlistOfferingCell =
+  | { readonly status: "offered" }
+  | { readonly status: "not-offered" }
+  | { readonly status: "missing"; readonly label: string };
+
 /** One calendar year of a course's offerings, for the comparison grid. */
 export interface ShortlistYearOfferings {
   readonly year: number;
-  readonly spring: boolean;
-  readonly summer: boolean;
-  readonly fall: boolean;
+  readonly spring: ShortlistOfferingCell;
+  readonly summer: ShortlistOfferingCell;
+  readonly fall: ShortlistOfferingCell;
 }
 
 /**

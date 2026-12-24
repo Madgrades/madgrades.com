@@ -2,6 +2,7 @@
 // The /shortlist page: compares saved courses side by side on a shared
 // scale. Shared URLs (`/shortlist?courses=a,b`) render directly from the
 // server; personal shortlists live in localStorage and need JavaScript.
+import { offeringPatternMessages } from "../../course/offering-pattern/offering-pattern.messages.ts";
 import {
   shortlistTimeframeAvailability,
   type ShortlistCourse,
@@ -80,6 +81,7 @@ const labels: ShortlistCompareLabels = {
   occasionally: t(cm.occasionally),
   springShort: t(cm.springShort),
   summerShort: t(cm.summerShort),
+  missingTerms: t(offeringPatternMessages.missingLegend),
   fallShort: t(cm.fallShort),
   tableGrade: t(cm.tableGrade),
   tableShare: t(cm.tableShare),

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CoursePage } from "../../api/server/madgrades-api.ts";
+import { termFromCode } from "../../domain/terms/term.ts";
 import { loadShortlistCourses } from "./load-shortlist.ts";
 
 const samplePage: CoursePage = {
@@ -90,9 +91,22 @@ const samplePage: CoursePage = {
   compared: undefined,
 };
 
+/** The terms the course data covers; it has no summers. */
+const terms = vi.fn(() =>
+  Promise.resolve(
+    new Map(
+      [1242, 1244, 1252, 1254, 1262, 1264, 1272].flatMap((code) => {
+        const term = termFromCode(code);
+        return term === undefined ? [] : [[code, term] as const];
+      }),
+    ),
+  ),
+);
+
 describe("loadShortlistCourses", () => {
   it("loads and shapes courses, ignoring missing codes and duplicates", async () => {
     const api = {
+      terms,
       subjects: vi.fn().mockResolvedValue(
         new Map([
           [
@@ -126,6 +140,54 @@ describe("loadShortlistCourses", () => {
     expect(first?.recentYears).toHaveLength(3);
     expect(first?.lastTaught).toBe("Spring 2026");
     expect(first?.level).toBe(500);
+  });
+
+  it("averages the three newest graded years while a term has no grades yet", async () => {
+    const fall = termFromCode(1272);
+    if (fall === undefined) throw new Error("1272 is a term code");
+    const view = samplePage.course.view;
+    const inProgress: CoursePage = {
+      ...samplePage,
+      course: {
+        ...samplePage.course,
+        view: {
+          ...view,
+          gpaSeries: [...view.gpaSeries, { kind: "no-grades", term: fall }],
+        },
+      },
+    };
+    const load = async (page: CoursePage) => {
+      const [course] = await loadShortlistCourses(
+        {
+          subjects: () => Promise.resolve(new Map()),
+          terms,
+          coursePage: () => Promise.resolve(page),
+        },
+        ["gxsj"],
+      );
+      return course;
+    };
+    // Six graded terms of 240 students over three years.
+    expect((await load(samplePage))?.gradedPerYear).toBe(480);
+    expect((await load(inProgress))?.gradedPerYear).toBe(480);
+  });
+
+  it("marks terms the course data lacks as missing, not as not offered", async () => {
+    const [course] = await loadShortlistCourses(
+      {
+        subjects: () => Promise.resolve(new Map()),
+        terms,
+        coursePage: () => Promise.resolve(samplePage),
+      },
+      ["gxsj"],
+    );
+    expect(course?.recentYears[1]).toEqual({
+      year: 2025,
+      spring: { status: "offered" },
+      summer: { status: "missing", label: "Summer 2025: no data" },
+      fall: { status: "offered" },
+    });
+    expect(course?.recentYears[0]?.fall).toEqual({ status: "not-offered" });
   });
 
   describe("with the catalog-tags flag", () => {
@@ -172,6 +234,7 @@ describe("loadShortlistCourses", () => {
       },
     };
     const api = {
+      terms,
       subjects: vi.fn().mockResolvedValue(new Map()),
       coursePage: vi.fn(() => Promise.resolve(tagged)),
     };
@@ -228,6 +291,7 @@ describe("loadShortlistCourses", () => {
         },
       };
       const noTagsApi = {
+        terms,
         subjects: vi.fn().mockResolvedValue(new Map()),
         coursePage: vi.fn(() => Promise.resolve(noShownTags)),
       };
@@ -240,6 +304,7 @@ describe("loadShortlistCourses", () => {
 
   it("returns empty without calling the API for empty codes", async () => {
     const api = {
+      terms,
       subjects: vi.fn(),
       coursePage: vi.fn(),
     };
@@ -289,6 +354,7 @@ describe("loadShortlistCourses", () => {
       compared: undefined,
     };
     const api = {
+      terms,
       subjects: vi.fn().mockResolvedValue(
         new Map([
           [

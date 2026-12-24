@@ -85,6 +85,12 @@ const directoryPages: TimedPage[] = [
       { name: `instructors by ${sort} last`, path, pick: "last" as const },
     ];
   }),
+  { name: "instructors by letter first", path: "/instructors?letter=J" },
+  {
+    name: "instructors by letter last",
+    path: "/instructors?letter=M",
+    pick: "last",
+  },
 ];
 
 export const pages: readonly TimedPage[] = [

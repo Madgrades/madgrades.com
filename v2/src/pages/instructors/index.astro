@@ -6,7 +6,7 @@ import {
   instructorsQueryFromUrl,
   loadInstructorsDirectory,
 } from "../../features/directories/load-instructors-directory.ts";
-import { htmlLang, t } from "../../i18n/i18n.ts";
+import { t } from "../../i18n/i18n.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 
@@ -18,7 +18,7 @@ const api = apiForRequest(
 const query = instructorsQueryFromUrl(Astro.url.searchParams);
 const [chrome, directory] = await Promise.all([
   loadChrome(api),
-  loadInstructorsDirectory(api, query, htmlLang()),
+  loadInstructorsDirectory(api, query),
 ]);
 ---
 

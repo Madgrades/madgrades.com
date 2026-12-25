@@ -97,9 +97,9 @@ feature it has, faster.
 ## 3. Foundations
 
 Tokens live in `v2/src/theme/tokens.css` (light on `:root`, dark on
-`:root[data-theme="dark"]`); the trial look overrides them in
-`v2/src/theme/clean.css` under `[data-look="clean"]`. Components use tokens
-only.
+`:root[data-theme="dark"]`). One look overrides them,
+`v2/src/theme/clean.css` under `[data-look="clean"]`, in development only.
+Components use tokens only.
 
 ### Visual language
 
@@ -160,7 +160,7 @@ reference, not a dashboard.
 - Color roles: background, surface, tint, text, text muted, text faint,
   accent, success, warning, danger, each in light and dark.
 - Spacing and size: `--space-1` (0.25rem) to `--space-8` (4rem);
-  `--container-width` 1127px as today.
+  `--container-width` 1160px.
 - Radii `--radius-sm|md|lg`; shadows `--shadow-subtle|card|raised`;
   motion `--duration-fast`, turned off under reduced motion in
   `global.css`; no z-index scale beyond the header and dialogs.

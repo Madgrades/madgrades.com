@@ -4,6 +4,7 @@
 import { beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import type { BrowserApi, LabsGroups } from "../../api/browser/browser-api.ts";
+import { catalogNotes } from "../../domain/program/catalog-notes.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 import type { DesignationList } from "../../domain/course/course-tags.ts";
 import type { MajorMatches } from "../../domain/program/major.ts";
@@ -23,6 +24,7 @@ const computerSciences = (lead: boolean): MajorMatches => ({
       degree: "BS",
       school: "College of Letters & Science",
       page: undefined,
+      notes: catalogNotes("", ""),
     },
     {
       slug: "computer-sciences-ba",
@@ -30,6 +32,7 @@ const computerSciences = (lead: boolean): MajorMatches => ({
       degree: "BA",
       school: "",
       page: undefined,
+      notes: catalogNotes("", ""),
     },
   ],
   lead,
@@ -40,6 +43,7 @@ function api(
   courses: readonly CourseSuggestion[],
   majors: MajorMatches | undefined,
   designations: readonly DesignationList[] = [],
+  designationsLead = false,
 ): BrowserApi & { readonly asked: (LabsGroups | undefined)[] } {
   const asked: (LabsGroups | undefined)[] = [];
   return {
@@ -51,6 +55,7 @@ function api(
         subjects: [],
         instructors: [],
         designations,
+        designationsLead,
         majors,
       });
     },
@@ -148,7 +153,12 @@ describe("SearchBox majors", () => {
 
   it("puts leading majors before leading lists, and the arrows follow", async () => {
     renderBox(
-      api([algorithmsWithGrades], computerSciences(true), [socialScience]),
+      api(
+        [algorithmsWithGrades],
+        computerSciences(true),
+        [socialScience],
+        true,
+      ),
       true,
       true,
     );

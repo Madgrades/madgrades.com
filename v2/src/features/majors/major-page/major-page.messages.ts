@@ -2,14 +2,14 @@
 export const majorPageMessages = {
   pageTitle: /*i18n*/ {
     id: "majorPage.pageTitle",
-    message: "{major}: required courses",
+    message: "{major}: requirements",
     comment:
       "Browser tab title of a major's page; {major} is like 'Computer Sciences, BS'",
   },
   description: /*i18n*/ {
     id: "majorPage.description",
     message:
-      "The courses you need for {major} at UW-Madison, with grades for each one and an order you could take them in.",
+      "The courses UW-Madison's catalog lists for {major}, with grades for each one.",
     comment: "Search engine description of a major's page",
   },
   subtitle: /*i18n*/ {
@@ -29,11 +29,11 @@ export const majorPageMessages = {
     comment:
       "Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
   },
-  overviewHeading: /*i18n*/ {
-    id: "majorPage.overviewHeading",
-    message: "What you need",
+  glanceHeading: /*i18n*/ {
+    id: "majorPage.glanceHeading",
+    message: "Courses at a glance",
     comment:
-      "Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below",
+      "Heading of the short list at the top of a major's page, one line per list of courses the catalog prints, each linking to its courses below; the major asks for more than courses, so not 'requirements'",
   },
   overviewLine: /*i18n*/ {
     id: "majorPage.overviewLine",
@@ -79,66 +79,40 @@ export const majorPageMessages = {
     comment:
       "Overview rule for a requirement asking for credits from a list that includes ranges like 'any COMP SCI course 400 to 679'",
   },
-  summaryUnstated: /*i18n*/ {
-    id: "majorPage.summaryUnstated",
+  summaryNames: /*i18n*/ {
+    id: "majorPage.summaryNames",
+    message: "the catalog lists {courses}",
+    comment:
+      "Overview line for a list whose rule the data doesn't give; {courses} is like 'CHEM 343, CHEM 344, and CHEM 345'",
+  },
+  summaryCounts: /*i18n*/ {
+    id: "majorPage.summaryCounts",
     message:
-      "{count, plural, one {# course, check the catalog for what you need} other {# courses, check the catalog for how many you need}}",
-    comment:
-      "Overview line for a requirement where the catalog gives no number of courses or credits needed",
+      "the catalog lists {pairs, select, yes {{count, plural, one {# option} other {# options}}} other {{count, plural, one {# course} other {# courses}}}}",
+    comment: "Overview line for a long list whose rule the data doesn't give",
   },
-  orderHeading: /*i18n*/ {
-    id: "majorPage.orderHeading",
-    message: "One order you could follow",
+  summarySeeList: /*i18n*/ {
+    id: "majorPage.summarySeeList",
+    message: "see the catalog's words",
     comment:
-      "Heading of the section that lays a major's courses out semester by semester",
+      "Overview line for a list that names no single course, such as 'Any DANCE course'",
   },
-  orderScope: /*i18n*/ {
-    id: "majorPage.orderScope",
-    message:
-      "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements. Your <0>Degree Audit (DARS)</0> lists them all.",
+  summaryPickOption: /*i18n*/ {
+    id: "majorPage.summaryPickOption",
+    message: "one option",
     comment:
-      "Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page",
+      "Overview rule where the catalog asks for one of several options, each its own list below",
   },
-  term: /*i18n*/ {
-    id: "majorPage.term",
-    message: "Year {year} {season, select, fall {Fall} other {Spring}}",
+  coursesHeading: /*i18n*/ {
+    id: "majorPage.coursesHeading",
+    message: "Courses the catalog lists",
     comment:
-      "Label of one semester in the order on a major's page, like 'Year 1 Fall'",
-  },
-  slotChoice: /*i18n*/ {
-    id: "majorPage.slotChoice",
-    message: "{group}: {count, plural, one {one} other {#}} of {options}",
-    comment:
-      "Places in one semester of the order for courses you choose; {count} is how many, {group} is the requirement's name, {options} like 'MATH 320, 340, or 341'",
-  },
-  slotChoiceMore: /*i18n*/ {
-    id: "majorPage.slotChoiceMore",
-    message:
-      "{group}: {count, plural, one {one} other {#}} of {first}, {second}, or {rest, plural, one {# other} other {# others}}",
-    comment:
-      "Places in one semester of the order for courses you choose from a long list; {count} is how many; {first} and {second} are the two most taken, like 'MATH 320' and '340'",
-  },
-  slotChoiceOptions: /*i18n*/ {
-    id: "majorPage.slotChoiceOptions",
-    message: "{group}: {count, plural, one {one} other {#}} of {total} options",
-    comment:
-      "Places in one semester of the order for a choice where some options are pairs of courses taken together; {count} is how many, {total} the options",
-  },
-  slotElective: /*i18n*/ {
-    id: "majorPage.slotElective",
-    message:
-      "{count, plural, one {Elective} other {# electives}} ({credits, plural, one {# credit} other {# credits}}{count, plural, one {} other { each}}) from {group}",
-    comment:
-      "Places in one semester of the order for electives, like 'Elective (3 credits) from Electives' or '2 electives (3 credits each) from Electives'",
-  },
-  requirementsHeading: /*i18n*/ {
-    id: "majorPage.requirementsHeading",
-    message: "Required courses",
-    comment: "Heading of the list of a major's requirements",
+      "Heading over every list of courses the catalog prints for a major; not all the major asks for, which majorPage.notShown says under it",
   },
   ruleAll: /*i18n*/ {
     id: "majorPage.ruleAll",
-    message: "Take all of these",
+    message:
+      "{count, plural, one {Take this course} other {Take all of these}}",
     comment: "Says a requirement group needs every course in it",
   },
   ruleCourses: /*i18n*/ {
@@ -152,12 +126,49 @@ export const majorPageMessages = {
     comment:
       "Says a requirement group needs this many credits from its courses",
   },
+  notShown: /*i18n*/ {
+    id: "majorPage.mayLeaveOut",
+    message:
+      "This list may leave out whole requirements of the major, and admission, GPA, residence, general education, and school or college requirements: see <0>the catalog</0>.",
+    comment:
+      "Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major",
+  },
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",
-    message:
-      "The catalog doesn't give a number for this list, so we don't count it as required. Check <0>UW-Madison's course catalog (the Guide)</0> for what you need.",
+    message: "Check the catalog for how many",
+    comment: "Under a list of courses whose rule we don't have",
+  },
+  ruleUnstatedLists: /*i18n*/ {
+    id: "majorPage.ruleUnstatedLists",
+    message: "Check the catalog for how many from each list",
     comment:
-      "Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major",
+      "Over several lists of courses under one heading, when we don't have the rule of any",
+  },
+  optionCount: /*i18n*/ {
+    id: "majorPage.optionCount",
+    message: "{count, plural, one {# option} other {# options}} to choose from",
+    comment:
+      "Over lists the catalog calls 'Option 1', 'Option 2' and so on, when it isn't known how many to pick",
+  },
+  credits: /*i18n*/ {
+    id: "majorPage.credits",
+    message:
+      "{same, select, yes {{min, plural, one {# credit} other {# credits}}} other {{min} to {max} credits}}",
+    comment:
+      "The credits the catalog prints beside a requirement, like '4 credits' or '10 to 13 credits'",
+  },
+  pathName: /*i18n*/ {
+    id: "majorPage.pathName",
+    message: "{name} (may be one of several to choose from)",
+    comment:
+      "Overview heading over one focus area, emphasis or track, like 'Fusion Plasma Focus Area'",
+  },
+  pathNote: /*i18n*/ {
+    id: "majorPage.pathNote",
+    message:
+      "This may be one of several paths to choose from. Check <0>the catalog</0>.",
+    comment:
+      "Under a section heading that names a focus area, emphasis or track; <0> links to the catalog's page for the major",
   },
   oneOfThese: /*i18n*/ {
     id: "majorPage.oneOfThese",
@@ -193,6 +204,12 @@ export const majorPageMessages = {
     message: "No grades on Madgrades",
     comment: "On a course a requirement names that has no grade reports",
   },
+  numberReused: /*i18n*/ {
+    id: "majorPage.numberReused",
+    message: "No grades under this title",
+    comment:
+      "On a course a requirement names whose number belonged to a course with another title before; Madgrades has grades only for that one",
+  },
   showAll: /*i18n*/ {
     id: "majorPage.showAll",
     message: "Show all {count}",
@@ -201,9 +218,23 @@ export const majorPageMessages = {
   },
   showCourses: /*i18n*/ {
     id: "majorPage.showCourses",
-    message: "{count, plural, one {Show # course} other {Show # courses}}",
+    message:
+      "{count, plural, one {Show # listed course} other {Show # listed courses}}",
     comment:
-      "Opens the courses of a requirement group whose rule we couldn't read; they start folded",
+      "Opens the courses of a requirement group whose rule we don't have; they start folded",
+  },
+  samplePlan: /*i18n*/ {
+    id: "majorPage.samplePlan",
+    message:
+      "For a sample plan by semester, look for “Four-Year Plan” in <0>this major's part of the catalog</0>.",
+    comment:
+      "Under the overview; 'Four-Year Plan' is a heading in the catalog's English PDF, so keep it in English; <0> links to the PDF at the major's first page",
+  },
+  optionsOnly: /*i18n*/ {
+    id: "majorPage.optionsOnly",
+    message: "This major's requirements are listed under its options.",
+    comment:
+      "Shown in place of a major's requirements when the catalog lists them only under its named options, which the page links above",
   },
   noRequirements: /*i18n*/ {
     id: "majorPage.noRequirements",

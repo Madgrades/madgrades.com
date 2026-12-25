@@ -18,7 +18,7 @@ production build, on home, search, a course page and explore.
 | Lighthouse performance score | 95 or more | `npm run lighthouse` |
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
-| CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
+| CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) for the CSS every page of a route has; the `budget` project (CI `e2e` job) for all a served page has, rules written only with a part included (`v2/scripts/html-budgets.ts`) |
 | HTML of one page, gzipped, CSS included | each page type's size on the e2e fixture on 2026-12-12 plus about 5%: 90.3 KB for the largest course page (PSYCH 202, rebased on 2026-12-13 when the enrollment rank, students enrolled each term and the GPA trend launched), 66.9 KB for the COMP SCI subject page (rebased on 2026-12-18 when students enrolled each term launched on subject pages), 25.5 to 38.2 KB for the others; pages and parts still in Labs are checked with their flag on (`v2/scripts/html-budgets.ts`, #753) | `npm run e2e:hermetic` (CI `e2e` job, the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` against any running build |
 | Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 5% over its 705 KB on 2026-12-13, after the launches above; COMP SCI: about 5% over its 541 KB with students enrolled each term), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
 
@@ -28,11 +28,14 @@ sees a limit coming before the one that trips it. Popups that open only on
 a click load their styles with their script, not in the page's inline CSS:
 the share drawer and the course compare picker (2026-12-11, which took the
 course page from 20.0 KB to 19.3 KB).
-Rules only some pages render (compare mode, the non-letter breakdown, the
-GPA trend and equation, course tags, enrollment history) live in a
+Rules only some pages render (compare mode, a grade chart of two series,
+the non-letter breakdown, the GPA trend and equation, course tags,
+enrollment history) live in a
 `*-css.ts` string and are written into the page only where that part
 renders, through `minifyCss` (`v2/src/ui/inline-style/minify-css.ts`),
-which drops comments and spaces.
+which drops comments and spaces. They still count toward the page's 20 KB:
+with every lab on, the largest of 300 sampled course pages went from 20.2
+to 19.9 KB when the two-series rules moved out (2026-12-25).
 
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
 tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to

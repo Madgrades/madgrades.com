@@ -56,11 +56,17 @@ export const courseTagsMessages = {
     comment:
       "Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'What these tags mean: 2026–27 course catalog, pages 4–6': what the link shows, then the source. {year} is an academic year; {first} and {last} are page numbers.",
   },
-  disclaimer: /*i18n*/ {
-    id: "courseTags.disclaimer",
-    message:
-      "Not official, and may be wrong or out of date. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>.",
+  genEdSource: /*i18n*/ {
+    id: "courseTags.genEdSource",
+    message: "Who each requirement is for: UW-Madison General Education",
     comment:
-      "Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).",
+      "Source link under a course's details, opening UW-Madison's General Education website (gened.wisc.edu), which says which students follow Core GenEd and which the earlier requirements: what the link shows, then the source.",
+  },
+  disclaimer: /*i18n*/ {
+    id: "courseTags.disclaimerCurrent",
+    message:
+      "Not official, and may be wrong or out of date. Tags are from the current catalog, so earlier terms may differ. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>.",
+    comment:
+      "Shown once under a course's catalog tags, and under the heading of a list of courses by tag. <0> links to UW's official course catalog, the Guide, at the course when there is one; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).",
   },
 };

@@ -1,24 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { isMet, neededGroupKind, stillNeeded } from "./checklist.ts";
 import type { Requirement } from "./requirement.ts";
-import { parseTicks, serializeTicks, toggleTick } from "./ticks.ts";
+import { eitherKey, parseTicks, serializeTicks, toggleTick } from "./ticks.ts";
 
 const course = (listing: string): Requirement => ({
   kind: "course",
   listing,
   key: listing,
-  sameTimeOk: false,
+  timing: "before",
   minGrade: undefined,
 });
 const any = (...parts: Requirement[]): Requirement => ({
   kind: "any",
   parts,
-  sameTime: false,
 });
 const all = (...parts: Requirement[]): Requirement => ({
   kind: "all",
   parts,
-  sameTime: false,
 });
 const standing: Requirement = {
   kind: "condition",
@@ -82,7 +80,7 @@ describe("isMet", () => {
 describe("stillNeeded", () => {
   it("is empty once met", () => {
     expect(stillNeeded(cs540, ticks("standing:graduate-professional"))).toEqual(
-      { groups: [], otherWays: [] },
+      { groups: [], otherWays: [], partWays: [] },
     );
   });
 
@@ -133,6 +131,20 @@ describe("ticks", () => {
     expect([...toggleTick(parseTicks(stored), "b")]).toEqual(["a"]);
   });
 
+  it("counts A for 'A or B', never the other way, and unticks either", () => {
+    const either = eitherKey(["b", "a"]);
+    const node = { ...standing, key: either } as Requirement;
+    expect(isMet(node, ticks("b"))).toBe(true);
+    expect(isMet(node, ticks(either))).toBe(true);
+    expect(isMet({ ...node, key: "a" } as Requirement, ticks(either))).toBe(
+      false,
+    );
+    // "a or c" doesn't say which, so it isn't enough for "a or b".
+    expect(isMet(node, ticks(eitherKey(["a", "c"])))).toBe(false);
+    expect([...toggleTick(ticks("b", "z"), either)]).toEqual(["z"]);
+    expect([...toggleTick(ticks("z"), either)]).toEqual(["z", either]);
+  });
+
   it("ignores what isn't a list of strings", () => {
     expect(parseTicks(null).size).toBe(0);
     expect(parseTicks("{").size).toBe(0);
@@ -170,4 +182,48 @@ describe("neededGroupKind", () => {
     });
     expect(neededGroupKind([standing])).toEqual({ kind: "only-other" });
   });
+});
+
+describe("stillNeeded with groups inside groups", () => {
+  it("follows the way with the fewest groups open, counting a choice by its easiest way", () => {
+    const first = all(course("A 1"), course("A 2"), course("A 3"));
+    const second = all(
+      course("B 1"),
+      any(all(course("C 1"), course("C 2"), course("C 3")), course("D 1")),
+    );
+    expect(
+      stillNeeded(any(first, second), ticks("A 1", "B 1")).otherWays[0],
+    ).toBe(first);
+  });
+
+  it("keeps the other ways of a choice inside the way followed", () => {
+    const inner = any(all(course("A 1"), course("A 2")), standing);
+    const way = all(course("M 1"), inner);
+    // Standing replaces A 1 and A 2, but M 1 is still needed with it.
+    expect(stillNeeded(way, ticks())).toMatchObject({
+      otherWays: [],
+      partWays: [standing],
+    });
+    expect(stillNeeded(way, ticks("M 1"))).toMatchObject({
+      otherWays: [standing],
+      partWays: [],
+    });
+    expect(stillNeeded(any(way, course("Z 1")), ticks())).toMatchObject({
+      otherWays: [course("Z 1")],
+      partWays: [standing],
+    });
+  });
+
+  it("sees a check two groups deep", () => {
+    const deep = any(
+      all(course("A 1"), course("A 2")),
+      all(course("B 1"), any(course("C 1"), course("C 2"))),
+    );
+    expect(stillNeeded(deep, ticks("C 1")).groups).toEqual([[course("B 1")]]);
+  });
+});
+
+it("keeps 30 checks through storage", () => {
+  const many = ticks(...Array.from({ length: 30 }, (_, i) => `c:${String(i)}`));
+  expect(parseTicks(serializeTicks(many))).toEqual(many);
 });

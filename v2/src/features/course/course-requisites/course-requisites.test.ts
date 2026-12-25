@@ -2,85 +2,99 @@ import { getContainerRenderer } from "@astrojs/preact/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
-import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
-import {
-  and,
-  course,
-  Coverage,
-  or,
-  view,
-} from "../../prerequisites/prerequisites-view.fixtures.ts";
+import type { GuideRequisites } from "../../../domain/prerequisites/guide-requisites.ts";
 import CourseRequisites from "./course-requisites.astro";
 
-async function render(shown: PrerequisitesView): Promise<string> {
+const citation = {
+  academicYear: "2026-27",
+  archiveUrl:
+    "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
+  page: 1162,
+};
+const stated = (text: string): GuideRequisites => ({
+  kind: "stated",
+  text,
+  citation,
+});
+
+async function render(
+  requisites: GuideRequisites,
+  extra: { laterCount?: number; href?: string; disclaimed?: boolean } = {},
+): Promise<string> {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
-  return container.renderToString(CourseRequisites, { props: { view: shown } });
+  return container.renderToString(CourseRequisites, {
+    props: {
+      requisites,
+      code: "M E 441",
+      laterCount: undefined,
+      href: undefined,
+      disclaimed: false,
+      ...extra,
+      report: {
+        entityKind: "course",
+        entityName: "M E 441: Radiation Heat Transfer",
+        entityCode: "mwdd",
+        pagePath: "/courses/mwdd",
+      },
+    },
+  });
 }
 
 describe("CourseRequisites", () => {
-  it("shows the summary, the count and a link, with no rows out of their groups", async () => {
-    const html = await render(
-      view(
-        Coverage.FULL,
-        "(ECON 301 or ECON 311) and (ECON 302 or ECON 312) and ECON 330",
-        and(
-          or(course("ECON 301"), course("ECON 311")),
-          or(course("ECON 302"), course("ECON 312")),
-          course("ECON 330"),
-        ),
-        { later: ["ECON 435", "ECON 436", "FINANCE 420", "FINANCE 421"] },
-      ),
-    );
-    expect(html).toMatch(/<h2[^>]*>Requisites<\/h2>/);
-    // One line under the heading: the requisites themselves.
-    expect(html).not.toContain("Courses you need to take first");
-    expect(html).toContain("You need all of these:");
-    expect(html).toContain("<li>one of ECON 301 or 311</li>");
-    // Rows picked out of their groups would read as the requisites.
-    expect(html).not.toContain("ECON 435");
-    expect(html).toContain(
-      "4 courses in 2 subjects list PSYCH 403 as a requisite.",
-    );
-    expect(html).toContain(
-      'href="/courses/nzbq/psychology-of-personality/prerequisites"',
-    );
-    expect(html).toContain("See all requisites");
-    expect(html).not.toContain("leads to");
+  it("quotes the Guide, time limits and same-semester courses included", async () => {
+    for (const text of [
+      "M E 340. Not open to students with credit for E C E 739 prior to fall 2024.",
+      "Concurrent enrollment in JOURN 202",
+      "ANTHRO 102, 212, 321, 322, or graduate/professional standing",
+    ]) {
+      const html = await render(stated(text));
+      expect(html).toContain(`lang="en">${text}</blockquote>`);
+      // The heading already says Requisites.
+      expect(html).not.toContain("Requisites:");
+    }
   });
 
-  it("says what the Guide won't allow in one sentence, with codes linked", async () => {
-    // ECON 400, page 1022: "Not open to students with credit for ECON 410."
-    const html = await render(
-      view(Coverage.FULL, "ECON 310", course("ECON 310"), {
-        exclusions: ["ECON 410"],
-      }),
-    );
-    expect(html).toMatch(
-      /<strong>Not open to students with credit for <a href="\/courses\/[a-z0-9]+\/[^"]*">ECON 410<\/a>\.<\/strong>/,
-    );
-    // The summary names only the requisite, never the excluded course.
-    expect(html).toContain("Requisites: ECON 310.");
-    expect(html).not.toMatch(/Requisites:[^<]*ECON 410/);
+  it("cites the Guide's page, says it isn't official and can be reported", async () => {
+    const html = await render(stated("Sophomore standing"));
+    expect(html).toContain("course catalog, page 1162");
+    expect(html).toContain("#page=1162");
+    expect(html).toContain("Not official.");
+    expect(html).toContain("Report a data issue");
   });
 
-  it("says when it couldn't read the requisites, and names none as needed", async () => {
-    const html = await render(
-      view(Coverage.PARTIAL, "PSYCH 202 or consent of instructor", {
-        type: "unparsed",
-        text: "PSYCH 202 or consent of instructor",
-      }),
-    );
-    expect(html).toContain(
-      "We couldn&#39;t fully read this course&#39;s requisites.",
-    );
-    expect(html).not.toContain("Requisites: PSYCH 202");
+  it("doesn't say it isn't official twice on one page", async () => {
+    const html = await render(stated("M E 340"), { disclaimed: true });
+    expect(html).not.toContain("Not official.");
   });
 
-  it("says no course lists it, with no year when the Guide's is unknown", async () => {
-    const html = await render(view(Coverage.NONE, "", undefined));
-    expect(html).toContain("Requisites: none.");
-    expect(html).toContain("lists PSYCH 403 as a requisite.");
-    expect(html).not.toContain("the  Guide");
+  it("links a requisites page only when there is one", async () => {
+    expect(await render(stated("Junior standing"))).not.toContain(
+      "data-course-requisites-all",
+    );
+    expect(
+      await render(stated("M E 340"), { href: "/courses/mwdd/prerequisites" }),
+    ).toContain('href="/courses/mwdd/prerequisites"');
+  });
+
+  it("counts the courses that list it, and says nothing about none or unknown", async () => {
+    const one = await render(stated("M E 340"), { laterCount: 1 });
+    expect(one).toContain(
+      "We found 1 course that lists M E 441 as a requisite.",
+    );
+    for (const extra of [{ laterCount: 0 }, {}]) {
+      expect(await render(stated("M E 340"), extra)).not.toContain(
+        "as a requisite",
+      );
+    }
+  });
+
+  it("tells none from unknown", async () => {
+    expect(await render({ kind: "none", citation })).toContain(
+      "The catalog lists no requisites for this course.",
+    );
+    const unknown = await render({ kind: "not-in-guide" });
+    expect(unknown).toContain("we don&#39;t know its requisites.");
+    expect(unknown).not.toContain("no requisites");
   });
 });

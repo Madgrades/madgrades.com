@@ -125,11 +125,26 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
   });
 
   // On a short range (introduction to computer vision: Fall 2025, Spring
-  // 2026 not offered, Fall 2026 in progress) and a long one.
-  for (const width of [360, 390]) {
-    test(`keeps x-axis names apart on a ${String(width)}px phone`, async ({
+  // 2026 not offered, Fall 2026 in progress) and a long one. At 768px the
+  // filters beside the chart leave it narrower than on a phone, and Spanish
+  // has the longest term names.
+  for (const [width, lang] of [
+    [320, "en"],
+    [360, "en"],
+    [390, "en"],
+    [390, "es"],
+    [768, "en"],
+    [768, "es"],
+    [900, "es"],
+  ] as const) {
+    test(`keeps x-axis names apart at ${String(width)}px in ${lang}`, async ({
       page,
+      context,
+      baseURL,
     }) => {
+      await context.addCookies([
+        { name: "lang", value: lang, url: baseURL ?? "" },
+      ]);
       await page.setViewportSize({ width, height: 844 });
       for (const path of [
         "/courses/pmlx/introduction-to-computer-vision",

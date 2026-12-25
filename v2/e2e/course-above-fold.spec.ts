@@ -117,8 +117,7 @@ test("Where to start leaves the subject's course list where it was", async ({
       { name: "mg_labs", value: "where-to-start", url: baseURL ?? "" },
     ]);
   await page.goto(math);
-  // Only a chip in the filter row is new; the list itself is unchanged.
-  await expect(page.locator("[data-where-to-start-chip]")).toHaveCount(1);
+  // At most a chip in the filter row is new; the list itself is unchanged.
   await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
   expect(Math.abs((await coursesTop()) - off)).toBeLessThanOrEqual(4);
 });

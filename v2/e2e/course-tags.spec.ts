@@ -86,7 +86,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     const block = page.locator(".course-tags");
     await expect(block.locator("dt")).toHaveText([
       "Size",
-      "Gen Ed",
+      "Core GenEd",
       "Breadth",
       "Level",
       "L&S credit",
@@ -148,20 +148,20 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
   }, info) => {
     await turnOn(context, baseURL, ["catalog-tags"]);
     await page.goto(psychology);
-    // One labelled row per designation, each with the catalog's meaning
-    // under its value, and no chips.
+    // One labelled row per designation, each with who it is for
+    // or the catalog's meaning under its value, and no chips.
     const block = page.locator(".course-tags");
     const tags = page.locator("[data-catalog-tags]");
     await expect(tags.locator("dt")).toHaveText([
-      "Gen Ed",
+      "Core GenEd",
       "Breadth",
       "Level",
       "L&S credit",
     ]);
     await expect(tags.locator("dd")).toHaveText([
-      /^Social & Behavioral Science\s*Individual and group behavior/,
-      /^Social Science\s*Using data to study people/,
-      /^Elementary\s*Introductory; usually open to all students/,
+      /^Social & Behavioral Science\s*For students who started college in Summer 2026 or later$/,
+      /^Social Science\s*For students who started college before Summer 2026, and for many degrees$/,
+      /^Elementary\s*Introductory; some need another course or a placement first/,
       /^Counts as liberal arts and science credit\s*Builds the College of Letters & Science's liberal arts/,
     ]);
     await expect(block.locator(".stat-badge")).toHaveCount(0);

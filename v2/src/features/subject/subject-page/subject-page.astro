@@ -46,11 +46,11 @@ import {
 } from "../../../domain/course/enrollment-history.ts";
 import { termSourceMap } from "../../../domain/course/term-source.ts";
 import type { SubjectEnrollment } from "../../../domain/subject/subject-enrollment.ts";
-import {
-  suggestedOnly,
-  type StartingCourse,
-  type WhereToStart as WhereToStartView,
+import type {
+  StartingCourse,
+  WhereToStart as WhereToStartView,
 } from "../../../domain/prerequisites/starting-course.ts";
+import { noneWord } from "../../prerequisites/requisite-copy/requisite-copy.ts";
 import { whereToStartMessages } from "../where-to-start/where-to-start.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -261,47 +261,60 @@ const enrollmentShown =
 
 const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
+// "Where to start" is a chip of its own: a short list that replaces the
+// course list, with no other filter beside it (a link that names one shows
+// the short list), offered only when some course qualifies.
+const startCount =
+  whereToStart === undefined
+    ? 0
+    : whereToStart.starting.length + whereToStart.afterAnother.length;
+const showStartChip = startCount > 0;
+const filteringByStart = query.start && showStartChip;
 const filteringByTerm =
-  query.termCode !== undefined && query.termCode === latestTerm?.code;
+  !filteringByStart &&
+  query.termCode !== undefined &&
+  query.termCode === latestTerm?.code;
 const nextSeason = nextRegularSeason(latestTerm);
 const filteringBySeason =
-  !filteringByTerm && query.season !== undefined && query.season === nextSeason;
+  !filteringByStart &&
+  !filteringByTerm &&
+  query.season !== undefined &&
+  query.season === nextSeason;
 const levelOptions = availableLevels(allRows);
 const showLevelFilters = levelOptions.length > 1;
 const availableLevelSet = new Set(levelOptions);
-const selectedLevels = showLevelFilters
-  ? query.levels.filter((level) => availableLevelSet.has(level))
-  : [];
+const selectedLevels =
+  showLevelFilters && !filteringByStart
+    ? query.levels.filter((level) => availableLevelSet.has(level))
+    : [];
 const selectedLevelSet = new Set(selectedLevels);
 const activeTermCode = filteringByTerm ? latestTerm.code : undefined;
 const activeSeason = filteringBySeason ? nextSeason : undefined;
-// "Where to start" is a chip of its own: a ranked list that replaces the
-// course list, with no other filter beside it, offered only when some
-// course qualifies.
-const startView =
-  whereToStart === undefined ? undefined : suggestedOnly(whereToStart);
-const startCount =
-  startView === undefined
-    ? 0
-    : startView.starting.length + startView.nextSteps.length;
-const showStartChip = startCount > 0;
-const filteringByStart = query.start && showStartChip;
-const startRow = (course: StartingCourse) => ({
-  course,
-  cues: allRows.find((row) => row.course.code === course.code)?.cues,
-  detail: t(whereToStartMessages.laterCourses, {
-    count: course.laterCount,
-    subjects: course.laterSubjectCount,
-  }),
-});
+const [prefix = "", suffix = ""] = t(whereToStartMessages.requisites, {
+  text: "\u0000",
+}).split("\u0000");
+const startRow = (course: StartingCourse) => {
+  const none = noneWord(course.requisites);
+  return {
+    course,
+    cues: allRows.find((row) => row.course.code === course.code)?.cues,
+    detail:
+      none === undefined
+        ? { detailQuote: { prefix, quote: course.requisites, suffix } }
+        : { detail: `${prefix}${none}${suffix}` },
+  };
+};
 const startGroups =
-  startView === undefined
+  whereToStart === undefined
     ? []
     : [
-        { heading: undefined, rows: startView.starting.map(startRow) },
         {
-          heading: t(whereToStartMessages.nextHeading),
-          rows: startView.nextSteps.map(startRow),
+          heading: t(whereToStartMessages.noCourseHeading),
+          rows: whereToStart.starting.map(startRow),
+        },
+        {
+          heading: t(whereToStartMessages.anotherFirstHeading),
+          rows: whereToStart.afterAnother.map(startRow),
         },
       ].filter((group) => group.rows.length > 0);
 const hasActiveFilter =
@@ -633,6 +646,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                   kind: "clear",
                   count:
                     selectedLevels.length +
+                    (filteringByStart ? 1 : 0) +
                     (filteringByTerm ? 1 : 0) +
                     (filteringBySeason ? 1 : 0),
                 }}
@@ -643,17 +657,19 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       </div>
 
       {filteringByStart ? (
-        <WhereToStart source={startView?.source} report={entityReportBase}>
+        <WhereToStart
+          laterSemesters={whereToStart?.laterSemesters ?? false}
+          source={whereToStart?.source}
+          report={entityReportBase}
+        >
           {startGroups.map((group) => (
             <section class="level-group">
-              {group.heading !== undefined && (
-                <div class="level-head">
-                  <h3>{group.heading}</h3>
-                  <span class="level-count">
-                    {formatCount(group.rows.length)}
-                  </span>
-                </div>
-              )}
+              <div class="level-head">
+                <h3>{group.heading}</h3>
+                <span class="level-count">
+                  {formatCount(group.rows.length)}
+                </span>
+              </div>
               <div class="course-list">
                 {group.rows.map((row) => (
                   <CourseCard
@@ -661,7 +677,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                     codes={row.course.codes}
                     href={coursePath(row.course)}
                     cues={row.cues}
-                    detail={row.detail}
+                    {...row.detail}
                   />
                 ))}
               </div>
@@ -965,9 +981,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     flex-direction: column;
   }
 
-  :global(.show-all-input:not(:checked)) ~ .levels .level-group-overflow,
-  :global(.show-all-input:not(:checked)) ~ .levels .course-overflow {
-    display: none;
+  @media screen {
+    :global(.show-all-input:not(:checked)) ~ .levels .level-group-overflow,
+    :global(.show-all-input:not(:checked)) ~ .levels .course-overflow {
+      display: none;
+    }
   }
 
   .older {

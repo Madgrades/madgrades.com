@@ -1,12 +1,23 @@
-import { groupHeading } from "../../../domain/program/group-heading.ts";
+import {
+  isOtherCourse,
+  pairNote,
+  shownTitle,
+} from "../../../domain/program/guide-title.ts";
 import { listingCodes } from "../../../domain/program/listing-codes.ts";
-import { readGroups } from "../../../domain/program/required-groups.ts";
+import {
+  requirementOutline,
+  type RequirementList,
+  type RequirementStatement,
+} from "../../../domain/program/requirement-outline.ts";
 import type {
   CourseRange,
+  CreditSpan,
   GroupRule,
   MajorView,
+  RequirementOption,
 } from "../../../domain/program/major.ts";
 import type { Grades } from "../../../domain/grades/grades.ts";
+import type { Term } from "../../../domain/terms/term.ts";
 import { courseCanonicalPath } from "../../../domain/url/entity-path.ts";
 
 /** A course a requirement names, ready for a course card. */
@@ -17,21 +28,31 @@ export interface CourseEntry {
   readonly title: string;
   /** Its course page; unset when Madgrades has no course for the listing. */
   readonly href: string | undefined;
+  /** Whether Madgrades' course of this number is an earlier, other one. */
+  readonly numberReused: boolean;
   readonly grades: Grades | undefined;
-  /** The course's ID, for its requisite links; unset off Madgrades. */
-  readonly courseId: string | undefined;
   /** A to F grades it has given, to rank choices by how often they're taken. */
   readonly taken: number;
+  /** The newest term it ran in, when that is years ago. */
+  readonly lastTerm: Term | undefined;
 }
 
 /** One way to meet a line: its courses, taken together. */
 export interface OptionEntry {
   readonly courses: readonly CourseEntry[];
+  /** What the Guide adds after courses taken together: `recommended`. */
+  readonly note: string | undefined;
 }
 
+/** A list of courses, ready to show. */
 export interface GroupSection {
+  readonly kind: "list";
   readonly id: string;
-  readonly heading: string;
+  /** Its own name or the heading over it, or undefined when it has neither. */
+  readonly heading: string | undefined;
+  /** The Guide's own words, shown in place of a rule we'd word ourselves. */
+  readonly sentence: string | undefined;
+  readonly credits: CreditSpan | undefined;
   readonly rule: GroupRule;
   /** Each line's options; any one option meets the line. */
   readonly lines: readonly (readonly OptionEntry[])[];
@@ -39,15 +60,32 @@ export interface GroupSection {
   /**
    * Rows naming no course Madgrades could read, such as a table row the
    * Guide's PDF set so its codes came out garbled: their text, as course-db
-   * serves it, shown plainly after the courses and never in the plan.
+   * serves it, shown plainly after the courses.
    */
   readonly notes: readonly string[];
-  /** Put together from pieces of the Guide's table, so the plan never fixes its courses. */
-  readonly pieced: boolean;
+  /** Whether it is, or belongs to, one of the options offered before it. */
+  readonly option: boolean;
+  /** Whether a sentence above it says how many of its lists to take. */
+  readonly counted: boolean;
 }
 
-export interface MajorSections {
-  readonly groups: readonly GroupSection[];
+/** Something asked for in the Guide's words, with no courses of its own. */
+export interface StatementSection {
+  readonly kind: "statement";
+  readonly id: string;
+  readonly heading: string | undefined;
+  readonly sentence: string | undefined;
+  readonly credits: CreditSpan | undefined;
+  /** Whether it asks for something, rather than explaining. */
+  readonly asks: boolean;
+  readonly offers: RequirementStatement["offers"];
+}
+
+/** The entries under one of the Guide's section headings. */
+export interface PageSection {
+  readonly name: string | undefined;
+  readonly path: boolean;
+  readonly entries: readonly (GroupSection | StatementSection)[];
 }
 
 /**
@@ -87,79 +125,94 @@ export function optionTaken(option: OptionEntry): number {
  * The page's requirement groups. A group of choices lists its options most
  * taken first, by A to F grades given, never by GPA.
  */
-export function majorSections(view: MajorView): MajorSections {
+export function majorSections(view: MajorView): readonly PageSection[] {
   const entry = (listing: string, title: string): CourseEntry => {
     const card = view.courses.get(listing);
-    const course = card?.course;
+    const numberReused =
+      card !== undefined && isOtherCourse(listing, title, card);
+    const course = numberReused ? undefined : card?.course;
     return {
       listing,
       codes: listingCodes(listing),
-      title: course?.title ?? title,
+      title: shownTitle(title, course?.title ?? ""),
+      numberReused,
       // Without the title in the address: a major lists up to 850 courses,
       // and repeating each title was a tenth of the page.
       href: course === undefined ? undefined : courseCanonicalPath(course),
       grades: course === undefined ? undefined : card?.grades,
-      courseId: course?.id,
       taken: course?.graded ?? 0,
+      lastTerm: course === undefined ? undefined : card?.lastTerm,
     };
   };
-  // A group naming no course or range is a heading or a note the extractor
-  // kept as a group; the notice already sends students to the Guide.
-  const { groups: required, pieced } = readGroups(view.groups);
-  const listed = required.filter(
-    (group) => group.lines.length > 0 || group.ranges.length > 0,
-  );
-  const groups: GroupSection[] = [];
-  for (const group of listed) {
-    const notes = group.lines.flatMap((line) =>
+  const optionEntry = ({ listings, title }: RequirementOption): OptionEntry => {
+    // Courses taken together share one title, "General Physics and General
+    // Physics", so each shows its own.
+    const own = (listing: string) =>
+      view.courses.get(listing)?.course?.title ?? "";
+    return listings.length === 1
+      ? {
+          courses: listings.map((listing) => entry(listing, title)),
+          note: undefined,
+        }
+      : {
+          courses: listings.map((listing) =>
+            entry(listing, own(listing) || title),
+          ),
+          note: pairNote(title, listings.map(own)),
+        };
+  };
+  const used = new Set<string>();
+  /** The entry's anchor; a group split in two gives its second part `-2`. */
+  const idFor = (number: number): string => {
+    const id = `group-${String(number)}`;
+    const own = used.has(id) ? `${id}-2` : id;
+    used.add(own);
+    return own;
+  };
+  const list = (group: RequirementList): GroupSection => ({
+    kind: "list",
+    id: idFor(group.number),
+    heading: group.name,
+    sentence: group.sentence,
+    credits: group.credits,
+    rule: group.rule,
+    lines: byTaken(
+      group.rule,
+      (flattens(group.rule)
+        ? group.lines.flatMap((line) => line.options.map((option) => [option]))
+        : group.lines.map((line) => line.options)
+      )
+        .map((options) =>
+          options
+            .filter((option) => option.listings.length > 0)
+            .map(optionEntry),
+        )
+        .filter((options) => options.length > 0),
+    ),
+    ranges: group.ranges,
+    notes: group.lines.flatMap((line) =>
       line.options
         .filter((option) => option.listings.length === 0 && option.title !== "")
         .map((option) => option.title),
-    );
-    const section: GroupSection = {
-      id: `group-${String(group.number)}`,
-      heading: groupHeading(group),
-      rule: group.rule,
-      lines: byTaken(
-        group.rule,
-        (flattens(group.rule)
-          ? group.lines.flatMap((line) =>
-              line.options.map((option) => [option]),
-            )
-          : group.lines.map((line) => line.options)
-        )
-          .map((options) =>
-            options
-              .filter((option) => option.listings.length > 0)
-              .map((option): OptionEntry => ({
-                courses: option.listings.map((listing) =>
-                  entry(listing, option.title),
-                ),
-              })),
-          )
-          .filter((options) => options.length > 0),
-      ),
-      ranges: group.ranges,
-      notes,
-      pieced: pieced.has(group.number),
-    };
-    // A table the Guide breaks over rows or pages comes out as runs of
-    // groups under one heading; unread ones show as one.
-    const previous = groups.at(-1);
-    if (
-      previous?.rule.kind === "unstated" &&
-      section.rule.kind === "unstated" &&
-      previous.heading === section.heading
-    ) {
-      groups[groups.length - 1] = {
-        ...previous,
-        lines: [...previous.lines, ...section.lines],
-        ranges: [...previous.ranges, ...section.ranges],
-        notes: [...previous.notes, ...section.notes],
-      };
-      continue;
-    }
-    groups.push(section);
-  }
-  return { groups };
+    ),
+    option: group.option,
+    counted: group.counted,
+  });
+  return requirementOutline(view.groups).map((section): PageSection => ({
+    name: section.name,
+    path: section.path,
+    entries: section.entries.map((item) =>
+      item.kind === "list"
+        ? list(item)
+        : {
+            kind: "statement",
+            id: idFor(item.number),
+            heading: item.name,
+            sentence: item.sentence,
+            credits: item.credits,
+            asks: item.asks,
+            offers: item.offers,
+          },
+    ),
+  }));
 }

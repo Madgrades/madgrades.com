@@ -4,11 +4,13 @@ import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
 import {
   and,
+  audience,
+  concurrent,
   course,
   Coverage,
   or,
   view,
-} from "../prerequisites-view.fixtures.ts";
+} from "../../../api/wire/prerequisites-view.fixtures.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { loadPrerequisites } from "../load-prerequisites.ts";
 import PrerequisitesPage from "./prerequisites-page.astro";
@@ -27,7 +29,7 @@ async function render(shown: PrerequisitesView): Promise<string> {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
   return container.renderToString(PrerequisitesPage, {
-    props: { view: shown, chain: new Map(), gradeRange: undefined },
+    props: { view: shown, gradeRange: undefined },
   });
 }
 
@@ -49,8 +51,10 @@ describe("PrerequisitesPage", () => {
       '1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf#page=1958" target="_blank" rel="noopener noreferrer">course catalog (the Guide)</a>',
     );
     expect(html).toMatch(/aria-label="I(&#39;|')ve taken PSYCH 202"/);
-    // The Guide's own words, always shown, above its citation.
-    expect(html).toMatch(/<blockquote[^>]*>PSYCH 202<\/blockquote>/);
+    // The Guide's own words, always shown, once.
+    expect(
+      html.match(/<blockquote[^>]*lang="en"[^>]*>PSYCH 202</g),
+    ).toHaveLength(1);
     expect(html).toContain(
       "This course&#39;s requisites: 2026\u2060–\u206027 course catalog, page 1958",
     );
@@ -64,16 +68,148 @@ describe("PrerequisitesPage", () => {
       view(Coverage.PARTIAL, "PSYCH 202 or consent of instructor", {
         type: "unparsed",
         text: "PSYCH 202 or consent of instructor",
+        mentions: ["PSYCH 202"],
       }),
     );
     expect(html).toContain("PSYCH 202 or consent of instructor");
     expect(html).not.toContain('type="checkbox"');
     expect(html).toContain("Not official");
+    expect(html).toContain("We couldn&#39;t fully read these requisites");
+    // No rows, and nothing said of courses it can't tell apart.
+    expect(html).not.toContain("data-prereq-card");
+    expect(html).not.toContain("data-next-requisites");
   });
 
-  it("says when the Guide lists nothing", async () => {
-    const html = await render(view(Coverage.NONE, "", undefined));
-    expect(html).toContain("The catalog lists no requisites for this course.");
+  it("gives the Guide's words once when it can't read them", async () => {
+    const text = "ECON 101 or 215 prior to Fall 2024";
+    const html = await render(
+      view(Coverage.UNPARSED, text, { type: "unparsed", text }),
+    );
+    expect(html.split(text)).toHaveLength(2);
+  });
+
+  it("marks a course to take in the same semester, apart from one taken (JOURN 203)", async () => {
+    const html = await render(
+      view(
+        Coverage.FULL,
+        "Concurrent enrollment in JOURN 202",
+        concurrent(course("JOURN 202")),
+      ),
+    );
+    expect(html).toContain("Concurrent enrollment in JOURN 202");
+    expect(html).toContain(
+      "Concurrent enrollment means taking it in the same semester.",
+    );
+    expect(html).toContain("Take it in the same semester");
+    expect(html).toMatch(
+      /aria-label="I(&#39;|')ll take JOURN 202 in the same semester"/,
+    );
+    expect(html).not.toMatch(/aria-label="I(&#39;|')ve taken JOURN 202"/);
+    expect(html).not.toMatch(/pq-group-label">All of these/);
+  });
+
+  it("reads 'X, or concurrent enrollment in X' as one course (THEATRE 234)", async () => {
+    const html = await render(
+      view(
+        Coverage.FULL,
+        "THEATRE 100, or concurrent enrollment in THEATRE 100",
+        or(course("THEATRE 100"), concurrent(course("THEATRE 100"))),
+      ),
+    );
+    expect(html.match(/type="checkbox"/g)).toHaveLength(1);
+    expect(html).toContain("Or take it at the same time");
+  });
+
+  it("never makes who can't take it a checkbox (ACCT I S 329)", async () => {
+    const words =
+      "Not open to students declared in Business: Accounting BBA program";
+    const html = await render(
+      view(
+        Coverage.FULL,
+        `ACCT I S 100. ${words}`,
+        and(course("ACCT I S 100"), audience(words)),
+      ),
+    );
+    expect(html.match(/type="checkbox"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      new RegExp(`data-prereq-restrictions[^>]*><p[^>]*>${words}<`),
+    );
+  });
+
+  it("gives an exclusion with a time limit in the Guide's words, never as a check (M E 441)", async () => {
+    const words =
+      "Not open to students with credit for E C E 739 prior to fall 2024.";
+    const html = await render(
+      view(Coverage.FULL, `M E 340. ${words}`, course("M E 340"), {
+        exclusions: ["E C E 739"],
+      }),
+    );
+    expect(html).toContain("data-prereq-restrictions");
+    expect(html).not.toContain("data-prereq-exclusions");
+  });
+
+  it("says there's nothing to check off when only an exclusion is printed (ACCT I S 100)", async () => {
+    const html = await render(
+      view(
+        Coverage.NONE,
+        "Not open to students with credit for ACCT I S 300",
+        undefined,
+        { exclusions: ["ACCT I S 300"] },
+      ),
+    );
+    expect(html).toContain("The catalog lists nothing else for this course.");
+    expect(html).not.toContain("lists no requisites for this course");
+  });
+
+  it("tells none from unknown", async () => {
+    const none = await render(view(Coverage.NONE, "None", undefined));
+    expect(none).toContain("The catalog lists no requisites for this course.");
+    const unknown = await render(view(Coverage.NONE, "", undefined));
+    expect(unknown).toContain("We don&#39;t have requisites for PSYCH 403.");
+    expect(unknown).not.toContain("lists no requisites");
+  });
+
+  it("says which rows it found, with the Guide's words for one it can't sum up", async () => {
+    const html = await render(
+      view(Coverage.NONE, "None", undefined, {
+        later: [
+          {
+            listing: "L 9",
+            text: "PSYCH 403 and two others",
+            lastSpring: 2004,
+          },
+          { listing: "L 1", tree: course("PSYCH 403") },
+          { listing: "M 1" },
+        ],
+      }),
+    );
+    expect(html).toContain(
+      "We found 3 courses in 2 subjects that list PSYCH 403 as a requisite.",
+    );
+    expect(html).toMatch(
+      /Its requisites:(<!-- -->)? ?<span lang="en"[^>]*>PSYCH 403 and two others</,
+    );
+    expect(html).toContain("Last taught Spring 2004");
+    expect(html).toContain("See its page for its requisites");
+    expect(html.match(/>No other requisites</g)).toHaveLength(1);
+    // Courses go by number within a subject.
+    expect(html.indexOf('data-prereq-card="L 1"')).toBeLessThan(
+      html.indexOf('data-prereq-card="L 9"'),
+    );
+    const alone = await render(view(Coverage.NONE, "None", undefined));
+    expect(alone).toContain(
+      "We found no course that lists PSYCH 403 as a requisite.",
+    );
+  });
+
+  it("quotes what its requisites require", async () => {
+    const html = await render(
+      view(Coverage.FULL, "PSYCH 202", course("PSYCH 202"), {
+        requisitesOf: { "PSYCH 202": "Sophomore standing" },
+      }),
+    );
+    expect(html).toContain('data-next-requisite="PSYCH 202"');
+    expect(html).toMatch(/lang="en"[^>]*>Sophomore standing</);
   });
 });
 
@@ -92,7 +228,6 @@ describe("PrerequisitesPage with mixed and/or", () => {
       "ECON 330, page 1019",
       "(ECON 101 and 102) or ECON 111",
       or(and(course("ECON 101"), course("ECON 102")), course("ECON 111")),
-      ["Requisites: ECON 101 and 102.", "Or instead: ECON 111."],
     ],
     [
       "ECON 435, page 1024",
@@ -102,12 +237,6 @@ describe("PrerequisitesPage with mixed and/or", () => {
         or(course("ECON 302"), course("ECON 312")),
         course("ECON 330"),
       ),
-      [
-        "You need all of these:",
-        "one of ECON 301 or 311",
-        "one of ECON 302 or 312",
-        "ECON 330",
-      ],
     ],
     [
       "ECON 570, page 1035",
@@ -120,11 +249,10 @@ describe("PrerequisitesPage with mixed and/or", () => {
         ),
         or(course("ECON 301"), course("ECON 311")),
       ),
-      [],
     ],
   ])(
     "labels every group in %s, with no bare and or or",
-    async (_, text, tree, summary) => {
+    async (_, text, tree) => {
       const html = await render(view(Coverage.FULL, text, tree));
       const words = textOnly(html);
       // A plain "or" shows only as the break between two ways through
@@ -135,9 +263,6 @@ describe("PrerequisitesPage with mixed and/or", () => {
         ).toBeLessThanOrEqual(html.split('class="pq-or"').length - 1);
       }
       expect(html).not.toContain("pq-connector");
-      for (const line of summary) {
-        expect(html).toContain(line);
-      }
     },
   );
 

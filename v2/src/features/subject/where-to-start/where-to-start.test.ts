@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import type { GuideCitation } from "../../../domain/prerequisites/prerequisites-view.ts";
+import type { GuideCitation } from "../../../domain/prerequisites/guide-requisites.ts";
 import WhereToStart from "./where-to-start.astro";
 
 const source: GuideCitation = {
@@ -10,10 +10,14 @@ const source: GuideCitation = {
   page: undefined,
 };
 
-async function render(citation: GuideCitation | undefined): Promise<string> {
+async function render(
+  citation: GuideCitation | undefined,
+  laterSemesters = false,
+): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(WhereToStart, {
     props: {
+      laterSemesters,
       source: citation,
       report: {
         entityName: "COMP SCI: Computer Sciences",
@@ -26,12 +30,21 @@ async function render(citation: GuideCitation | undefined): Promise<string> {
 }
 
 describe("WhereToStart", () => {
-  it("says how the rows are ranked, above them", async () => {
+  it("says which courses these are, above them", async () => {
     const html = await render(source);
     expect(html).toContain(
-      "ranked by how many other courses list them as a requisite or as one option",
+      "Some first courses here, picked by how many other courses build on them or how many students took them last year. Others may be open to you too.",
     );
-    expect(html.indexOf("ranked by")).toBeLessThan(html.indexOf("MATH 340"));
+    expect(html.indexOf("Some first courses here")).toBeLessThan(
+      html.indexOf("MATH 340"),
+    );
+  });
+
+  it("points a student who knows a listed language to later courses, promising no test", async () => {
+    const line =
+      "Already know a language listed here? Ask the department about placement into a later course.";
+    expect(await render(source, true)).toContain(line);
+    expect(await render(source)).not.toContain("Already know");
   });
 
   it("cites the catalog edition by its archived copy, with Report a data issue", async () => {
@@ -43,6 +56,15 @@ describe("WhereToStart", () => {
     expect(html).not.toContain("guide.wisc.edu/pdf");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");
+    expect(html).toContain("advising.wisc.edu/find-an-advisor");
+  });
+
+  it("says it isn't official in the other labs' small muted text, with no box", async () => {
+    const html = await render(source);
+    expect(html).toMatch(/<p class="wts-notice"[^>]*>\s*Not official\./);
+    const rule = /\.wts-notice\{([^}]*)\}/.exec(html)?.[1] ?? "";
+    expect(rule).toContain("color:var(--color-text-muted)");
+    expect(rule).not.toMatch(/background|border/);
   });
 
   it("opens a saved Guide release asset on this site", async () => {

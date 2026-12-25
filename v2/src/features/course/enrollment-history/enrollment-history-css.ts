@@ -175,6 +175,7 @@ export const enrollmentHistoryCss = minifyCss(`
   position: relative;
   grid-row: 2;
   grid-column: 3;
+  container-type: inline-size;
 }
 .enrollment-history .eh-x-ticks span {
   position: absolute;
@@ -213,11 +214,26 @@ export const enrollmentHistoryCss = minifyCss(`
   .enrollment-history .eh-plot svg {
     height: 132px;
   }
+}
+/* By the plot's own width, which beside the filters is narrower on a tablet
+   than on a phone: four term names need about 30rem, three 17rem (20rem in
+   Spanish), and the first and last always fit. */
+@container (max-width: 30rem) {
   .enrollment-history .eh-desktop-only {
     display: none;
   }
   .enrollment-history .eh-phone-only {
     display: inline;
+  }
+}
+@container (max-width: 17rem) {
+  .enrollment-history .eh-first ~ :not(.eh-last) {
+    display: none;
+  }
+}
+@container (max-width: 20rem) {
+  .enrollment-history .eh-first:lang(es) ~ :not(.eh-last) {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -27,6 +27,7 @@ export function suggestionsFor(
   return {
     ...result,
     designations: wanted.designations ? result.designations : [],
+    designationsLead: wanted.designations && result.designationsLead === true,
     majors: wanted.majors ? result.majors : undefined,
   };
 }

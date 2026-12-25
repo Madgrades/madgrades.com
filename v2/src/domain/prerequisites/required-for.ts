@@ -10,9 +10,12 @@ export interface SubjectGroup<T> {
 /** The courses that list a course as a requisite, by subject. */
 export interface RequiredFor<T> {
   readonly total: number;
-  /** Largest subject first, ties by subject; courses keep their order. */
+  /** Largest subject first, ties by subject; courses by number. */
   readonly groups: readonly SubjectGroup<T>[];
 }
+
+const courseNumber = (listing: string) =>
+  Number.parseInt(listing.slice(listing.lastIndexOf(" ") + 1), 10);
 
 /**
  * Groups courses by the subject of their first listing, so a cross-listed
@@ -32,7 +35,14 @@ export function requiredFor<T extends { readonly codes: readonly string[] }>(
     }
   }
   const groups = [...bySubject]
-    .map(([subject, list]) => ({ subject, courses: list }))
+    .map(([subject, list]) => ({
+      subject,
+      courses: list.sort(
+        (a, b) =>
+          courseNumber(a.codes[0] ?? "") - courseNumber(b.codes[0] ?? "") ||
+          (a.codes[0] ?? "").localeCompare(b.codes[0] ?? ""),
+      ),
+    }))
     .sort(
       (a, b) =>
         b.courses.length - a.courses.length ||

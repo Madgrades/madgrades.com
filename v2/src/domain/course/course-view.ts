@@ -1,6 +1,7 @@
 import type { GradeCounts, Grades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 import type { CatalogDesignations, EnrollmentRank } from "./course-tags.ts";
+import type { GuideRequisites } from "../prerequisites/guide-requisites.ts";
 import type { TermSource } from "./term-source.ts";
 
 /** What the course page shows: everything, one instructor, one term, or both. */
@@ -50,6 +51,10 @@ export interface CourseView {
   readonly latestSubjectCodes: readonly string[];
   /** Whether the course has a prerequisites page to link to. */
   readonly hasPrerequisitesPage: boolean;
+  /** Its requisites in the newest Guide; undefined when the API doesn't say. */
+  readonly requisites?: GuideRequisites | undefined;
+  /** How many courses list it as a requisite; undefined until the API says. */
+  readonly laterCourseCount?: number | undefined;
   /** The whole course's grades, which a selection is compared against. */
   readonly cumulative: Grades;
   readonly grades: Grades;

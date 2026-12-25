@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import { wireSearchFilterDirtyState } from "./dirty-state.ts";
+import {
+  initSearchFilterDirtyStates,
+  wireSearchFilterDirtyState,
+} from "./dirty-state.ts";
 
 function buildForm(): HTMLFormElement {
   const form = document.createElement("form");
@@ -65,5 +68,30 @@ describe("wireSearchFilterDirtyState", () => {
     });
 
     cleanup();
+  });
+});
+
+describe("initSearchFilterDirtyStates", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("drops unapplied choices when Back restores the page from memory", async () => {
+    const form = buildForm();
+    initSearchFilterDirtyStates();
+    const level = form.querySelector<HTMLInputElement>('input[name="level"]');
+    level?.click();
+    expect(form.dataset.dirty).toBe("true");
+
+    const shown = (persisted: boolean) => {
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted }));
+    };
+    shown(false);
+    expect(level?.checked).toBe(true);
+    shown(true);
+    expect(level?.checked).toBe(false);
+    await vi.waitFor(() => {
+      expect(form.dataset.dirty).toBe("false");
+    });
   });
 });

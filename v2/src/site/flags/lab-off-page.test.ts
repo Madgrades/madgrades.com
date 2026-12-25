@@ -87,7 +87,9 @@ describe("a page behind a lab the visitor doesn't have on", () => {
     const chinese = await notFound("?lab=open-lab", "zh-CN");
     expect(await chinese.text()).toContain("开启“Course maps”即可查看。");
     const spanish = await notFound("?lab=open-lab", "es");
-    expect(await spanish.text()).toContain("Activa Course maps para verla.");
+    expect(await spanish.text()).toContain(
+      "Activa &quot;Course maps&quot; para verla.",
+    );
   });
 
   it.each(["", "killed-lab", "launched-lab", "internal-flag", "<b>x"])(

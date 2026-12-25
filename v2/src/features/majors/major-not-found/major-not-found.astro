@@ -1,21 +1,43 @@
 ---
 // What an unknown or old major's URL shows: majors are named as in the
-// newest catalog only, so a renamed or discontinued major's link lands here,
-// with the list of majors and a search for its courses rather than a bare
-// "Page not found".
+// newest catalog only, so a renamed major's link lands here, as does a
+// certificate's, minor's or option's: with the majors it may mean, the list
+// of majors and a search for its courses rather than a bare "Page not found".
+import type { MajorSummary } from "../../../domain/program/major.ts";
+import { majorPath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
+import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
+import { majorNote } from "../major-note.ts";
 import { majorNotFoundMessages as m } from "./major-not-found.messages.ts";
 import { searchWords } from "./search-words.ts";
 
 interface Props {
   slug: string;
+  /** The majors the slug may mean. */
+  similar: readonly MajorSummary[];
 }
-const { slug } = Astro.props;
+const { slug, similar } = Astro.props;
 ---
 
 <div class="container major-not-found" data-major-not-found>
   <h1>{t(m.title)}</h1>
   <p>{t(m.text)}</p>
+  {similar.length > 0 && (
+    <nav class="similar" aria-labelledby="similar-majors">
+      <h2 id="similar-majors">{t(m.similar)}</h2>
+      <ul>
+        {similar.map((major) => (
+          <li>
+            <DirectoryRow
+              name={major.name}
+              href={majorPath(major.slug)}
+              note={majorNote(major)}
+            />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
   <a class="button button-primary" href="/majors">
     {t(m.allMajors)}
   </a>
@@ -27,7 +49,7 @@ const { slug } = Astro.props;
       id="major-not-found-q"
       class="field-input"
       type="search"
-      name="q"
+      name="query"
       value={searchWords(slug)}
       placeholder={t(m.searchLabel)}
     />
@@ -56,6 +78,23 @@ const { slug } = Astro.props;
 
   p {
     margin: 0;
+  }
+
+  .similar {
+    width: 100%;
+    max-width: 32rem;
+  }
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .search {

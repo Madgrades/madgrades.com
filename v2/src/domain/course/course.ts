@@ -4,7 +4,7 @@ import type { MajorMatches } from "../program/major.ts";
 import type { Term } from "../terms/term.ts";
 import type { TimeframePreset } from "../terms/timeframe.ts";
 import type { Offering } from "./course-cues.ts";
-import type { DesignationList } from "./course-tags.ts";
+import type { TagSuggestion } from "./course-tags.ts";
 
 /** A course across its terms, such as COMP SCI 577. */
 export interface Course {
@@ -55,7 +55,9 @@ export interface SuggestResult {
    * Catalog designations the words name, such as Core GenEd: Social &
    * Behavioral Science; empty unless asked for (Labs, `catalog-tags`).
    */
-  readonly designations: readonly DesignationList[];
+  readonly designations: readonly TagSuggestion[];
+  /** Whether the words name one outright, so the lists come before courses. */
+  readonly designationsLead?: boolean | undefined;
   /**
    * Majors the words name; undefined unless asked for (Labs, `majors`) or
    * when none match.

@@ -3,6 +3,7 @@ import type {
   CourseCardView,
   SearchView,
 } from "../../domain/listing/list-views.ts";
+import { suggestTags } from "./named-tags/suggest-tags.ts";
 import type { SearchQuery } from "./search-query.ts";
 
 /** What the search page shows. */
@@ -40,7 +41,8 @@ export async function loadSearch(
   api: Pick<VisitorApi, "searchPage">,
   query: SearchQuery,
   options: {
-    /** Also read every designation, for the filter's choices. */
+    /** Also read every designation, for the filter's choices and
+     * {@link withNamedTags}. */
     readonly listDesignations: boolean;
   } = { listDesignations: false },
 ): Promise<SearchResults | undefined> {
@@ -64,4 +66,37 @@ export async function loadSearch(
   return defaultBrowse
     ? { ...result, courses: prioritizeActiveGraded(result.courses) }
     : result;
+}
+
+/**
+ * A page of search results, read with every designation, with the tags its
+ * words name.
+ */
+export async function withNamedTags(
+  api: Pick<VisitorApi, "searchPage">,
+  result: SearchView | undefined,
+  query: Pick<SearchQuery, "query" | "page" | "compareWith">,
+): Promise<SearchView | undefined> {
+  if (
+    result === undefined ||
+    query.query === "" ||
+    query.page !== 1 ||
+    query.compareWith !== undefined
+  ) {
+    return result;
+  }
+  const offered = await suggestTags(
+    api,
+    query.query,
+    {
+      tags: result.matchingDesignations ?? [],
+      lead: result.matchingDesignationsLead === true,
+    },
+    () => Promise.resolve(result.allDesignations ?? []),
+  );
+  return {
+    ...result,
+    matchingDesignations: offered.tags,
+    matchingDesignationsLead: offered.lead,
+  };
 }

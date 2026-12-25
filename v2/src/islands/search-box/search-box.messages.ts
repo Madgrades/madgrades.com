@@ -27,7 +27,7 @@ export const searchBoxMessages = {
   designations: /*i18n*/ {
     id: "searchBox.designations",
     comment:
-      "Heading of the search suggestions that are lists of courses from UW's course catalog, such as every course that counts for Core GenEd: Social & Behavioral Science.",
+      "Heading of the search suggestions that are lists of courses from UW's course catalog, such as the courses tagged Core GenEd: Social & Behavioral Science.",
     message: "Lists from the course catalog",
   },
   majors: /*i18n*/ {
@@ -39,7 +39,7 @@ export const searchBoxMessages = {
   designationName: /*i18n*/ {
     id: "searchBox.designationName",
     comment:
-      "A list of courses in the search suggestions, named by a designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Gen Ed, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science.",
+      "A list of courses in the search suggestions, named by a designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Core GenEd, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science.",
     message: "{category}: {value}",
   },
   designationOneCourse: /*i18n*/ {

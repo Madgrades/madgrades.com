@@ -1,4 +1,3 @@
-import { LeadKind } from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
 import {
   Program_Kind,
   type Program,
@@ -7,24 +6,41 @@ import {
 import type { ShowProgramPageResponse } from "../../gen/madgrades/v2/program_page_pb.ts";
 import type { SearchPagePrograms } from "../../gen/madgrades/v2/search_page_pb.ts";
 import type {
-  CourseLink,
+  CreditSpan,
   GroupRule,
-  LinkKind,
   MajorCourse,
   MajorMatches,
+  MajorOption,
   MajorSummary,
   MajorView,
   RequirementGroup,
 } from "../../domain/program/major.ts";
+import {
+  catalogNotes,
+  closingLast,
+  honorsSections,
+  nextProgramPage,
+  type CatalogNotes,
+} from "../../domain/program/catalog-notes.ts";
 import { majorName, majorSchool } from "../../domain/program/school.ts";
-import { courseFromWire, gpaGradesFromWire, idOf } from "./wire-conversion.ts";
+import {
+  courseFromWire,
+  gpaGradesFromWire,
+  idOf,
+  termFromWire,
+} from "./wire-conversion.ts";
+
+const pageOf = (program: Program): number | undefined =>
+  program.source !== undefined && program.source.page > 0
+    ? program.source.page
+    : undefined;
+
+const notesOf = (program: Program): CatalogNotes =>
+  catalogNotes(program.source?.edition ?? "", idOf(program.name));
 
 /** A major on the list, from `ListPrograms`. */
 export function majorSummaryFromWire(program: Program): MajorSummary {
-  const page =
-    program.source !== undefined && program.source.page > 0
-      ? program.source.page
-      : undefined;
+  const page = pageOf(program);
   return {
     slug: idOf(program.name),
     name: majorName(program.displayName, program.qualifier),
@@ -34,26 +50,38 @@ export function majorSummaryFromWire(program: Program): MajorSummary {
       page,
     }),
     page,
+    notes: notesOf(program),
+  };
+}
+
+function optionFromWire(program: Program): MajorOption {
+  return {
+    name:
+      program.optionTitle === "" ? program.displayName : program.optionTitle,
+    page: pageOf(program),
+    notes: notesOf(program),
   };
 }
 
 /**
  * The majors among the programs a search's words name, as /majors lists
  * them (the site has pages for majors only), or undefined when there are
- * none. They lead only when the API's first program is a major the site
- * shows, since the lead is about that program.
+ * none. Those the Guide says are closing come after the others. They lead
+ * only when the API's first program is a major the site shows, since the
+ * lead is about that program.
  */
 export function majorMatchesFromWire(
   programs: SearchPagePrograms | undefined,
 ): MajorMatches | undefined {
   const shown = (programs?.programs ?? []).filter(
-    (program) => program.kind === Program_Kind.MAJOR && program.found,
+    (program) => program.kind === Program_Kind.MAJOR,
   );
   if (programs === undefined || shown.length === 0) {
     return undefined;
   }
+  const majors = shown.map(majorSummaryFromWire);
   return {
-    majors: shown.map(majorSummaryFromWire),
+    majors: closingLast(majors),
     lead: programs.lead && shown[0] === programs.programs[0],
   };
 }
@@ -71,13 +99,24 @@ function ruleFromWire(group: WireGroup): GroupRule {
   }
 }
 
+function creditsFromWire(group: WireGroup): CreditSpan | undefined {
+  const min = group.creditsMin ?? group.creditsMax;
+  return min === undefined || min === 0
+    ? undefined
+    : { min, max: group.creditsMax ?? min };
+}
+
 function groupFromWire(group: WireGroup): RequirementGroup {
   return {
     number: group.number,
     section: group.section,
     label: group.label,
     rule: ruleFromWire(group),
+    credits: creditsFromWire(group),
     lines: group.items.map((item) => ({
+      ownCredits: item.alternatives.some(
+        (alternative) => alternative.creditsMin !== undefined,
+      ),
       options: item.alternatives.map((alternative) => ({
         listings: alternative.courses.map((course) => course.listing),
         title: alternative.title,
@@ -90,13 +129,6 @@ function groupFromWire(group: WireGroup): RequirementGroup {
     })),
   };
 }
-
-const linkKinds: Readonly<Record<LeadKind, LinkKind | undefined>> = {
-  [LeadKind.UNSPECIFIED]: undefined,
-  [LeadKind.REQUIRED]: "required",
-  [LeadKind.ONE_OF]: "one-of",
-  [LeadKind.CONCURRENT]: "concurrent",
-};
 
 /** A program's page, from `ShowProgramPage`; undefined without a program. */
 export function majorViewFromWire(
@@ -114,29 +146,25 @@ export function majorViewFromWire(
         course:
           card.course === undefined ? undefined : courseFromWire(card.course),
         grades: gpaGradesFromWire(card.grades),
+        titles: card.course?.titles ?? [],
+        inCatalog: card.hasPage,
+        lastTerm:
+          card.lastTerm === undefined ? undefined : termFromWire(card.lastTerm),
       },
     ]),
   );
-  const links: CourseLink[] = response.links.flatMap((link) => {
-    const kind = linkKinds[link.kind];
-    return kind === undefined
-      ? []
-      : [
-          {
-            courseId: idOf(link.course),
-            earlierId: idOf(link.earlierCourse),
-            kind,
-          },
-        ];
-  });
   const source = program.source;
+  const page = pageOf(program);
+  const edition = source?.edition ?? "";
+  const next = nextProgramPage(edition, idOf(program.name)) ?? Infinity;
+  const honors = honorsSections(edition, idOf(program.name));
   return {
     slug: idOf(program.name),
     name: majorName(program.displayName, program.qualifier),
     degree: program.degree,
     school: majorSchool("", program.qualifier, {
       academicYear: source?.academicYear ?? "",
-      page: source !== undefined && source.page > 0 ? source.page : undefined,
+      page,
     }),
     isMajor: program.kind === Program_Kind.MAJOR,
     found: program.found,
@@ -146,10 +174,16 @@ export function majorViewFromWire(
         : {
             academicYear: source.academicYear,
             archiveUrl: source.archiveUrl,
-            page: source.page > 0 ? source.page : undefined,
+            page,
           },
-    groups: program.requirementGroups.map(groupFromWire),
+    notes: notesOf(program),
+    options: response.options.map(optionFromWire),
+    groups: program.requirementGroups
+      .filter(
+        (group) =>
+          (group.source?.page ?? 0) < next && !honors.includes(group.section),
+      )
+      .map(groupFromWire),
     courses,
-    links,
   };
 }

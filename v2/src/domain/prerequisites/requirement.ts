@@ -27,15 +27,20 @@ export type Condition =
   | { readonly kind: "audience"; readonly text: string };
 
 /**
+ * When the Guide wants a required course taken: before this one, before it
+ * or in the same semester ("or concurrent enrollment"), or only in the same
+ * semester ("concurrent enrollment in").
+ */
+export type CourseTiming = "before" | "before-or-with" | "with";
+
+/**
  * A requirement as the Guide prints it, read into a tree. "all" needs every
- * part and "any" one of them; `sameTime` marks a group the Guide allows
- * taking at the same time as the course, checked the same way.
+ * part and "any" one of them.
  */
 export type Requirement =
   | {
       readonly kind: "all" | "any";
       readonly parts: readonly Requirement[];
-      readonly sameTime: boolean;
     }
   | {
       readonly kind: "course";
@@ -43,8 +48,7 @@ export type Requirement =
       readonly listing: string;
       /** What a tick on this course is stored as ({@link tickKey}). */
       readonly key: string;
-      /** The Guide allows taking it at the same time. */
-      readonly sameTimeOk: boolean;
+      readonly timing: CourseTiming;
       /** The lowest grade the Guide asks for, such as `C`. */
       readonly minGrade: string | undefined;
     }
@@ -67,18 +71,18 @@ export function isLeaf(node: Requirement): node is RequirementLeaf {
 }
 
 /**
- * A course's current requirement: none, one Madgrades read in full and can
- * check, or one it couldn't fully read (a part it didn't understand, or a
- * course that counts only before some semester), shown as the Guide's words.
+ * A course's current requirement: none, which only the Guide saying so
+ * makes it; unknown, when we don't have the Guide's words; one Madgrades
+ * read in full and can check; or one it couldn't fully read (a part it
+ * didn't understand, or a course that counts only before some semester),
+ * shown as the Guide's words alone: a list of the courses they name would
+ * mix up ones to take with placements, exclusions and the course itself.
  */
 export type RequirementState =
   | { readonly kind: "none" }
+  | { readonly kind: "unknown" }
   | { readonly kind: "understood"; readonly tree: Requirement }
-  | {
-      readonly kind: "unclear";
-      /** The listings the wording names, in order. */
-      readonly named: readonly string[];
-    };
+  | { readonly kind: "unclear" };
 
 /** A course a requirement names, as a card. */
 export interface CourseCard {
@@ -95,6 +99,8 @@ export interface CourseCard {
   readonly hasPage: boolean;
   /** What a tick on this course is stored as. */
   readonly key: string;
+  /** Its own requisites in the Guide's words, sent for a direct requisite. */
+  readonly requisitesText: string | undefined;
 }
 
 /**
@@ -106,6 +112,14 @@ export function tickKey(listing: string, courseCode: string | undefined) {
   return courseCode === undefined
     ? `listing:${listing.toUpperCase()}`
     : `course:${courseCode}`;
+}
+
+/**
+ * What a tick on a course to take in the same semester is stored as: apart
+ * from {@link tickKey}, since having taken it earlier doesn't meet it.
+ */
+export function withTickKey(key: string): string {
+  return `with:${key}`;
 }
 
 /** The listings a requirement names, each once, in order. */

@@ -23,12 +23,7 @@ import type {
   TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
 import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
-import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
-import {
-  course as guideCourse,
-  Coverage,
-  view,
-} from "../../prerequisites/prerequisites-view.fixtures.ts";
+import type { GuideRequisites } from "../../../domain/prerequisites/guide-requisites.ts";
 import CoursePage from "./course-page.astro";
 
 const fall1996 = {
@@ -130,7 +125,7 @@ async function render(
     subjectBaseline?: SubjectView;
     courseGrades?: CourseGrades;
     enrollment?: readonly EnrollmentPoint[];
-    requisites?: PrerequisitesView;
+    requisites?: GuideRequisites;
     enrollmentRank?: EnrollmentRank;
     designations?: CatalogDesignations;
   } = {},
@@ -1157,21 +1152,51 @@ describe("CoursePage requisites", () => {
     expect(html).not.toContain("course-requisites");
   });
 
-  it("shows the requisites section before enrollment, after the grades", async () => {
+  const requisites: GuideRequisites = {
+    kind: "stated",
+    text: "Sophomore standing",
+    citation: undefined,
+  };
+  const at = (html: string) => html.indexOf("data-course-requisites=");
+
+  it("shows the section after the grades and before enrollment", async () => {
     const html = await render(
       allTerms,
-      {},
+      { hasPrerequisitesPage: true },
       {
-        requisites: view(Coverage.FULL, "PSYCH 202", guideCourse("PSYCH 202")),
+        requisites,
         enrollment: [{ term: fall, students: 321, soFar: false }],
       },
     );
-    const at = html.indexOf("data-course-requisites");
-    expect(at).toBeGreaterThan(html.indexOf('id="grade-chart"'));
-    expect(at).toBeLessThan(html.indexOf("data-enrollment-history"));
+    expect(at(html)).toBeGreaterThan(html.indexOf('id="grade-chart"'));
+    expect(at(html)).toBeLessThan(html.indexOf("data-enrollment-history"));
     expect(html).toContain(
-      'href="/courses/nzbq/psychology-of-personality/prerequisites"',
+      'href="/courses/gxsj/introduction-to-algorithms/prerequisites"',
     );
+  });
+
+  it("shows it with no link when the course has no requisites page", async () => {
+    const html = await render(allTerms, {}, { requisites });
+    expect(at(html)).toBeGreaterThan(0);
+    expect(html).not.toContain("data-course-requisites-all");
+  });
+
+  it("shows it on a course with no grades yet", async () => {
+    const html = await render(
+      allTerms,
+      {
+        cumulative: { kind: "none" },
+        grades: { kind: "none" },
+        range: undefined,
+        gpaSeries: [],
+        cumulativeGpaSeries: [],
+        hasPrerequisitesPage: true,
+      },
+      { requisites },
+    );
+    expect(html).toContain('class="no-grades"');
+    expect(at(html)).toBeGreaterThan(0);
+    expect(html).toContain("data-course-requisites-all");
   });
 });
 
@@ -1191,7 +1216,12 @@ describe("CoursePage course tags", () => {
       "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
     page: 811,
     designations: [
-      { category: "Level", value: "Advanced", someSections: false, slug: undefined },
+      {
+        category: "Level",
+        value: "Advanced",
+        someSections: false,
+        slug: undefined,
+      },
     ],
   };
   const unfiltered = { instructorId: undefined, termCode: undefined };

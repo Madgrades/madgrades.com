@@ -10,7 +10,10 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import type { DesignationList } from "../../domain/course/course-tags.ts";
+import type {
+  DesignationList,
+  TagSuggestion,
+} from "../../domain/course/course-tags.ts";
 import {
   algorithmsWithGrades,
   compSciNames,
@@ -52,7 +55,8 @@ function api(
   courses: readonly CourseSuggestion[],
   subjects: readonly Subject[] = [],
   instructors: readonly Instructor[] = [],
-  designations: readonly DesignationList[] = [],
+  designations: readonly TagSuggestion[] = [],
+  designationsLead = false,
 ): BrowserApi & {
   readonly queries: string[];
   readonly askedForDesignations: boolean[];
@@ -65,7 +69,13 @@ function api(
     suggest: (query, _signal, _limit, _range, withDesignations) => {
       queries.push(query);
       askedForDesignations.push(withDesignations?.designations === true);
-      return Promise.resolve({ courses, subjects, instructors, designations });
+      return Promise.resolve({
+        courses,
+        subjects,
+        instructors,
+        designations,
+        designationsLead,
+      });
     },
     searchCourses: () => Promise.resolve(courses),
     searchInstructors: () => Promise.resolve([]),
@@ -114,18 +124,84 @@ describe("SearchBox catalog designation lists", () => {
     clearSuggestionCache();
   });
 
+  it("shows every list the API found, and picking one keeps the page's filters", async () => {
+    const breadth = ["humanities", "literature", "social", "natural"].map(
+      (value): DesignationList => ({
+        slug: `breadth/${value}`,
+        category: "Breadth",
+        value,
+        courseCount: 104,
+      }),
+    );
+    const { rerender } = renderBox(
+      api([], [], [], breadth, true),
+      "header",
+      true,
+    );
+    await typeQuery("breadth");
+    expect(screen.getAllByRole("option")).toHaveLength(4);
+    expect(
+      screen.getByRole("option", { name: "Breadth: humanities 104 courses" }),
+    ).toHaveAttribute("href", "/search?designation=breadth%2Fhumanities");
+
+    rerender(
+      <SearchBox
+        variant="header"
+        subjectNamesUrl={compSciNames}
+        labels={searchBoxLabels}
+        client={api([], [], [], breadth, true)}
+        designations
+        keep={[
+          ["level", "100"],
+          ["designation", "breadth/literature"],
+          ["designation", "ethnic-st/ethnic-studies"],
+        ]}
+      />,
+    );
+    // No count: the page's own filters would change it.
+    expect(
+      screen.getByRole("option", { name: "Breadth: humanities" }),
+    ).toHaveAttribute(
+      "href",
+      "/search?level=100&designation=ethnic-st%2Fethnic-studies&designation=breadth%2Fhumanities",
+    );
+  });
+
+  it("offers several tags the words name as one list with all of them", async () => {
+    const both = {
+      slugs: ["comm-qr/communication-b", "breadth/humanities"],
+      name: "Communication B and Breadth: Humanities",
+      courseCount: 23,
+    };
+    renderBox(
+      api([algorithmsWithGrades], [], [], [both], true),
+      "header",
+      true,
+    );
+    await typeQuery("comm b humanities");
+    const option = screen.getByRole("option", {
+      name: "Communication B and Breadth: Humanities 23 courses",
+    });
+    expect(screen.getAllByRole("option")[0]).toBe(option);
+    expect(option).toHaveAttribute(
+      "href",
+      "/search?designation=comm-qr%2Fcommunication-b&designation=breadth%2Fhumanities",
+    );
+  });
+
   it("puts a list the words name outright first, above the courses", async () => {
     const client = api(
       [algorithmsWithGrades, linearAlgebra],
       [],
       [renault],
       [socialScience],
+      true,
     );
     renderBox(client, "header", true);
     const input = await typeQuery("gen ed social");
     expect(client.askedForDesignations).toEqual([true]);
     const option = screen.getByRole("option", {
-      name: "Gen Ed: Social & Behavioral Science 691 courses",
+      name: "Core GenEd: Social & Behavioral Science 691 courses",
     });
     expect(option).toHaveAttribute(
       "href",
@@ -134,8 +210,8 @@ describe("SearchBox catalog designation lists", () => {
     expect(
       screen.getByRole("group", { name: "Lists from the course catalog" }),
     ).toContainElement(option);
-    // The first option drawn and the first the arrows reach; the top
-    // course's preview card comes next.
+    // The first option drawn and the first the arrows reach. The courses
+    // after it are plain rows, so none looks like one of the list's.
     const drawn = screen.getAllByRole("option");
     expect(drawn[0]).toBe(option);
     fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -144,7 +220,8 @@ describe("SearchBox catalog designation lists", () => {
     expect(option).toHaveAttribute("tabindex", "-1");
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(activeOption(input)).toBe(drawn[1]);
-    expect(drawn[1]).toHaveClass("search-box-live");
+    expect(document.querySelector(".search-box-live")).toBeNull();
+    expect(screen.getByText("Other matches")).toBeVisible();
   });
 
   it("keeps a list after the courses when a word only partly matches", async () => {
@@ -152,7 +229,7 @@ describe("SearchBox catalog designation lists", () => {
     renderBox(client, "header", true);
     const input = await typeQuery("gen ed soc");
     const option = screen.getByRole("option", {
-      name: "Gen Ed: Social & Behavioral Science 691 courses",
+      name: "Core GenEd: Social & Behavioral Science 691 courses",
     });
     const drawn = screen.getAllByRole("option");
     expect(drawn.at(-1)).toBe(option);
@@ -185,7 +262,7 @@ describe("SearchBox catalog designation lists", () => {
     await typeQuery("gen ed social");
     expect(
       screen.getByRole("option", {
-        name: "Gen Ed: Social & Behavioral Science 1 course",
+        name: "Core GenEd: Social & Behavioral Science 1 course",
       }),
     ).toBeVisible();
   });

@@ -391,10 +391,12 @@ const courseDetail = (c: InstructorCourse) => {
     min-width: 0;
   }
 
-  :global(.show-all-input:not(:checked))
-    ~ .course-list
-    > :global(:nth-child(n + 11)) {
-    display: none;
+  @media screen {
+    :global(.show-all-input:not(:checked))
+      ~ .course-list
+      > :global(:nth-child(n + 11)) {
+      display: none;
+    }
   }
 
   .courses > :global(.show-all-toggle) {

@@ -8,7 +8,7 @@ import { isLab } from "./labs.ts";
 const psychology = "/courses/ngri/introduction-to-psychology";
 const socialScience = "core-gened/social-and-behavioral-science";
 const socialList = `/search?designation=${encodeURIComponent(socialScience)}`;
-const heading = "Courses that count for Gen Ed: Social & Behavioral Science";
+const heading = "Courses tagged Core GenEd: Social & Behavioral Science";
 
 async function turnOnCatalogTags(
   context: BrowserContext,
@@ -20,7 +20,7 @@ async function turnOnCatalogTags(
 }
 
 test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
-  test("a course's Gen Ed value opens the list of courses that count for it", async ({
+  test("a course's Core GenEd value opens the list of courses with it", async ({
     page,
     context,
     baseURL,
@@ -29,7 +29,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     await page.goto(psychology);
     const genEd = page
       .locator(".course-tags .course-tag-row")
-      .filter({ has: page.locator("dt", { hasText: "Gen Ed" }) });
+      .filter({ has: page.locator("dt", { hasText: "Core GenEd" }) });
     // The value is a plain underlined link; its note stays text.
     const link = genEd.getByRole("link", {
       name: "Social & Behavioral Science",
@@ -41,22 +41,33 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     await link.click();
     await expect(page).toHaveURL(socialList);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(page.locator(".designation-note")).toHaveText(
+      "For students who started college in Summer 2026 or later",
+    );
     await expect(page.locator(".designation-count")).toHaveText("8 courses");
     const cards = page.locator(".course-card");
     await expect(cards).toHaveCount(8);
     await expect(cards.filter({ hasText: "PSYCH 202" })).toHaveCount(1);
-    // One line cites the catalog, and it never says "Guide" on its own.
+    // One line cites the catalog, and "Guide" is always explained.
     // Madgrades' copy of the newest catalog: the Guide no longer serves
     // its own PDFs.
     await expect(
       page.getByRole("link", {
-        name: "Course designations: current course catalog",
+        name: "Course tags: current course catalog",
       }),
     ).toHaveAttribute(
       "href",
       "/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
     );
-    await expect(page.locator(".search-page")).not.toContainText(/\bGuide\b/);
+    await expect(page.locator(".search-page")).not.toContainText(
+      /(?<!\(the )\bGuide\b/,
+    );
+    // Like the course page: not official, and where to check.
+    await expect(
+      page
+        .locator(".designation-disclaimer")
+        .getByRole("link", { name: "Degree Audit (DARS)" }),
+    ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
     // The search page's sorts, and no GPA sort.
     await expect(page.locator('input[name="sort"]')).toHaveCount(3);
     await expect(page.locator(".search-filters").getByText(/GPA/)).toHaveCount(
@@ -65,7 +76,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     // The designation is a removable chip, like a subject.
     await expect(
       page.getByRole("link", {
-        name: "Remove filter Gen Ed: Social & Behavioral Science",
+        name: "Remove filter Core GenEd: Social & Behavioral Science",
       }),
     ).toHaveAttribute("href", "/search");
 
@@ -133,6 +144,135 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   });
 
+  test("a list the catalog doesn't have is left out beside one it has", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    const response = await page.goto(`${socialList}&designation=level%2Fgone`);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(page.locator(".designation-count")).toHaveText("8 courses");
+  });
+
+  test("a tag naming two areas opens both areas' courses, each a chip", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto(
+      "/search?designation=breadth%2Fhumanities-or-social-science",
+    );
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Courses tagged Breadth: Humanities or Social Science",
+    );
+    // 7 tagged Humanities, 5 Social Science and 2 either one.
+    await expect(page.locator(".designation-count")).toHaveText("14 courses");
+    await page
+      .getByRole("link", { name: "Remove filter Breadth: Humanities" })
+      .click();
+    await expect(page.locator(".designation-count")).toHaveText("7 courses");
+  });
+
+  test("a search naming a tag offers its list first", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto("/search?query=ethnic+studies");
+    const tag = page.locator(".entity-matches a").first();
+    await expect(tag).toHaveText(/Ethnic Studies\s*3 courses/);
+    await tag.click();
+    await expect(page).toHaveURL(
+      "/search?designation=ethnic-st%2Fethnic-studies",
+    );
+    await expect(page.locator(".designation-count")).toHaveText("3 courses");
+  });
+
+  test("ticking tags in the filters and applying filters the list by them", async ({
+    page,
+    context,
+    baseURL,
+  }, info) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto("/search");
+    if (info.project.name === "phone") {
+      await page.getByRole("button", { name: /^Filters/ }).click();
+    }
+    const tags = page.locator(".catalog-tags");
+    await tags.locator("summary", { hasText: "Core GenEd" }).click();
+    await tags
+      .getByRole("checkbox", { name: "Social & Behavioral Science" })
+      .check({ force: true });
+    await tags.locator("summary", { hasText: "Ethnic Studies" }).click();
+    await tags
+      .getByRole("checkbox", { name: "Ethnic Studies" })
+      .check({ force: true });
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    await expect(page).toHaveURL(
+      /designation=core-gened%2Fsocial-and-behavioral-science/,
+    );
+    await expect(page).toHaveURL(/designation=ethnic-st%2Fethnic-studies/);
+    const names = await page.locator(".designation-count").textContent();
+    const count = Number(/^\d+/.exec(names ?? "")?.[0]);
+    expect(count).toBeLessThan(8);
+    await expect(page.locator(".course-card")).toHaveCount(count);
+  });
+
+  test("a search naming two tags offers the courses with both first", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto("/search?query=social+science+elementary");
+    const both = page.locator(".entity-matches a").first();
+    await expect(both).toHaveText(
+      /Breadth: Social Science and Level: Elementary\s*\d+ courses?/,
+    );
+    const count = /(\d+) courses?/.exec((await both.textContent()) ?? "")?.[1];
+    await both.click();
+    await expect(page).toHaveURL(
+      "/search?designation=breadth%2Fsocial-science&designation=level%2Felementary",
+    );
+    await expect(page.locator(".course-card")).toHaveCount(Number(count));
+  });
+
+  test("a tag is found by its Chinese name", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await context.addCookies([
+      { name: "lang", value: "zh-CN", url: baseURL ?? "" },
+    ]);
+    await page.goto("/");
+    await page.getByRole("combobox").fill("族裔研究");
+    await page.getByRole("option").first().click();
+    await expect(page).toHaveURL(
+      "/search?designation=ethnic-st%2Fethnic-studies",
+    );
+  });
+
+  test("a second tag from the search box joins the first", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto(`${socialList}&level=100`);
+    const box = page.getByRole("combobox").first();
+    await box.fill("ethnic studies");
+    await page.getByRole("option", { name: "Ethnic Studies" }).first().click();
+    await expect(page).toHaveURL(
+      `/search?level=100&designation=${encodeURIComponent(socialScience)}&designation=ethnic-st%2Fethnic-studies`,
+    );
+  });
+
   test("with the flag off, the course page links nothing and search ignores the list", async ({
     page,
   }) => {
@@ -168,12 +308,12 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
       name: "Lists from the course catalog",
     });
     const option = group.getByRole("option", {
-      name: "Gen Ed: Social & Behavioral Science 8 courses",
+      name: "Core GenEd: Social & Behavioral Science 8 courses",
     });
     await expect(option).toBeVisible();
     // The words name the list outright, so it leads the suggestions.
     await expect(page.getByRole("option").first()).toHaveAccessibleName(
-      "Gen Ed: Social & Behavioral Science 8 courses",
+      "Core GenEd: Social & Behavioral Science 8 courses",
     );
     await option.click();
     await expect(page).toHaveURL(socialList);

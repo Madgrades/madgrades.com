@@ -30,6 +30,63 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(page.locator("h1")).toHaveText("Computer Sciences, BS");
   });
 
+  // The closing notices and sample plans are read by hand from each edition
+  // (src/domain/program/catalog-notes.ts). When the fixture moves to one that
+  // hasn't been, this fails: read it and add its notes.
+  test("know the closing notices of the newest catalog", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors");
+    await expect(page.locator("[data-majors-unchecked]")).toHaveCount(0);
+    await expect(
+      page.locator('a[href="/majors/animal-sciences-bs"]'),
+    ).toContainText("No new students after Spring 2024");
+
+    await page.goto("/majors/animal-sciences-bs");
+    const standing = page.locator("[data-major-standing]");
+    await expect(standing).toContainText("No new students after Spring 2024.");
+    await expect(standing).toContainText("ends in Fall 2028");
+    await standing
+      .getByRole("link", { name: "Animal and Veterinary Biosciences, BS" })
+      .click();
+    await expect(page).toHaveURL(
+      /\/majors\/animal-and-veterinary-biosciences-bs$/,
+    );
+    await expect(page.locator("[data-major-standing]")).toHaveCount(0);
+  });
+
+  test("are found by the short names students type", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    // Once from the server, once as typed in the browser.
+    await page.goto("/majors?q=cs+major");
+    const rows = page.locator(".majors-directory li[data-local-item]:visible");
+    const names = rows.locator("[data-row-name]");
+    // CS&D is Communication Sciences and Disorders.
+    await expect(names).toHaveText([
+      "Communication Sciences and Disorders, BA",
+      "Communication Sciences and Disorders, BS",
+      "Computer Sciences, BA",
+      "Computer Sciences, BS",
+    ]);
+    const filter = page.getByRole("searchbox", { name: "Filter majors" });
+    await filter.fill("econ major");
+    await expect(names.filter({ hasText: /^Economics, BA$/ })).toHaveCount(1);
+    await expect(page.locator("[data-local-count]")).toContainText(
+      "matching majors",
+    );
+  });
+
   test("list majors like the other directories, with a filter that marks what matched", async ({
     page,
     context,
@@ -91,7 +148,9 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     }
 
     const groups = page.locator("[data-major-group]");
-    await expect(groups.first()).toContainText("Take all of these");
+    await expect(groups.first()).toContainText(
+      "Check the catalog for how many",
+    );
     await expect(page.getByText("Pick one").first()).toBeVisible();
     const card = page
       .locator("[data-major-requirements] .directory-row")
@@ -111,7 +170,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await context.addCookies([
       { name: "mg_labs", value: "majors", url: baseURL ?? "" },
     ]);
-    await page.goto("/majors/communication-arts-ba");
+    await page.goto("/majors/health-promotion-and-health-equity-bs");
     const empty = page.locator("[data-major-empty]");
     await expect(empty).toContainText(
       "We don't have this major's requirements yet.",
@@ -121,7 +180,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
   });
 
-  test("advice and unclear groups are never shown as required or ordered", async ({
+  test("advice and unclear groups are never shown as required", async ({
     page,
     context,
     baseURL,
@@ -133,47 +192,36 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(page.locator("[data-major-requirements]")).not.toContainText(
       /preparation for ph\.?d/i,
     );
+    // No term by term plan: the Guide prints its own, which the page links.
+    await expect(page.locator("[data-major-order]")).toHaveCount(0);
     await expect(
-      page.locator("[data-major-order]").filter({ hasText: "MATH 521" }),
-    ).toHaveCount(0);
+      page.locator("[data-major-plan]").getByRole("link"),
+    ).toHaveAttribute("href", /\.pdf#page=\d+$/);
 
     await page.goto("/majors/data-science-bs");
     const groups = page.locator("[data-major-group]");
     await expect(groups.filter({ hasText: /^or / })).toHaveCount(0);
     await expect(
       groups.filter({ hasText: "Data Modeling" }).locator(".rule"),
-    ).toHaveText("Take all of these");
+    ).toHaveText("Complete both");
     // A group with a choice inside never says "Take all of these": Data
     // Programming is (COMP SCI 220 or 300) and COMP SCI 320.
     const programming = groups.filter({ hasText: "Data Programming" });
-    await expect(programming.locator(".rule")).toHaveText("Take both");
+    await expect(programming.locator(".rule")).toHaveText("Complete both");
     await expect(programming.locator("[data-major-one-of]")).toHaveCount(1);
     await expect(page.locator("[data-major-requirements] .or")).toHaveCount(0);
-    // Data Ethics is pieced together from two groups, so the order gives
-    // it one choice and never fixes one of its courses.
-    const order = page.locator("[data-major-order]");
+    // A list the Guide states no number for shows no rows, only its folded
+    // courses, so no three look picked.
+    const unread = groups.filter({ hasText: "Check the catalog for how many" });
+    await expect(unread.first()).toBeVisible();
     await expect(
-      order.locator(".subject-chip").filter({ hasText: "L I S 461" }),
+      unread
+        .filter({ has: page.locator("details.more") })
+        .locator(":scope > .lines"),
     ).toHaveCount(0);
     await expect(
-      order.locator("[data-major-slot]").filter({ hasText: "Data Ethics" }),
-    ).toHaveCount(1);
-    // A group we couldn't read shows no rows, only its folded courses.
-    const unread = groups.filter({
-      hasText: "The catalog doesn't give a number for this list",
-    });
-    await expect(unread.first()).toBeVisible();
-    // It says so once, linking the major's catalog page.
-    await expect(
-      unread.first().getByRole("link", {
-        name: "UW-Madison's course catalog (the Guide)",
-      }),
+      page.locator("[data-major-not-shown]").getByRole("link"),
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
-    await expect(unread.first().getByText(/doesn't give a number/)).toHaveCount(
-      1,
-    );
-    await expect(unread.locator(":scope > .lines")).toHaveCount(0);
-    await expect(unread.locator("[data-major-slot]")).toHaveCount(0);
   });
 
   test("courses taken together are one boxed choice", async ({
@@ -195,7 +243,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(pairs.first()).toContainText("MATH 213");
   });
 
-  test("an overview links each requirement, and the order covers choices", async ({
+  test("an overview links each requirement", async ({
     page,
     context,
     baseURL,
@@ -205,22 +253,22 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ]);
     await page.goto("/majors/data-science-bs");
     const overview = page.locator("[data-major-overview]");
-    await expect(overview).toContainText(
-      "Foundational math courses: MATH 221 and MATH 222",
-    );
-    await expect(overview).toContainText("Linear Algebra: 1 of 5 courses");
-    await overview.getByRole("link", { name: "Linear Algebra" }).click();
-    await expect(page).toHaveURL(/#group-\d+$/);
-    await expect(page.locator(":target")).toContainText("Pick one");
-
-    const order = page.locator("[data-major-order]");
-    await expect(order).toContainText("Year 1 Fall");
-    await expect(order).toContainText(
-      "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements.",
-    );
+    // Each section has its heading, and a list with no name is all link.
     await expect(
-      order.locator("[data-major-slot]").filter({ hasText: "Linear Algebra" }),
-    ).toHaveAttribute("href", /^#group-\d+$/);
+      overview.getByRole("heading", { name: "Foundational math courses" }),
+    ).toBeVisible();
+    await expect(
+      overview.getByRole("link", {
+        name: "The catalog lists MATH 221 and MATH 222",
+      }),
+    ).toBeVisible();
+    await overview
+      .getByRole("link", { name: "Choose one from the following" })
+      .click();
+    await expect(page).toHaveURL(/#group-\d+$/);
+    await expect(page.locator(":target")).toContainText(
+      "Choose one from the following",
+    );
   });
 
   test("a long choice shows its 3 most taken courses, then all of them", async ({
@@ -241,6 +289,67 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(more.locator("summary")).toHaveText("Show all 8");
     await more.locator("summary").click();
     await expect(more.locator(".line")).toHaveCount(5);
+
+    // Back from a course finds the list as it was left.
+    await page.goto(computerSciences);
+    const linked = page
+      .locator("details.more")
+      .filter({ has: page.locator("a[href^='/courses/']") })
+      .first();
+    await linked.locator("summary").click();
+    await linked.locator("a[href^='/courses/']").first().click();
+    await expect(page).toHaveURL(/\/courses\//);
+    await page.goBack();
+    await expect(page).toHaveURL(computerSciences);
+    await expect(page.locator("details.more[open]")).toHaveCount(1);
+  });
+
+  test("print shows the courses a list folds", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/economics-ba");
+    const folded = page.locator("details.more .line").first();
+    await expect(folded).toBeHidden();
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    await expect(folded).toBeVisible();
+    await expect(page.locator("details.more summary").first()).toBeHidden();
+  });
+
+  test("an overview line is a 44px target on a phone", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/majors/data-science-bs");
+    const heights = await page
+      .locator("[data-major-overview] .overview-line")
+      .evaluateAll((lines) =>
+        lines.map((line) => line.getBoundingClientRect().height),
+      );
+    expect(heights.length).toBeGreaterThan(3);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  });
+
+  test("a major with a choice of paths says so on each", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/nuclear-engineering-bs");
+    await expect(page.locator("[data-major-path]")).toHaveCount(2);
   });
 
   test("Show all is a 44px target", async ({ page, context, baseURL }) => {
@@ -383,7 +492,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     expect(response?.status()).toBe(404);
     const missing = page.locator("[data-major-not-found]");
     await expect(missing.locator("h1")).toHaveText(
-      "This major isn't in UW-Madison's current course catalog",
+      "We couldn't find that major",
     );
     await expect(
       missing.getByRole("searchbox", { name: "Search courses and subjects" }),
@@ -392,7 +501,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(page).toHaveURL(/\/majors$/);
   });
 
-  test("a program that isn't a major is not found", async ({
+  test("a certificate's page points to the majors of its name", async ({
     page,
     context,
     baseURL,
@@ -402,6 +511,22 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ]);
     const response = await page.goto("/majors/computer-sciences-certificate");
     expect(response?.status()).toBe(404);
+    const missing = page.locator("[data-major-not-found]");
+    await expect(missing).toContainText("a certificate");
+    await missing.getByRole("link", { name: "Computer Sciences, BS" }).click();
+    await expect(page).toHaveURL(computerSciences);
+  });
+
+  test("an address typed by name goes to the major", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/Computer%20Sciences%20BS");
+    await expect(page).toHaveURL(computerSciences);
   });
 });
 

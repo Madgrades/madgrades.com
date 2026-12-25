@@ -73,7 +73,7 @@ export const flagRegistry = [
   {
     name: "majors",
     description:
-      "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades and a typical order from the requisite links (#650).",
+      "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades (#650).",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -83,12 +83,12 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "After launch, delete every check that names it (the type checker lists them) and keep what they guard. If it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts, VisitorApi.majors, majorPage and what those checks guard.",
+      "After launch, delete every check that names it (the type checker lists them) and keep what they guard. If it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts, VisitorApi.majors, majorPage and what those checks guard. Each new Guide edition needs its closing notices read into src/domain/program/catalog-notes.ts until the program data carries them.",
   },
   {
     name: "catalog-tags",
     description:
-      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831), which the search page's filter panel offers as checkboxes by category.",
+      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Core GenEd and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831), which the search page's filter panel offers as checkboxes by category.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -103,7 +103,7 @@ export const flagRegistry = [
   {
     name: "prerequisites",
     description:
-      "Adds a requisites page per course at /courses/<code>/prerequisites (requisites as checkable rows kept in this browser, the courses that list it as a requisite, their own requisites folded, a graph on desktop) and a Requisites section on course pages.",
+      "Adds a requisites page per course at /courses/<code>/prerequisites (the Guide's words, checkable rows kept in this browser, the courses that list it as a requisite, and the Guide's words for each requisite's own requisites) and a Requisites section on course pages.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -118,7 +118,7 @@ export const flagRegistry = [
   {
     name: "where-to-start",
     description:
-      "Adds a Where to start section to subject pages: the courses with no requisites that the most other courses list as a requisite, then courses to take next.",
+      "Adds a Where to start filter to subject pages: first courses that at least 3 others build on or that the most students take, with each one's requisites as the catalog prints them.",
     owner: "thekeenant",
     stage: {
       kind: "labs",

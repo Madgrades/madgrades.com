@@ -24,7 +24,10 @@ import {
   SearchPageSort,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
-import { ProgramService } from "../../gen/madgrades/v2/program_pb.ts";
+import {
+  Program_Kind,
+  ProgramService,
+} from "../../gen/madgrades/v2/program_pb.ts";
 import { ProgramPageService } from "../../gen/madgrades/v2/program_page_pb.ts";
 import type { MajorSummary, MajorView } from "../../domain/program/major.ts";
 import {
@@ -689,8 +692,7 @@ export class VisitorApi {
   }
 
   /**
-   * Every major the newest Guide prints whose requirements Madgrades found,
-   * in its order. ListPrograms pages by
+   * Every major the newest Guide prints, in its order. ListPrograms pages by
    * token, so the pages are read one after another; the answer is cached by
    * data version.
    */
@@ -705,11 +707,7 @@ export class VisitorApi {
             { pageSize: maxPageSize, pageToken, filter: "kind = KIND_MAJOR" },
             o,
           );
-          majors.push(
-            ...page.programs
-              .filter((program) => program.found)
-              .map(majorSummaryFromWire),
-          );
+          majors.push(...page.programs.map(majorSummaryFromWire));
           pageToken = page.nextPageToken;
         } while (pageToken !== "");
         return majors;
@@ -757,9 +755,10 @@ export class VisitorApi {
   }
 
   /**
-   * A subject's "Where to start": the courses that need no course first and
-   * lead to the most, then the key next steps. Undefined when the subject
-   * doesn't exist.
+   * A subject's "Where to start": first courses that others build on, those
+   * that need no particular course, then those entered by placement or
+   * after other subjects' courses. Undefined when the subject doesn't
+   * exist.
    */
   subjectWhereToStart(code: string): Promise<WhereToStart | undefined> {
     return this.#cached(`subject-where-to-start:${code}`, (o) =>
@@ -1081,7 +1080,7 @@ export class VisitorApi {
   suggest(query: string, limit = 8): Promise<SuggestResult> {
     return this.#cached(`suggest:${String(limit)}:${query}`, (o) =>
       this.#api.clients.searchPages
-        .suggest({ query, limit }, o)
+        .suggest({ query, limit, programKinds: [Program_Kind.MAJOR] }, o)
         .then(suggestFromWire),
     );
   }
@@ -1116,6 +1115,7 @@ export class VisitorApi {
       designations:
         request.designations === undefined ? [] : [...request.designations],
       listDesignations: request.listDesignations === true,
+      programKinds: [Program_Kind.MAJOR],
     };
     return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
       this.#api.clients.searchPages

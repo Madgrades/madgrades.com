@@ -1,0 +1,77 @@
+---
+// The major's named options, each linked to its page in the Guide: a
+// student may have to pick one, and their requirements aren't on this page.
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
+import type { MajorOption } from "../../../domain/program/major.ts";
+import { t } from "../../../i18n/i18n.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
+import { majorNote } from "../major-note.ts";
+import { namedOptionsMessages as m } from "./named-options.messages.ts";
+
+interface Props {
+  options: readonly MajorOption[];
+  /** Madgrades' archived copy of the Guide, or undefined when uncited. */
+  archiveUrl: string | undefined;
+}
+const { options, archiveUrl } = Astro.props;
+---
+
+{options.length > 0 && (
+  <section
+    class="named-options"
+    aria-labelledby="named-options"
+    data-major-options
+  >
+    <SectionHeader title={t(m.heading)} headingId="named-options" />
+    <p>{t(m.note)}</p>
+    <ul>
+      {options.map((option) => {
+        const note = majorNote({ school: "", notes: option.notes });
+        return (
+          <li>
+            {archiveUrl === undefined ? (
+              option.name
+            ) : (
+              <a
+                href={guideArchiveHref(archiveUrl, option.page)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {option.name}
+              </a>
+            )}
+            {note !== undefined && <span class="note">{note}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
+
+<style>
+  p,
+  .note {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: var(--space-2);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: var(--color-link-accent);
+  }
+</style>

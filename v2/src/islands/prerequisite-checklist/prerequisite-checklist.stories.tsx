@@ -5,8 +5,7 @@ import type { CardData, ChecklistLabels } from "./checklist-props.ts";
 import { PrerequisiteChecklist } from "./prerequisite-checklist.tsx";
 
 const labels: ChecklistLabels = {
-  requisitesTab: "Requisites (1)",
-  requiredForTab: "Required for (1)",
+  requiredForLink: "Required for (1)",
   requisitesHeading: "Requisites",
   checkHint: "Check what you've taken to see what's left",
   clear: "Clear ({count})",
@@ -19,14 +18,22 @@ const labels: ChecklistLabels = {
   groups: {},
   done: "Done",
   taken: "Taken",
+  applies: "Applies to me",
+  planned: "Planned",
+  checkWith: "I'll take {name} in the same semester",
+  sameSemester: "Take it in the same semester",
+  atSameTime: "{name} at the same time",
+  metRestricted:
+    "Also read the note above: some students can't take this course.",
   or: "or",
-  youConfirm: "Check this yourself",
+  youConfirm: "We can't check this for you",
   sameTimeOk: "Or take it at the same time",
   minGrades: {},
   showMore: {},
+  showFewer: "Show fewer",
   met: "Requisites met, based on what you checked",
-  stillNeededOne: "Still needed",
-  stillNeededEach: "Still needed: one from each group",
+  stillNeeded: { 1: "You still need 1 more." },
+  stillNeededEach: { 1: "You still need 1 more." },
   neededGroup: {
     subject: { MATH: "One of these MATH courses" },
     courses: "One of these courses",
@@ -43,26 +50,26 @@ const labels: ChecklistLabels = {
   exclusionGloss:
     "If you already have credit for COMP SCI 200, you can't also take this course for credit. They usually cover similar material.",
   laterHeading: "Courses that list COMP SCI 400 as a requisite",
-  laterCount: "1 course in 1 subject lists COMP SCI 400 as a requisite.",
+  laterCount:
+    "We found 1 course in 1 subject that lists COMP SCI 400 as a requisite.",
   laterMetCount: {},
   otherWays: "Or instead:",
-  otherCourses: "another set of courses",
+  partWays: "Some of these have other options in the list above.",
   showAllLater: {},
   moreSubjects: {},
-  laterStatus: {
-    locale: "en",
+  later: {
     met: "You'd meet the requisites",
-    partial: {
-      1: "Partly met · needs 1 more course",
-      2: "Partly met · needs 2 more courses",
-    },
+    partly: "Partly met",
     also: "Also requires {needs}",
+    alsoInstead: "Also requires {needs}. Or instead: {ways}.",
+    alsoOtherWays: "Also requires {needs}. There are other ways too.",
     none: "No other requisites",
-    oneOf: "one of {options}",
-    others: { 1: "1 other", 2: "2 others", 3: "3 others" },
-    andMore: { 1: "(and 1 more)", 2: "(and 2 more)" },
-    sameTime: "Can be taken at the same time",
+    words: "Its requisites:",
+    noWords: "See its page for its requisites",
   },
+  oneOf: "one of {options}",
+  others: { 1: "1 other", 2: "2 others", 3: "3 others" },
+  andMore: { 1: "(and 1 more)", 2: "(and 2 more)" },
   noGrades: "No grades",
 };
 
@@ -83,13 +90,12 @@ const course = (key: string, listing: string): Requirement => ({
   kind: "course",
   listing,
   key,
-  sameTimeOk: false,
+  timing: "before",
   minGrade: undefined,
 });
 
 const tree: Requirement = {
   kind: "any",
-  sameTime: false,
   parts: [
     course("course:mgeo", "COMP SCI 300"),
     {
@@ -119,9 +125,11 @@ const base = {
     "standing:graduate-professional": {
       kind: "Standing",
       label: "Graduate/professional standing",
+      inline: "graduate/professional standing",
     },
   },
   exclusions: [],
+  restrictions: [],
   exclusionsLabel: "Not open to students with credit for",
   later: [
     {
@@ -133,8 +141,14 @@ const base = {
             "COMP SCI 540",
             "Introduction to Artificial Intelligence",
           ),
-          sameTime: false,
-          requirement: course("course:nzkh", "COMP SCI 400"),
+          lastTaught: undefined,
+          role: undefined,
+          requirement: {
+            kind: "understood" as const,
+            tree: course("course:nzkh", "COMP SCI 400"),
+            optional: false,
+            sameTime: undefined,
+          },
         },
       ],
     },
@@ -149,11 +163,8 @@ export const Unclear: Story = {
   args: {
     ...base,
     requirement: {
-      kind: "unclear",
-      sentence:
-        "We couldn't fully read these requisites, so we can't check them for you. The Guide's exact words are below.",
-      quote: "COMP SCI 300 or consent of instructor",
-      named: ["COMP SCI 300"],
+      kind: "line",
+      text: "We couldn't fully read these requisites, so we can't check them for you. Go by the catalog's exact words above.",
     },
   },
 };
@@ -162,8 +173,8 @@ export const NoRequirement: Story = {
   args: {
     ...base,
     requirement: {
-      kind: "none",
-      text: "The Guide lists no requisites for this course.",
+      kind: "line",
+      text: "The catalog lists no requisites for this course.",
     },
   },
 };

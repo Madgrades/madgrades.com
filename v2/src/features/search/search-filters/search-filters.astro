@@ -63,7 +63,8 @@ const meanings = {
 };
 ---
 
-<form class="search-filters" action="/search" method="get">
+{/* No autocomplete: after Back the browser would tick boxes the page's URL doesn't have. */}
+<form class="search-filters" action="/search" method="get" autocomplete="off">
   <div class="fields overlay-sheet-scroll">
     <div class="head">
       <h2>{t(m.title)}</h2>
@@ -116,16 +117,19 @@ const meanings = {
     {designationGroups.length > 0 && (
       <fieldset class="field catalog-tags">
         <legend class="field-label">{t(m.catalogTags)}</legend>
+        <p class="tags-rule">{t(m.catalogTagsRule)}</p>
         <div class="tag-groups">
           {designationGroups.map((group) => (
             <details class="tag-group" open={group.selected > 0}>
               <summary class="tag-group-head">
-                <span class="choice-text">{group.label}</span>
-                {group.selected > 0 && (
-                  <span class="tag-group-count">
-                    {t(m.catalogTagsSelected, { count: group.selected })}
-                  </span>
-                )}
+                <span class="tag-group-name">
+                  <span>{group.label}</span>
+                  {group.selected > 0 && (
+                    <span class="tag-group-count">
+                      {t(m.catalogTagsSelected, { count: group.selected })}
+                    </span>
+                  )}
+                </span>
                 <span class="tag-group-chevron" aria-hidden="true">
                   <Icon name="chevron-down" size={16} />
                 </span>
@@ -137,6 +141,7 @@ const meanings = {
                 type="checkbox"
                 name="designation"
                 choices={group.options}
+                groupLabel={group.label}
                 wrap
               />
             </details>
@@ -202,6 +207,12 @@ const meanings = {
     width: 100%;
   }
 
+  .tags-rule {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
   .tag-groups {
     display: flex;
     flex-direction: column;
@@ -240,8 +251,14 @@ const meanings = {
     outline-offset: -2px;
   }
 
-  .tag-group-head .choice-text {
+  /* The count drops under a name too long to share its line. */
+  .tag-group-name {
+    display: flex;
     flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--space-2);
+    min-width: 0;
   }
 
   .tag-group-count {
@@ -304,6 +321,21 @@ const meanings = {
       margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
       padding: var(--space-3) var(--space-4) var(--space-4);
       border-top: 1px solid var(--color-divider);
+    }
+
+    /* With a choice not applied yet, the button stays in view. */
+    .search-filters[data-dirty="true"] .actions {
+      position: sticky;
+      bottom: 0;
+      background: var(--color-tint);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* Keyboard focus stops above that button, not under it. */
+    .search-filters[data-dirty="true"]
+      .fields
+      :global(:is(a, button, input, summary)) {
+      scroll-margin-bottom: calc(44px + var(--space-8));
     }
 
     .search-filters[data-dirty="false"] .apply {

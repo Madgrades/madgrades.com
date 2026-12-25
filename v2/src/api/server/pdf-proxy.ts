@@ -1,3 +1,5 @@
+import { fetchArchived } from "./archive-fetch.ts";
+
 const TERM_CODE_RE = /^\d{3,4}$/;
 const PDF_ARCHIVE_RAW_BASE =
   "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main";
@@ -60,9 +62,11 @@ export async function proxyPdf(
 
   let upstream: Response;
   try {
-    upstream = await fetchFn(upstreamUrl, {
-      headers: upstreamHeaders,
-    });
+    upstream = await fetchArchived(
+      upstreamUrl,
+      { headers: upstreamHeaders },
+      fetchFn,
+    );
   } catch {
     return new Response("Upstream PDF unavailable", { status: 502 });
   }

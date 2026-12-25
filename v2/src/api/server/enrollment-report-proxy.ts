@@ -4,6 +4,7 @@ import {
   ENROLLMENT_REPORT_RAW_URL,
   enrollmentReports,
 } from "../../domain/course/enrollment-report-archive.ts";
+import { fetchArchived } from "./archive-fetch.ts";
 
 const XLSX =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -29,7 +30,11 @@ export async function handleEnrollmentReportRequest(
 
   let upstream: Response;
   try {
-    upstream = await fetchFn(`${ENROLLMENT_REPORT_RAW_URL}${workbook.path}`);
+    upstream = await fetchArchived(
+      `${ENROLLMENT_REPORT_RAW_URL}${workbook.path}`,
+      {},
+      fetchFn,
+    );
   } catch {
     return new Response("Upstream workbook unavailable", { status: 502 });
   }

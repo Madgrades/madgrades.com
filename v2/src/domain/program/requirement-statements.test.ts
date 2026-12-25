@@ -220,8 +220,14 @@ describe("requirementOutline: named rows", () => {
         group("Up to three credits of A 1 may be used."),
         group("Up to six credits can be taken from Business classes."),
         group("Students may only earn credit for M 320 or M 340, not both."),
+        group("Students may also propose any class. An advisor reviews it."),
       ),
-    ).toMatchObject([{ asks: false }, { asks: false }, { asks: false }]);
+    ).toMatchObject([
+      { asks: false },
+      { asks: false },
+      { asks: false },
+      { asks: false },
+    ]);
   });
 
   it("asks for nothing in a kind of course that adds to a list", () => {

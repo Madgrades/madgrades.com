@@ -63,6 +63,13 @@ function isFootnote(
   }
 }
 
+/** Whether a group is only more bullets of the text above it. */
+const goesOn = (group: RequirementGroup): boolean =>
+  !hasRows(group) &&
+  group.rule.kind === "unstated" &&
+  group.credits === undefined &&
+  group.label.startsWith("\u2022");
+
 /** The groups apart from the footnotes among them, which are no rows. */
 export function withoutFootnotes(groups: readonly RequirementGroup[]): {
   readonly rest: readonly RequirementGroup[];
@@ -81,11 +88,28 @@ export function withoutFootnotes(groups: readonly RequirementGroup[]): {
   ]
     .filter((name) => name !== "")
     .sort((a, b) => b.length - a.length);
-  const footnotes = groups.filter((group) => isFootnote(group, names));
-  return {
-    rest: groups.filter((group) => !footnotes.includes(group)),
-    footnotes,
-  };
+  const rest: RequirementGroup[] = [];
+  const footnotes: RequirementGroup[] = [];
+  let above: RequirementGroup | undefined;
+  for (const group of groups) {
+    const note = footnotes.at(-1);
+    if (isFootnote(group, names)) {
+      footnotes.push(group);
+    } else if (
+      note !== undefined &&
+      note === above &&
+      goesOn(group) &&
+      group.section === note.section
+    ) {
+      above = { ...note, label: `${note.label}\n${group.label}` };
+      footnotes[footnotes.length - 1] = above;
+      continue;
+    } else {
+      rest.push(group);
+    }
+    above = group;
+  }
+  return { rest, footnotes };
 }
 
 /**

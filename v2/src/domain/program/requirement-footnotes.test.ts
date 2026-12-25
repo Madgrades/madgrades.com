@@ -130,4 +130,18 @@ describe("footnotes", () => {
       ),
     ).toEqual([["Core", note]]);
   });
+
+  it("goes on with the bullets right after it", () => {
+    const note = group(2, "CORE", "A 100: Counts here.");
+    const more = "\u2022 Only 3 credits of independent study may count.";
+    expect(footnotes(core, note, group(3, "CORE", more))).toEqual([
+      ["Core", `A 100: Counts here.\n${more}`],
+    ]);
+    // Bullets after anything else are a statement of their own.
+    const other = group(3, "CORE", "", ["A 300"]);
+    expect(footnotes(core, note, other, group(4, "CORE", more))).toEqual([
+      ["Core", "A 100: Counts here."],
+    ]);
+    expect(footnotes(core, note, group(3, "DEPTH", more))).toHaveLength(1);
+  });
 });

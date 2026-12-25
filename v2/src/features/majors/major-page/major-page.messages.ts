@@ -73,6 +73,13 @@ export const majorPageMessages = {
     comment:
       "Overview rule for a requirement asking for credits from a list, like '12 credits from 60 courses'",
   },
+  summaryCreditsOptions: /*i18n*/ {
+    id: "majorPage.summaryCreditsOptions",
+    message:
+      "{count} credits from {total, plural, one {# option} other {# options}}",
+    comment:
+      "As majorPage.summaryCredits, when some of the options are one course or another, or courses taken together",
+  },
   summaryCreditsListed: /*i18n*/ {
     id: "majorPage.summaryCreditsListed",
     message: "{count} credits from the courses listed",

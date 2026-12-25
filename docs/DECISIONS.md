@@ -1679,18 +1679,36 @@ a new entry, not an edit.
     stays a row. It goes back under its own heading, first there if the
     data has it first. One about the whole major, under "Requirements for
     the major", can so stand before groups the data has ahead of it
-    (Gender and Women's Studies)
-    (`domain/program/requirement-footnotes.ts`).
+    (Gender and Women's Studies). Bullets right after a footnote go on
+    with it (`domain/program/requirement-footnotes.ts`).
   - "Plus two from" goes on with the option above it, so it doesn't end the
     list of options, and one line beside both joins them. A row that ends in "AND" is one with the next, and
     the credits beside the second are for both.
   - "Total Credits" closes its table. It is a line of its own, heads
     nothing, and isn't in the overview.
-  - Engineering's "Summary of Requirements" gives the credits of the parts
-    printed below it, by section or by a label within one, so only what
-    they lack shows: the degree's total, free electives with no section,
-    and footnotes. The numbers are the Guide's, never our sums
-    (`domain/program/requirement-summary.ts`).
+  - "Summary of Requirements" shows in the body as the Guide prints it,
+    every row with its credits, so a note under it names rows a reader can
+    see. The overview gives only what the page has nowhere else: the
+    degree's total, and free electives with no section. The numbers are the
+    Guide's, never our sums (`domain/program/requirement-summary.ts`).
+  - "Select one of the following: AP or IB Biology score of 4 or above" over
+    two courses is a choice of three: the data puts a first choice that is
+    no course at the end of the label. It is a row of the list and counts as
+    an option (`domain/program/requirement-rows.ts`).
+  - A line at the top always says what it is about. Where no name or
+    heading stands before "see the full text below", the first sentence
+    asking for a number does, or else the text's first sentence.
+  - Words that only remark on courses with credits of their own ("Up to two
+    courses may be applied to Certificate in Business Mgmt.") don't stand
+    for them, so the line at the top adds "the catalog lists" and the
+    courses. It doesn't say they are required: credits beside each course
+    aren't proof.
+  - A heading ends at a row in words with credits, after a list with
+    credits: "At least 15 credits of liberal studies electives" isn't
+    "Engr Comm 2". A second list stays under it, as in "Mathematics and
+    Statistics". "The Latin major requires 26 total credits from below" is a
+    sentence and heads nothing.
+  - Credits from a list with "or" rows are "from 40 options", not courses.
   - Sections on residence, quality of work and graduation show the Guide's
     words, and are one line at the top: "grade and residence rules". They
     limit the major and are no list to take from.

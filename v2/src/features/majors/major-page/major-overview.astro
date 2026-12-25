@@ -8,13 +8,14 @@ import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import { isFootnote, type PageSection } from "./major-sections.ts";
 import {
+  creditsText,
+  english,
   firstCourses,
   joined,
   listName,
   overviewText,
   runText,
   shownLimits,
-  totalText,
 } from "./requirement-copy.ts";
 import { sectionBlocks } from "./statement-runs.ts";
 
@@ -58,13 +59,26 @@ const overview = sections.map((section) => {
           return [];
         }
         if (entry.kind === "total") {
-          // A table's total asks for nothing more than its rows do, unless
-          // it is all the page has of them.
-          return section.summary
-            ? [{ ...sectionLine, id: entry.id, rule: totalText(entry) }]
-            : [];
+          // It asks for nothing more than its table's rows do.
+          return [];
+        }
+        if (entry.kind === "summary") {
+          return entry.rows
+            .filter((row) => row.onlyHere)
+            .map(({ id, label, credits, total }) => ({
+              ...sectionLine,
+              ...(!total && { name: { text: label, english: true } }),
+              id,
+              rule: joined(
+                total ? english(label) : undefined,
+                credits === undefined ? undefined : creditsText(credits),
+              ),
+            }));
         }
         const name = block.kind === "run" ? undefined : listName(entry);
+        const named =
+          (name ?? sectionLine.name) !== undefined ||
+          (block.index === 0 && section.name !== undefined);
         return [
           {
             // Under a heading of its section's alone, the link starts at it.
@@ -77,11 +91,11 @@ const overview = sections.map((section) => {
             name: name ?? sectionLine.name,
             ...(block.kind === "run"
               ? {
-                  rule: runText(block.statements),
+                  rule: runText(block.statements, named),
                   asks: block.statements.some((statement) => statement.asks),
                 }
               : {
-                  rule: overviewText(entries, entry, block.index),
+                  rule: overviewText(entries, entry, block.index, named),
                   asks: entry.kind === "statement" ? entry.asks : !entry.option,
                 }),
             courses: entry.kind === "list" ? firstCourses(entry) : "",

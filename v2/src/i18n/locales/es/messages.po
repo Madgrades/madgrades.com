@@ -446,6 +446,12 @@ msgstr "{count} cursos"
 msgid "majorPage.summaryCredits"
 msgstr "{count} créditos de {total, plural, one {# curso} other {# cursos}}"
 
+#. As majorPage.summaryCredits, when some of the options are one course or another, or courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryCreditsOptions"
+msgstr "{count} créditos de {total, plural, one {# opción} other {# opciones}}"
+
 #. Overview rule for a requirement asking for credits from a list that includes ranges like 'any COMP SCI course 400 to 679'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts

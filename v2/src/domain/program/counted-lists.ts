@@ -60,9 +60,19 @@ export const askingWords = (text: string): string =>
     .join(" ")
     .replace(/:$/, "");
 
-/** The first sentence of the Guide's text, without a bullet or its end mark. */
+const withoutEndMark = (sentence: string) => sentence.replace(/[:;]$/, "");
+
+/** The first sentence of the Guide's text, without its bullet or end mark. */
 export const firstSentence = (text: string): string =>
-  (sentencesOf(text)[0] ?? "").replace(/^\u2022\s*|[:;]$/g, "");
+  withoutEndMark(
+    sentencesOf(text.replace(/^(?:\u2022|\d{1,2}\.)\s*/, ""))[0] ?? "",
+  );
+
+/** The first sentence that asks for a number of courses or credits. */
+export const firstAsking = (text: string): string | undefined => {
+  const sentence = sentencesOf(text).find(asksForNumber);
+  return sentence === undefined ? undefined : firstSentence(sentence);
+};
 
 /** "Complete one course (see list below)", about lists further down. */
 const listBelow =
@@ -146,7 +156,7 @@ export function withCounted<
     /** Whether a sentence above counts the next list, if it has no name. */
     let next = false;
     /** What stands after the section's last list, for the sections under it. */
-    let after: OutlineEntry[] = [];
+    let after: RequirementStatement[] = [];
     const entries = section.entries.map((entry): OutlineEntry => {
       if (entry.kind === "list") {
         after = [];
@@ -162,7 +172,7 @@ export function withCounted<
         );
         return { ...entry, counted: counted || isNext || byName };
       }
-      if (entry.kind === "total") {
+      if (entry.kind !== "statement") {
         return entry;
       }
       after.push(entry);

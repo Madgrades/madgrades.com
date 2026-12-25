@@ -443,6 +443,12 @@ msgstr ""
 msgid "majorPage.summaryCredits"
 msgstr ""
 
+#. As majorPage.summaryCredits, when some of the options are one course or another, or courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryCreditsOptions"
+msgstr ""
+
 #. Overview rule for a requirement asking for credits from a list that includes ranges like 'any COMP SCI course 400 to 679'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts

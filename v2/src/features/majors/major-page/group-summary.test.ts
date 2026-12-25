@@ -34,6 +34,7 @@ const group = (
   option: false,
   counted: false,
   alsoNeeded: false,
+  lineCredits: false,
 });
 
 const singles = (count: number) =>
@@ -83,7 +84,7 @@ describe("groupSummary", () => {
   it("counts a credits group's courses, unless it has ranges", () => {
     expect(
       groupSummary(group({ kind: "credits", count: 12 }, singles(60))),
-    ).toEqual({ kind: "credits", count: 12, total: 60 });
+    ).toEqual({ kind: "credits", count: 12, total: 60, choices: false });
     // Courses joined by "or" are one row, here as in the list.
     expect(
       groupSummary(
@@ -92,14 +93,19 @@ describe("groupSummary", () => {
           [option("C")],
         ]),
       ),
-    ).toEqual({ kind: "credits", count: 12, total: 2 });
+    ).toEqual({ kind: "credits", count: 12, total: 2, choices: true });
     expect(
       groupSummary(
         group({ kind: "credits", count: 12 }, singles(3), [
           { subject: "COMP SCI", first: 400, last: 679 },
         ]),
       ),
-    ).toEqual({ kind: "credits", count: 12, total: undefined });
+    ).toEqual({
+      kind: "credits",
+      count: 12,
+      total: undefined,
+      choices: false,
+    });
   });
 
   it("says 2 for a Pick 2, and keeps a line's alternatives as one choice", () => {
@@ -115,6 +121,16 @@ describe("groupSummary", () => {
         ]),
       ),
     ).toMatchObject({ kind: "pick", count: 2, total: 3 });
+  });
+
+  it("counts a choice that is no course as an option", () => {
+    const pick = group({ kind: "courses", count: 1 }, singles(2));
+    expect(groupSummary({ ...pick, notes: ["AP score of 4"] })).toEqual({
+      kind: "pick",
+      count: 1,
+      total: 3,
+      pairs: true,
+    });
   });
 
   it("names a choice of one from up to 4 courses", () => {

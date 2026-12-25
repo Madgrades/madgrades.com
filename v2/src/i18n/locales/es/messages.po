@@ -1094,6 +1094,12 @@ msgstr "Agrega el filtro \"Por dónde empezar\" sobre los cursos de una materia:
 msgid "termDetail.termNav"
 msgstr "Semestres adyacentes"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for courses at the catalog's Advanced level. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.advanced"
+msgstr "avanzado, nivel avanzado"
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -1319,6 +1325,12 @@ msgstr "También requiere {needs}. También hay otras formas de cumplirlos."
 msgid "privacy.collectAnalyticsTitle"
 msgstr "Analítica y anuncios en el sitio web"
 
+#. Search words, separated by commas and never shown: words in your language that mean nothing beside a requirement's name, as in 'easy humanities courses' or 'ethnic studies requirement'. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.filler"
+msgstr "y, e, con, de, del, a, curso, cursos, clase, clases, crédito, créditos, requisito, requisitos, etiqueta, fácil, fáciles"
+
 #. A range of courses with no upper end a requirement allows
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -1503,11 +1515,23 @@ msgstr "Además del sistema de extracción, también rehicimos el backend y el f
 msgid "share.citeBibtex"
 msgstr "BibTeX"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for the Biological Science requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.biologicalScience"
+msgstr "ciencias biológicas, ciencia biológica"
+
 #. Accessible label for the trail at the top of a page, such as 'Subjects / COMP SCI', that says where the page sits in the site.
 #. js-lingui-explicit-id
 #: src/ui/breadcrumb/breadcrumb.messages.ts
 msgid "breadcrumb.label"
 msgstr "Ruta de navegación"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Breadth requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.breadth"
+msgstr "amplitud"
 
 #. Label of a row in a course's 'Course details' section, for a breadth requirement. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
@@ -1685,6 +1709,12 @@ msgstr "Cita o imprime cualquier página"
 msgid "share.citeThisPage"
 msgstr "Citar esta página"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for the Civics & Perspectives requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.civics"
+msgstr "educación cívica, civismo, cívica, cívica y perspectivas"
+
 #. Note below an instructor page's grades. The link goes to the corrections part of the terms of use.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1826,6 +1856,18 @@ msgstr "Comunicación"
 msgid "prerequisites.communicationA"
 msgstr "Comunicación A"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for the Communication A requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.communicationA"
+msgstr "comunicación a"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Communication & Literacy requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.communicationAndLiteracy"
+msgstr "comunicación y alfabetización, comunicación y lectoescritura"
+
 #. Name of a group of catalog tag filters holding UW-Madison's Communication A and B and Quantitative Reasoning A and B requirements, which the course catalog lists under one category.
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -1836,6 +1878,12 @@ msgstr "Communication y Quantitative Reasoning"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.communicationB"
 msgstr "Comunicación B"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Communication B requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.communicationB"
+msgstr "comunicación b"
 
 #. Description of a screenshot.
 #. js-lingui-explicit-id
@@ -2014,6 +2062,12 @@ msgstr "Core GenEd"
 msgid "genEdNote.both"
 msgstr "Core GenEd es para quienes empezaron la universidad en el verano de 2026 o después; los otros requisitos, para estudiantes anteriores y muchos títulos"
 
+#. Search words, separated by commas and never shown: everything a student might type in your language for UW-Madison's general education requirements, such as 'general education'. English words work in every language, so list only your language's, or keep one of these if it has none.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.coreGenEd"
+msgstr "educación general, formación general"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.loadError"
@@ -2181,11 +2235,17 @@ msgstr "Cursos que indica el catálogo"
 msgid "footer.updated"
 msgstr "Cursos actualizados {term}."
 
-#. Heading of a list of courses with many of UW's course catalog tags picked at once, too many to name; removable filter chips under it name them.
+#. Heading of a list of courses when many of UW's course catalog tags are picked from several of the filter panel's groups (such as Breadth and Level), too many to name; removable filter chips under it name them. Each course has at least one picked tag of each group.
 #. js-lingui-explicit-id
 #: src/features/search/designation-list/designation-list.messages.ts
-msgid "search.designation.titleMany"
-msgstr "Cursos con estas etiquetas del catálogo"
+msgid "search.designation.titleOneOfEach"
+msgstr "Cursos con una etiqueta del catálogo de cada grupo que elegiste"
+
+#. Heading of a list of courses when many of UW's course catalog tags of one kind are picked, too many to name; removable filter chips under it name them. Each course has at least one of them, not all.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.titleAnyOf"
+msgstr "Cursos con cualquiera de estas etiquetas del catálogo"
 
 #. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
@@ -2408,6 +2468,12 @@ msgstr "Cada opción tiene sus propios requisitos en el catálogo."
 msgid "whatsNew.launch.everyone.title"
 msgstr "Más fácil de leer para todos"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for courses at the catalog's Elementary level. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.elementary"
+msgstr "elemental, nivel elemental, básico, nivel básico"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -2424,6 +2490,12 @@ msgstr "Escribir a hello@madgrades.com"
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.ethnicStudies"
 msgstr "Estudios étnicos"
+
+#. Search words, separated by commas and never shown: everything a student might type in your language for the Ethnic Studies requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.ethnicStudies"
+msgstr "estudios étnicos, estudio étnico"
 
 #. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW-Madison course, 1996 to 1998'.
 #. js-lingui-explicit-id
@@ -2506,6 +2578,12 @@ msgstr "Matrícula de otoño más la de primavera en el décimo día de clases, 
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.sendFeedbackShort"
 msgstr "Opiniones"
+
+#. What UW's course catalog says the course designation '5th + semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.language-5th-semester"
+msgstr "Nivel de quinto semestre o superior; da derecho a créditos retroactivos"
 
 #. Short visible label before the course filter toggle chips on a subject page.
 #. js-lingui-explicit-id
@@ -2640,14 +2718,20 @@ msgstr "Para quienes empezaron la universidad antes del verano de 2026, y para m
 #. The line under the heading of the list of courses tagged Breadth: Natural Science, which leaves out courses tagged Biological Science or Physical Science. The first sentence is the genEdNote.earlierOrDegree message. L&S is the College of Letters & Science; the areas are tags quoted from the catalog in English.
 #. js-lingui-explicit-id
 #: src/i18n/gen-ed-note.messages.ts
-msgid "genEdNote.naturalScience"
-msgstr "Para quienes empezaron la universidad antes del verano de 2026, y para muchos títulos. En L&S, los cursos de Biological Science y Physical Science también cuentan como Natural Science"
+msgid "genEdNote.naturalScienceList"
+msgstr "Para quienes empezaron la universidad antes del verano de 2026, y para muchos títulos. En L&S y algunas otras facultades, los cursos de Biological Science y Physical Science también cuentan como Natural Science"
 
 #. The line under the heading of the list of courses tagged Breadth: Humanities, which leaves out courses tagged Literature. The first sentence is the genEdNote.earlierOrDegree message. L&S is the College of Letters & Science; Literature and Humanities are tags quoted from the catalog in English.
 #. js-lingui-explicit-id
 #: src/i18n/gen-ed-note.messages.ts
-msgid "genEdNote.humanities"
-msgstr "Para quienes empezaron la universidad antes del verano de 2026, y para muchos títulos. En L&S, los cursos de Literature también cuentan como Humanities"
+msgid "genEdNote.humanitiesList"
+msgstr "Para quienes empezaron la universidad antes del verano de 2026, y para muchos títulos. En L&S y algunas otras facultades, los cursos de Literature también cuentan como Humanities"
+
+#. The line under the heading of a list of courses tagged Breadth: Humanities or Natural Science: the genEdNote.humanitiesList and genEdNote.naturalScienceList messages in one.
+#. js-lingui-explicit-id
+#: src/i18n/gen-ed-note.messages.ts
+msgid "genEdNote.humanitiesAndNaturalScienceList"
+msgstr "Para quienes empezaron la universidad antes del verano de 2026, y para muchos títulos. En L&S y algunas otras facultades, los cursos de Literature también cuentan como Humanities, y los de Biological Science y Physical Science, como Natural Science"
 
 #. Small line under a Core GenEd tag. UW-Madison's Core GenEd requirements are for students whose first college enrollment after high school, at any college, was in Summer 2026 or later.
 #. js-lingui-explicit-id
@@ -2676,6 +2760,12 @@ msgstr "¿Encontraste un error o tienes una idea? Escribe a hello@madgrades.com.
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
 msgstr "¿Encontraste un error? <0>Abre un issue en GitHub</0> o <1>escribe a hello@madgrades.com</1>."
+
+#. What UW's course catalog says the course designation '4th semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.language-4th-semester"
+msgstr "Nivel de cuarto semestre; da derecho a créditos retroactivos"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3078,6 +3168,18 @@ msgstr "Cómo compartimos la información"
 msgid "privacy.useTitle"
 msgstr "Cómo usamos la información"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for the Humanities requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.humanities"
+msgstr "humanidades"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Humanities & Arts requirement, the shorter 'humanities' included. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.humanitiesAndArts"
+msgstr "humanidades y artes, artes y humanidades, humanidades"
+
 #. Screen reader name of the checkbox on a course that must be taken in the same semester
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3220,11 +3322,17 @@ msgstr "Profesores"
 msgid "termsOfUse.instructorsTitle"
 msgstr "Instructores y correcciones"
 
-#. What UW's course catalog says the course designation 'Elementary' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. Search words, separated by commas and never shown: what a student might type in your language for courses at the catalog's Intermediate level. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.intermediate"
+msgstr "intermedio, nivel intermedio"
+
+#. What the course designation 'Elementary' (Level) means, shown in small type under it: introductory material. Most such courses have no requisites, but some do.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.level-elementary"
-msgstr "Introductorio; normalmente abierto a todos, incluidos los de primer año"
+msgid "courseTags.gloss.elementary"
+msgstr "Introductorio; algunos requieren antes otro curso o una prueba de nivel"
 
 #. Line under the heading on a missing major's page
 #. js-lingui-explicit-id
@@ -3290,6 +3398,12 @@ msgstr "Haciendo frente a una avalancha de bots"
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.lsCredit"
 msgstr "Crédito de L&S"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for credit in the College of Letters & Science (L&S). English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.lsCredit"
+msgstr "crédito l&s, créditos l&s, créditos de l&s, crédito de l&s"
 
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
@@ -3467,6 +3581,12 @@ msgstr "Vincula la experiencia laboral con el aprendizaje en un programa académ
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.designations"
 msgstr "Listas del catálogo de cursos"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Literature requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.literature"
+msgstr "literatura"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -3660,6 +3780,12 @@ msgstr "Las carreras del catálogo de cursos de UW-Madison, con los cursos que i
 msgid "majorNotFound.similar"
 msgstr "Carreras con un nombre parecido"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for the Mathematics & Quantitative Reasoning requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.mathematicsAndQuantitativeReasoning"
+msgstr "matemáticas y razonamiento cuantitativo"
+
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.title"
@@ -3753,29 +3879,17 @@ msgstr "Nombre, de la A a la Z"
 msgid "namedOptions.heading"
 msgstr "Opciones del programa"
 
-#. What UW's course catalog says the course designation '2nd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. Search words, separated by commas and never shown: what a student might type in your language for the Natural Science & Wellness requirement, the shorter 'natural science' included. English words work too.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.frgn-lang-2nd-semester-language"
-msgstr "Requiere antes un curso de primer semestre; da derecho a créditos retroactivos"
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.naturalScienceAndWellness"
+msgstr "ciencias naturales y bienestar, ciencias naturales, ciencia natural"
 
-#. What UW's course catalog says the course designation '3rd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. Search words, separated by commas and never shown: what a student might type in your language for the Natural Science requirement. English words work too.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.frgn-lang-3rd-semester-language"
-msgstr "Requiere antes un curso de segundo semestre; da derecho a créditos retroactivos"
-
-#. What UW's course catalog says the course designation '4th semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.frgn-lang-4th-semester-language"
-msgstr "Requiere antes un curso de tercer semestre; da derecho a créditos retroactivos"
-
-#. What UW's course catalog says the course designation '5th + semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.frgn-lang-5th-semester-language"
-msgstr "Requiere antes un curso de cuarto o quinto semestre; da derecho a créditos retroactivos"
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.naturalScience"
+msgstr "ciencias naturales, ciencia natural"
 
 #. Short pill badge in the bar on madgrades.com for visitors who get the new design
 #. js-lingui-explicit-id
@@ -4115,7 +4229,7 @@ msgstr "No se ofrece desde {term}"
 msgid "majorPage.noticeLead"
 msgstr "No es oficial y puede tener errores."
 
-#. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
+#. Shown once under a course's catalog tags, and under the heading of a list of courses by tag. <0> links to UW's official course catalog, the Guide, at the course when there is one; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.disclaimer"
@@ -4470,6 +4584,12 @@ msgstr "En pausa para todos"
 msgid "sourceAttribution.pdfArchive"
 msgstr "Archivo PDF"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for the Physical Science requirement (physics, chemistry and the like). English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.physicalScience"
+msgstr "ciencias físicas, ciencia física"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
@@ -4584,10 +4704,22 @@ msgstr "Razonamiento cuantitativo"
 msgid "prerequisites.quantitativeA"
 msgstr "Razonamiento cuantitativo A"
 
+#. Search words, separated by commas and never shown: what a student might type in your language for the Quantitative Reasoning A requirement, the name without its letter included. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.quantitativeReasoningA"
+msgstr "razonamiento cuantitativo a, razonamiento cuantitativo"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.quantitativeB"
 msgstr "Razonamiento cuantitativo B"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Quantitative Reasoning B requirement, the name without its letter included. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.quantitativeReasoningB"
+msgstr "razonamiento cuantitativo b, razonamiento cuantitativo"
 
 #. js-lingui-explicit-id
 #: src/features/terms-of-use/terms-of-use-page/terms-of-use-page.messages.ts
@@ -5028,6 +5160,12 @@ msgstr "Busca cursos de UW-Madison por número, materia, título o profesor."
 msgid "searchBox.placeholder"
 msgstr "Buscar..."
 
+#. What UW's course catalog says the course designation '2nd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.language-2nd-semester"
+msgstr "Nivel de segundo semestre; da derecho a créditos retroactivos"
+
 #. Button from a missing major's page to the list of majors
 #. js-lingui-explicit-id
 #: src/features/majors/major-not-found/major-not-found.messages.ts
@@ -5356,7 +5494,7 @@ msgstr "Mostrando resultados para {query}"
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.summary"
-msgstr "Muestra las etiquetas que el catálogo de cursos da a un curso, como \"Breadth: Humanities\" o \"Quantitative Reasoning A\", bajo sus notas, cada una con un enlace a los cursos que la comparten."
+msgstr "Muestra las etiquetas que el catálogo de cursos da a un curso, como \"Breadth: Humanities\" o \"Quantitative Reasoning A\", bajo sus calificaciones, cada una con un enlace a los cursos que la comparten."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5396,6 +5534,18 @@ msgstr "Los pequeños gráficos de notas incluyen todos los semestres de {first}
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.seasonWinter"
 msgstr "Nieve"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Social & Behavioral Science requirement, the shorter 'social science' included. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.socialAndBehavioralScience"
+msgstr "ciencias sociales y del comportamiento, ciencias sociales y conductuales, ciencias sociales, ciencia social"
+
+#. Search words, separated by commas and never shown: what a student might type in your language for the Social Science requirement. English words work too.
+#. js-lingui-explicit-id
+#: src/features/search/named-tags/tag-names.messages.ts
+msgid "tagNames.socialScience"
+msgstr "ciencias sociales, ciencia social"
 
 #. Under the groups a student still needs, when another way through one of them exists, such as one course in place of two
 #. js-lingui-explicit-id
@@ -5937,6 +6087,12 @@ msgstr "Estas reglas se refieren a cómo usas el sitio web y la API. No limitan 
 msgid "termsOfUse.scope"
 msgstr "Estas condiciones cubren madgrades.com, api.madgrades.com y el conector de Madgrades para asistentes de IA. Madgrades es un proyecto gratuito y de código abierto dirigido por Keenan Thompson (\"nosotros\" en adelante). Al usar Madgrades, aceptas estas condiciones. Si no estás de acuerdo, no lo uses."
 
+#. What UW's course catalog says the course designation '3rd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.language-3rd-semester"
+msgstr "Nivel de tercer semestre; da derecho a créditos retroactivos"
+
 #. Screen reader name of the checkbox on a row for a standing, program or other condition, such as 'This applies to me: Graduate/professional standing'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -6146,7 +6302,7 @@ msgstr "Activar"
 #. js-lingui-explicit-id
 #: src/features/flags/lab-off/lab-off.messages.ts
 msgid "labOff.text"
-msgstr "Activa {title} para verla."
+msgstr "Activa \"{title}\" para verla."
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts

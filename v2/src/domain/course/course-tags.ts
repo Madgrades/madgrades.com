@@ -162,6 +162,38 @@ export interface DesignationList {
 }
 
 /**
+ * Several designations at once, as one list: the courses with a tag of each
+ * category, such as Communication B and Breadth: Humanities.
+ */
+export interface DesignationSet {
+  /** The designations' slugs; more than one. */
+  readonly slugs: readonly string[];
+  /** All of them named, in the page's language. */
+  readonly name: string;
+  readonly courseCount: number;
+}
+
+/** What a search can offer: one designation's list, or several's as one. */
+export type TagSuggestion = DesignationList | DesignationSet;
+
+/** The slugs a suggestion's list of courses is filtered by. */
+export function suggestedSlugs(tag: TagSuggestion): readonly string[] {
+  return "slugs" in tag ? tag.slugs : [tag.slug];
+}
+
+/**
+ * Whether filters and suggestions offer a designation. The 2026-27 Guide
+ * prints Honors Optional for one course, and such honors are arranged when
+ * enrolling, so a list of one would say that no other course has them.
+ */
+export function isOffered({
+  category,
+  value,
+}: Pick<CatalogDesignation, "category" | "value">): boolean {
+  return !(category === "Honors" && value.startsWith("Honors Optional"));
+}
+
+/**
  * The catalog edition the notes on designations come from, and the pages of
  * its PDF that define them. Another edition shows no notes until they are
  * checked against it. A mid-year update PDF of the same edition is assumed

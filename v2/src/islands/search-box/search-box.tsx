@@ -13,6 +13,7 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
+import { suggestedSlugs } from "../../domain/course/course-tags.ts";
 import {
   gpaGrades,
   gradedTotal,
@@ -500,7 +501,7 @@ export function SearchBox(props: SearchBoxProps) {
     subjects,
   );
   const designationHrefs = designationOptions.map((designation) =>
-    designationListPath(designation.slug, props.keep),
+    designationListPath(suggestedSlugs(designation), props.keep),
   );
   const majorHrefs = majorOptions.map((major) => majorPath(major.slug));
   // One list for the arrow keys, in the order the options are drawn: majors

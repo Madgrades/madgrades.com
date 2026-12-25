@@ -3,6 +3,7 @@ import {
   type DesignationList,
   designationLabel,
   designationsByCategory,
+  isOffered,
 } from "../../../domain/course/course-tags.ts";
 import { designationTexts } from "../../../i18n/designation-label.ts";
 import { genEdCategoryNote } from "../../../i18n/gen-ed-note.ts";
@@ -86,7 +87,8 @@ function ordered(
 
 /**
  * Every catalog designation as the filter's groups, one per category, with
- * the `selected` slugs checked. Categories the site doesn't know come last,
+ * the `selected` slugs checked, without those not worth picking by
+ * (`isOffered`). Categories the site doesn't know come last,
  * by their printed names.
  */
 export function designationGroups(
@@ -95,7 +97,7 @@ export function designationGroups(
 ): readonly DesignationGroup[] {
   const texts = designationTexts();
   const checked = new Set(selected);
-  const byCategory = designationsByCategory(all);
+  const byCategory = designationsByCategory(all.filter(isOffered));
   return [...byCategory]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([category, designations]) => {

@@ -145,25 +145,27 @@ export function isCurrentPath(
 }
 
 /**
- * `slugs` with `slug` picked: in place of its own category's, as a course has
- * one value of each, and beside the other categories', which all apply. So
+ * `slugs` with `added` picked: in place of their own categories', as a course
+ * has one value of each, and beside the other categories', which all apply. So
  * picking a list switches or narrows a search, and never widens it.
  */
 export function withDesignation(
   slugs: readonly string[],
-  slug: string,
+  added: readonly string[],
 ): readonly string[] {
   const category = (s: string) => s.split("/", 1)[0];
-  return [...slugs.filter((s) => category(s) !== category(slug)), slug];
+  const replaced = new Set(added.map(category));
+  return [...slugs.filter((s) => !replaced.has(category(s))), ...added];
 }
 
 /**
  * A catalog designation's list of courses, the search page filtered to it:
- * `/search?designation=<slug>`, with the API's slug. `keep` is the search
+ * `/search?designation=<slug>`, with the API's slug, or several designations'
+ * list at once. `keep` is the search
  * page's own filters, which stay (`withDesignation`).
  */
 export function designationListPath(
-  slug: string,
+  slug: string | readonly string[],
   keep: readonly (readonly [string, string])[] = [],
 ): string {
   const params = new URLSearchParams();
@@ -175,7 +177,10 @@ export function designationListPath(
       params.append(name, value);
     }
   }
-  for (const value of withDesignation(picked, slug)) {
+  for (const value of withDesignation(
+    picked,
+    typeof slug === "string" ? [slug] : slug,
+  )) {
     params.append("designation", value);
   }
   return `/search?${params.toString()}`;

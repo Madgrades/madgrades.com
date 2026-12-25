@@ -44,14 +44,18 @@ export function genEdListNote(
   const breadth = new Set(
     required.filter((d) => d.category === "Breadth").map((d) => d.value),
   );
-  if (breadth.has("Humanities") && !breadth.has("Literature")) {
-    return t(m.humanities);
-  }
-  if (
+  const humanities = breadth.has("Humanities") && !breadth.has("Literature");
+  const naturalScience =
     breadth.has("Natural Science") &&
-    !(breadth.has("Biological Science") && breadth.has("Physical Science"))
-  ) {
-    return t(m.naturalScience);
+    !(breadth.has("Biological Science") && breadth.has("Physical Science"));
+  if (humanities || naturalScience) {
+    return t(
+      !naturalScience
+        ? m.humanities
+        : !humanities
+          ? m.naturalScience
+          : m.humanitiesAndNaturalScience,
+    );
   }
   return required.length === 1
     ? genEdNote(first)

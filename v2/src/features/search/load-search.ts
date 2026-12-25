@@ -3,6 +3,7 @@ import type {
   CourseCardView,
   SearchView,
 } from "../../domain/listing/list-views.ts";
+import { suggestTags } from "./named-tags/suggest-tags.ts";
 import type { SearchQuery } from "./search-query.ts";
 
 /** What the search page shows. */
@@ -40,7 +41,8 @@ export async function loadSearch(
   api: Pick<VisitorApi, "searchPage">,
   query: SearchQuery,
   options: {
-    /** Also read every designation, for the filter's choices. */
+    /** Also read every designation, for the filter's choices and the tags
+     * the words name. */
     readonly listDesignations: boolean;
   } = { listDesignations: false },
 ): Promise<SearchResults | undefined> {
@@ -61,7 +63,29 @@ export async function loadSearch(
   if (result === undefined) {
     return undefined;
   }
-  return defaultBrowse
-    ? { ...result, courses: prioritizeActiveGraded(result.courses) }
-    : result;
+  if (defaultBrowse) {
+    return { ...result, courses: prioritizeActiveGraded(result.courses) };
+  }
+  if (
+    !options.listDesignations ||
+    query.query === "" ||
+    query.page !== 1 ||
+    query.compareWith !== undefined
+  ) {
+    return result;
+  }
+  const offered = await suggestTags(
+    api,
+    query.query,
+    {
+      tags: result.matchingDesignations ?? [],
+      lead: result.matchingDesignationsLead === true,
+    },
+    () => Promise.resolve(result.allDesignations ?? []),
+  );
+  return {
+    ...result,
+    matchingDesignations: offered.tags,
+    matchingDesignationsLead: offered.lead,
+  };
 }

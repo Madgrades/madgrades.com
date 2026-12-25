@@ -89,6 +89,8 @@ describe("GradeChart", () => {
     // Counts are grades too: a student graded twice counts twice.
     expect(html).toMatch(/<th scope="col"[^>]*>Grades<\/th>/);
     expect(html).not.toContain("students");
+    // A pair's rules are written only where a pair is (the CSS budget).
+    expect(html).not.toContain("<style");
   });
 
   it("tips each bar with its share and its count of grades", async () => {
@@ -162,6 +164,7 @@ describe("GradeChart", () => {
     expect(html).toContain("Fall 2024 · 3.");
     expect(html).toContain("grade-chart paired");
     expect(html).toContain("bar compare");
+    expect(html).toContain(".grade-chart.paired .bar.compare{");
     expect(html).toContain("swatch compare");
     expect(html).toContain("Cumulative: share of A to F grades");
     expect(html).toContain("Fall 2024: share of A to F grades");

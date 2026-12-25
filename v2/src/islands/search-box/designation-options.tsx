@@ -2,6 +2,8 @@ import {
   type DesignationList,
   type DesignationTexts,
   designationNameParts,
+  suggestedSlugs,
+  type TagSuggestion,
 } from "../../domain/course/course-tags.ts";
 import { designationListPath } from "../../domain/url/entity-path.ts";
 import { fillTemplate } from "../../i18n/fill-template.ts";
@@ -24,7 +26,7 @@ export interface DesignationLabels {
 interface Props {
   /** The listbox's id prefix: each option's id is `${id}-option-${index}`. */
   readonly id: string;
-  readonly designations: readonly DesignationList[];
+  readonly designations: readonly TagSuggestion[];
   /** The first option's index in the whole list, for ids and the arrows. */
   readonly start: number;
   readonly active: number;
@@ -90,19 +92,24 @@ export function DesignationOptions(props: Props) {
       </div>
       {designations.map((designation, index) => {
         const at = start + index;
+        const slugs = suggestedSlugs(designation);
         return (
           <a
-            key={designation.slug}
+            key={slugs.join()}
             id={`${id}-option-${String(at)}`}
             role="option"
             aria-selected={at === active}
             tabIndex={-1}
             className="search-box-option search-box-option-designation"
-            href={designationListPath(designation.slug, keep)}
+            href={designationListPath(slugs, keep)}
             onPointerMove={hover(at)}
           >
             <span className="search-box-title">
-              <DesignationName designation={designation} labels={labels} />
+              {"slugs" in designation ? (
+                designation.name
+              ) : (
+                <DesignationName designation={designation} labels={labels} />
+              )}
             </span>{" "}
             {counts && (
               <span className="search-box-level">

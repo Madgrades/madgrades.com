@@ -5,11 +5,17 @@ export const designationListMessages = {
       "Heading of a list of courses that UW's course catalog gives a designation, such as: Courses tagged Core GenEd: Social & Behavioral Science. {designations} is one or more of them, each named as in the search.designation.name message, joined as a list.",
     message: "Courses tagged {designations}",
   },
-  titleMany: /*i18n*/ {
-    id: "search.designation.titleMany",
+  titleAnyOf: /*i18n*/ {
+    id: "search.designation.titleAnyOf",
     comment:
-      "Heading of a list of courses with many of UW's course catalog tags picked at once, too many to name; removable filter chips under it name them.",
-    message: "Courses with these catalog tags",
+      "Heading of a list of courses when many of UW's course catalog tags of one kind are picked, too many to name; removable filter chips under it name them. Each course has at least one of them, not all.",
+    message: "Courses with any of these catalog tags",
+  },
+  titleOneOfEach: /*i18n*/ {
+    id: "search.designation.titleOneOfEach",
+    comment:
+      "Heading of a list of courses when many of UW's course catalog tags are picked from several of the filter panel's groups (such as Breadth and Level), too many to name; removable filter chips under it name them. Each course has at least one picked tag of each group.",
+    message: "Courses with a catalog tag from each group you chose",
   },
   name: /*i18n*/ {
     id: "search.designation.name",

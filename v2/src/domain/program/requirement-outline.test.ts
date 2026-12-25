@@ -206,7 +206,7 @@ describe("requirementOutline: rows run into a choice", () => {
       { rule: courses(1), lines: { length: 2 } },
       {
         name: undefined,
-        rule: unstated,
+        rule: all,
         credits: undefined,
         lines: { length: 2 },
       },
@@ -237,7 +237,7 @@ describe("requirementOutline: rows run into a choice", () => {
       { lines: [either] },
       {
         sentence: undefined,
-        rule: unstated,
+        rule: all,
         lines: [{ ownCredits: true }, { ownCredits: true }],
       },
     ]);
@@ -275,7 +275,9 @@ describe("requirementOutline: statements and options", () => {
         ]),
         group("Electives:", unstated, ["C 1"]),
       ).map((entry) =>
-        entry.kind === "statement" ? entry.offers : entry.option,
+        entry.kind === "statement"
+          ? entry.offers
+          : entry.kind === "list" && entry.option,
       ),
     ).toEqual(["one", true, true, true, false]);
   });

@@ -340,6 +340,12 @@ msgstr "{count, plural, other {# 个学期}}"
 msgid "courseCues.perYear"
 msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 
+#. Heading over {count} courses the catalog prints, with no heading, after a choice such as 'Design: pick one'; they are needed besides that choice
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.alsoNeeded"
+msgstr "{count, plural, other {还需要}}"
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -824,6 +830,18 @@ msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {通常在春季开设} other {通常在秋季开设}}"
+
+#. Under 'Courses the catalog lists' on every major's page: what the page may not show; {shown} is both when the page shows the major's GPA and residence rules, gpa when only its GPA rules; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.notShown"
+msgstr "{shown, select, both {此列表可能缺少该专业的整项要求，以及录取、通识教育和学院方面的要求：请查看<0>课程目录</0>。} gpa {此列表可能缺少该专业的整项要求，以及录取、在校学分、通识教育和学院方面的要求：请查看<0>课程目录</0>。} other {此列表可能缺少该专业的整项要求，以及录取、GPA、在校学分、通识教育和学院方面的要求：请查看<0>课程目录</0>。}}"
+
+#. Overview line, a link to the catalog's rules on the GPA a major asks for and, unless {shown} is gpa, how many credits must be taken at UW-Madison ('residence')
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryLimits"
+msgstr "{shown, select, gpa {成绩规定} other {成绩和在校学分规定}}"
 
 #. Heading of a subject's courses that list this course as a requisite, such as 'COMP SCI (12)'
 #. js-lingui-explicit-id
@@ -3848,6 +3866,12 @@ msgstr "统计方法"
 msgid "about.methodology"
 msgstr "统计方法"
 
+#. End of an overview line that shows only some of the catalog's statements in a row; the rest, which may be requirements, limits or alternatives, are further down the same page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryMoreBelow"
+msgstr "下方还有更多"
+
 #. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -6210,12 +6234,6 @@ msgstr "此链接的课程目录标签筛选在此浏览器中未开启。<0>在
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.scope"
 msgstr "这里只列出专业。专业内的方向（option）、证书（certificate）和辅修（minor）请查看<0>课程目录</0>。"
-
-#. Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.mayLeaveOut"
-msgstr "此列表可能缺少该专业的整项要求，以及录取、GPA、在校学分、通识教育和学院方面的要求：请查看<0>课程目录</0>。"
 
 #. Shown in place of a major's requirements when the catalog lists them only under its named options, which the page links above
 #. js-lingui-explicit-id

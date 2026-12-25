@@ -5,7 +5,7 @@ export const quantity =
   /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:[\w&/-]+ ){0,3}(?:courses?|class(?:es)?|credits?|required|following|options?)\b/i;
 
 /** The words of a sentence that asks, wherever in it they stand. */
-const demand =
+export const demand =
   /\b(?:complete|completion|select|choose|take|must|requires?|required|minimum)\b/i;
 
 /** Words that make a sentence's number one for the lists under it. */
@@ -77,7 +77,7 @@ export function withCounted<
     let counted =
       over &&
       section.raw !== section.raw.toUpperCase() &&
-      section.entries.every((entry) => entry.kind === "list");
+      section.entries.every((entry) => entry.kind !== "statement");
     over = counted;
     const entries = section.entries.map((entry): OutlineEntry => {
       if (entry.kind === "list") {
@@ -85,15 +85,24 @@ export function withCounted<
         counted &&= !entry.option;
         return { ...entry, counted };
       }
+      if (entry.kind === "total") {
+        return entry;
+      }
       counted ||= counts(entry, (sentence) => overLists.test(sentence));
       return entry;
     });
-    if (entries.every((entry) => entry.kind === "statement")) {
+    if (entries.every((entry) => entry.kind !== "list")) {
       // "Chronological breadth" is about "Chronological Breadth Courses".
       const name = section.raw.replace(/:$/, "").toLowerCase();
       const namesNext =
         sections[index + 1]?.raw.toLowerCase().startsWith(name) === true;
-      over = counted || (namesNext && counts(entries.at(-1), () => true));
+      over =
+        counted ||
+        (namesNext &&
+          counts(
+            entries.findLast((entry) => entry.kind === "statement"),
+            () => true,
+          ));
     }
     return { ...section, entries };
   });

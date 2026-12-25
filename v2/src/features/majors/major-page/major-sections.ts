@@ -6,6 +6,7 @@ import {
 import { listingCodes } from "../../../domain/program/listing-codes.ts";
 import {
   requirementOutline,
+  type OutlineEntry,
   type RequirementList,
   type RequirementStatement,
 } from "../../../domain/program/requirement-outline.ts";
@@ -67,6 +68,8 @@ export interface GroupSection {
   readonly option: boolean;
   /** Whether a sentence above it says how many of its lists to take. */
   readonly counted: boolean;
+  /** Whether it is needed besides the named choice above it. */
+  readonly alsoNeeded: boolean;
 }
 
 /** Something asked for in the Guide's words, with no courses of its own. */
@@ -81,13 +84,27 @@ export interface StatementSection {
   readonly offers: RequirementStatement["offers"];
 }
 
+/** The line that closes a table with its credits. */
+export interface TotalSection {
+  readonly kind: "total";
+  readonly id: string;
+  readonly heading: undefined;
+  /** The Guide's label: `Total Credits`. */
+  readonly sentence: string;
+  readonly credits: CreditSpan | undefined;
+}
+
+export type PageEntry = GroupSection | StatementSection | TotalSection;
+
 /** The entries under one of the Guide's section headings. */
 export interface PageSection {
   /** The anchor of its heading. */
   readonly id: string;
   readonly name: string | undefined;
   readonly path: boolean;
-  readonly entries: readonly (GroupSection | StatementSection)[];
+  /** Whether it holds the grades and residence the major asks for. */
+  readonly limits: boolean;
+  readonly entries: readonly PageEntry[];
 }
 
 /**
@@ -199,23 +216,37 @@ export function majorSections(view: MajorView): readonly PageSection[] {
     ),
     option: group.option,
     counted: group.counted,
+    alsoNeeded: group.alsoNeeded,
   });
+  const entryOf = (item: OutlineEntry): PageEntry => {
+    switch (item.kind) {
+      case "list":
+        return list(item);
+      case "total":
+        return {
+          kind: "total",
+          id: idFor(item.number),
+          heading: undefined,
+          sentence: item.sentence,
+          credits: item.credits,
+        };
+      case "statement":
+        return {
+          kind: "statement",
+          id: idFor(item.number),
+          heading: item.name,
+          sentence: item.sentence,
+          credits: item.credits,
+          asks: item.asks,
+          offers: item.offers,
+        };
+    }
+  };
   return requirementOutline(view.groups).map((section): PageSection => ({
     id: `section-${String(section.entries[0]?.number)}`,
     name: section.name,
     path: section.path,
-    entries: section.entries.map((item) =>
-      item.kind === "list"
-        ? list(item)
-        : {
-            kind: "statement",
-            id: idFor(item.number),
-            heading: item.name,
-            sentence: item.sentence,
-            credits: item.credits,
-            asks: item.asks,
-            offers: item.offers,
-          },
-    ),
+    limits: section.limits,
+    entries: section.entries.map(entryOf),
   }));
 }

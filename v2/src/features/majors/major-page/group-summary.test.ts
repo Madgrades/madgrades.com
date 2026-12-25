@@ -33,6 +33,7 @@ const group = (
   notes: [],
   option: false,
   counted: false,
+  alsoNeeded: false,
 });
 
 const singles = (count: number) =>

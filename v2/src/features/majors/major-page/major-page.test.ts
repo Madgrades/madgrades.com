@@ -471,3 +471,81 @@ describe("MajorPage: what else the Guide says", () => {
     expect(await render("music-bs", [])).not.toContain("data-major-options");
   });
 });
+
+describe("MajorPage: statements, totals and limits", () => {
+  const says = (number: number, label: string, section?: string) =>
+    group(number, label, unstated, [], section);
+  const gpa =
+    "\u2022 2.000 GPA in all major courses \u2022 15 credits, taken in residence";
+  const overviewOf = (html: string) =>
+    html.split("data-major-overview")[1]?.split("</nav>")[0] ?? "";
+
+  it("shows statements in a row as one list and one line at the top", async () => {
+    const html = await render("x-bs", [
+      says(1, "Ethnic Studies: Complete 3 credits with the Designation."),
+      says(2, "Global Perspectives: Complete 3 credits from the list below."),
+      group(3, "Global Perspectives Courses", unstated, ["A 1", "A 2"]),
+    ]);
+    expect(html.match(/data-major-run/g)).toHaveLength(1);
+    expect(html).toContain('<li id="group-2"');
+    expect(html).toMatch(/<strong[^>]*>Ethnic Studies:<\/strong> <span/);
+    expect(html.match(/<h4/g)).toHaveLength(1);
+    expect(overviewOf(html).match(/<li/g)).toHaveLength(2);
+  });
+
+  it("closes a table with its total and leaves it out of the overview", async () => {
+    const html = await render("x-bs", [
+      group(1, "Core", unstated, ["A 1", "A 2"]),
+      { ...says(2, "Total Credits"), credits: { min: 64, max: 70 } },
+    ]);
+    expect(html).toContain("data-major-total");
+    expect(html).toContain("64 to 70 credits");
+    expect(overviewOf(html)).not.toContain("Total Credits");
+  });
+
+  it("names grade and residence rules in one line, and only claims to leave out what it does", async () => {
+    const html = await render("x-bs", [
+      group(1, "", all, ["A 1", "A 2"]),
+      says(2, gpa, "RESIDENCE AND QUALITY OF WORK"),
+    ]);
+    expect(overviewOf(html)).toContain("grade and residence rules");
+    expect(html).toContain("and admission, general education, and school");
+    const without = await render("x-bs", [group(1, "", all, ["A 1", "A 2"])]);
+    expect(without).toContain("admission, GPA, residence, general education");
+    const gradesOnly = await render("x-bs", [
+      group(1, "", all, ["A 1", "A 2"]),
+      says(2, "Students must have a 2.000 GPA.", "QUALITY OF WORK"),
+    ]);
+    expect(gradesOnly).toContain("and admission, residence, general education");
+    expect(overviewOf(gradesOnly)).toContain("grade rules");
+  });
+
+  it("heads needed rows after a named choice in the reader's language", async () => {
+    const rows = [
+      {
+        ...group(
+          1,
+          "Design - Complete one of the following:",
+          { kind: "courses", count: 1 } as const,
+          ["A 1", "A 2"],
+        ),
+        credits: { min: 3, max: 3 },
+      },
+      group(2, "", unstated, ["B 1", "B 2"]),
+    ].map((entry, index) => ({
+      ...entry,
+      lines: entry.lines.map((line) => ({ ...line, ownCredits: index === 1 })),
+    }));
+    const html = await render("x-bs", rows);
+    expect(html).toMatch(/<h4 class="group-heading"> ?Also needed/);
+    expect(overviewOf(html)).toMatch(/Also needed<\/a>: B 1 and B 2/);
+    const spanish = (entries: typeof rows) =>
+      render("x-bs", entries, {}, [], "es");
+    expect(await spanish(rows)).toContain("También se necesitan");
+    expect(
+      await spanish(
+        rows.map((entry) => ({ ...entry, lines: entry.lines.slice(0, 1) })),
+      ),
+    ).toMatch(/También se necesita\b/);
+  });
+});

@@ -25,10 +25,14 @@ import {
   askOf,
   creditsText,
   joined,
+  listName,
   optionsText,
+  shownLimits,
   uncountedLists,
 } from "./requirement-copy.ts";
 import RuleLine from "./rule-line.astro";
+import StatementRun from "./statement-run.astro";
+import { sectionBlocks } from "./statement-runs.ts";
 import { majorsPageMessages } from "../majors-page/majors-page.messages.ts";
 import { majorSections, shownChoices } from "./major-sections.ts";
 
@@ -39,6 +43,7 @@ interface Props {
 }
 const { major, instead } = Astro.props;
 const sections = majorSections(major);
+const shownRules = shownLimits(sections.flatMap((section) => section.entries));
 const citation = major.citation;
 // Madgrades' archived copy, opened at the page on this site when it can be:
 // the Guide no longer serves its own PDFs.
@@ -108,7 +113,10 @@ const noticeLinks = [
     <SectionHeader title={t(m.coursesHeading)} />
     {sections.length > 0 && (
       <p class="words-note" data-major-not-shown>
-        <RichText message={t(m.notShown)} links={[catalogLink]} />
+        <RichText
+          message={t(m.notShown, { shown: shownRules })}
+          links={[catalogLink]}
+        />
       </p>
     )}
     {sections.length === 0 && (
@@ -135,21 +143,41 @@ const noticeLinks = [
             <RichText message={t(m.pathNote)} links={[catalogLink]} />
           </RuleLine>
         )}
-        {section.entries.map((group, index) => {
+        {sectionBlocks(section.entries).map((block) => {
+          const { index } = block;
+          if (block.kind === "run") {
+            return <StatementRun statements={block.statements} />;
+          }
+          const group = section.entries[index];
+          if (group === undefined) {
+            return null;
+          }
+          const credits =
+            group.credits === undefined
+              ? undefined
+              : creditsText(group.credits);
+          if (group.kind === "total") {
+            return (
+              <div class="group total" id={group.id} data-major-total>
+                <RuleLine sentence={group.sentence} rest={credits} />
+              </div>
+            );
+          }
+          const name = listName(group);
           const heading =
+            name === undefined ||
             group.heading === section.entries[index - 1]?.heading
               ? undefined
-              : group.heading;
+              : name;
           if (group.kind === "statement") {
-            const credits =
-              group.credits === undefined
-                ? undefined
-                : creditsText(group.credits);
             return (
               <div class="group" id={group.id} data-major-statement>
                 {heading !== undefined && (
-                  <h4 class="group-heading" lang="en">
-                    {heading}
+                  <h4
+                    class="group-heading"
+                    lang={heading.english ? "en" : undefined}
+                  >
+                    {heading.text}
                   </h4>
                 )}
                 {group.offers === "alternatives" ? (
@@ -247,8 +275,11 @@ const noticeLinks = [
               data-major-group
             >
               {heading !== undefined && (
-                <h4 class="group-heading" lang="en">
-                  {heading}
+                <h4
+                  class="group-heading"
+                  lang={heading.english ? "en" : undefined}
+                >
+                  {heading.text}
                 </h4>
               )}
               <RuleLine
@@ -437,6 +468,12 @@ const noticeLinks = [
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+
+  /* The line that closes a table, apart from its last list. */
+  .total {
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--color-divider);
   }
 
   .group.option {

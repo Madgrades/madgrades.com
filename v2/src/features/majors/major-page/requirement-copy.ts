@@ -13,6 +13,7 @@ import { groupCodes, groupSummary, shortWords } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import type {
   GroupSection,
+  PageEntry,
   PageSection,
   StatementSection,
 } from "./major-sections.ts";
@@ -41,6 +42,17 @@ const ruleText = (group: GroupSection): string => {
     case "unstated":
       return t(m.ruleUnstated);
   }
+};
+/** Which rules on grades and residence the entries' words hold. */
+export const shownLimits = (
+  entries: readonly PageEntry[],
+): "both" | "gpa" | "none" => {
+  const words = entries.map((entry) => entry.sentence ?? "").join("\n");
+  return !/\bgpa\b|\bgrade point average\b/i.test(words)
+    ? "none"
+    : /\bin[- ]residence\b|\bresidency\b|\btaken (?:on|at)\b/i.test(words)
+      ? "both"
+      : "gpa";
 };
 /** A rule line: the Guide's English sentence, then what the page adds. */
 export interface Ask {
@@ -101,6 +113,18 @@ export const askOf = (entry: GroupSection, section: PageSection): Ask => {
     ),
   };
 };
+/** A list's own name, or undefined; `english` is false for one of ours. */
+export const listName = (
+  entry: PageEntry,
+): { readonly text: string; readonly english: boolean } | undefined =>
+  entry.kind === "list" && entry.alsoNeeded
+    ? {
+        text: t(m.alsoNeeded, { count: entry.lines.length }),
+        english: false,
+      }
+    : entry.heading === undefined
+      ? undefined
+      : { text: entry.heading, english: true };
 /** How many options stand under the statement at `index`. */
 export const optionsText = (
   entries: PageSection["entries"],
@@ -171,6 +195,89 @@ const summaryText = (group: GroupSection): string => {
       return t(m.summarySeeText);
   }
 };
+/** The Guide's own words, in the tag the page marks as English. */
+const english = (text: string) => `<1>${text}</1>`;
+
+/** Words with the credits beside them, "Genetics Depth (9 credits)". */
+const withCredits = (
+  words: string,
+  credits: CreditSpan | undefined,
+): string => {
+  const text = credits === undefined ? undefined : creditsText(credits);
+  return text === undefined || words.includes(text)
+    ? words
+    : `${words} (${text})`;
+};
+
+/** Most names of a run of statements the overview repeats. */
+const namesAtMost = 10;
+
+/**
+ * The one line of the overview for statements in a row: what they are under
+ * and their names, each with its credits ("Genetics Depth (9 credits),
+ * Genetics Breadth (6 credits)"), or the first that asks for something, and
+ * whether there is more. It doesn't count the rest: some are limits, or
+ * alternatives of which one is needed.
+ */
+export const runText = (statements: readonly StatementSection[]): string => {
+  const asking = statements.filter((statement) => statement.asks);
+  const names = [...new Set(asking.flatMap(({ heading }) => heading ?? []))];
+  const first =
+    asking.find(
+      ({ sentence, heading }) =>
+        heading !== undefined ||
+        shortWords(firstSentence(sentence ?? "")) !== undefined,
+    ) ??
+    asking[0] ??
+    statements[0];
+  if (first === undefined) {
+    return "";
+  }
+  /** Says so when the line leaves out one that asks for something. */
+  const more = (said: (statement: StatementSection) => boolean) =>
+    asking.every((statement) => statement === first || said(statement))
+      ? undefined
+      : t(m.summaryMoreBelow);
+  if (names.length < 2) {
+    // "Electives, 9 credits" and what they are, in one line.
+    const same = asking.filter(
+      ({ heading }) => heading !== undefined && heading === first.heading,
+    );
+    const text = joined(
+      ...(same.length > 0 ? same : [first]).map((statement) =>
+        overviewText(statements, statement, statements.indexOf(statement)),
+      ),
+    );
+    return joined(
+      first.heading === undefined
+        ? text
+        : english(`${first.heading}: ${text.replace(/<\/?1>/g, "")}`),
+      more((statement) => same.includes(statement)),
+    );
+  }
+  const shown = names.slice(0, namesAtMost);
+  const list = shown
+    .map((name) =>
+      asking
+        .filter(({ heading }) => heading === name)
+        .reduce((words, { credits }) => withCredits(words, credits), name),
+    )
+    .join(shown.some((name) => name.includes(",")) ? "; " : ", ");
+  const intro =
+    first.heading === undefined && first.sentence !== undefined
+      ? shortWords(firstSentence(first.sentence))?.replace(/[.:]$/, "")
+      : undefined;
+  return joined(
+    english(
+      joined(
+        intro === undefined ? undefined : withCredits(intro, first.credits),
+        list,
+      ),
+    ),
+    more(({ heading }) => shown.includes(heading ?? "")),
+  );
+};
+
 /**
  * A requirement's line of the overview, with the Guide's own sentence in a
  * <1> tag, which the page marks as English.
@@ -180,7 +287,6 @@ export const overviewText = (
   entry: GroupSection | StatementSection,
   index: number,
 ): string => {
-  const english = (text: string) => `<1>${text}</1>`;
   const short =
     entry.sentence === undefined
       ? undefined

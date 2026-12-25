@@ -4,11 +4,12 @@
 // fetched in at most 2 rounds, and the CSS each page carries (inlined in its
 // HTML, plus any stylesheet files) is at most 20 KB gzipped. Run after
 // `npm run build`. With BUDGET_SITE_URL set to a running production build
-// (`npm run preview` with the API), it also checks each page type's HTML.
+// (`npm run preview` with the API), it also checks each page type's HTML and
+// the CSS that HTML carries.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { htmlBudgets } from "./html-budgets.ts";
+import { cssBudget, htmlBudgets, servedCssBytes } from "./html-budgets.ts";
 
 const assets = "dist/client/_astro";
 const islandBudget = 30 * 1024;
@@ -18,7 +19,6 @@ const islandBudget = 30 * 1024;
 // mean Rolldown split the runtime again.
 const islandFilesBudget = 3;
 const islandRoundsBudget = 2;
-const cssBudget = 20 * 1024;
 // Every folder in src/islands is one island, built as a chunk of the same
 // name, except the components islands share, which go into the island
 // runtime chunk (integrations/island-runtime-chunk.ts).
@@ -268,6 +268,13 @@ if (site === undefined) {
       `${mark} HTML ${page.name}: ${kb(size)} gzipped, ${kb(html.length)} raw (budget ${kb(page.budgetKb * 1024)})${response.ok ? "" : `, status ${String(response.status)}`}`,
     );
     console.log(`    raw: ${htmlParts(html)}`);
+    const css = await servedCssBytes(html, async (href) =>
+      (await fetch(new URL(href, site))).text(),
+    );
+    failed ||= css > cssBudget;
+    console.log(
+      `${sizeMark(`CSS on ${page.name}`, css, cssBudget)} CSS on ${page.name}: ${kb(css)} gzipped (budget ${kb(cssBudget)})`,
+    );
   }
 }
 

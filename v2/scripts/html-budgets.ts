@@ -1,3 +1,5 @@
+import { gzipSync } from "node:zlib";
+
 /**
  * Each page type's HTML, gzipped (level 9), CSS included, in KB of 1,024
  * bytes: its size on the e2e fixture (e2e/fixture/) on 2026-12-12 plus about
@@ -72,3 +74,26 @@ export const htmlBudgets: readonly {
     labs: "catalog-tags",
   },
 ];
+
+/** The most CSS a page may carry, gzipped: docs/PERFORMANCE.md. */
+export const cssBudget = 20 * 1024;
+
+/**
+ * The gzipped CSS a served page carries: its inline styles, with those only
+ * a part of the page writes (`*-css.ts`), which the build's list of each
+ * route's CSS leaves out, plus each stylesheet it links.
+ */
+export async function servedCssBytes(
+  html: string,
+  readFile: (href: string) => Promise<string>,
+): Promise<number> {
+  const gzipped = (css: string) => gzipSync(css, { level: 9 }).length;
+  const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+    .map((match) => match[1] ?? "")
+    .join("");
+  const links = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)]
+    .map((match) => /\bhref="([^"]+)"/.exec(match[0])?.[1])
+    .filter((href) => href !== undefined);
+  const files = await Promise.all(links.map(readFile));
+  return files.reduce((sum, css) => sum + gzipped(css), gzipped(inline));
+}

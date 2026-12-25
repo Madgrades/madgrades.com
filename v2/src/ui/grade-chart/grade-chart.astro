@@ -15,6 +15,7 @@ import { t } from "../../i18n/i18n.ts";
 import { percent } from "../chart-geometry/chart-geometry.ts";
 import NonLetterGrades from "../non-letter-grades/non-letter-grades.astro";
 import { gradeChartLayout, nonLetterLabel } from "./grade-chart-layout.ts";
+import { gradeChartPairedCss } from "./grade-chart-paired-css.ts";
 import { gradeChartMessages as m } from "./grade-chart.messages.ts";
 import type { GradeSeries } from "./grade-series.ts";
 import "../gpa-value/gpa-footnote.css";
@@ -161,6 +162,7 @@ const notes = [...layout.notes, ...modeSpans];
     <p class="empty">{t(m.empty)}</p>
   ) : (
     <>
+      {paired && <style is:inline set:html={gradeChartPairedCss} />}
       <div class="chart" aria-hidden="true">
         <div class="axis-title">
           {bars.kind === "letters" ? t(m.axis) : t(m.axisNonLetter)}
@@ -387,18 +389,6 @@ const notes = [...layout.notes, ...modeSpans];
     margin-top: var(--space-2);
   }
 
-  .legend-link {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--color-text-muted);
-    text-underline-offset: 2px;
-  }
-
-  .legend-link:hover {
-    color: var(--color-link-hover);
-    text-decoration-color: currentColor;
-  }
-
   .note {
     margin: var(--space-3) 0 0;
     text-align: center;
@@ -422,10 +412,6 @@ const notes = [...layout.notes, ...modeSpans];
         --grade-space
       );
     font-size: var(--font-size-xs);
-  }
-
-  .paired .chart {
-    --label-space: 2.85rem;
   }
 
   .axis-title {
@@ -499,11 +485,8 @@ const notes = [...layout.notes, ...modeSpans];
     height: calc(var(--label-space) + var(--plot-height));
   }
 
-  /* A value over its column or bar: centred, just above it. A pair's
-     labels take this shape on a phone. */
-  .col-label,
-  .bar-label,
-  .col-pair-labels {
+  /* A value over its column: centred, just above it. */
+  .col-label {
     position: absolute;
     left: 50%;
     z-index: 2;
@@ -529,39 +512,6 @@ const notes = [...layout.notes, ...modeSpans];
     color: var(--color-text-muted);
   }
 
-  .col-pair-labels {
-    display: none;
-  }
-
-  .bar-slot {
-    position: relative;
-    flex: 1;
-    height: 100%;
-    display: flex;
-    align-items: flex-end;
-    min-width: 0;
-  }
-
-  .bar-label strong {
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .bar-label small {
-    font-size: 0.64rem;
-    font-weight: 400;
-    color: var(--color-text-muted);
-  }
-
-  .bar-label.compare strong {
-    color: var(--color-chart-bar-compare);
-  }
-
-  .bar-label.compare small {
-    color: var(--color-chart-bar-compare);
-  }
-
   .track {
     position: relative;
     display: flex;
@@ -578,28 +528,6 @@ const notes = [...layout.notes, ...modeSpans];
     background: var(--color-chart-hist-bar);
   }
 
-  .paired .bar {
-    width: 100%;
-    box-shadow: none;
-  }
-
-  .paired .bar.primary {
-    background: var(--color-chart-bar);
-    opacity: var(--chart-opacity, 0.74);
-    box-shadow: none;
-  }
-
-  .paired .bar.compare {
-    background-color: var(--color-chart-bar-compare);
-    background-image: repeating-linear-gradient(
-      -45deg,
-      transparent 0 4px,
-      color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
-    );
-    opacity: var(--chart-opacity, 0.82);
-    box-shadow: none;
-  }
-
   .grade {
     display: flex;
     align-items: center;
@@ -607,28 +535,6 @@ const notes = [...layout.notes, ...modeSpans];
     font-size: var(--font-size-xs);
     font-weight: 500;
     color: var(--color-text);
-  }
-
-  .paired .grade {
-    font-weight: 700;
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-2) var(--space-5);
-    margin: var(--space-3) 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-  }
-
-  .legend li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
   }
 
   .swatch {
@@ -654,10 +560,6 @@ const notes = [...layout.notes, ...modeSpans];
       --label-space: 2.15rem;
       --grade-space: 1.35rem;
       grid-template-columns: 2.1rem minmax(0, 1fr);
-    }
-
-    .paired .chart {
-      --label-space: 2.35rem;
     }
 
     /* A non-letter chart can reach 100%, a tick wider than A to F's. */
@@ -690,26 +592,6 @@ const notes = [...layout.notes, ...modeSpans];
       font-size: 0.58rem;
     }
 
-    .bar-label {
-      display: none;
-    }
-
-    .col-pair-labels {
-      display: flex;
-      padding-bottom: 0.2rem;
-      font-size: 0.62rem;
-    }
-
-    .pair-pct.primary {
-      font-weight: 700;
-      color: var(--color-text);
-    }
-
-    .pair-pct.compare {
-      font-weight: 700;
-      color: var(--color-chart-bar-compare);
-    }
-
     .track {
       gap: 2px;
       padding: 0 1px;
@@ -721,15 +603,6 @@ const notes = [...layout.notes, ...modeSpans];
     .swatch {
       forced-color-adjust: none;
       border: 1px solid CanvasText;
-    }
-
-    .paired .bar.compare,
-    .swatch.compare {
-      background-image: repeating-linear-gradient(
-        -45deg,
-        transparent 0 4px,
-        Canvas 4px 7px
-      );
     }
   }
 </style>

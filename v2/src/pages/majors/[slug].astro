@@ -1,7 +1,6 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { labOff } from "../../features/flags/lab-off/lab-off.ts";
-import { majorPath, majorSlug } from "../../domain/url/entity-path.ts";
 import MajorNotFound from "../../features/majors/major-not-found/major-not-found.astro";
 import { majorNotFoundMessages as notFound } from "../../features/majors/major-not-found/major-not-found.messages.ts";
 import { similarMajors } from "../../features/majors/major-not-found/similar-majors.ts";
@@ -9,6 +8,7 @@ import MajorPage from "../../features/majors/major-page/major-page.astro";
 import { majorPageMessages as m } from "../../features/majors/major-page/major-page.messages.ts";
 import { t } from "../../i18n/i18n.ts";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
+import { majorPath, majorSlug } from "../../domain/url/entity-path.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 

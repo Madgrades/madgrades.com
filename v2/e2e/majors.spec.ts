@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isLab } from "./labs.ts";
 
 // The fixture's course-db carries every program of the Guide, with grades
 // for only its cut-down courses: COMP SCI 252 and 577 among them, not
@@ -7,6 +8,7 @@ const computerSciences = "/majors/computer-sciences-bs";
 
 test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
   test("are not found until the visitor turns them on", async ({ page }) => {
+    test.skip(!isLab("majors"), "launched");
     for (const path of ["/majors", computerSciences]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);

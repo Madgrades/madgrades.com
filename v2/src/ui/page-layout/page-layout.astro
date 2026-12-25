@@ -6,6 +6,8 @@ import serifFontUrl from "@fontsource-variable/source-serif-4/files/source-serif
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
+import { isLaunched } from "../../site/flags/flag-evaluation.ts";
+import { labsOpen } from "../../site/flags/flag-settings.ts";
 import {
   ANALYTICS,
   GA4_ID,
@@ -156,8 +158,10 @@ const cookieTimeframe: Timeframe | undefined =
   Astro.locals.timeframePreset === "10y"
     ? { kind: "preset", preset: Astro.locals.timeframePreset }
     : undefined;
+// A list's canonical address keeps its own parameter; the printed one is
+// this page's, whatever it is indexed under.
 const printUrl = buildShareUrl(
-  `${canonical}${pageUrl.search}`,
+  `${canonical.split("?")[0] ?? canonical}${pageUrl.search}`,
   cookieTimeframe,
 );
 const printDate = formatCampusDate(chrome.now);
@@ -507,6 +511,8 @@ const printDate = formatCampusDate(chrome.now);
       seasonOn={seasonOn}
       classic={classic}
       experiments={experiments}
+      labs={labsOpen}
+      majors={isLaunched(flags, "majors")}
     />
     <span id="page-end" hidden></span>
     <script>

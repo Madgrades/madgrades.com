@@ -37,7 +37,7 @@
 }
 
 .page-corner polygon + polygon {
-  fill: var(--color-surface);
+  fill: var(--color-bg);
   filter: drop-shadow(-1px 1px 1px var(--color-border));
   stroke: var(--control-border);
 }

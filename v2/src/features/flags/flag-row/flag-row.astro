@@ -1,7 +1,8 @@
 ---
 // One feature flag as a row on /labs or /flags: its name, a line on what it
 // does, its stage label, whether it is on, and one button that turns it on
-// or off. The button posts a plain form, so it works with no JavaScript.
+// or off. The button posts a plain form, so it works with no JavaScript;
+// with it, flag-form.ts posts in place, so one Back leaves the page.
 import { t } from "../../../i18n/i18n.ts";
 import { flagRowMessages as m } from "./flag-row.messages.ts";
 
@@ -18,29 +19,18 @@ interface Props {
   paused: boolean;
   /** Where the form posts: /labs or /flags. */
   action: string;
-  /** A screenshot of the feature, sized so the page never shifts. */
-  picture?:
-    { src: string; width: number; height: number; alt: string } | undefined;
   /** The page the feature adds, linked once it is on. */
   page?: string | undefined;
+  /** A page that shows it, for a feature that changes existing pages. */
+  example?: string | undefined;
 }
-const { name, title, summary, stage, on, paused, action, picture, page } =
+const { name, title, summary, stage, on, paused, action, page, example } =
   Astro.props;
+const link = page ?? example;
 const titleId = `flag-${name}`;
 ---
 
 <li class="flag-row" data-flag={name} data-flag-on={on ? "" : undefined}>
-  {picture !== undefined && (
-    <img
-      class="flag-picture"
-      src={picture.src}
-      width={picture.width}
-      height={picture.height}
-      alt={picture.alt}
-      loading="lazy"
-      decoding="async"
-    />
-  )}
   <div class="flag-copy">
     <h2 class="flag-title" id={titleId}>
       {title}
@@ -51,16 +41,21 @@ const titleId = `flag-${name}`;
       )}
     </h2>
     <p class="flag-summary">{summary}</p>
-    {on && page !== undefined && (
-      <a class="flag-page" href={page} data-flag-page>
-        {t(m.open, { title })}
+    {on && link !== undefined && (
+      <a class="flag-page" href={link} data-flag-page>
+        {page === undefined ? t(m.example) : t(m.open, { title })}
       </a>
     )}
   </div>
   {paused ? (
     <p class="flag-state">{t(m.paused)}</p>
   ) : (
-    <form class="flag-form" method="post" action={action}>
+    <form
+      class="flag-form"
+      method="post"
+      action={`${action}#${titleId}`}
+      data-flag-form
+    >
       <input type="hidden" name="flag" value={name} />
       <input type="hidden" name="on" value={on ? "0" : "1"} />
       <span class="flag-state">{t(on ? m.on : m.off)}</span>
@@ -74,6 +69,11 @@ const titleId = `flag-${name}`;
     </form>
   )}
 </li>
+
+<script>
+  import { watchFlagForms } from "./flag-form.ts";
+  watchFlagForms(window);
+</script>
 
 <style>
   .flag-row {
@@ -89,13 +89,6 @@ const titleId = `flag-${name}`;
   .flag-copy {
     flex: 1;
     min-width: 0;
-  }
-
-  .flag-picture {
-    width: 8rem;
-    height: auto;
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-sm);
   }
 
   .flag-title {

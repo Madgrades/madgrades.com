@@ -19,7 +19,7 @@ production build, on home, search, a course page and explore.
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
-| HTML of one page, gzipped, CSS included | each page type's size on the e2e fixture on 2026-12-12 plus about 5%: 90.3 KB for the largest course page (PSYCH 202, rebased on 2026-12-13 when the enrollment rank, students enrolled each term and the GPA trend launched), 66.9 KB for the COMP SCI subject page (rebased on 2026-12-18 when students enrolled each term launched on subject pages), 25.5 to 38.2 KB for the others; the Labs Majors pages are checked with their flag on (`v2/scripts/html-budgets.ts`, #753) | `npm run e2e:hermetic` (CI `e2e` job, the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` against any running build |
+| HTML of one page, gzipped, CSS included | each page type's size on the e2e fixture on 2026-12-12 plus about 5%: 90.3 KB for the largest course page (PSYCH 202, rebased on 2026-12-13 when the enrollment rank, students enrolled each term and the GPA trend launched), 66.9 KB for the COMP SCI subject page (rebased on 2026-12-18 when students enrolled each term launched on subject pages), 25.5 to 38.2 KB for the others; pages and parts still in Labs are checked with their flag on (`v2/scripts/html-budgets.ts`, #753) | `npm run e2e:hermetic` (CI `e2e` job, the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` against any running build |
 | Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 5% over its 705 KB on 2026-12-13, after the launches above; COMP SCI: about 5% over its 541 KB with students enrolled each term), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
 
 `npm run budgets` marks any size past 90% of its budget with a warning
@@ -61,10 +61,11 @@ A click should show the next page about as soon as its HTML arrives
   mouse buttons and presses with a modifier key. Chromium browsers only;
   Safari and Firefox load on click as before (docs/DECISIONS.md says why).
   A prerendered page loads GA4 and AdSense only once shown.
-- **No stylesheet requests.** Each page's CSS is inlined in its HTML
-  (`build.inlineStylesheets: "always"`), so first paint needs only the
-  HTML. A long-cached external stylesheet for the shared CSS was measured
-  against it and lost (see "Page weight" below).
+- **Almost no stylesheet requests.** Each page's CSS is inlined in its HTML
+  except the few files Astro keeps apart (`build.inlineStylesheets:
+  "auto"`): the layout's, 4.4 KB gzipped. A long-cached external
+  stylesheet for the shared CSS was measured against it and lost (see
+  "Page weight" below).
 - **Real-user timing.** With analytics on (`GA4_ID`), `src/site/web-vitals.ts`
   sends `FCP`, `LCP` and `TTFB` events through gtag (value in ms, plus
   `metric_rating` and `navigation_type`). Register `metric_rating` and
@@ -132,6 +133,15 @@ scale by 4 to 6, so 5 it is. The API's own estimate of 10 (for single
 RPCs, Madgrades/api.madgrades.com#182) would fail pages that pass on the
 VPS; pages that mostly render (home, search) scale by less, so for them 5
 is strict. Recalibrate when the VPS or the runner changes.
+
+### Pages in Labs
+
+A timed page can name the Labs flags it needs (`labs` in
+`v2/scripts/perf-budget.ts`). The majors list, a typical major, PSYCH 202
+with every lab on and a catalog tag's list are timed. The largest major and
+the requisites pages with the most courses are not yet: on 2026-12-24, on a
+busy machine, they took about 1.5 and 2 times as long as PSYCH 202, which
+is over the budget. They are added once they are faster, before launch.
 
 ### Known exceptions
 
@@ -202,7 +212,8 @@ search get page methods").
   restart (see "Cache warm-up").
 - Links load on press only (see "Click to first paint").
   Ad slots reserve their size. Icons and the logo are inline SVG; no raster
-  images above the fold. All CSS is inlined in the page.
+  images above the fold. CSS is inlined in the page, apart from the files
+  named under "Click to first paint".
 
 ## Cache warm-up
 
@@ -212,7 +223,7 @@ next visitors with cold pages. Now the site fills it itself
 (`src/api/server/cache-warmup.ts`, #752, docs/DECISIONS.md):
 
 - **What:** about 40 pages: home, explore, the pages visitors asked for
-  most since the server started (counted in memory by path; queries are
+  most (majors included, once they are on for everyone) since the server started (counted in memory by path; queries are
   left out, since most make the same API calls as the plain page), then the
   courses, subjects and instructors with the most students graded, taken
   in turn.
@@ -268,6 +279,17 @@ The same rerun measured the top pages after a release swap 76% faster
 The VPS takes about 5 times as long as this machine ("Machine factor"),
 so a first visitor's wait after a release drops by tens of milliseconds
 there, more on the heaviest pages.
+
+## Page weight of the largest majors
+
+A major's page names every course the Guide lists for it. The largest,
+Elementary Education and Special Education, was 95.4 KB gzipped on
+2026-12-24 with every course in the data. Its rows now link a course by its
+short address (`/courses/<code>`, the canonical one) without the title in
+the link, which took it to 84.3 KB, and Computer Sciences, BS from 29.3 to
+28.4 KB. The folded parts stay in the page rather than load when opened, so
+find in page and crawlers see every course
+(docs/DECISIONS.md).
 
 ## Long lists render as one string
 

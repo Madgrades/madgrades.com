@@ -57,7 +57,10 @@ export const trainingCrawlers = [
  * Paths no crawler may fetch: preference switches set a cookie and redirect,
  * search suggestions are JSON for the browser, and rollout/filter/compare
  * query params would otherwise create a combinatorial spider trap on every
- * course page.
+ * course page. On /search a list with one parameter, such as a page of all
+ * courses or one catalog tag's list, stays open and any combination is
+ * closed: the tags' lists alone combine with levels and terms into about
+ * 15,000 addresses. Every course with grades is in the sitemap.
  */
 export const disallowedPaths = [
   "/lang",
@@ -71,6 +74,11 @@ export const disallowedPaths = [
   "/*&termCode=",
   "/*?compare=",
   "/*&compare=",
+  "/*?compareWith=",
+  "/*&compareWith=",
+  "/*?start=",
+  "/*&start=",
+  "/search?*&",
 ] as const;
 
 /**

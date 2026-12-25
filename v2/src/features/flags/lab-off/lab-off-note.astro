@@ -1,0 +1,27 @@
+---
+// The line above search results when a shared link filters by catalog tag
+// and the catalog-tags experiment is off, so the full list never passes for
+// the filtered one.
+import { t } from "../../../i18n/i18n.ts";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import { labOffMessages as m } from "./lab-off.messages.ts";
+---
+
+<p class="lab-off-note" data-lab-off>
+  <RichText
+    message={t(m.search)}
+    links={[{ href: "/labs#flag-catalog-tags" }]}
+  />
+</p>
+
+<style>
+  .lab-off-note {
+    margin: var(--space-4) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .lab-off-note :global(a) {
+    color: var(--color-link-accent);
+  }
+</style>

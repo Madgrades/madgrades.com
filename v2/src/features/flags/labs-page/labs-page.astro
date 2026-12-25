@@ -1,7 +1,7 @@
 ---
 // The Labs page: every experiment in the "labs" stage, each with a button
 // that turns it on or off in this browser (a cookie, src/site/flags/).
-// Server-rendered, no JavaScript; public and indexable.
+// Server-rendered, and works without JavaScript; public and indexable.
 import { t } from "../../../i18n/i18n.ts";
 import {
   isKilled,
@@ -26,11 +26,8 @@ const experiments = registry.flatMap((flag) =>
           name: flag.name,
           title: t(flag.stage.title),
           summary: t(flag.stage.summary),
-          picture:
-            flag.stage.picture === undefined
-              ? undefined
-              : { ...flag.stage.picture, alt: t(flag.stage.picture.alt) },
           page: flag.stage.page,
+          example: flag.stage.example,
           on: flags.on.has(flag.name),
           paused: isKilled(killSwitch, flag.name),
         },

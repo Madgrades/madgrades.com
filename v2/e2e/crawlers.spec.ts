@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isLab } from "./labs.ts";
 
 // COMP SCI 577, in the e2e fixture (e2e/fixture/).
 const algorithms = "gxsj";
@@ -32,6 +33,11 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     expect(xml).toContain(`/courses/${algorithms}</loc>`);
     expect(xml).toContain("/instructors</loc>");
     expect(xml).not.toContain("/instructors/");
+    // Majors are listed from the day they are on for everyone.
+    expect(xml.includes("/majors</loc>")).toBe(!isLab("majors"));
+    expect(xml.includes("/majors/computer-sciences-bs</loc>")).toBe(
+      !isLab("majors"),
+    );
   });
 
   test("instructor pages are noindex; courses, subjects and the list aren't", async ({
@@ -91,7 +97,11 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
   test("llms.txt describes the site", async ({ request }) => {
     const response = await request.get("/llms.txt");
     expect(response.headers()["content-type"]).toContain("text/markdown");
-    expect(await response.text()).toMatch(/^# Madgrades\n/);
+    const text = await response.text();
+    expect(text).toMatch(/^# Madgrades\n/);
+    expect(text.includes("/majors)")).toBe(!isLab("majors"));
+    expect(text.includes("/prerequisites`")).toBe(!isLab("prerequisites"));
+    expect(text.includes("?designation=")).toBe(!isLab("catalog-tags"));
   });
 
   test("a course page has its grades in a table and links its markdown", async ({

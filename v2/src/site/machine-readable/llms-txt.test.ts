@@ -4,7 +4,8 @@ import { apiDocsUrl, llmsTxt, mcpDocsUrl, mcpUrl } from "./llms-txt.ts";
 const origin = "https://staging.madgrades.com";
 
 describe("llmsTxt", () => {
-  const text = llmsTxt(origin);
+  const none = { majors: false, requisites: false, catalogTags: false };
+  const text = llmsTxt(origin, none);
 
   it("follows llmstxt.org: a title, a summary quote, then sections", () => {
     const lines = text.split("\n");
@@ -47,7 +48,26 @@ describe("llmsTxt", () => {
     expect(text).toContain(`](${origin}/ai)`);
   });
 
+  it("names a feature's pages only once it is launched", () => {
+    const patterns = {
+      majors: `${origin}/majors`,
+      requisites: `${origin}/courses/{code}/prerequisites`,
+      catalogTags: `${origin}/search?designation={slug}`,
+    } as const;
+    for (const [feature, pattern] of Object.entries(patterns)) {
+      expect(text).not.toContain(pattern);
+      const launched = llmsTxt(origin, { ...none, [feature]: true });
+      expect(launched).toContain(pattern);
+      // One more line under Pages, and nothing else.
+      expect(launched.split("\n")).toHaveLength(text.split("\n").length + 1);
+      expect(launched.split("\n").filter((l) => !text.includes(l))).toEqual([
+        expect.stringMatching(/^- /),
+      ]);
+    }
+  });
+
   it("has no em-dashes", () => {
-    expect(text).not.toContain("\u2014");
+    const all = { majors: true, requisites: true, catalogTags: true };
+    expect(llmsTxt(origin, all)).not.toContain("\u2014");
   });
 });

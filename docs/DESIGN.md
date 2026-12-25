@@ -109,7 +109,9 @@ reference, not a dashboard.
 - Paper and ink. The page is plain paper (`--color-bg`, `#ffffff` light,
   `#000000` dark) with near-black ink text. The header sits on the same
   paper with the Madgrades wordmark; the browser bar (`theme-color`)
-  matches the page in each theme.
+  matches the page in each theme. What is cut out of the page, such as its
+  folded corner or the ring around a chart's dot, is `--color-bg`;
+  `--color-surface` is for what lies on it.
 - Serif for names and numbers. Course, instructor and subject names,
   page titles, GPAs and big counts use `--font-serif` (Source Serif 4).
   Everything else, labels, controls and body text, uses `--font-sans`

@@ -1020,18 +1020,6 @@ msgstr "700+"
 msgid "about.methodologyMatching"
 msgstr "Un curso que aparece en varias materias (listado cruzado) se cuenta una sola vez, con las mismas calificaciones en la página de cada materia. Los instructores vienen de los informes de docencia y los horarios de UW-Madison: una sección con varios instructores cuenta para cada uno, y las secciones a cargo de un asistente o sin instructor indicado pueden no aparecer bajo nadie."
 
-#. Alt text of the catalog tags' picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr "Pequeñas etiquetas como \"Breadth: Humanities\" y \"Level: Intermediate\" bajo el gráfico de notas de un curso, con una nota para consultar el catálogo de cursos oficial de UW-Madison y DARS."
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.requisitesAlt"
-msgstr "Los requisitos de un curso como filas con pequeños gráficos de notas, agrupados en recuadros"
-
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -2636,6 +2624,12 @@ msgstr "Ir al inicio"
 msgid "flagRow.open"
 msgstr "Ir a {title}"
 
+#. Button to the experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.button"
+msgstr "Ir a Labs"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini2"
@@ -3502,6 +3496,17 @@ msgstr "Copia archivada de este documento en Madgrades, por si cambia el enlace 
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
 msgstr "Principal"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.majors"
+msgstr "Carreras"
+
+#. Footer link to the list of majors
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.majors"
+msgstr "Carreras"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
@@ -4942,6 +4947,12 @@ msgstr "Ver todos los resultados"
 msgid "pageCorner.seeAll"
 msgstr "Ver todas las novedades"
 
+#. Link on /labs to a page that shows an experiment, once it is on
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.example"
+msgstr "Ver un ejemplo"
+
 #. {term} is a semester such as Fall 2026.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new.messages.ts
@@ -5252,12 +5263,6 @@ msgstr "Saltar al contenido"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "Más despacio"
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartAltBefore"
-msgstr "Pequeñas tarjetas de cursos que muestran antes de cuántos cursos va cada uno"
 
 #. Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026
 #. js-lingui-explicit-id
@@ -5846,6 +5851,12 @@ msgstr "Esto no limita la responsabilidad por daños intencionales o temerarios,
 msgid "leave.intro"
 msgstr "Este enlace lleva a:"
 
+#. Line above search results when the link filters by a course catalog tag, such as Breadth: Humanities, and the visitor hasn't turned that experiment on; <0> links to it on the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.search"
+msgstr "El filtro por etiqueta del catálogo de este enlace está desactivado en este navegador. <0>Actívalo en Labs</0>"
+
 #. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
 #. js-lingui-explicit-id
 #: src/features/majors/major-not-found/major-not-found.messages.ts
@@ -5862,6 +5873,12 @@ msgstr "Esto solo cuenta los cursos que marcaste aquí. Tu <0>Degree Audit (DARS
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
 msgstr "Esta página no existe o se movió."
+
+#. Heading when a link leads to an experimental page this visitor hasn't turned on. Labs is the page listing experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.title"
+msgstr "Esta página está en Labs"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5968,6 +5985,12 @@ msgstr "Desactivar"
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.turnOn"
 msgstr "Activar"
+
+#. Line under 'This page is in Labs'; {title} is the experiment's name on the Labs page, like 'Majors'
+#. js-lingui-explicit-id
+#: src/features/flags/lab-off/lab-off.messages.ts
+msgid "labOff.text"
+msgstr "Activa {title} para verla."
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts

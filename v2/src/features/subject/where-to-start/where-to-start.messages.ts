@@ -6,11 +6,18 @@ export const whereToStartMessages = {
       "Filter chip on a subject page's course list: narrows it to first courses a new student can take",
   },
   line: /*i18n*/ {
-    id: "whereToStart.lineBuildOnOrTaken",
+    id: "whereToStart.linePickedBy",
     message:
-      "First courses here that at least 3 other courses build on, or that the most students took last year. Others may be open to you too.",
+      "Some first courses here, picked by how many other courses build on them or how many students took them last year. Others may be open to you too.",
     comment:
-      "One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Others' are other courses in the subject.",
+      "One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Here' is the subject, and 'Others' are other courses in it.",
+  },
+  knowLanguage: /*i18n*/ {
+    id: "whereToStart.knowLanguage",
+    message:
+      "Already know a language listed here? Ask the department about placement into a later course.",
+    comment:
+      "Line above the Where to start list of a subject that teaches languages, whose list has only first semesters. Not every language has a placement test, so don't promise one.",
   },
   noCourseHeading: /*i18n*/ {
     id: "whereToStart.noCourseHeading",

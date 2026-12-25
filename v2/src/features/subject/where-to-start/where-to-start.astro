@@ -1,7 +1,7 @@
 ---
 // A subject's course list narrowed to "Where to start", chosen from a chip
-// in the list's filter row: a line saying which courses these are, the
-// groups of rows the page passes in, then the notice and the Guide edition
+// in the list's filter row: a line saying which courses these are, one for
+// students who already know a language it lists, the groups of rows the page passes in, then the notice and the Guide edition
 // they come from. In course number order, never ranked. Shown only with the
 // `where-to-start` flag on and only when some course qualifies; its rules
 // are written beside it, so a subject page without it is unchanged
@@ -22,12 +22,14 @@ import { whereToStartMessages as m } from "./where-to-start.messages.ts";
 import { whereToStartCss } from "./where-to-start-css.ts";
 
 interface Props {
+  /** Whether a language in the list goes on in later semesters. */
+  laterSemesters: boolean;
   /** The Guide edition the requisites come from. */
   source: GuideCitation | undefined;
   /** The subject, for Report a data issue. */
   report: TermReportEntity;
 }
-const { source, report } = Astro.props;
+const { laterSemesters, source, report } = Astro.props;
 // Madgrades' archived copy, opened on this site when it can be: the Guide no
 // longer serves its own PDFs.
 const guideHref =
@@ -46,6 +48,7 @@ const advisorLinks = [
 <div class="where-to-start" data-where-to-start>
   <style is:inline set:html={whereToStartCss} />
   <p class="wts-line">{t(m.line)}</p>
+  {laterSemesters && <p class="wts-line">{t(m.knowLanguage)}</p>}
   <slot />
   <p class="wts-notice">
     <RichText message={t(pm.notice)} links={noticeLinks} />{" "}

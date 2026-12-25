@@ -1293,6 +1293,12 @@ msgstr "All-time Avg GPA"
 msgid "course.allTimeGpaStat"
 msgstr "All-time Avg GPA"
 
+#. Line above the Where to start list of a subject that teaches languages, whose list has only first semesters. Not every language has a placement test, so don't promise one.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.knowLanguage"
+msgstr "Already know a language listed here? Ask the department about placement into a later course."
+
 #. After 'Based on what you checked, you've met the requisites.' when the catalog keeps some students out
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2665,12 +2671,6 @@ msgstr "Filters"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
 msgstr "Filters"
-
-#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Others' are other courses in the subject.
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineBuildOnOrTaken"
-msgstr "First courses here that at least 3 other courses build on, or that the most students took last year. Others may be open to you too."
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -5549,6 +5549,12 @@ msgstr "social and behavioral science, social and behavioral sciences, social sc
 #: src/features/search/named-tags/tag-names.messages.ts
 msgid "tagNames.socialScience"
 msgstr "social science, social sciences, soc sci"
+
+#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Here' is the subject, and 'Others' are other courses in it.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.linePickedBy"
+msgstr "Some first courses here, picked by how many other courses build on them or how many students took them last year. Others may be open to you too."
 
 #. Under the groups a student still needs, when another way through one of them exists, such as one course in place of two
 #. js-lingui-explicit-id

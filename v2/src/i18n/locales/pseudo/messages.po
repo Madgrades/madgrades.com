@@ -1293,6 +1293,12 @@ msgstr ""
 msgid "course.allTimeGpaStat"
 msgstr ""
 
+#. Line above the Where to start list of a subject that teaches languages, whose list has only first semesters. Not every language has a placement test, so don't promise one.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.knowLanguage"
+msgstr ""
+
 #. After 'Based on what you checked, you've met the requisites.' when the catalog keeps some students out
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2664,12 +2670,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
-msgstr ""
-
-#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Others' are other courses in the subject.
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineBuildOnOrTaken"
 msgstr ""
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
@@ -5548,6 +5548,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/named-tags/tag-names.messages.ts
 msgid "tagNames.socialScience"
+msgstr ""
+
+#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Here' is the subject, and 'Others' are other courses in it.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.linePickedBy"
 msgstr ""
 
 #. Under the groups a student still needs, when another way through one of them exists, such as one course in place of two

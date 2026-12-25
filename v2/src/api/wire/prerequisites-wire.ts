@@ -465,6 +465,7 @@ export function whereToStartFromWire(
   return {
     starting: page.firstCourses.flatMap(startingCourseFromWire),
     afterAnother: page.gatedFirstCourses.flatMap(startingCourseFromWire),
+    laterSemesters: page.hasLaterLanguageSemesters,
     source: citationFromWire(page.startingCoursesSource),
   };
 }

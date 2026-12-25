@@ -1432,7 +1432,8 @@ a new entry, not an edit.
     so is any course whose requisites weren't read.
   - **Which of those are shown**: courses numbered under 700 and offered in
     the last 3 academic years that at least 3 courses offered in the last 5
-    years build on, directly or through others, or that are among the
+    years, one of the subject's own among them, build on, directly or
+    through others, or that are among the
     subject's 3 most taken: numbered 100 to 299, by students graded in the
     last academic year. Links alone left the usual introduction out of 81
     subjects (ASTRON 103, HISTORY 101), since no requisite names it. All of
@@ -1440,7 +1441,15 @@ a new entry, not an edit.
     semesters of a language and courses that need sophomore standing are
     left out. 128 subjects have a list; the others show no chip. The line
     above the list gives both reasons, and no card says which is its own,
-    since a course that many take may lead to nothing.
+    since a course that many take may lead to nothing. It says "picked by"
+    the numbers, not "the most students took" (2026-12-25): topics courses,
+    seminars and workshops are passed over, so in 13 subjects a larger open
+    course is absent.
+  - **A student who knows the language** (2026-12-25) reads one more line, in
+    the 17 subjects whose list has a first semester that later ones follow:
+    ask the department about placement into a later course. It promises no
+    test, because the Guide prints a placement for only 5 of them. api-v2's
+    `has_later_language_semesters` decides; without the field, no line.
   - **Each card prints the requisites as the catalog does**, in English in
     every language, so no condition is lost in a summary. Only a bare "None"
     is translated. The count of later

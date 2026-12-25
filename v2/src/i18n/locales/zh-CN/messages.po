@@ -1296,6 +1296,12 @@ msgstr "历史平均 GPA"
 msgid "course.allTimeGpaStat"
 msgstr "历史平均 GPA"
 
+#. Line above the Where to start list of a subject that teaches languages, whose list has only first semesters. Not every language has a placement test, so don't promise one.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.knowLanguage"
+msgstr "已经会这里列出的某种语言？可向院系咨询能否按水平从后续课程开始。"
+
 #. After 'Based on what you checked, you've met the requisites.' when the catalog keeps some students out
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2668,12 +2674,6 @@ msgstr "筛选"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
 msgstr "筛选"
-
-#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Others' are other courses in the subject.
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineBuildOnOrTaken"
-msgstr "本学科的入门课程：至少有 3 门其他课程以其为基础，或去年修读人数最多。其他课程也可能对你开放。"
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -5552,6 +5552,12 @@ msgstr "社会与行为科学, 社会科学, 社科"
 #: src/features/search/named-tags/tag-names.messages.ts
 msgid "tagNames.socialScience"
 msgstr "社会科学, 社科"
+
+#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Here' is the subject, and 'Others' are other courses in it.
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.linePickedBy"
+msgstr "本学科的部分入门课程，按有多少门其他课程以其为基础，或去年有多少学生修读选出。其他课程也可能对你开放。"
 
 #. Under the groups a student still needs, when another way through one of them exists, such as one course in place of two
 #. js-lingui-explicit-id

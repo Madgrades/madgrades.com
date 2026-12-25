@@ -92,7 +92,7 @@ describe("requirementFromTree", () => {
     ).toMatchObject({ key: "listing:MATH 999" });
   });
 
-  it("reads a minimum grade and a course allowed at the same time", () => {
+  it("keeps a minimum grade apart from a course only taken", () => {
     expect(
       requirementFromTree(
         {
@@ -103,7 +103,11 @@ describe("requirementFromTree", () => {
         },
         keys,
       ),
-    ).toMatchObject({ minGrade: "C", timing: "before-or-with" });
+    ).toMatchObject({
+      key: "grade-C:listing:PSYCH 202",
+      minGrade: "C",
+      timing: "before-or-with",
+    });
   });
 
   it("keeps a course to take in the same semester apart from one taken", () => {

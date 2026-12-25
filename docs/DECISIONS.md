@@ -1376,6 +1376,9 @@ a new entry, not an edit.
     requisites were read in full, name this course, and ask for no grade,
     no time limit and keep nobody out. Any other row quotes the Guide.
     Before, a course the site couldn't read said "No other requisites".
+    "Keeps nobody out" includes credit for another course ("Not open to
+    students with credit for CHEM 109"): 209 rows with such a line were
+    summed up without it, 91 of them as "No other requisites".
     Each row says how it takes this course ("MATH 340 is one option"), and
     names another way only when that way goes through courses.
   - Counts say what was found ("We found 48 courses"), because a course
@@ -1438,3 +1441,21 @@ a new entry, not an edit.
     (`first_courses`, `gated_first_courses`). The site never falls
     back to the older fields: against an api-v2 without the new ones, the
     chip is hidden.
+- **What a check on a requisites page counts for, and where it's answered**
+  (2026-12-25, Labs `prerequisites`).
+  - A check on "Placement into MATH 221" also meets "Placement into MATH 211
+    or 221", and the same for standings and programs: A alone makes "A or B"
+    true. "A or B" never counts as A. Programs that end in shared words
+    ("Rehabilitation Psychology or Counseling Psychology graduate program")
+    are left out, because an undergraduate in the first is in neither.
+  - "Or instead" lists only ways that, with the checks, meet everything.
+    GENETICS 467 offered BIOLOGY 151 as if it also replaced the CHEM course.
+    A way that replaces one part gets a line pointing to the list above. Each
+    way is named by its courses, not "another set of courses".
+  - The answer's first line sticks to the bottom of the screen while the rows
+    are on it, on every width, and rests on top of the details. On a phone
+    the details start 800 to 1,900 pixels down. Not chosen: moving them above
+    the rows, which shifts the row just tapped, or a link to them, one more
+    thing to read. The line counts what is left ("You still need 2 more"),
+    so it makes sense without the list below it.
+  - The boxes have no numbers: they aren't steps, and any order will do.

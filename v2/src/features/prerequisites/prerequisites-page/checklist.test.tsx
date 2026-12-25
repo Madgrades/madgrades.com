@@ -11,6 +11,7 @@ import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisi
 import { PrerequisiteChecklist } from "../../../islands/prerequisite-checklist/prerequisite-checklist.tsx";
 import {
   and,
+  audience,
   concurrent,
   course,
   Coverage,
@@ -39,6 +40,8 @@ const show = (shown: PrerequisitesView, ...ticks: string[]) => {
 };
 const resultOf = (root: Element) =>
   root.querySelector("[data-prereq-result]")?.textContent;
+const detailsOf = (root: Element) =>
+  root.querySelector("[data-prereq-result-details]");
 const cardOf = (root: Element, listing: string) =>
   root.querySelector(`[data-prereq-later] [data-prereq-card="${listing}"]`);
 const statusOf = (root: Element, listing: string) =>
@@ -75,10 +78,14 @@ describe("the checklist from the API's shape", () => {
       keyFor("A 1"),
     );
     await waitFor(() => {
-      expect(resultOf(root)).toBe(
-        "You still needOne of these B coursesB 1B 2Or instead:Graduate/\u200bprofessional standingConsent of instructor",
-      );
+      expect(resultOf(root)).toBe("You still need 1 more. one of B 1 or 2");
     });
+    expect(detailsOf(root)?.querySelector(".pq-needed")?.textContent).toBe(
+      "One of these B coursesB 1B 2",
+    );
+    expect(detailsOf(root)?.querySelector(".pq-other-ways")?.textContent).toBe(
+      "Or instead:Graduate/\u200bprofessional standingConsent of instructor",
+    );
     expect(
       [...root.querySelectorAll("[data-prereq-box] .pq-group-label")].map(
         (label) => label.textContent,
@@ -92,7 +99,84 @@ describe("the checklist from the API's shape", () => {
     await act(() => {
       writeTicks(new Set([keyFor("Z 9")]));
     });
-    expect(resultOf(root)).toContain("You still need one from each group:");
+    expect(resultOf(root)).toContain(
+      "You still need 2 more, one from each group.",
+    );
+  });
+
+  it("names another way's courses, and only ways that are enough", async () => {
+    // MATH 221's shape: MATH 112 and 113, or 114.
+    const root = show(
+      page(or(and(course("A 1"), course("A 2")), course("A 3"))),
+      keyFor("Z 9"),
+    );
+    const line = (selector: string) =>
+      detailsOf(root)?.querySelector(selector)?.textContent;
+    await waitFor(() => {
+      expect(line(".pq-other-ways")).toBe("Or instead:A 3");
+    });
+    cleanup();
+    const later = show(
+      page(or(course("A 3"), and(course("A 1"), course("A 2")))),
+      keyFor("Z 9"),
+    );
+    await waitFor(() => {
+      expect(
+        detailsOf(later)?.querySelector(".pq-other-ways")?.textContent,
+      ).toBe("Or instead:A 1 and A 2");
+    });
+    cleanup();
+    // GENETICS 467's shape: 151 replaces 101 and 102, not the CHEM course.
+    const part = show(
+      page(
+        and(
+          or(and(course("B 101"), course("B 102")), course("B 151")),
+          course("C 104"),
+        ),
+      ),
+      keyFor("B 101"),
+    );
+    await waitFor(() => {
+      expect(resultOf(part)).toBe("You still need 2 more. B 102; C 104");
+    });
+    expect(detailsOf(part)?.querySelector(".pq-other-ways")).toBeNull();
+    expect(
+      detailsOf(part)?.querySelector("[data-prereq-part-ways]")?.textContent,
+    ).toBe("Some of these have other options in the list above.");
+  });
+
+  it("keeps a placement checked on another course's page, and lets it go", async () => {
+    const placement = (...targets: string[]) => ({
+      type: "placement",
+      targets,
+      ids: targets.map((target) => `placement:${target}`),
+    });
+    const root = show(
+      page(or(course("A 1"), placement("M 211", "M 221"))),
+      "placement:M 221",
+    );
+    await waitFor(() => {
+      expect(resultOf(root)).toContain("met");
+    });
+    const box = root.querySelectorAll("input")[1];
+    expect(box?.checked).toBe(true);
+    expect(buttonsOf(root)).toContain("Clear (1)");
+    await act(() => {
+      box?.click();
+    });
+    expect(readTicks().size).toBe(0);
+  });
+
+  it("says some students are kept out when the rest is met", async () => {
+    const root = show(
+      page(and(course("A 1"), audience("Not open to graduate students"))),
+      keyFor("A 1"),
+    );
+    await waitFor(() => {
+      expect(resultOf(root)).toBe(
+        "Based on what you checked, you've met the requisites. Also read the note above: some students can't take this course.",
+      );
+    });
   });
 
   it("doesn't count one course's consent for another", async () => {
@@ -129,7 +213,13 @@ describe("the checklist from the API's shape", () => {
           { listing: "L 4", tree: or(own, course("B 9")) },
           { listing: "L 5", tree: concurrent(own) },
           { listing: "L 6", tree: { ...own, concurrent_ok: true } },
-          { listing: "L 7", tree: own, exclusions: ["B 1"] },
+          {
+            listing: "L 7",
+            tree: own,
+            exclusions: ["B 1"],
+            text: "PSYCH 403. Not open to students with credit for B 1.",
+            lastSpring: 2004,
+          },
         ],
         ["X 1"],
       ),
@@ -149,8 +239,12 @@ describe("the checklist from the API's shape", () => {
     expect(roleOf(root, "L 5")).toBe("Take at the same time as PSYCH 403");
     expect(roleOf(root, "L 6")).toBe("Can be taken at the same time");
     expect(statusOf(root, "L 7")).toBe(
-      "Not open to students with credit for B 1.",
+      "Its requisites: PSYCH 403. Not open to students with credit for B 1.",
     );
+    expect(cardOf(root, "L 7")?.textContent).toContain(
+      "Last taught Spring 2004",
+    );
+    expect(cardOf(root, "L 6")?.textContent).not.toContain("Last taught");
     expect(root.querySelector(".pq-later-met")?.textContent).toContain(
       "for 4 of these",
     );

@@ -233,13 +233,16 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await hydrated(page);
     await page.getByRole("checkbox", { name: "MATH 340" }).check();
     const result = page.locator("[data-prereq-result]");
-    await expect(result).toContainText("You still need one from each group:");
-    const groups = result.locator("[data-prereq-needed]");
+    await expect(result).toContainText(
+      "You still need 2 more, one from each group.",
+    );
+    const details = page.locator("[data-prereq-result-details]");
+    const groups = details.locator("[data-prereq-needed]");
     await expect(groups).toHaveCount(2);
     await expect(groups.nth(0)).toContainText("COMP SCI 400");
     await expect(groups.nth(1)).toContainText("STAT 311");
-    await expect(result.locator(".pq-needed")).not.toContainText("standing");
-    await expect(result.locator(".is-other-ways")).toContainText(
+    await expect(details.locator(".pq-needed")).not.toContainText("standing");
+    await expect(details.locator(".pq-other-ways")).toContainText(
       /Or instead:.*standing/,
     );
     // The standing is its own small box, headed as the Guide's "or" reads.
@@ -248,9 +251,40 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     );
     await page.getByRole("checkbox", { name: "COMP SCI 400" }).check();
     await expect(groups).toHaveCount(1);
-    await expect(result.locator(".pq-result-line").first()).toHaveText(
-      "You still need",
-    );
+    await expect(result).toContainText("You still need 1 more.");
+  });
+
+  test("answer a check on the screen it's made on, and rest on the details", async ({
+    page,
+  }) => {
+    await turnOn(page, "prerequisites");
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto("/courses/pmlx/prerequisites");
+    await hydrated(page);
+    const box = page.locator("[data-prereq-before] input").first();
+    const result = page.locator("[data-prereq-result]");
+    const details = page.locator("[data-prereq-result-details]");
+    await box.check();
+    await expect(result).toBeInViewport({ ratio: 1 });
+    await expect(details).not.toBeInViewport();
+    // Keyboard focus is never under the line.
+    for (let index = 0; index < 5; index += 1) {
+      await page.keyboard.press("Tab");
+      const [focused, line] = await Promise.all([
+        page.locator(":focus").boundingBox(),
+        result.boundingBox(),
+      ]);
+      expect((focused?.y ?? 0) + (focused?.height ?? 0)).toBeLessThanOrEqual(
+        line?.y ?? 0,
+      );
+    }
+    await details.scrollIntoViewIfNeeded();
+    const [line, below] = await Promise.all([
+      result.boundingBox(),
+      details.boundingBox(),
+    ]);
+    const gap = (below?.y ?? 0) - (line?.y ?? 0) - (line?.height ?? 0);
+    expect(Math.abs(gap)).toBeLessThanOrEqual(1);
   });
 
   test("show a group one longer than its preview whole", async ({ page }) => {

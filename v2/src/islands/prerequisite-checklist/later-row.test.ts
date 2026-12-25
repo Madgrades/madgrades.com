@@ -30,16 +30,11 @@ const labels: LaterLabels = {
   none: "none",
   words: "its requisites:",
   noWords: "see its page",
-  excluded: "not after {courses}",
 };
 const own = course("CHEM 343");
-const understood = (
-  tree: Requirement,
-  exclusions: readonly string[] = [],
-): LaterRequirement => ({
+const understood = (tree: Requirement): LaterRequirement => ({
   kind: "understood",
   tree,
-  exclusions: exclusions.map((listing) => ({ listing, key: listing })),
   optional: false,
   sameTime: undefined,
 });
@@ -70,14 +65,6 @@ describe("laterRow", () => {
     });
     expect(row(both, "A 1", "B 1")).toEqual({ state: "met", text: "met" });
     expect(row(understood(own))).toEqual({ state: "open", text: "none" });
-  });
-
-  it("puts credit for an excluded course before a met requirement", () => {
-    expect(row(understood(own, ["X 1", "X 2"]), "X 1", "X 2")).toEqual({
-      state: "open",
-      text: "not after X 1 or X 2",
-    });
-    expect(row(understood(own, ["X 1"])).text).toBe("none");
   });
 
   it("names another way through courses, or says there are some", () => {

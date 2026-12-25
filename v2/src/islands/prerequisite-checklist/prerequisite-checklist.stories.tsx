@@ -32,8 +32,8 @@ const labels: ChecklistLabels = {
   showMore: {},
   showFewer: "Show fewer",
   met: "Requisites met, based on what you checked",
-  stillNeededOne: "Still needed",
-  stillNeededEach: "Still needed: one from each group",
+  stillNeeded: { 1: "You still need 1 more." },
+  stillNeededEach: { 1: "You still need 1 more." },
   neededGroup: {
     subject: { MATH: "One of these MATH courses" },
     courses: "One of these courses",
@@ -54,7 +54,7 @@ const labels: ChecklistLabels = {
     "We found 1 course in 1 subject that lists COMP SCI 400 as a requisite.",
   laterMetCount: {},
   otherWays: "Or instead:",
-  otherCourses: "another set of courses",
+  partWays: "Some of these have other options in the list above.",
   showAllLater: {},
   moreSubjects: {},
   later: {
@@ -66,7 +66,6 @@ const labels: ChecklistLabels = {
     none: "No other requisites",
     words: "Its requisites:",
     noWords: "See its page for its requisites",
-    excluded: "Not open to students with credit for {courses}.",
   },
   oneOf: "one of {options}",
   others: { 1: "1 other", 2: "2 others", 3: "3 others" },
@@ -147,7 +146,6 @@ const base = {
           requirement: {
             kind: "understood" as const,
             tree: course("course:nzkh", "COMP SCI 400"),
-            exclusions: [],
             optional: false,
             sameTime: undefined,
           },

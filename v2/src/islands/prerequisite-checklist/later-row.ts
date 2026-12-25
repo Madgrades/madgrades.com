@@ -5,7 +5,7 @@ import {
 import type { Requirement } from "../../domain/prerequisites/requirement.ts";
 import { shortListings } from "../../domain/prerequisites/short-listings.ts";
 import { fillTemplate } from "../../i18n/fill-template.ts";
-import type { LaterLabels } from "./checklist-props.ts";
+import type { ChecklistProps, LaterLabels } from "./checklist-props.ts";
 
 export interface NeedsWords {
   readonly locale: string;
@@ -18,6 +18,25 @@ export interface NeedsWords {
   /** With `{name}`: "JOURN 202 at the same time". */
   readonly atSameTime: string;
   readonly condition: (node: Requirement) => string;
+}
+
+/** The words of a list of needs, from the island's props. */
+export function needsWordsOf({
+  labels,
+  conditions,
+  locale,
+}: Pick<ChecklistProps, "labels" | "conditions" | "locale">): NeedsWords {
+  return {
+    locale,
+    oneOf: labels.oneOf,
+    others: labels.others,
+    andMore: labels.andMore,
+    atSameTime: labels.atSameTime,
+    condition: (node) =>
+      node.kind === "condition"
+        ? (conditions[node.key]?.inline ?? node.key)
+        : "",
+  };
 }
 
 /** Single courses named before the rest are counted. */
@@ -90,8 +109,8 @@ export interface LaterRow {
 
 /**
  * A row's line: the Guide's words when one line can't say truthfully what
- * else the course requires, or else whether the student is kept out, meets
- * it, or still needs something, as if they had taken the page's course.
+ * else the course requires, or else whether the student meets it or still
+ * needs something, as if they had taken the page's course.
  */
 export function laterRow(
   requirement: LaterRequirement,
@@ -106,16 +125,6 @@ export function laterRow(
       : { state: "open", text: labels.words, quote: requirement.text };
   }
   const status = laterStatus(requirement, courseKey, ticks);
-  if (status.kind === "excluded") {
-    return {
-      state: "open",
-      text: fillTemplate(labels.excluded, {
-        courses: new Intl.ListFormat(words.locale, {
-          type: "disjunction",
-        }).format(status.listings),
-      }),
-    };
-  }
   if (status.kind === "met") {
     return { state: "met", text: labels.met };
   }

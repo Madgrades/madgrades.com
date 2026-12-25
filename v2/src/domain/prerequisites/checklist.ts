@@ -1,15 +1,16 @@
 import { isLeaf, type Requirement } from "./requirement.ts";
+import { isTicked } from "./ticks.ts";
 
 /**
  * Whether the ticks meet a requirement, checked exactly as read: "all"
  * needs every part, "any" one part, and a course or condition counts only
- * when ticked. Nothing is inferred.
+ * when ticked, by itself or as one of an "A or B" condition.
  */
 export function isMet(node: Requirement, ticks: ReadonlySet<string>): boolean {
   switch (node.kind) {
     case "course":
     case "condition":
-      return ticks.has(node.key);
+      return isTicked(node.key, ticks);
     case "all":
       return node.parts.every((part) => isMet(part, ticks));
     case "any":
@@ -39,7 +40,7 @@ export function hasTick(
   ticks: ReadonlySet<string>,
 ): boolean {
   return isLeaf(node)
-    ? ticks.has(node.key)
+    ? isTicked(node.key, ticks)
     : node.parts.some((part) => hasTick(part, ticks));
 }
 
@@ -47,8 +48,13 @@ export function hasTick(
 export interface StillNeeded {
   /** Groups of options: the student needs one of each group. */
   readonly groups: readonly (readonly Requirement[])[];
-  /** The ways not followed, in the Guide's order, such as a standing. */
+  /**
+   * The ways not followed, in the Guide's order, such as a standing. Any one
+   * of them, with the ticks, meets the whole requirement.
+   */
   readonly otherWays: readonly Requirement[];
+  /** Ways not followed that replace one of several parts still needed. */
+  readonly partWays: readonly Requirement[];
 }
 
 /**
@@ -64,30 +70,39 @@ export function stillNeeded(
   ticks: ReadonlySet<string>,
 ): StillNeeded {
   if (isMet(node, ticks)) {
-    return { groups: [], otherWays: [] };
+    return { groups: [], otherWays: [], partWays: [] };
   }
   switch (node.kind) {
     case "course":
     case "condition":
-      return { groups: [[node]], otherWays: [] };
+      return { groups: [[node]], otherWays: [], partWays: [] };
     case "all": {
-      const parts = node.parts.map((part) => stillNeeded(part, ticks));
-      return {
-        groups: parts.flatMap((part) => part.groups),
-        otherWays: parts.flatMap((part) => part.otherWays),
-      };
+      const open = node.parts
+        .filter((part) => !isMet(part, ticks))
+        .map((part) => stillNeeded(part, ticks));
+      const [only] = open;
+      return open.length === 1 && only !== undefined
+        ? only
+        : {
+            groups: open.flatMap((part) => part.groups),
+            otherWays: [],
+            partWays: open.flatMap((part) => [
+              ...part.otherWays,
+              ...part.partWays,
+            ]),
+          };
     }
     case "any": {
       // A plain list of options is one group.
       if (node.parts.every(isLeaf)) {
-        return { groups: [node.parts], otherWays: [] };
+        return { groups: [node.parts], otherWays: [], partWays: [] };
       }
       const ticked = node.parts.filter((part) => hasTick(part, ticks));
       const candidates = ticked.length > 0 ? ticked : node.parts.slice(0, 1);
       const counts = candidates.map((part) => openCount(part, ticks));
       const chosen = candidates[counts.indexOf(Math.min(...counts))];
       if (chosen === undefined) {
-        return { groups: [], otherWays: [] };
+        return { groups: [], otherWays: [], partWays: [] };
       }
       const inner = stillNeeded(chosen, ticks);
       return {
@@ -96,6 +111,7 @@ export function stillNeeded(
           ...node.parts.filter((part) => part !== chosen),
           ...inner.otherWays,
         ],
+        partWays: inner.partWays,
       };
     }
   }

@@ -276,7 +276,7 @@ msgstr "{count, plural, one {# curso más} other {# cursos más}}"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.others"
-msgstr "{count, plural, one {# más} other {# más}}"
+msgstr "{count, plural, one {# otro} other {# otros}}"
 
 #. Beside a collapsible group of catalog tag checkboxes, such as Breadth, saying how many of its boxes are checked, such as '2 selected'.
 #. js-lingui-explicit-id
@@ -385,6 +385,18 @@ msgstr "{count, plural, one {Encontramos # curso que tiene {code} como requisito
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.laterMet"
 msgstr "{count, plural, one {Con {code} y los cursos que marcaste, cumplirías los requisitos de # de estos.} other {Con {code} y los cursos que marcaste, cumplirías los requisitos de # de estos.}}"
+
+#. As 'You still need 2 more.', when some of what's needed is a group of options, any one of which counts
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.stillNeededEachCount"
+msgstr "{count, plural, one {Todavía te falta # más.} other {Todavía te faltan # más, uno de cada grupo.}}"
+
+#. The checklist's answer after a check, counting the courses or conditions still needed, which boxes below it name
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.stillNeededCount"
+msgstr "{count, plural, one {Todavía te falta # más.} other {Todavía te faltan # más.}}"
 
 #. A row standing for several requisites that are all needed, inside a box
 #. js-lingui-explicit-id
@@ -1301,12 +1313,6 @@ msgstr "También requiere {needs}. También hay otras formas de cumplirlos."
 msgid "privacy.collectAnalyticsTitle"
 msgstr "Analítica y anuncios en el sitio web"
 
-#. One of the other ways to meet a requirement, when it's a set of courses
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.otherCourses"
-msgstr "otro conjunto de cursos"
-
 #. A range of courses with no upper end a requirement allows
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -1889,7 +1895,7 @@ msgstr "Haber cumplido {requirement}"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.concurrentGloss"
-msgstr "«Concurrent enrollment» significa tomarlo en el mismo semestre."
+msgstr "\"Concurrent enrollment\" significa tomarlo en el mismo semestre."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -4115,12 +4121,6 @@ msgstr "No es oficial. Revisa el <0>catálogo de cursos de UW-Madison (la Guía)
 msgid "prerequisites.exclusionsLabel"
 msgstr "No abierto a estudiantes con créditos de"
 
-#. The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.exclusionLine"
-msgstr "No disponible para estudiantes con créditos por {courses}."
-
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5390,6 +5390,12 @@ msgstr "Los pequeños gráficos de notas incluyen todos los semestres de {first}
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.seasonWinter"
 msgstr "Nieve"
+
+#. Under the groups a student still needs, when another way through one of them exists, such as one course in place of two
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.partWays"
+msgstr "Algunos de estos tienen otras opciones en la lista de arriba."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -6717,7 +6723,7 @@ msgstr "Marcaste un curso que te impide tomar este."
 msgid "privacy.summary2"
 msgstr "No necesitas una cuenta para usar el sitio web ni el conector de IA."
 
-#. Above numbered boxes of requisites, each of which is needed
+#. Above several boxes of requisites, each of which is needed
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.needAll"
@@ -6727,18 +6733,6 @@ msgstr "Necesitas todos estos:"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.linkHint"
 msgstr "Pega esto en la configuración de tu asistente."
-
-#. Above the one boxed group still needed; the box's own label says how many of it
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.stillNeed"
-msgstr "Todavía te falta"
-
-#. Above several boxed groups of courses; the student needs one course from every group
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.stillNeedEach"
-msgstr "Todavía te falta uno de cada grupo:"
 
 #. On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites
 #. js-lingui-explicit-id

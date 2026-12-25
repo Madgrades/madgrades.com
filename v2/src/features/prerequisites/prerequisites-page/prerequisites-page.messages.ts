@@ -59,7 +59,7 @@ export const prerequisitesPageMessages = {
   needAll: /*i18n*/ {
     id: "requisites.needAll",
     message: "You need all of these:",
-    comment: "Above numbered boxes of requisites, each of which is needed",
+    comment: "Above several boxes of requisites, each of which is needed",
   },
   exclusionGloss: /*i18n*/ {
     id: "requisites.exclusionGloss",
@@ -179,11 +179,12 @@ export const prerequisitesPageMessages = {
     id: "requisites.metChecked",
     message: "Based on what you checked, you've met the requisites.",
   },
-  stillNeededOne: /*i18n*/ {
-    id: "requisites.stillNeed",
-    message: "You still need",
+  stillNeededCount: /*i18n*/ {
+    id: "requisites.stillNeededCount",
+    message:
+      "{count, plural, one {You still need # more.} other {You still need # more.}}",
     comment:
-      "Above the one boxed group still needed; the box's own label says how many of it",
+      "The checklist's answer after a check, counting the courses or conditions still needed, which boxes below it name",
   },
   otherWays: /*i18n*/ {
     id: "prerequisites.otherWays",
@@ -191,11 +192,11 @@ export const prerequisitesPageMessages = {
     comment:
       "Before the other ways to meet a requirement than the one followed, such as a class standing",
   },
-  otherCourses: /*i18n*/ {
-    id: "prerequisites.otherCourses",
-    message: "another set of courses",
+  partWays: /*i18n*/ {
+    id: "requisites.partWays",
+    message: "Some of these have other options in the list above.",
     comment:
-      "One of the other ways to meet a requirement, when it's a set of courses",
+      "Under the groups a student still needs, when another way through one of them exists, such as one course in place of two",
   },
   barsLabel: /*i18n*/ {
     id: "prerequisites.barsLabel",
@@ -217,11 +218,12 @@ export const prerequisitesPageMessages = {
     comment:
       "Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026",
   },
-  stillNeededEach: /*i18n*/ {
-    id: "requisites.stillNeedEach",
-    message: "You still need one from each group:",
+  stillNeededEachCount: /*i18n*/ {
+    id: "requisites.stillNeededEachCount",
+    message:
+      "{count, plural, one {You still need # more.} other {You still need # more, one from each group.}}",
     comment:
-      "Above several boxed groups of courses; the student needs one course from every group",
+      "As 'You still need 2 more.', when some of what's needed is a group of options, any one of which counts",
   },
   neededSubject: /*i18n*/ {
     id: "prerequisites.neededSubject",
@@ -282,12 +284,6 @@ export const prerequisitesPageMessages = {
     message: "{course} is no longer checked as taken.",
     comment:
       "Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning",
-  },
-  exclusionLine: /*i18n*/ {
-    id: "requisites.exclusionLine",
-    message: "Not open to students with credit for {courses}.",
-    comment:
-      "The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'",
   },
   exclusionsLabel: /*i18n*/ {
     id: "prerequisites.exclusionsLabel",

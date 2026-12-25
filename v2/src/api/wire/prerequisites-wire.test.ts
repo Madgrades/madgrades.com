@@ -167,6 +167,41 @@ describe("tick keys", () => {
     );
   });
 
+  it("counts A alone for 'A or B', but not where the names share words", () => {
+    const met = (node: Record<string, unknown>, tick: string) => {
+      const read = requirementFromTree(node as never, keys);
+      return read !== undefined && isMet(read, new Set([tick]));
+    };
+    // CHEM 103, after a check on MATH 221's page.
+    expect(
+      met(
+        {
+          type: "placement",
+          targets: ["MATH 211", "MATH 221"],
+          ids: ["placement:math-211", "placement:math-221"],
+        },
+        "placement:math-221",
+      ),
+    ).toBe(true);
+    const programs = (...names: string[]) => ({
+      type: "program",
+      verb: "declared in",
+      names,
+      ids: ["program:a", "program:b"],
+    });
+    expect(met(programs("Kinesiology", "Dance BS"), "program:a")).toBe(true);
+    // An undergraduate in Rehabilitation Psychology isn't in either.
+    expect(
+      met(
+        programs(
+          "Rehabilitation Psychology",
+          "Counseling Psychology graduate program",
+        ),
+        "program:a",
+      ),
+    ).toBe(false);
+  });
+
   it("needs every course of 'concurrent enrollment in A and B'", () => {
     const both = requirementFromTree(
       { type: "concurrent", args: [cs("A 1"), cs("A 2")] },
@@ -271,6 +306,24 @@ describe("prerequisitesViewFromWire", () => {
     });
   });
 
+  it.each([
+    "Not open to graduate students",
+    "students may not be enrolled in ENGL 110",
+    "students required to take ESL 118 must complete it first",
+    "no concurrent enrollment with MATH 96",
+  ])("shows %j as a note, never as something to check", (words) => {
+    const kept = view(
+      Coverage.FULL,
+      words,
+      and(course("A 1"), audience(words)),
+    );
+    expect(kept.restrictions).toEqual([words]);
+    expect(kept.requirement).toMatchObject({
+      kind: "understood",
+      tree: { kind: "course", listing: "A 1" },
+    });
+  });
+
   it("names the courses an unread text asks for, not a placement's target or an exclusion", () => {
     // CHEM 103's shape: placement into MATH 114, and a course.
     const partly = view(
@@ -306,7 +359,7 @@ describe("prerequisitesViewFromWire", () => {
     expect(later({ tree: own, coverage: Coverage.PARTIAL })).toEqual(words);
     expect(later({ tree: course("Z 9") })).toEqual(words);
     // A grade, a course that counted before some semester, a restriction,
-    // and an exclusion that holds for a while.
+    // and an exclusion, for good or for a while.
     expect(later({ tree: { ...own, min_grade: "C" } })).toEqual(words);
     expect(later({ tree: { ...own, before_term: "Fall 2024" } })).toEqual(
       words,
@@ -314,6 +367,7 @@ describe("prerequisitesViewFromWire", () => {
     expect(
       later({ tree: and(own, audience("Not open to graduate students")) }),
     ).toEqual(words);
+    expect(later({ tree: own, exclusions: ["X 1"] })).toEqual(words);
     const limited =
       "PSYCH 403. Not open to students with credit for X 1 prior to fall 2024.";
     expect(later({ tree: own, text: limited, exclusions: ["X 1"] })).toEqual({

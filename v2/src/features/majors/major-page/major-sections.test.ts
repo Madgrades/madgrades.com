@@ -60,6 +60,8 @@ const view: MajorView = {
       {
         listing: "COMP SCI 300",
         course: course("a", "abcd", "Programming II"),
+        titles: ["Programming II"],
+        inCatalog: true,
         grades: { kind: "none" },
         lastTerm: undefined,
       },
@@ -69,6 +71,8 @@ const view: MajorView = {
       {
         listing: "COMP SCI 400",
         course: course("b", "efgh", "Programming III"),
+        titles: ["Programming III"],
+        inCatalog: true,
         grades: { kind: "none" },
         lastTerm: undefined,
       },
@@ -110,8 +114,9 @@ describe("majorSections", () => {
       {
         listing: "COMP SCI 300",
         codes: ["COMP SCI 300"],
-        title: "Programming II",
+        title: "Guide title of COMP SCI 300",
         href: "/courses/abcd",
+        numberReused: false,
         grades: { kind: "none" },
         taken: 0,
         lastTerm: undefined,
@@ -119,8 +124,9 @@ describe("majorSections", () => {
       {
         listing: "COMP SCI 400",
         codes: ["COMP SCI 400"],
-        title: "Programming III",
+        title: "Guide title of COMP SCI 400",
         href: "/courses/efgh",
+        numberReused: false,
         grades: { kind: "none" },
         taken: 0,
         lastTerm: undefined,
@@ -130,11 +136,78 @@ describe("majorSections", () => {
         codes: ["COMP SCI 999"],
         title: "Guide title of COMP SCI 999",
         href: undefined,
+        numberReused: false,
         grades: undefined,
         taken: 0,
         lastTerm: undefined,
       },
     ]);
+  });
+
+  it("shows a reused number's new course without the old one's numbers", () => {
+    const old = {
+      listing: "PSYCH 507",
+      course: course("a", "abcd", "Psychology of Personality"),
+      titles: ["Psychology of Personality"],
+      inCatalog: false,
+      grades: { kind: "none" as const },
+      lastTerm: undefined,
+    };
+    const [list] = listsOf({
+      ...view,
+      groups: [
+        {
+          ...group(1, []),
+          lines: [
+            {
+              ownCredits: false,
+              options: [
+                {
+                  listings: ["PSYCH 507"],
+                  title: "Introduction to Clinical Psychology",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      courses: new Map([["PSYCH 507", old]]),
+    });
+    expect(list?.lines[0]?.[0]?.courses[0]).toMatchObject({
+      title: "Introduction to Clinical Psychology",
+      numberReused: true,
+      href: undefined,
+      grades: undefined,
+      lastTerm: undefined,
+    });
+  });
+
+  it("gives courses taken together their own titles and the Guide's note", () => {
+    const [list] = listsOf({
+      ...view,
+      groups: [
+        {
+          ...group(1, []),
+          lines: [
+            {
+              ownCredits: false,
+              options: [
+                {
+                  listings: ["COMP SCI 300", "COMP SCI 400"],
+                  title: "Programming II and Programming III (recommended)",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const option = list?.lines[0]?.[0];
+    expect(option?.courses.map((entry) => entry.title)).toEqual([
+      "Programming II",
+      "Programming III",
+    ]);
+    expect(option?.note).toBe("recommended");
   });
 
   it("leaves out groups that name no course", () => {
@@ -159,6 +232,8 @@ describe("majorSections", () => {
         {
           listing,
           course: { ...course(listing, listing, listing), graded },
+          titles: [listing],
+          inCatalog: true,
           grades: { kind: "none" as const },
           lastTerm: undefined,
         },

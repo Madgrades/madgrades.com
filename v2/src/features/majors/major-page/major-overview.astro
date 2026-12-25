@@ -1,6 +1,7 @@
 ---
 // The short list at the top of a major's page: one line per requirement,
-// each linking to its courses below.
+// each linking to its courses below. It is one list, each heading inside
+// its section's first line, so a screen reader counts the lines once.
 import { t } from "../../../i18n/i18n.ts";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
@@ -46,23 +47,23 @@ const alone = (rule: string) =>
 
 <nav class="overview" data-major-overview aria-labelledby="major-overview">
   <SectionHeader title={t(m.glanceHeading)} headingId="major-overview" />
-  {overview.map((section) => (
-    <Fragment>
-      {section.name !== undefined && (
-        <h3 class="overview-section">
-          <RichText
-            message={
-              section.path
-                ? t(m.pathName, { name: `<0>${section.name}</0>` })
-                : `<0>${section.name}</0>`
-            }
-            links={[{ lang: "en" }]}
-          />
-        </h3>
-      )}
-      <ul>
-        {section.lines.map((line) => (
-          <li>
+  <ul>
+    {overview.flatMap((section) =>
+      section.lines.map((line, index) => (
+        <li>
+          {index === 0 && section.name !== undefined && (
+            <h3 class="overview-section">
+              <RichText
+                message={
+                  section.path
+                    ? t(m.pathName, { name: `<0>${section.name}</0>` })
+                    : `<0>${section.name}</0>`
+                }
+                links={[{ lang: "en" }]}
+              />
+            </h3>
+          )}
+          <p class="overview-line">
             {line.name === undefined ? (
               <RichText
                 message={alone(line.rule)}
@@ -82,11 +83,11 @@ const alone = (rule: string) =>
                 links={[{ href: `#${line.id}`, lang: "en" }, { lang: "en" }]}
               />
             )}
-          </li>
-        ))}
-      </ul>
-    </Fragment>
-  ))}
+          </p>
+        </li>
+      )),
+    )}
+  </ul>
 </nav>
 
 <style>
@@ -106,7 +107,8 @@ const alone = (rule: string) =>
     list-style: none;
   }
 
-  .overview li {
+  .overview-line {
+    margin: 0;
     font-size: var(--font-size-sm);
     overflow-wrap: anywhere;
   }
@@ -116,27 +118,19 @@ const alone = (rule: string) =>
     color: var(--color-link-accent);
   }
 
-  .overview ul + ul {
-    margin-top: var(--space-1);
-  }
-
   /* The whole line is the link, 44px tall for a thumb. */
   @media (max-width: 767px) {
     .overview ul {
       gap: 0;
     }
 
-    .overview ul + ul {
-      margin-top: 0;
-    }
-
-    .overview li {
+    .overview-line {
       position: relative;
       padding-block: calc((44px - 1.45em) / 2);
       line-height: 1.45;
     }
 
-    .overview li :global(a)::after {
+    .overview-line :global(a)::after {
       content: "";
       position: absolute;
       inset: 0;

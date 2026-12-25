@@ -45,9 +45,11 @@ export const majorsPageMessages = {
     comment: "Button that empties the filter box on the list of majors",
   },
   empty: /*i18n*/ {
-    id: "majorsPage.empty",
-    message: "No majors match that.",
-    comment: "Shown on the list of majors when the filter matches none",
+    id: "majorsPage.emptyPaths",
+    message:
+      "No majors match that. Pre-med and pre-law are advising paths, not majors.",
+    comment:
+      "Shown on the list of majors when the filter matches none; students often look for 'pre-med' and 'pre-law' there",
   },
   scope: /*i18n*/ {
     id: "majorsPage.scope",

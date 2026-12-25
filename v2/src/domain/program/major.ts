@@ -99,6 +99,13 @@ export interface MajorCourse {
   /** The course taught under the listing, unset when none was. */
   readonly course: Course | undefined;
   readonly grades: Grades;
+  /** Every title the course has had, newest first. */
+  readonly titles: readonly string[];
+  /**
+   * Whether the newest catalog is known to describe it, since it prints its
+   * requisites or names it in another's. False says nothing.
+   */
+  readonly inCatalog: boolean;
   /** The newest term it ran in, set only when that is 3 or more years ago. */
   readonly lastTerm: Term | undefined;
 }

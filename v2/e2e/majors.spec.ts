@@ -332,7 +332,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/majors/data-science-bs");
     const heights = await page
-      .locator("[data-major-overview] li")
+      .locator("[data-major-overview] .overview-line")
       .evaluateAll((lines) =>
         lines.map((line) => line.getBoundingClientRect().height),
       );

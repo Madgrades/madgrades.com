@@ -91,6 +91,7 @@ describe("MajorsPage", () => {
   it("shows the empty line and hides the letters when nothing matches", async () => {
     const html = await render("zzzz");
     expect(html).toMatch(/<p[^>]*data-local-empty(?![^>]*hidden)[^>]*>/);
+    expect(html).toContain("Pre-med and pre-law are advising paths");
     expect(html).toMatch(/<nav[^>]*data-local-letters[^>]*hidden/);
   });
 

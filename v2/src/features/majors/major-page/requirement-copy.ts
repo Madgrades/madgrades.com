@@ -1,7 +1,8 @@
 import { formatAndList, formatOrList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { asksForNumber } from "../../../domain/program/counted-lists.ts";
 import type { CreditSpan } from "../../../domain/program/major.ts";
-import { groupSummary, longestSentence } from "./group-summary.ts";
+import { groupSummary, shortWords } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import type {
   GroupSection,
@@ -46,16 +47,31 @@ export const joined = (...parts: readonly (string | undefined)[]) =>
 // "Required courses" already say how many.
 const saysHowMany =
   /\b(?:one|two|three|four|five|six|all|both)\b|\b\d+ (?:courses?|credits?)\b|^required (?:\w+ ){0,3}courses?\b/i;
+/** A list the Guide adds for information, which nobody has to take from. */
+const forInformation = /^additional information$/i;
+/** Whether nothing on the page says how much of a list is needed. */
+const uncounted = (entry: GroupSection, section: PageSection): boolean =>
+  entry.rule.kind === "unstated" &&
+  entry.sentence === undefined &&
+  !entry.option &&
+  !entry.counted &&
+  !saysHowMany.test(entry.heading ?? section.name ?? "") &&
+  !forInformation.test(entry.heading ?? section.name ?? "");
+/**
+ * Whether a section has several lists and says of none how many, as with
+ * five languages of which one is needed: said once for all, not on each.
+ */
+export const uncountedLists = (section: PageSection): boolean => {
+  const lists = section.entries.filter((entry) => entry.kind === "list");
+  return lists.length > 1 && lists.every((entry) => uncounted(entry, section));
+};
 /** The line under a list's name: its rule or the Guide's words, and credits. */
-export const askOf = (
-  entry: GroupSection,
-  section: string | undefined,
-): Ask => {
+export const askOf = (entry: GroupSection, section: PageSection): Ask => {
   const silent =
     entry.rule.kind === "unstated" &&
-    (entry.option ||
-      entry.lines.flat().length === 1 ||
-      saysHowMany.test(entry.heading ?? section ?? ""));
+    (entry.lines.flat().length === 1 ||
+      !uncounted(entry, section) ||
+      uncountedLists(section));
   const credits =
     entry.credits === undefined ||
     entry.sentence?.includes(creditsText(entry.credits)) === true ||
@@ -72,21 +88,6 @@ export const askOf = (
     ),
   };
 };
-/**
- * Lists of one course each with nothing on how many, such as five languages
- * of which one is needed: said once for the section, not on each.
- */
-export const oneCourseLists = (section: PageSection): boolean =>
-  section.entries.length > 1 &&
-  section.entries.every(
-    (entry) =>
-      entry.kind === "list" &&
-      !entry.option &&
-      entry.rule.kind === "unstated" &&
-      entry.sentence === undefined &&
-      entry.lines.flat().length === 1,
-  );
-
 /** How many options stand under the statement at `index`. */
 export const optionsText = (
   entries: PageSection["entries"],
@@ -148,9 +149,17 @@ export const overviewText = (
   index: number,
 ): string => {
   const english = (text: string) => `<1>${text}</1>`;
+  const short =
+    entry.sentence === undefined ? undefined : shortWords(entry.sentence);
   if (entry.kind === "list") {
     const text = summaryText(entry);
-    return text === entry.sentence ? english(text) : text;
+    return text === short
+      ? english(text)
+      : // The number is in words too long to repeat here.
+        joined(
+          text,
+          asksForNumber(entry.sentence ?? "") ? t(m.summarySeeList) : undefined,
+        );
   }
   const words =
     entry.offers === "alternatives"
@@ -159,9 +168,9 @@ export const overviewText = (
         ? t(m.summaryPickOption)
         : entry.sentence === undefined
           ? undefined
-          : entry.sentence.length > longestSentence
+          : short === undefined
             ? t(m.summarySeeList)
-            : english(entry.sentence);
+            : english(short);
   return joined(
     words,
     entry.credits === undefined ? undefined : creditsText(entry.credits),

@@ -5,6 +5,7 @@ import type {
   RequirementGroup,
   RequirementLine,
 } from "./major.ts";
+import { asksForNumber, quantity, withCounted } from "./counted-lists.ts";
 
 /** Something the Guide asks for in a sentence, with no courses of its own. */
 export interface RequirementStatement {
@@ -38,6 +39,8 @@ export interface RequirementList {
   readonly ranges: readonly CourseRange[];
   /** Whether it is, or belongs to, one of the options offered before it. */
   readonly option: boolean;
+  /** Whether a sentence above it already says how many of its lists to take. */
+  readonly counted: boolean;
 }
 
 export type OutlineEntry = RequirementStatement | RequirementList;
@@ -71,11 +74,7 @@ const rulePhrase =
   /\s*\((?:complete|select|choose|take)\b[^)]*\)|(?:^|\s*[:\u2014\u2013-]+)\s*(?:complete|select|choose|take)\b.*$|\s*(?:\((?:[a-z\d]+ )?(?:required|minimum|courses?)\)|[\u2014\u2013]\s*[a-z\d]+ courses?)\s*:?$/i;
 
 const asks =
-  /^(?:and |prior to graduation, )?(?:complete|select|choose|take|students|must|every student|you|at least|at most|up to|additional credits|any|only|one elective|all|\d+ (?:courses?|credits?))\b/i;
-
-/** A label that says a number of courses or credits: "Two courses, one each". */
-const quantity =
-  /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:[\w&/-]+ ){0,3}(?:courses?|credits?|required|following|options?)\b/i;
+  /^(?:and |prior to graduation, )?(?:complete|select|choose|take|students|must|every student|you|at least|at most|up to|additional credits|any|only|one elective|one of|all|(?:one|two|three|four|five|six|\d+) (?:courses?|credits?))\b/i;
 
 const longestName = 60;
 
@@ -214,6 +213,15 @@ function ruleOf(group: RequirementGroup, label: string): GroupRule {
   if (rule.kind === "courses" && rule.count >= offered(group)) {
     return { kind: "unstated" };
   }
+  // One line of choices is one course, whether the label says so or not.
+  if (
+    (rule.kind === "all" || rule.kind === "unstated") &&
+    group.lines.length === 1 &&
+    group.ranges.length === 0 &&
+    offered(group) > 1
+  ) {
+    return { kind: "courses", count: 1 };
+  }
   // Credits "from" one course: the table's rows were cut short.
   if (rule.kind === "credits" && offered(group) < 2) {
     return { kind: "unstated" };
@@ -223,11 +231,6 @@ function ruleOf(group: RequirementGroup, label: string): GroupRule {
 
 const hasRows = (group: RequirementGroup) =>
   group.lines.length > 0 || group.ranges.length > 0;
-
-/** A sentence cut by the table's width goes on in the next group's label. */
-const isCut = (text: string) =>
-  text.length >= 40 &&
-  (/\s\d\.$/.test(text) || !/[.:;)!?]$|options?$/i.test(text));
 
 /**
  * Splits off the rows after a "Select one: 5-9" list. The choices have no
@@ -264,7 +267,7 @@ function withoutLaterRows(group: RequirementGroup): RequirementGroup[] {
   ];
 }
 
-/** Puts wrapped sentences and "or" rows back together. */
+/** Puts the rows on each side of an "or" back together. */
 function rejoined(groups: readonly RequirementGroup[]): RequirementGroup[] {
   const out: RequirementGroup[] = [];
   for (const group of groups) {
@@ -301,28 +304,6 @@ function rejoined(groups: readonly RequirementGroup[]): RequirementGroup[] {
             previous.rule.kind === "all" ? { kind: "unstated" } : previous.rule,
           lines: [...previous.lines, ...group.lines],
           ranges: [...previous.ranges, ...group.ranges],
-        };
-        continue;
-      }
-      if (
-        !hasRows(previous) &&
-        (previous.rule.kind !== "unstated" ||
-          asks.test(previous.label) ||
-          rulePhrase.test(previous.label) ||
-          previous.label.length > longestName) &&
-        isCut(previous.label) &&
-        label !== "" &&
-        !asks.test(label) &&
-        !optionLabel.test(label) &&
-        group.rule.kind === "unstated" &&
-        group.credits === undefined
-      ) {
-        out[out.length - 1] = {
-          ...group,
-          number: previous.number,
-          label: `${previous.label} ${label}`,
-          rule: previous.rule,
-          credits: previous.credits,
         };
         continue;
       }
@@ -454,6 +435,7 @@ export function requirementOutline(
           lines: [],
           ranges: [],
           option: true,
+          counted: false,
         });
         continue;
       }
@@ -503,6 +485,7 @@ export function requirementOutline(
           group.rule.kind !== "unstated" ||
           group.credits !== undefined ||
           asks.test(name) ||
+          asksForNumber(name) ||
           (!scrap && name.length <= longestName && quantity.test(name)),
       });
       options = beforeOption || pickOne ? "offered" : "none";
@@ -559,6 +542,7 @@ export function requirementOutline(
       lines: group.lines,
       ranges: group.ranges,
       option,
+      counted: false,
     });
   }
   flush();
@@ -574,7 +558,9 @@ export function requirementOutline(
         : entry,
     );
   }
-  const filled = sections.filter((section) => section.entries.length > 0);
+  const filled = withCounted(
+    sections.filter((section) => section.entries.length > 0),
+  );
   const choices = kept
     .filter((group) => !hasRows(group) && pathChoice.test(group.label))
     .map((group) => group.label.toLowerCase());

@@ -1674,6 +1674,12 @@ msgstr "Check the <0>course catalog</0> and your <1>Degree Audit (DARS)</1>, and
 msgid "majorPage.ruleUnstated"
 msgstr "Check the catalog for how many"
 
+#. Over several lists of courses under one heading, when we don't have the rule of any
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstatedLists"
+msgstr "Check the catalog for how many from each list"
+
 #. One line above the first checkbox of a course's requisites
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4084,6 +4090,12 @@ msgstr "No grades on record."
 msgid "shortlist.noGradesReported"
 msgstr "No grades reported"
 
+#. On a course a requirement names whose number belonged to a course with another title before; Madgrades has grades only for that one
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.numberReused"
+msgstr "No grades under this title"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
@@ -4095,11 +4107,11 @@ msgstr "No instructors match."
 msgid "shortlist.levelUnknown"
 msgstr "No level"
 
-#. Shown on the list of majors when the filter matches none
+#. Shown on the list of majors when the filter matches none; students often look for 'pre-med' and 'pre-law' there
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.empty"
-msgstr "No majors match that."
+msgid "majorsPage.emptyPaths"
+msgstr "No majors match that. Pre-med and pre-law are advising paths, not majors."
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4243,12 +4255,6 @@ msgstr "Not official. Check UW-Madison's <0>course catalog (the Guide)</0> and y
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.exclusionsLabel"
 msgstr "Not open to students with credit for"
-
-#. Under 'Courses the catalog lists' on every major's page: what the major asks for beyond courses; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.notShown"
-msgstr "Not shown: how to get in (some majors need an application or a minimum GPA), general education, residence and GPA rules. See <0>the catalog</0>."
 
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
@@ -6165,6 +6171,12 @@ msgstr "This link's catalog tag filter is off in this browser. <0>Turn it on in 
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.scope"
 msgstr "This list has majors only. For options within a major, certificates and minors, see the <0>course catalog</0>."
+
+#. Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.mayLeaveOut"
+msgstr "This list may leave out whole requirements of the major, and admission, GPA, residence, general education, and school or college requirements: see <0>the catalog</0>."
 
 #. Shown in place of a major's requirements when the catalog lists them only under its named options, which the page links above
 #. js-lingui-explicit-id

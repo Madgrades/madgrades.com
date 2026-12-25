@@ -1473,9 +1473,10 @@ a new entry, not an edit.
 - **A major's page lists the catalog's courses, not its requirements**
   (2026-12-25). The page was headed "Requirements in full" but never showed
   admission, general education, residence or GPA rules. Its lists now stand
-  under "Courses the catalog lists", and one line names what isn't shown and
-  links the catalog. The data doesn't say which majors need an application
-  or a minimum GPA, so that line covers every major.
+  under "Courses the catalog lists", and one line says what it may leave
+  out: whole requirements the catalog prints as text, and admission, GPA,
+  residence, general education, and school or college ones. The data
+  doesn't say which it lacks, so that line covers every major.
   - Every label the API sends shows: as a name, a rule or the Guide's
     sentence. A label over other lists is its own line, so nothing is lost
     when the data moves a group's rule there.
@@ -1531,3 +1532,27 @@ a new entry, not an edit.
 - **Honors Optional is suggested only by its full name** (2026-12-25, Labs
   `catalog-tags`): beside other honors tags, a list of one course would say
   that no other course has optional honors.
+- **A major's page trusts the Guide's title over the course number, and
+  says once what it doesn't know** (2026-12-25, Labs `majors`).
+  - Departments give a freed number to a new course: PSYCH 507 was
+    Psychology of Personality and is Introduction to Clinical Psychology. A
+    row whose Guide title shares no word, stem or short form with any title
+    ours has had shows the Guide's title, no link and no grades, unless the
+    catalog is known to describe our course
+    (`domain/program/guide-title.ts`). It was chosen by reading all 549
+    pairs of differing titles, to keep renamed and abbreviated courses
+    linked. It separates one course that may be the same (SCAND ST 276),
+    and keeps LEGAL ST/ELPA 442 linked, whose two titles share "civil" and
+    "law". The API saying which courses the catalog describes would settle
+    both.
+  - Rows show the Guide's title, since a rule can depend on its brackets:
+    "The Historian's Craft (Cold War on Ice: 1972)".
+  - A label is never joined to the sentence before it. The rule that
+    mended cut sentences swallowed 8 headings, and none of the 25 pairs it
+    joined was a cut sentence.
+  - "Check the catalog for how many" isn't said where a sentence above
+    gives the number (`domain/program/counted-lists.ts`), and is said once
+    for a section none of whose lists has one. "Additional information"
+    asks for nothing, so it doesn't say it.
+  - The overview repeats a sentence up to 180 characters, or only the part
+    of a longer one that asks for a number.

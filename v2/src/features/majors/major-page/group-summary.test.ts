@@ -9,10 +9,12 @@ const option = (...listings: string[]): OptionEntry => ({
     codes: [listing],
     title: listing,
     href: undefined,
+    numberReused: false,
     grades: undefined,
     taken: 0,
     lastTerm: undefined,
   })),
+  note: undefined,
 });
 
 const group = (
@@ -30,6 +32,7 @@ const group = (
   ranges,
   notes: [],
   option: false,
+  counted: false,
 });
 
 const singles = (count: number) =>
@@ -139,7 +142,17 @@ describe("groupSummary without a rule", () => {
     const said = (sentence: string) =>
       groupSummary({ ...group(unstated, singles(9)), sentence }).kind;
     expect(said("Complete at least one course")).toBe("sentence");
-    expect(said("x".repeat(121))).toBe("counts");
+    expect(said("x".repeat(181))).toBe("counts");
+  });
+
+  it("repeats of a long text the sentence that asks for a number", () => {
+    const asks = "Students must take one course from each area.";
+    expect(
+      groupSummary({
+        ...group(unstated, singles(9)),
+        sentence: `${"History covers every era and place. ".repeat(6)}${asks}`,
+      }),
+    ).toEqual({ kind: "sentence", text: asks });
   });
 
   it("sends a list of only a range to the list", () => {

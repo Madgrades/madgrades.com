@@ -6,7 +6,7 @@ import { t } from "../../../i18n/i18n.ts";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { majorPageMessages as m } from "./major-page.messages.ts";
-import type { PageSection } from "./major-sections.ts";
+import { isFootnote, type PageSection } from "./major-sections.ts";
 import {
   firstCourses,
   joined,
@@ -14,6 +14,7 @@ import {
   overviewText,
   runText,
   shownLimits,
+  totalText,
 } from "./requirement-copy.ts";
 import { sectionBlocks } from "./statement-runs.ts";
 
@@ -31,8 +32,10 @@ const headed = sections.some(
 );
 // The options of "one option" are named in the list below, not here, and
 // neither is a note that asks for nothing, unless its section would have no
-// line: "BFA students must participate at least once in the exhibit".
+// line: "BFA students must participate at least once in the exhibit". A
+// footnote is never here: the courses it starts with would read as required.
 const overview = sections.map((section) => {
+  const entries = section.entries.filter((entry) => !isFootnote(entry));
   const sectionLine = {
     name:
       headed || section.name === undefined
@@ -49,11 +52,17 @@ const overview = sections.map((section) => {
           rule: t(m.summaryLimits, { shown: shownLimits(section.entries) }),
         },
       ]
-    : sectionBlocks(section.entries).flatMap((block) => {
-        const entry = section.entries[block.index];
-        // A table's total asks for nothing more than its rows do.
-        if (entry === undefined || entry.kind === "total") {
+    : sectionBlocks(entries).flatMap((block) => {
+        const entry = entries[block.index];
+        if (entry === undefined) {
           return [];
+        }
+        if (entry.kind === "total") {
+          // A table's total asks for nothing more than its rows do, unless
+          // it is all the page has of them.
+          return section.summary
+            ? [{ ...sectionLine, id: entry.id, rule: totalText(entry) }]
+            : [];
         }
         const name = block.kind === "run" ? undefined : listName(entry);
         return [
@@ -72,7 +81,7 @@ const overview = sections.map((section) => {
                   asks: block.statements.some((statement) => statement.asks),
                 }
               : {
-                  rule: overviewText(section.entries, entry, block.index),
+                  rule: overviewText(entries, entry, block.index),
                   asks: entry.kind === "statement" ? entry.asks : !entry.option,
                 }),
             courses: entry.kind === "list" ? firstCourses(entry) : "",

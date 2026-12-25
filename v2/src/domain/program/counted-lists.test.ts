@@ -102,4 +102,123 @@ describe("lists a sentence above already counts", () => {
       ),
     ).toEqual([false]);
   });
+
+  const list = (number: number, section: string, label = "") =>
+    group(number, section, label, ["A 1", "A 2"]);
+  const credits = (entry: RequirementGroup): RequirementGroup => ({
+    ...entry,
+    credits: { min: 4, max: 9 },
+  });
+
+  it("counts lists further down that a sentence points to by name", () => {
+    expect(
+      counted(
+        group(1, "CORE", "Group A: Complete one course (see list below)."),
+        group(2, "CORE", "Group B: Complete one course (see list below)."),
+        list(3, "SOCIAL SCIENCE GROUP A"),
+        list(4, "SOCIAL SCIENCE GROUP B"),
+        list(5, "SOCIAL SCIENCE GROUP C"),
+      ),
+    ).toEqual([true, true, false]);
+  });
+
+  it("counts a list whose name a row with credits starts", () => {
+    expect(
+      counted(
+        credits(group(1, "CORE", "Advanced Physics Electives")),
+        list(2, "ADVANCED PHYSICS ELECTIVE COURSES"),
+        list(3, "OTHER ADVANCED PHYSICS ELECTIVES"),
+      ),
+    ).toEqual([true, false]);
+  });
+
+  it("counts the sections under a sentence that ends a section", () => {
+    const four = "Complete one course from four of these areas.";
+    expect(
+      counted(
+        list(1, "ELECTIVES", "Design"),
+        group(2, "ELECTIVES", four),
+        list(3, "Structural"),
+        list(4, "Transportation"),
+      ),
+    ).toEqual([false, true, true]);
+    // One before a list of its own is about that list.
+    expect(
+      counted(
+        group(1, "ELECTIVES", four),
+        list(2, "ELECTIVES", "Design"),
+        list(3, "Structural"),
+      ),
+    ).toEqual([true, false]);
+  });
+
+  it("ends at headings that are part of another requirement", () => {
+    const each = "1 course from each area";
+    expect(
+      counted(
+        group(1, "APPROACHES", each),
+        list(2, "Humanities"),
+        list(3, "ISSUE AREAS: Global"),
+        list(4, "ISSUE AREAS: Sexuality"),
+      ),
+    ).toEqual([true, false, false]);
+    expect(
+      counted(
+        group(1, "APPROACHES", each),
+        list(2, "APPROACHES: Humanities"),
+        list(3, "ISSUE AREAS: Global"),
+      ),
+    ).toEqual([true, false]);
+    // Regions that are all part of a heading of their own are the areas.
+    expect(
+      counted(
+        group(1, "REGIONS", each),
+        list(2, "AFRICA: Language Courses"),
+        list(3, "EAST ASIA: Language Courses"),
+      ),
+    ).toEqual([true, true]);
+  });
+
+  it("counts no requirement of its own after the areas", () => {
+    expect(
+      counted(
+        group(1, "CORE", "Select 9 credits from one of these areas."),
+        list(2, "CORE", "Design and Culture"),
+        list(3, "CORE", "Career Readiness"),
+      ),
+    ).toEqual([true, false]);
+    expect(
+      counted(
+        group(1, "ELECTIVES", "Complete one course from three areas."),
+        list(2, "Power"),
+        list(3, "Capstone"),
+      ),
+    ).toEqual([true, false]);
+  });
+
+  it("takes 'the following' for the next list alone, without a name", () => {
+    const following = "Complete at least 5 credits from the following.";
+    expect(
+      counted(
+        group(1, "CORE", following),
+        list(2, "CORE"),
+        list(3, "CORE", "Studio Core"),
+      ),
+    ).toEqual([true, false]);
+    expect(
+      counted(group(1, "CORE", following), list(2, "CORE", "Studio Core")),
+    ).toEqual([false]);
+  });
+
+  it("leaves a section that says itself how many, and goes on after it", () => {
+    expect(
+      counted(
+        group(1, "ELECTIVES", "Complete one course from three of the areas."),
+        list(2, "Power"),
+        group(3, "Laboratory", "Students must plan two of these ahead."),
+        list(4, "Laboratory"),
+        list(5, "Controls"),
+      ),
+    ).toEqual([true, false, true]);
+  });
 });

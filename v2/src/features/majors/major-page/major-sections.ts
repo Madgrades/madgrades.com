@@ -82,6 +82,8 @@ export interface StatementSection {
   /** Whether it asks for something, rather than explaining. */
   readonly asks: boolean;
   readonly offers: RequirementStatement["offers"];
+  /** Whether it is a footnote about courses or rows listed elsewhere. */
+  readonly footnote: boolean;
 }
 
 /** The line that closes a table with its credits. */
@@ -96,6 +98,10 @@ export interface TotalSection {
 
 export type PageEntry = GroupSection | StatementSection | TotalSection;
 
+/** Whether an entry is a footnote, which stands between others as if absent. */
+export const isFootnote = (entry: PageEntry): boolean =>
+  entry.kind === "statement" && entry.footnote;
+
 /** The entries under one of the Guide's section headings. */
 export interface PageSection {
   /** The anchor of its heading. */
@@ -104,18 +110,22 @@ export interface PageSection {
   readonly path: boolean;
   /** Whether it holds the grades and residence the major asks for. */
   readonly limits: boolean;
+  /** Whether it is what is left of the table that sums the major up. */
+  readonly summary: boolean;
   readonly entries: readonly PageEntry[];
 }
 
 /**
  * Whether a group's alternatives are choices like any other line: in "Pick
- * one" or a credits group, MATH 221 or MATH 211 with 213 are just more ways
- * to meet it, so each option is its own line. Elsewhere a line with options
- * is one requirement, shown as a "One of these" box.
+ * one", MATH 221 or MATH 211 with 213 are just more ways to meet it, so each
+ * option is its own line. Elsewhere a line with options is a "One of these"
+ * box: of "18 credits from" a list, BOTANY 400 or 401 may give only one's.
  */
-function flattens(rule: GroupRule): boolean {
+function flattens({ rule, lines }: RequirementList): boolean {
   return (
-    rule.kind === "credits" || (rule.kind === "courses" && rule.count === 1)
+    (rule.kind === "courses" && rule.count === 1) ||
+    // The credits come from the one row, so all it offers can count.
+    (rule.kind === "credits" && lines.length === 1)
   );
 }
 
@@ -197,7 +207,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
     rule: group.rule,
     lines: byTaken(
       group.rule,
-      (flattens(group.rule)
+      (flattens(group)
         ? group.lines.flatMap((line) => line.options.map((option) => [option]))
         : group.lines.map((line) => line.options)
       )
@@ -239,6 +249,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
           credits: item.credits,
           asks: item.asks,
           offers: item.offers,
+          footnote: item.footnote,
         };
     }
   };
@@ -247,6 +258,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
     name: section.name,
     path: section.path,
     limits: section.limits,
+    summary: section.summary,
     entries: section.entries.map(entryOf),
   }));
 }

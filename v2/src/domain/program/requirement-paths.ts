@@ -1,5 +1,6 @@
 import type { RequirementGroup } from "./major.ts";
 import { cleaned } from "./guide-text.ts";
+import { isSummary } from "./requirement-summary.ts";
 
 /** Section headings that name one path of several: `Fusion Plasma Focus Area`. */
 const pathWords =
@@ -11,8 +12,6 @@ const pathChoice =
 
 /** A summary's row for the paths: `Focus Area Electives`, 22 credits. */
 const pathRow = /\b(?:focus areas?|emphas[ei]s|tracks?|pathways?)\b/i;
-
-const summary = /^summary of/i;
 
 /** A heading's letters, so `Research & Development` is `Research and …`. */
 const letters = (text: string) =>
@@ -46,7 +45,7 @@ export function pathSections<Section extends { readonly raw: string }>(
   // Engineering Physics heads its focus areas with their names alone. Its
   // summary has a row for focus areas, and none for those names.
   const rows = groups
-    .filter((group) => summary.test(group.section.trim()))
+    .filter((group) => isSummary(group))
     .map((group) => group.label);
   if (!rows.some((row) => pathRow.test(row))) {
     return [];

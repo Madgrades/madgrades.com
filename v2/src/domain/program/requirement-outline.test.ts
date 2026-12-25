@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RequirementGroup } from "./major.ts";
-import { requirementOutline, sectionName } from "./requirement-outline.ts";
+import { requirementOutline } from "./requirement-outline.ts";
+import { sectionName } from "./section-name.ts";
 
 type Rule = RequirementGroup["rule"];
 const unstated: Rule = { kind: "unstated" };

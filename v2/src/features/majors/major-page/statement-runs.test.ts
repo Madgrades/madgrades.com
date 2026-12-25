@@ -19,6 +19,7 @@ const says = (
   credits: undefined,
   asks: true,
   offers: undefined,
+  footnote: false,
   ...more,
 });
 const list = (heading: string | undefined): GroupSection => ({

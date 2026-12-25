@@ -34,7 +34,7 @@ import RuleLine from "./rule-line.astro";
 import StatementRun from "./statement-run.astro";
 import { sectionBlocks } from "./statement-runs.ts";
 import { majorsPageMessages } from "../majors-page/majors-page.messages.ts";
-import { majorSections, shownChoices } from "./major-sections.ts";
+import { isFootnote, majorSections, shownChoices } from "./major-sections.ts";
 
 interface Props {
   major: MajorView;
@@ -164,9 +164,11 @@ const noticeLinks = [
             );
           }
           const name = listName(group);
+          const above = section.entries
+            .slice(0, index)
+            .findLast((entry) => !isFootnote(entry));
           const heading =
-            name === undefined ||
-            group.heading === section.entries[index - 1]?.heading
+            name === undefined || group.heading === above?.heading
               ? undefined
               : name;
           if (group.kind === "statement") {
@@ -189,12 +191,22 @@ const noticeLinks = [
                     data-major-alternatives
                   />
                 ) : (
-                  <RuleLine sentence={group.sentence} rest={credits} />
+                  <RuleLine
+                    row={group.footnote}
+                    sentence={group.sentence}
+                    rest={credits}
+                  />
                 )}
               </div>
             );
           }
           const ask = askOf(group, section);
+          const previous = section.entries[index - 1];
+          const goesOn =
+            group.option &&
+            group.heading === undefined &&
+            previous?.kind === "list" &&
+            previous.option;
           // A long choice shows its most taken courses and folds the rest; a
           // long list with no rule folds whole, so no three look picked.
           const unstated = group.rule.kind === "unstated";
@@ -270,7 +282,10 @@ const noticeLinks = [
           );
           return (
             <div
-              class:list={["group", { option: group.option }]}
+              class:list={[
+                "group",
+                { option: group.option, "goes-on": goesOn },
+              ]}
               id={group.id}
               data-major-group
             >
@@ -479,6 +494,12 @@ const noticeLinks = [
   .group.option {
     padding-left: var(--space-3);
     border-left: 2px solid var(--color-divider);
+  }
+
+  /* "Plus two from" is part of the option above it, so one line joins them. */
+  .group.goes-on {
+    margin-top: calc(-1 * var(--space-4));
+    padding-top: var(--space-4);
   }
 
   /* Right under its heading, as a subtitle is. */

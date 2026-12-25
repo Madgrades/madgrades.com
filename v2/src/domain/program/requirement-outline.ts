@@ -12,6 +12,7 @@ import {
   withCounted,
 } from "./counted-lists.ts";
 import { cleaned } from "./guide-text.ts";
+import { withFootnotes, withoutFootnotes } from "./requirement-footnotes.ts";
 import { pathSections } from "./requirement-paths.ts";
 import {
   hasRows,
@@ -19,6 +20,8 @@ import {
   plainPick,
   repairedGroups,
 } from "./requirement-rows.ts";
+import { leftOfSummary, summaryOf } from "./requirement-summary.ts";
+import { sectionName, sentenceCase } from "./section-name.ts";
 
 /** Something the Guide asks for in a sentence, with no courses of its own. */
 export interface RequirementStatement {
@@ -37,6 +40,11 @@ export interface RequirementStatement {
    * how many didn't reach the data. Undefined when it offers none.
    */
   readonly offers: "one" | "alternatives" | undefined;
+  /**
+   * Whether it is a footnote about courses or rows listed elsewhere, whole
+   * with their names: "MATH 320, MATH 340: Students may only earn...".
+   */
+  readonly footnote: boolean;
 }
 
 /** A list of courses the Guide prints, with what it says about them. */
@@ -82,6 +90,8 @@ export interface OutlineSection {
   readonly path: boolean;
   /** Whether it holds the grades and residence the major asks for. */
   readonly limits: boolean;
+  /** Whether it is what is left of the table that sums the major up. */
+  readonly summary: boolean;
   readonly entries: readonly OutlineEntry[];
 }
 
@@ -140,8 +150,8 @@ const isAnyCourse = (entry: OutlineEntry): boolean =>
   entry.credits === undefined &&
   anyCourse.test(entry.sentence ?? "");
 
-/** A line that adds to others, not a name: a bullet, a footnote, "And one of". */
-const note = /^(?:[\u2022*]|see\b|and one\b)/i;
+/** A line that adds to others, not a name: a bullet, "And one of", "Plus two". */
+const note = /^(?:[\u2022*]|see\b|and one\b|plus\b)/i;
 
 /** The words of a rule that says nothing beyond "how many of these". */
 const plainWords = new Set(
@@ -176,44 +186,6 @@ function isName(text: string): boolean {
 }
 
 const withoutColon = (text: string) => text.replace(/\s*:\s*$/, "").trim();
-
-/** Words of the Guide's upper-case headings that keep their capitals. */
-const abbreviations =
-  /\([a-z& ]{2,9}\)|\b(?:i sy e|l i s|cs&d|gen&ws|amep|bba|bla|bsn|philos|i{1,3}|iv)\b|\bu\.s\./g;
-const properNames =
-  /\b(?:(?:east|south|southeast|central) asian?|asian|(?:eastern|western) europe|middle east|latin america|caribbean|oceania|russia|african?|american|european|english|latin|greek|hebrew|chinese|japanese|korean)\b/g;
-
-/** An upper-case heading in sentence case, keeping `(R M I)` as printed. */
-function sentenceCase(text: string): string {
-  const lower = text
-    .toLowerCase()
-    .replace(abbreviations, (short) => short.toUpperCase())
-    .replace(properNames, (words) =>
-      words.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()),
-    );
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
-}
-
-export function sectionName(section: string): string | undefined {
-  const text = cleaned(section)
-    .replace(/^requirements for the major\b\s*/i, "")
-    .replace(/:$/, "");
-  if (
-    /^(?:(?:major|course) )?requirements\b(?: for the major)?(?: are)?$|^$/i.test(
-      text,
-    )
-  ) {
-    return undefined;
-  }
-  // The Guide stacks an upper-case heading over a mixed-case one.
-  const inner = /^(?:[A-Z&,/-]+\s+)+([A-Z][a-z].*)$/.exec(text)?.[1];
-  // Or before it: "MAJOR DEPTH: Organisms".
-  const [, outer, own] =
-    /^([^a-z]*[A-Z]{2}[^a-z]*): (.*[a-z].*)$/.exec(text) ?? [];
-  return outer !== undefined && own !== undefined
-    ? `${sentenceCase(outer)}: ${own}`
-    : (inner ?? (text === text.toUpperCase() ? sentenceCase(text) : text));
-}
 
 /** What a label says after the name it starts with: `Complete all three`. */
 function afterName(whole: string, name: string | undefined): string {
@@ -356,13 +328,16 @@ function optionName(label: string): {
 export function requirementOutline(
   groups: readonly RequirementGroup[],
 ): readonly OutlineSection[] {
-  const kept = repairedGroups(
+  const summary = leftOfSummary(groups);
+  const { rest, footnotes } = withoutFootnotes(
     groups.filter(
       (group) =>
-        !notTheMajor.test(group.section.trim()) &&
-        !/\bhonors\b/i.test(group.section),
+        summary.includes(group) ||
+        (!notTheMajor.test(group.section.trim()) &&
+          !/\bhonors\b/i.test(group.section)),
     ),
   );
+  const kept = repairedGroups(rest);
   const sections: {
     raw: string;
     entries: OutlineEntry[];
@@ -383,6 +358,7 @@ export function requirementOutline(
         credits: undefined,
         offers: undefined,
         asks: counts,
+        footnote: false,
       });
     }
     heading = undefined;
@@ -429,6 +405,7 @@ export function requirementOutline(
         credits: undefined,
         offers: "alternatives",
         asks: true,
+        footnote: false,
       });
       options = "offered";
     }
@@ -468,6 +445,7 @@ export function requirementOutline(
             credits: group.credits,
             offers: undefined,
             asks: true,
+            footnote: false,
           });
         }
         heading = {
@@ -526,6 +504,7 @@ export function requirementOutline(
             asksForNumber(name) ||
             (named !== undefined && demand.test(name)) ||
             (!scrap && name.length <= longestName && quantity.test(name))),
+        footnote: false,
       });
       options = beforeOption || pickOne ? "offered" : "none";
       continue;
@@ -610,16 +589,21 @@ export function requirementOutline(
     sections.filter((section) => section.entries.length > 0),
   );
   const paths = pathSections(groups, kept, filled);
-  return filled.map((section, index) => ({
+  const whole = withFootnotes(
+    filled.map((section) => ({ ...section, path: paths.includes(section) })),
+    footnotes,
+  );
+  return whole.map((section, index) => ({
     // "Requirements for the major" after another section needs its name, or
     // it reads as part of that one.
     name:
       sectionName(section.raw) ??
-      (filled.slice(0, index).some((other) => sectionName(other.raw))
+      (whole.slice(0, index).some((other) => sectionName(other.raw))
         ? sentenceCase(cleaned(section.raw)).replace(/:$/, "") || undefined
         : undefined),
-    path: paths.includes(section),
+    path: section.path,
     limits: limitsSection.test(cleaned(section.raw)),
+    summary: summaryOf.test(section.raw.trim()),
     entries: section.entries,
   }));
 }

@@ -127,7 +127,7 @@ export function groupSummary(group: GroupSection): GroupSummary {
         total:
           options.length === 0 || group.ranges.length > 0
             ? undefined
-            : options.length,
+            : group.lines.length,
       };
     case "unstated": {
       const words =

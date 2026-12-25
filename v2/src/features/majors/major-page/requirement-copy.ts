@@ -11,11 +11,13 @@ import {
 import type { CreditSpan } from "../../../domain/program/major.ts";
 import { groupCodes, groupSummary, shortWords } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
-import type {
-  GroupSection,
-  PageEntry,
-  PageSection,
-  StatementSection,
+import {
+  isFootnote,
+  type GroupSection,
+  type PageEntry,
+  type PageSection,
+  type StatementSection,
+  type TotalSection,
 } from "./major-sections.ts";
 
 export const creditsText = ({ min, max }: CreditSpan): string =>
@@ -62,10 +64,11 @@ export interface Ask {
 /** Parts of one line, with a dot between them. */
 export const joined = (...parts: readonly (string | undefined)[]) =>
   parts.filter((part) => part !== undefined).join(" \u00b7 ");
-// Names such as "ART HIST (two required)", "Core courses, 9 credits" and
-// "Required courses" already say how many.
+// Names such as "ART HIST (two required)", "Core courses, 9 credits",
+// "2 semesters of Greek" and "Required courses" already say how many.
+// "Phase One" doesn't.
 const saysHowMany =
-  /\b(?:one|two|three|four|five|six|all|both)\b|\b\d+ (?:courses?|credits?)\b|^required (?:\w+ ){0,3}courses?\b/i;
+  /(?<!\bphase )\b(?:one|two|three|four|five|six|all|both)\b|\b\d+ (?:courses?|credits?|semesters?)\b|^required (?:\w+ ){0,3}courses?\b/i;
 /** A list the Guide adds for information, which nobody has to take from. */
 const forInformation = /^additional information$/i;
 /** One line of choices, which says "One of these" itself. */
@@ -81,7 +84,9 @@ const uncounted = (entry: GroupSection, section: PageSection): boolean =>
   !entry.option &&
   !entry.counted &&
   !saysHowMany.test(entry.heading ?? section.name ?? "") &&
-  !forInformation.test(entry.heading ?? section.name ?? "");
+  ![entry.heading, section.name].some((name) =>
+    forInformation.test(name ?? ""),
+  );
 /**
  * Whether a section has several lists and says of none how many, as with
  * five languages of which one is needed: said once for all, not on each.
@@ -130,7 +135,7 @@ export const optionsText = (
   entries: PageSection["entries"],
   index: number,
 ): string => {
-  const after = entries.slice(index + 1);
+  const after = entries.slice(index + 1).filter((entry) => !isFootnote(entry));
   const end = after.findIndex(
     (entry) => entry.kind !== "list" || !entry.option,
   );
@@ -208,6 +213,13 @@ const withCredits = (
     ? words
     : `${words} (${text})`;
 };
+
+/** "Total Credits", in the Guide's words, and how many. */
+export const totalText = ({ sentence, credits }: TotalSection): string =>
+  joined(
+    english(sentence),
+    credits === undefined ? undefined : creditsText(credits),
+  );
 
 /** Most names of a run of statements the overview repeats. */
 const namesAtMost = 10;

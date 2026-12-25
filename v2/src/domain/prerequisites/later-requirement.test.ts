@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  laterRequirement,
-  laterStatus,
-  type LaterExclusion,
-} from "./later-requirement.ts";
+import { laterRequirement, laterStatus } from "./later-requirement.ts";
 import {
   withTickKey,
   type CourseTiming,
@@ -29,11 +25,8 @@ const senior: Requirement = {
 };
 const own = course("CHEM 343");
 
-const read = (
-  tree: Requirement,
-  exclusions: readonly LaterExclusion[] = [],
-) => {
-  const requirement = laterRequirement(tree, "words", exclusions, "CHEM 343");
+const read = (tree: Requirement) => {
+  const requirement = laterRequirement(tree, "words", "CHEM 343");
   if (requirement.kind === "words") {
     throw new Error("expected an understood requirement");
   }
@@ -65,7 +58,7 @@ describe("laterRequirement", () => {
     ["without the page's course", course("A 1")],
     ["with a grade", { ...own, minGrade: "C" } as Requirement],
   ])("keeps the Guide's words for a requirement %s", (_, tree) => {
-    expect(laterRequirement(tree, "words", [], "CHEM 343")).toEqual({
+    expect(laterRequirement(tree, "words", "CHEM 343")).toEqual({
       kind: "words",
       text: "words",
     });
@@ -103,14 +96,6 @@ describe("laterStatus", () => {
     expect(status(both, "CHEM 344").kind).toBe("open");
     expect(status(both, withTickKey("CHEM 344")).kind).toBe("met");
     expect(status(course("CHEM 343", "with"), "Z 9").kind).toBe("met");
-  });
-
-  it("puts credit that rules the course out first", () => {
-    const excluded = read(own, [{ listing: "X 1", key: "x" }]);
-    expect(laterStatus(excluded, "CHEM 343", new Set(["x"]))).toEqual({
-      kind: "excluded",
-      listings: ["X 1"],
-    });
   });
 
   it("marks other ways only when they go through courses", () => {

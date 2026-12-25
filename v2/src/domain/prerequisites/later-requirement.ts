@@ -6,13 +6,6 @@ import {
   type RequirementLeaf,
 } from "./requirement.ts";
 
-/** A course whose credit keeps a student out of a later course. */
-export interface LaterExclusion {
-  readonly listing: string;
-  /** What a tick on it is stored as. */
-  readonly key: string;
-}
-
 /**
  * What a "Required for" row can say about a later course's requisites:
  * what else they need, when one line says that truthfully, or else the
@@ -23,7 +16,6 @@ export type LaterRequirement =
   | {
       readonly kind: "understood";
       readonly tree: Requirement;
-      readonly exclusions: readonly LaterExclusion[];
       /** Whether other courses would do in the page's course's place. */
       readonly optional: boolean;
       /** When the page's course may be taken, if the same semester counts. */
@@ -48,7 +40,6 @@ export function ownKeys(courseKey: string): readonly string[] {
 export function laterRequirement(
   tree: Requirement | undefined,
   text: string | undefined,
-  exclusions: readonly LaterExclusion[],
   courseKey: string,
 ): LaterRequirement {
   const own = new Set(ownKeys(courseKey));
@@ -69,7 +60,6 @@ export function laterRequirement(
   return {
     kind: "understood",
     tree,
-    exclusions,
     optional: isMet(tree, others),
     sameTime: mentions.every((timing) => timing === "with")
       ? "only"
@@ -88,8 +78,6 @@ export type OtherWays =
 
 /** Where a later course stands, with the page's course counted as taken. */
 export type LaterStatus =
-  /** The student has credit for courses that keep them out of it. */
-  | { readonly kind: "excluded"; readonly listings: readonly string[] }
   | { readonly kind: "met" }
   | {
       /** "partial" once some of what it needs is checked. */
@@ -138,13 +126,6 @@ export function laterStatus(
   ticks: ReadonlySet<string>,
 ): LaterStatus {
   const { tree } = requirement;
-  const excluded = requirement.exclusions.filter(({ key }) => ticks.has(key));
-  if (excluded.length > 0) {
-    return {
-      kind: "excluded",
-      listings: excluded.map(({ listing }) => listing),
-    };
-  }
   const own = ownKeys(courseKey);
   const counted = new Set([...ticks, ...own]);
   if (ticks.size > 0 && isMet(tree, counted)) {
@@ -155,6 +136,6 @@ export function laterStatus(
   return {
     kind: now.groups.length < before.length ? "partial" : "open",
     groups: now.groups,
-    otherWays: otherWays(tree, now.otherWays, counted),
+    otherWays: otherWays(tree, [...now.otherWays, ...now.partWays], counted),
   };
 }

@@ -4,6 +4,7 @@ import {
   type LaterRequirement,
 } from "../../domain/prerequisites/later-requirement.ts";
 import type { PrerequisitesView } from "../../domain/prerequisites/prerequisites-view.ts";
+import { eitherKey } from "../../domain/prerequisites/ticks.ts";
 import {
   tickKey,
   withTickKey,
@@ -56,12 +57,27 @@ const strings = (value: JsonValue | undefined): readonly string[] =>
  * A condition's tick key: course-db's normalized ID when it has one, so
  * "grad/professional" and "graduate/professional" standing are one tick on
  * every page, or else its kind and words. A condition naming several ("A or
- * B") is keyed by all of them: a tick on it doesn't say which one is true,
- * so it must not count as "A" elsewhere.
+ * B") is keyed by all of them, so A alone counts for it and never the other
+ * way round ({@link eitherKey}).
  */
 function conditionKey(node: JsonObject, fallback: string): string {
-  const ids = [...new Set(strings(node.ids))].sort();
-  return ids.length > 0 ? ids.join("|") : (asString(node.id) ?? fallback);
+  const ids = strings(node.ids);
+  return ids.length > 0 ? eitherKey(ids) : (asString(node.id) ?? fallback);
+}
+
+/**
+ * Words after the last of several programs that may hold for all of them:
+ * "a Rehabilitation Psychology or Counseling Psychology graduate program".
+ */
+const sharedProgramWords = /\b(under)?graduate programs?$/i;
+
+/** A program condition's tick key, joined so that no one name counts for it
+ * when the names share words that a name alone leaves out. */
+function programKey(node: JsonObject, names: readonly string[]): string {
+  const key = conditionKey(node, `program:${names.join("/")}`);
+  return names.length > 1 && sharedProgramWords.test(names.at(-1) ?? "")
+    ? key.replaceAll("|", "+")
+    : key;
 }
 
 /** What a requisite tree's tick keys depend on besides the tree. */
@@ -93,7 +109,7 @@ function conditionFrom(
           verb: asString(node.verb) ?? "",
           names,
         },
-        key: conditionKey(node, `program:${names.join("/")}`),
+        key: programKey(node, names),
       };
     }
     case "placement": {
@@ -377,21 +393,12 @@ function laterRequirementFromWire(
     later.parseCoverage === Coverage.FULL && later.tree !== undefined
       ? requirementFromTree(later.tree, keys)
       : undefined;
-  // A line about what else is needed can't also say who is kept out, or
-  // until when an exclusion holds.
+  // A line about what else is needed can't also say who is kept out.
   const plain =
     read !== undefined &&
-    withoutRestrictions(read).restrictions.length === 0 &&
-    limitedExclusion(text ?? "") === undefined;
-  return laterRequirement(
-    plain ? read : undefined,
-    text,
-    later.exclusions.map((listing) => ({
-      listing,
-      key: tickKey(listing, keys.codeOf(listing)),
-    })),
-    courseKey,
-  );
+    later.exclusions.length === 0 &&
+    withoutRestrictions(read).restrictions.length === 0;
+  return laterRequirement(plain ? read : undefined, text, courseKey);
 }
 
 /** The prerequisites page's view, or undefined without a course. */

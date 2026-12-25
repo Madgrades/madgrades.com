@@ -159,23 +159,6 @@
   min-height: 24px;
 }
 
-/* A fixed circle with its digits centred, on the label's centre line. */
-.pq-number {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--color-surface);
-  background: var(--color-heading);
-  border-radius: 50%;
-}
-
 .pq-group-label {
   line-height: 1;
   font-size: var(--font-size-xs);
@@ -451,46 +434,65 @@ label.pq-card .pq-check {
   color: var(--color-link-accent);
 }
 
+/* The rows, the answer to the checks and its details. */
+.pq-live {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The answer stays at the bottom of the screen while the rows are on it,
+   and rests on top of the details box. */
+.pq-result-line {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-heading);
+  background: var(--color-tint);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Keyboard focus never lands under that line. */
+.pq-live :is(input, summary, a, button) {
+  scroll-margin-bottom: 96px;
+}
+
+.pq-result-line a {
+  color: inherit;
+}
+
 .pq-result {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
+  /* Under the line by a pixel, so no gap shows between them. */
+  margin-top: -1px;
+  padding: 0 var(--space-4) var(--space-4);
   background: var(--color-tint);
-  border-radius: var(--radius-lg);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
-/* Before the first check: in the page for screen readers, taking no room (the
-   section's gap is taken back). */
-.pq-result-empty {
-  margin-top: calc(var(--space-3) * -1);
-}
-
+.pq-result-line.is-met,
 .pq-result.is-met {
   background: var(--color-info-bg);
 }
 
-.pq-result-line {
-  margin: 0;
-  font-weight: 700;
-  color: var(--color-heading);
-}
-
-.pq-result-line.is-other-ways {
-  display: flex;
-  flex-wrap: wrap;
+.pq-other-ways {
   align-items: center;
-  gap: var(--space-1) var(--space-2);
-  margin-top: var(--space-2);
+  margin: 0;
   font-size: var(--font-size-sm);
   font-weight: 600;
+  color: var(--color-heading);
 }
 
 .pq-needed {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -518,6 +520,12 @@ label.pq-card .pq-check {
   gap: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider);
+}
+
+/* With nothing listed above it, the line is divider enough. */
+.pq-result-notice:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .pq-empty,
@@ -557,16 +565,4 @@ label.pq-card .pq-check {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-/* A muted pointer to the warning above, not a second warning. */
-.pq-result-line.is-excluded {
-  font-size: var(--font-size-sm);
-  font-weight: 400;
-  color: var(--color-text-muted);
-}
-
-.pq-result-line.is-excluded a {
-  font-weight: 700;
-  color: inherit;
 }

@@ -8,6 +8,7 @@ import {
   requirementKey,
   type RequirementLeaf,
 } from "../../domain/prerequisites/requirement.ts";
+import { isTicked } from "../../domain/prerequisites/ticks.ts";
 import type {
   CardData,
   ChecklistLabels,
@@ -40,7 +41,7 @@ function tickFor(
     ? undefined
     : {
         key,
-        checked: ticks.has(key),
+        checked: isTicked(key, ticks),
         onToggle: () => {
           context.onToggle(key);
         },
@@ -106,21 +107,16 @@ function Leaf({
 }
 
 function GroupHead({
-  number,
   label,
   met,
   context,
 }: {
-  readonly number: number | undefined;
   readonly label: string;
   readonly met: boolean;
   readonly context: TreeContext;
 }) {
   return (
     <div className="pq-group-head">
-      {number === undefined ? null : (
-        <span className="pq-number">{number}</span>
-      )}
       <span className="pq-group-label">{label}</span>
       {met ? (
         <span className="card-badge is-ok">{context.labels.done}</span>
@@ -214,11 +210,9 @@ function Inner({
  */
 function Box({
   node,
-  number,
   context,
 }: {
   readonly node: Requirement;
-  readonly number: number | undefined;
   readonly context: TreeContext;
 }) {
   const { labels } = context;
@@ -235,7 +229,7 @@ function Box({
       aria-label={label}
       data-prereq-box
     >
-      <GroupHead number={number} label={label} met={met} context={context} />
+      <GroupHead label={label} met={met} context={context} />
       {isLeaf(node) ? (
         <div className="pq-rows">
           <Leaf node={node} context={context} />
@@ -248,7 +242,7 @@ function Box({
 }
 
 /**
- * One way to meet a requirement as numbered boxes under "You need all of
+ * One way to meet a requirement as boxes under "You need all of
  * these:", or a single box when it is one thing.
  */
 function Boxes({
@@ -260,13 +254,13 @@ function Boxes({
 }) {
   const parts = node.kind === "all" ? node.parts : [node];
   if (parts.length < 2) {
-    return <Box node={node} number={undefined} context={context} />;
+    return <Box node={node} context={context} />;
   }
   return (
     <div className="pq-boxes">
       <p className="pq-intro">{context.labels.needAll}</p>
       {parts.map((part, index) => (
-        <Box key={index} node={part} number={index + 1} context={context} />
+        <Box key={index} node={part} context={context} />
       ))}
     </div>
   );
@@ -280,9 +274,7 @@ function OrInstead({
   readonly parts: readonly RequirementLeaf[];
   readonly context: TreeContext;
 }) {
-  const met =
-    context.ticks !== undefined &&
-    parts.some((part) => context.ticks?.has(part.key) === true);
+  const met = holdsCheck(parts, context);
   return (
     <div
       className={`pq-group is-instead${met ? " is-met" : ""}`}
@@ -290,12 +282,7 @@ function OrInstead({
       aria-label={context.labels.otherWays}
       data-prereq-instead
     >
-      <GroupHead
-        number={undefined}
-        label={context.labels.otherWays}
-        met={met}
-        context={context}
-      />
+      <GroupHead label={context.labels.otherWays} met={met} context={context} />
       <div className="pq-rows">
         {parts.map((part, index) => (
           <Leaf key={index} node={part} context={context} />

@@ -65,8 +65,6 @@ export interface LaterLabels {
   readonly words: string;
   /** In place of the Guide's words when we don't have them. */
   readonly noWords: string;
-  /** "Not open to students with credit for {courses}." */
-  readonly excluded: string;
 }
 
 /** The island's copy, translated on the server. */
@@ -87,7 +85,7 @@ export interface ChecklistLabels {
    * 221 or 217", by `requirementKey`.
    */
   readonly groups: Readonly<Record<string, string>>;
-  /** Above numbered boxes: "You need all of these:". */
+  /** Above several boxes: "You need all of these:". */
   readonly needAll: string;
   /** A course row's checkbox name, with `{name}`: "I've taken COMP SCI 300". */
   readonly checkCourse: string;
@@ -117,8 +115,10 @@ export interface ChecklistLabels {
   /** Closes any "Show ... more" again. */
   readonly showFewer: string;
   readonly met: string;
-  readonly stillNeededOne: string;
-  readonly stillNeededEach: string;
+  /** By number of groups open: "You still need 2 more." */
+  readonly stillNeeded: Readonly<Record<number, string>>;
+  /** As `stillNeeded`, when some are choices: "..., one from each group." */
+  readonly stillNeededEach: Readonly<Record<number, string>>;
   /** Above each still-needed group, by its kind (`neededGroupKind`). */
   readonly neededGroup: {
     /** By subject code, such as `MATH`: "One of these MATH courses". */
@@ -146,8 +146,8 @@ export interface ChecklistLabels {
   readonly laterMetCount: Readonly<Record<number, string>>;
   /** Before the ways not followed, such as "Or instead:". */
   readonly otherWays: string;
-  /** Names a way not followed that is a set of courses. */
-  readonly otherCourses: string;
+  /** Said when a way not followed replaces only some of what's needed. */
+  readonly partWays: string;
   /** By number of courses in a subject: "Show all 12". */
   readonly showAllLater: Readonly<Record<number, string>>;
   /** By number of subjects hidden: "Show 4 more subjects". */

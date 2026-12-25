@@ -383,6 +383,18 @@ msgstr ""
 msgid "requisites.laterMet"
 msgstr ""
 
+#. As 'You still need 2 more.', when some of what's needed is a group of options, any one of which counts
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.stillNeededEachCount"
+msgstr ""
+
+#. The checklist's answer after a check, counting the courses or conditions still needed, which boxes below it name
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.stillNeededCount"
+msgstr ""
+
 #. A row standing for several requisites that are all needed, inside a box
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
@@ -1296,12 +1308,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"
-msgstr ""
-
-#. One of the other ways to meet a requirement, when it's a set of courses
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.otherCourses"
 msgstr ""
 
 #. A range of courses with no upper end a requirement allows
@@ -4112,12 +4118,6 @@ msgstr ""
 msgid "prerequisites.exclusionsLabel"
 msgstr ""
 
-#. The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.exclusionLine"
-msgstr ""
-
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5386,6 +5386,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.seasonWinter"
+msgstr ""
+
+#. Under the groups a student still needs, when another way through one of them exists, such as one course in place of two
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.partWays"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -6714,7 +6720,7 @@ msgstr ""
 msgid "privacy.summary2"
 msgstr ""
 
-#. Above numbered boxes of requisites, each of which is needed
+#. Above several boxes of requisites, each of which is needed
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.needAll"
@@ -6723,18 +6729,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.linkHint"
-msgstr ""
-
-#. Above the one boxed group still needed; the box's own label says how many of it
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.stillNeed"
-msgstr ""
-
-#. Above several boxed groups of courses; the student needs one course from every group
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.stillNeedEach"
 msgstr ""
 
 #. On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites

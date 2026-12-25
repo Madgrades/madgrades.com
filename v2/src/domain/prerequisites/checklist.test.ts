@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isMet, neededGroupKind, stillNeeded } from "./checklist.ts";
 import type { Requirement } from "./requirement.ts";
-import { parseTicks, serializeTicks, toggleTick } from "./ticks.ts";
+import { eitherKey, parseTicks, serializeTicks, toggleTick } from "./ticks.ts";
 
 const course = (listing: string): Requirement => ({
   kind: "course",
@@ -80,7 +80,7 @@ describe("isMet", () => {
 describe("stillNeeded", () => {
   it("is empty once met", () => {
     expect(stillNeeded(cs540, ticks("standing:graduate-professional"))).toEqual(
-      { groups: [], otherWays: [] },
+      { groups: [], otherWays: [], partWays: [] },
     );
   });
 
@@ -129,6 +129,20 @@ describe("ticks", () => {
     const stored = serializeTicks(toggleTick(ticks("b"), "a"));
     expect(stored).toBe('["a","b"]');
     expect([...toggleTick(parseTicks(stored), "b")]).toEqual(["a"]);
+  });
+
+  it("counts A for 'A or B', never the other way, and unticks either", () => {
+    const either = eitherKey(["b", "a"]);
+    const node = { ...standing, key: either } as Requirement;
+    expect(isMet(node, ticks("b"))).toBe(true);
+    expect(isMet(node, ticks(either))).toBe(true);
+    expect(isMet({ ...node, key: "a" } as Requirement, ticks(either))).toBe(
+      false,
+    );
+    // "a or c" doesn't say which, so it isn't enough for "a or b".
+    expect(isMet(node, ticks(eitherKey(["a", "c"])))).toBe(false);
+    expect([...toggleTick(ticks("b", "z"), either)]).toEqual(["z"]);
+    expect([...toggleTick(ticks("z"), either)]).toEqual(["z", either]);
   });
 
   it("ignores what isn't a list of strings", () => {
@@ -185,11 +199,19 @@ describe("stillNeeded with groups inside groups", () => {
   it("keeps the other ways of a choice inside the way followed", () => {
     const inner = any(all(course("A 1"), course("A 2")), standing);
     const way = all(course("M 1"), inner);
-    expect(stillNeeded(way, ticks()).otherWays).toEqual([standing]);
-    expect(stillNeeded(any(way, course("Z 1")), ticks()).otherWays).toEqual([
-      course("Z 1"),
-      standing,
-    ]);
+    // Standing replaces A 1 and A 2, but M 1 is still needed with it.
+    expect(stillNeeded(way, ticks())).toMatchObject({
+      otherWays: [],
+      partWays: [standing],
+    });
+    expect(stillNeeded(way, ticks("M 1"))).toMatchObject({
+      otherWays: [standing],
+      partWays: [],
+    });
+    expect(stillNeeded(any(way, course("Z 1")), ticks())).toMatchObject({
+      otherWays: [course("Z 1")],
+      partWays: [standing],
+    });
   });
 
   it("sees a check two groups deep", () => {

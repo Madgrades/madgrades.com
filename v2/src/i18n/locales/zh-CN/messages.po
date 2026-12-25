@@ -75,13 +75,13 @@ msgstr "{code} 成绩：只有 {count, plural, other {# 个 A 到 F 成绩}}，�
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.laterOption"
-msgstr "{code} 是可选课程之一"
+msgstr "{code} 是其中一个选项"
 
 #. On a course in the 'Required for' list that accepts this page's course only in the same semester, or something else instead
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.laterOptionSameTime"
-msgstr "{code} 是可选课程之一，但须同时修读"
+msgstr "{code} 是其中一个选项，但须同时修读"
 
 #. Browser tab title of a course's requisites page; {code} such as COMP SCI 400, {title} its name. 'Requisites' is the Guide's own label
 #. js-lingui-explicit-id
@@ -385,6 +385,18 @@ msgstr "{count, plural, other {我们找到 # 门把 {code} 列为先修要求�
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.laterMet"
 msgstr "{count, plural, other {加上 {code} 和你勾选的课程，你将满足其中 # 门课程的先修要求。}}"
+
+#. As 'You still need 2 more.', when some of what's needed is a group of options, any one of which counts
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.stillNeededEachCount"
+msgstr "{count, plural, other {你还需要 # 项，每组各一项。}}"
+
+#. The checklist's answer after a check, counting the courses or conditions still needed, which boxes below it name
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.stillNeededCount"
+msgstr "{count, plural, other {你还需要 # 项。}}"
 
 #. A row standing for several requisites that are all needed, inside a box
 #. js-lingui-explicit-id
@@ -1301,12 +1313,6 @@ msgstr "还需要 {needs}。也有其他满足方式。"
 msgid "privacy.collectAnalyticsTitle"
 msgstr "网站分析与广告"
 
-#. One of the other ways to meet a requirement, when it's a set of courses
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.otherCourses"
-msgstr "另一组课程"
-
 #. A range of courses with no upper end a requirement allows
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -1455,7 +1461,7 @@ msgstr "基于最近 3 个学年的课程安排。"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.metChecked"
-msgstr "根据你勾选的课程，你已满足先修要求。"
+msgstr "根据你的勾选，你已满足先修要求。"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -4115,12 +4121,6 @@ msgstr "非官方信息。选课前请查看<0>威斯康星大学麦迪逊分校
 msgid "prerequisites.exclusionsLabel"
 msgstr "已获得以下课程学分的学生不能选"
 
-#. The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.exclusionLine"
-msgstr "已获得 {courses} 学分的学生不能修读。"
-
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4198,7 +4198,7 @@ msgstr "仅在此浏览器中开启，其他人看不到。"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.laterOneOf"
-msgstr "{options} 之一"
+msgstr "以下之一（{options}）"
 
 #. Label of a box of requisite options, any one of which counts
 #. js-lingui-explicit-id
@@ -5390,6 +5390,12 @@ msgstr "小型成绩图包含从 {first} 到 {last} 的每个学期。"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.seasonWinter"
 msgstr "飘雪"
+
+#. Under the groups a student still needs, when another way through one of them exists, such as one course in place of two
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.partWays"
+msgstr "其中一些在上方列表中还有其他选项。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -6717,7 +6723,7 @@ msgstr "你勾选的某门课使你不能修这门课。"
 msgid "privacy.summary2"
 msgstr "使用网站或 AI 连接器无需注册账号。"
 
-#. Above numbered boxes of requisites, each of which is needed
+#. Above several boxes of requisites, each of which is needed
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.needAll"
@@ -6727,18 +6733,6 @@ msgstr "以下全部都需要："
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.linkHint"
 msgstr "把它粘贴到你的助手设置中。"
-
-#. Above the one boxed group still needed; the box's own label says how many of it
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.stillNeed"
-msgstr "你还需要"
-
-#. Above several boxed groups of courses; the student needs one course from every group
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.stillNeedEach"
-msgstr "你还需要每组各一项："
 
 #. On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites
 #. js-lingui-explicit-id

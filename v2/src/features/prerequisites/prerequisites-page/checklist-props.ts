@@ -276,12 +276,16 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
         : { kind: "line", text: nothingToCheck(view, code) };
   const others: Record<number, string> = {};
   const andMore: Record<number, string> = {};
-  // A row counts at most as many unnamed options or groups as its
-  // requirement has courses and conditions.
-  const mostLeaves = Math.max(0, ...laterTrees.map(leafCount));
+  const stillNeeded: Record<number, string> = {};
+  const stillNeededEach: Record<number, string> = {};
+  // A line counts at most as many options or groups as its requirement has
+  // courses and conditions.
+  const mostLeaves = Math.max(0, ...trees.map(leafCount));
   for (let count = 1; count <= mostLeaves; count += 1) {
     others[count] = t(copyMessages.others, { count });
     andMore[count] = t(m.laterAndMore, { count });
+    stillNeeded[count] = t(m.stillNeededCount, { count });
+    stillNeededEach[count] = t(m.stillNeededEachCount, { count });
   }
   return {
     locale: htmlLang(),
@@ -312,8 +316,8 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       showMore,
       showFewer: t(m.showFewer),
       met: t(m.met),
-      stillNeededOne: t(m.stillNeededOne),
-      stillNeededEach: t(m.stillNeededEach),
+      stillNeeded,
+      stillNeededEach,
       neededGroup: {
         subject: neededSubject,
         courses: t(m.neededCourses),
@@ -333,7 +337,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       laterCount: requiredForSentence(code, view.later.length, groups.length),
       laterMetCount,
       otherWays: t(m.otherWays),
-      otherCourses: t(m.otherCourses),
+      partWays: t(m.partWays),
       showAllLater,
       moreSubjects,
       later: {
@@ -348,7 +352,6 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
         none: t(m.laterNone),
         words: t(m.laterWords),
         noWords: t(m.laterNoWords),
-        excluded: t(m.exclusionLine, { courses: "{courses}" }),
       },
       oneOf: t(m.laterOneOf, { options: "{options}" }),
       others,

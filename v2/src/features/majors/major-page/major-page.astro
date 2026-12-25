@@ -8,8 +8,10 @@
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import type { MajorSummary, MajorView } from "../../../domain/program/major.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
 import Breadcrumb from "../../../ui/breadcrumb/breadcrumb.astro";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
+import { courseCuesMessages } from "../../../ui/course-cues/course-cues.messages.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
@@ -199,6 +201,13 @@ const noticeLinks = [
                 code={course.codes[0] ?? course.listing}
                 href={course.href}
                 grades={course.grades}
+                note={
+                  course.lastTerm === undefined
+                    ? undefined
+                    : t(courseCuesMessages.lastTaught, {
+                        term: termName(course.lastTerm),
+                      })
+                }
                 inlineCode
               />
             );

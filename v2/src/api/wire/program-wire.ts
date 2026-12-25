@@ -23,7 +23,12 @@ import {
   type CatalogNotes,
 } from "../../domain/program/catalog-notes.ts";
 import { majorName, majorSchool } from "../../domain/program/school.ts";
-import { courseFromWire, gpaGradesFromWire, idOf } from "./wire-conversion.ts";
+import {
+  courseFromWire,
+  gpaGradesFromWire,
+  idOf,
+  termFromWire,
+} from "./wire-conversion.ts";
 
 const pageOf = (program: Program): number | undefined =>
   program.source !== undefined && program.source.page > 0
@@ -141,6 +146,8 @@ export function majorViewFromWire(
         course:
           card.course === undefined ? undefined : courseFromWire(card.course),
         grades: gpaGradesFromWire(card.grades),
+        lastTerm:
+          card.lastTerm === undefined ? undefined : termFromWire(card.lastTerm),
       },
     ]),
   );

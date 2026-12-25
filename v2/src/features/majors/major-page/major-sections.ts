@@ -11,6 +11,7 @@ import type {
   MajorView,
 } from "../../../domain/program/major.ts";
 import type { Grades } from "../../../domain/grades/grades.ts";
+import type { Term } from "../../../domain/terms/term.ts";
 import { courseCanonicalPath } from "../../../domain/url/entity-path.ts";
 
 /** A course a requirement names, ready for a course card. */
@@ -24,6 +25,8 @@ export interface CourseEntry {
   readonly grades: Grades | undefined;
   /** A to F grades it has given, to rank choices by how often they're taken. */
   readonly taken: number;
+  /** The newest term it ran in, when that is years ago. */
+  readonly lastTerm: Term | undefined;
 }
 
 /** One way to meet a line: its courses, taken together. */
@@ -123,6 +126,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
       href: course === undefined ? undefined : courseCanonicalPath(course),
       grades: course === undefined ? undefined : card?.grades,
       taken: course?.graded ?? 0,
+      lastTerm: card?.lastTerm,
     };
   };
   const used = new Set<string>();

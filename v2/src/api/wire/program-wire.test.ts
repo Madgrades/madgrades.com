@@ -1,4 +1,5 @@
 import { create } from "@bufbuild/protobuf";
+import { TermSchema, Term_Season } from "../../gen/madgrades/v2/term_pb.ts";
 import { describe, expect, it } from "vitest";
 import { catalogNotes } from "../../domain/program/catalog-notes.ts";
 import { PrerequisiteCourseSchema } from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
@@ -172,6 +173,11 @@ describe("program wire conversion", () => {
               name: "courses/abc",
               title: "Programming II",
             }),
+            lastTerm: create(TermSchema, {
+              name: "terms/1164",
+              season: Term_Season.SPRING,
+              year: 2016,
+            }),
           }),
           create(PrerequisiteCourseSchema, { listing: "COMP SCI 400" }),
         ],
@@ -201,6 +207,10 @@ describe("program wire conversion", () => {
       page: 757,
     });
     expect(view?.courses.get("COMP SCI 300")?.course?.id).toBe("abc");
+    expect(view?.courses.get("COMP SCI 300")?.lastTerm).toMatchObject({
+      season: "spring",
+      year: 2016,
+    });
     expect(view?.courses.get("COMP SCI 400")?.course).toBeUndefined();
     // An older API sends no options.
     expect(view?.options).toEqual([]);

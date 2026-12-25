@@ -61,6 +61,7 @@ const view: MajorView = {
         listing: "COMP SCI 300",
         course: course("a", "abcd", "Programming II"),
         grades: { kind: "none" },
+        lastTerm: undefined,
       },
     ],
     [
@@ -69,6 +70,7 @@ const view: MajorView = {
         listing: "COMP SCI 400",
         course: course("b", "efgh", "Programming III"),
         grades: { kind: "none" },
+        lastTerm: undefined,
       },
     ],
   ]),
@@ -112,6 +114,7 @@ describe("majorSections", () => {
         href: "/courses/abcd",
         grades: { kind: "none" },
         taken: 0,
+        lastTerm: undefined,
       },
       {
         listing: "COMP SCI 400",
@@ -120,6 +123,7 @@ describe("majorSections", () => {
         href: "/courses/efgh",
         grades: { kind: "none" },
         taken: 0,
+        lastTerm: undefined,
       },
       {
         listing: "COMP SCI 999",
@@ -128,6 +132,7 @@ describe("majorSections", () => {
         href: undefined,
         grades: undefined,
         taken: 0,
+        lastTerm: undefined,
       },
     ]);
   });
@@ -155,6 +160,7 @@ describe("majorSections", () => {
           listing,
           course: { ...course(listing, listing, listing), graded },
           grades: { kind: "none" as const },
+          lastTerm: undefined,
         },
       ] as const;
     const pick: MajorView = {

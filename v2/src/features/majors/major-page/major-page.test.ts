@@ -6,6 +6,7 @@ import type {
   MajorView,
   RequirementGroup,
 } from "../../../domain/program/major.ts";
+import { termFromCode, type Term } from "../../../domain/terms/term.ts";
 import { withLocale } from "../../../i18n/i18n.ts";
 import MajorPage from "./major-page.astro";
 
@@ -138,6 +139,38 @@ describe("MajorPage: choices", () => {
       group(3, "Ancient religion", unstated, ["C 1"]),
     ]);
     expect(html.match(/data-major-one-course-lists/g)).toHaveLength(1);
+  });
+
+  it("says when a course was last taught long ago", async () => {
+    const card = (lastTerm: Term | undefined): MajorView["courses"] =>
+      new Map([
+        [
+          "A 1",
+          {
+            listing: "A 1",
+            course: {
+              id: "a",
+              code: "abcd",
+              number: "1",
+              subjectCodes: [],
+              title: "Old course",
+              graded: 0,
+              averageGraded: 0,
+              gpa: undefined,
+            },
+            grades: { kind: "none" },
+            lastTerm,
+          },
+        ],
+      ]);
+    const groups = [group(1, "", unstated, ["A 1"])];
+    const old = termFromCode(1164);
+    expect(await render("x-bs", groups, { courses: card(old) })).toContain(
+      "Last taught Spring 2016",
+    );
+    expect(
+      await render("x-bs", groups, { courses: card(undefined) }),
+    ).not.toContain("Last taught");
   });
 
   it("says a range has no upper end", async () => {

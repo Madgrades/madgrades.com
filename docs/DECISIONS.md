@@ -1457,3 +1457,5 @@ a new entry, not an edit.
     closing notices, until the data drops them.
   - A misspelled search finds majors through search's own correction, never
     a looser match of ours: "Chen" is a name, not "Chem".
+  - A course not offered in the last 3 academic years says "Last taught"
+    and the term, from api-v2's `last_term`; without the field, no note.

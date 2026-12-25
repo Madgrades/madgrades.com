@@ -1,5 +1,6 @@
 import type { Course } from "../course/course.ts";
 import type { Grades } from "../grades/grades.ts";
+import type { Term } from "../terms/term.ts";
 import type { CatalogNotes } from "./catalog-notes.ts";
 
 /** A major on the Majors list: its page's slug, name and degree. */
@@ -98,6 +99,8 @@ export interface MajorCourse {
   /** The course taught under the listing, unset when none was. */
   readonly course: Course | undefined;
   readonly grades: Grades;
+  /** The newest term it ran in, set only when that is 3 or more years ago. */
+  readonly lastTerm: Term | undefined;
 }
 
 /** Where the Guide prints the major. */

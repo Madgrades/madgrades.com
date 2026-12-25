@@ -8,9 +8,9 @@ export const courseRequisitesMessages = {
   notInGuide: /*i18n*/ {
     id: "courseRequisites.notInGuide",
     message:
-      "UW-Madison's newest course catalog (the Guide) doesn't list this course, so we don't know its requisites.",
+      "We couldn't find this course in UW-Madison's newest course catalog (the Guide), so we can't show its requisites.",
     comment:
-      "On a course page's Requisites section when the course was offered recently but the newest Guide doesn't print it",
+      "On a course page's Requisites section when the course was offered recently but we found no listing for it in the newest Guide, which may print it under a new subject",
   },
   listedBy: /*i18n*/ {
     id: "courseRequisites.listedByRead",

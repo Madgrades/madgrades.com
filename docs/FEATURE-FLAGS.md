@@ -140,7 +140,8 @@ the line and run `docker compose up -d web` again to undo.
    change and shows one language. Rewrite `removal` to start "After
    launch," and say what stays, since that note is what a later cleanup
    follows. It appears on `/labs`.
-6. **Launch.** Change the stage to `{ kind: "launched", launched:
+6. **Launch**, only on the owner's yes to that feature (2026-12-25).
+   Change the stage to `{ kind: "launched", launched:
    "<today>" }`. It is on for everyone, crawlers included. The sitemap,
    llms.txt, the footer and phone menu links and the cache warm-up follow
    by themselves. Check first that its pages are in both budgets above, and

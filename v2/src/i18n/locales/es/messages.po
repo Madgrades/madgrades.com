@@ -6579,12 +6579,6 @@ msgstr "Catálogo de cursos de UW-Madison {year}"
 msgid "sourceAttribution.guideWithPage"
 msgstr "Catálogo de cursos de UW-Madison {year}, página {page}"
 
-#. On a course page's Requisites section when the course was offered recently but the newest Guide doesn't print it
-#. js-lingui-explicit-id
-#: src/features/course/course-requisites/course-requisites.messages.ts
-msgid "courseRequisites.notInGuide"
-msgstr "El catálogo de cursos más reciente de UW-Madison (la Guía) no incluye este curso, así que no conocemos sus requisitos."
-
 #. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -6670,6 +6664,12 @@ msgstr "No podemos comprobarlo por ti"
 #: src/features/majors/major-not-found/major-not-found.messages.ts
 msgid "majorNotFound.title"
 msgstr "No encontramos esa carrera"
+
+#. On a course page's Requisites section when the course was offered recently but we found no listing for it in the newest Guide, which may print it under a new subject
+#. js-lingui-explicit-id
+#: src/features/course/course-requisites/course-requisites.messages.ts
+msgid "courseRequisites.notInGuide"
+msgstr "No encontramos este curso en el catálogo de cursos más reciente de UW-Madison (la Guía), así que no podemos mostrar sus requisitos."
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts

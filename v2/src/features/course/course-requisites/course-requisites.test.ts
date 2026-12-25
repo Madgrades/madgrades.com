@@ -94,7 +94,7 @@ describe("CourseRequisites", () => {
       "The catalog lists no requisites for this course.",
     );
     const unknown = await render({ kind: "not-in-guide" });
-    expect(unknown).toContain("we don&#39;t know its requisites.");
+    expect(unknown).toContain("so we can&#39;t show its requisites.");
     expect(unknown).not.toContain("no requisites");
   });
 });

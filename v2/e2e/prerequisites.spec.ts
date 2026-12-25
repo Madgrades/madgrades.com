@@ -96,7 +96,7 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     const result = page.locator("[data-prereq-result]");
     // Nothing checked: the hint, no Clear and no result.
     await expect(page.locator("[data-prereq-before]")).toContainText(
-      "Check what you've taken to see what's left",
+      "Check what you've taken, are taking now, or have AP or transfer credit for",
     );
     await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
     await expect(result).toBeEmpty();
@@ -352,7 +352,7 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
       );
     }
     await expect(later).toContainText(
-      "We found 3 courses in 3 subjects that list MATH 340 as a requisite.",
+      "We found 3 courses in 3 subjects that list MATH 340 as a requisite. Some requisites couldn't be read and may name it too.",
     );
   });
 

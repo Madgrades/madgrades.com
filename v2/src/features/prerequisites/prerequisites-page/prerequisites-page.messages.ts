@@ -100,9 +100,11 @@ export const prerequisitesPageMessages = {
       "One line under the live result of the prerequisites checklist; links to the Degree Audit",
   },
   checkHint: /*i18n*/ {
-    id: "requisites.checkHint",
-    message: "Check what you've taken to see what's left",
-    comment: "One line above the first checkbox of a course's requisites",
+    id: "requisites.checkHintCredit",
+    message:
+      "Check what you've taken, are taking now, or have AP or transfer credit for",
+    comment:
+      "Muted line above the first checkbox of a course's requisites: what to check there",
   },
   done: /*i18n*/ {
     id: "prerequisites.done",
@@ -164,6 +166,13 @@ export const prerequisitesPageMessages = {
     message: "Also read the note above: some students can't take this course.",
     comment:
       "After 'Based on what you checked, you've met the requisites.' when the catalog keeps some students out",
+  },
+  standingKeptOut: /*i18n*/ {
+    id: "requisites.standingKeptOut",
+    message:
+      "You checked a standing this course may not be open to. See the note above.",
+    comment:
+      "The result when the student checked a class standing, such as graduate/professional, and the catalog's note above says 'Not open to graduate/professional students'",
   },
   sameTimeOk: /*i18n*/ {
     id: "requisites.sameTimeOk",
@@ -359,6 +368,12 @@ export const prerequisitesPageMessages = {
     comment:
       "On a course in the 'Required for' list that also accepts something else in place of this page's course",
   },
+  laterNotForAll: /*i18n*/ {
+    id: "requisites.laterNotForAll",
+    message: "Some standings or programs don't need {code}",
+    comment:
+      "On a course in the 'Required for' list that needs this page's course, except from students with a standing or in a program its requisites name",
+  },
   laterMaySameTime: /*i18n*/ {
     id: "requisites.laterSameTimeOk",
     message: "Can be taken at the same time",
@@ -455,6 +470,18 @@ export const prerequisitesPageMessages = {
     message: "{levels} standing",
     comment:
       "Class standing card; {levels} such as Junior or Graduate/professional, in English from the Guide",
+  },
+  standingOrHigher: /*i18n*/ {
+    id: "requisites.standingOrHigher",
+    message: "{levels} standing or higher",
+    comment:
+      "Class standing card for a minimum, such as 'Sophomore standing or higher': juniors, seniors and graduate students count too, so it must not read as 'a second-year student'",
+  },
+  standingOnly: /*i18n*/ {
+    id: "requisites.standingOnly",
+    message: "{levels} standing only",
+    comment:
+      "Class standing card that takes nobody else, such as 'Junior or senior standing only'",
   },
   placement: /*i18n*/ {
     id: "prerequisites.placement",

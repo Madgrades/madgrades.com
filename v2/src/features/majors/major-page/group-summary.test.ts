@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GroupRule } from "../../../domain/program/major.ts";
-import { groupSummary } from "./group-summary.ts";
+import { groupSummary, shortWords } from "./group-summary.ts";
 import type { GroupSection, OptionEntry } from "./major-sections.ts";
 
 const option = (...listings: string[]): OptionEntry => ({
@@ -96,6 +96,15 @@ describe("groupSummary", () => {
     expect(
       groupSummary(group({ kind: "courses", count: 2 }, singles(5))),
     ).toMatchObject({ kind: "pick", count: 2, total: 5 });
+    // Computer Sciences: 2 of 12 lines, one of them COMP SCI 536 or 538.
+    expect(
+      groupSummary(
+        group({ kind: "courses", count: 2 }, [
+          [option("A"), option("B")],
+          ...singles(2),
+        ]),
+      ),
+    ).toMatchObject({ kind: "pick", count: 2, total: 3 });
   });
 
   it("names a choice of one from up to 4 courses", () => {
@@ -112,6 +121,7 @@ describe("groupSummary without a rule", () => {
     expect(groupSummary(group(unstated, singles(2)))).toEqual({
       kind: "names",
       codes: ["C 0", "C 1"],
+      choice: false,
     });
     expect(groupSummary(group(unstated, singles(15)))).toEqual({
       kind: "counts",
@@ -135,7 +145,32 @@ describe("groupSummary without a rule", () => {
     expect(groupSummary(group(unstated, [[option("A", "B")]]))).toEqual({
       kind: "names",
       codes: ["A", "B"],
+      choice: false,
     });
+  });
+
+  it("names one row's choices as choices, and counts more", () => {
+    const row = (count: number) => group(unstated, [singles(count).flat()]);
+    expect(groupSummary(row(2))).toEqual({
+      kind: "names",
+      codes: ["C 0", "C 1"],
+      choice: true,
+    });
+    expect(groupSummary(row(5))).toEqual({
+      kind: "oneOf",
+      total: 5,
+      pairs: false,
+    });
+  });
+
+  it("repeats nothing of a text with a list, or a very long one", () => {
+    const asks = "Students must take 24 credits of electives.";
+    expect(shortWords(asks)).toBe(asks);
+    expect(shortWords(`${asks}\n\u2022 One lab`)).toBeUndefined();
+    expect(
+      shortWords(`${asks} ${"Plan ahead. ".repeat(12)}\u2022 One lab`),
+    ).toBeUndefined();
+    expect(shortWords(`${asks} ${"Plan ahead. ".repeat(60)}`)).toBeUndefined();
   });
 
   it("repeats the Guide's sentence when it is short", () => {

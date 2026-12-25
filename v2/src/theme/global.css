@@ -455,6 +455,11 @@ p a:hover,
     content-visibility: visible;
   }
 
+  /* A list that loads when opened has nothing to print before it does. */
+  .citations-list[data-lazy-html]:empty {
+    display: none;
+  }
+
   .timeframe-popover .trigger-label {
     text-decoration: none;
   }

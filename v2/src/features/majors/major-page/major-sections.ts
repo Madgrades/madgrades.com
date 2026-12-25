@@ -83,6 +83,8 @@ export interface StatementSection {
 
 /** The entries under one of the Guide's section headings. */
 export interface PageSection {
+  /** The anchor of its heading. */
+  readonly id: string;
   readonly name: string | undefined;
   readonly path: boolean;
   readonly entries: readonly (GroupSection | StatementSection)[];
@@ -199,6 +201,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
     counted: group.counted,
   });
   return requirementOutline(view.groups).map((section): PageSection => ({
+    id: `section-${String(section.entries[0]?.number)}`,
     name: section.name,
     path: section.path,
     entries: section.entries.map((item) =>

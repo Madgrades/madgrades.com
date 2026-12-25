@@ -80,7 +80,7 @@ describe("CourseRequisites", () => {
   it("counts the courses that list it, and says nothing about none or unknown", async () => {
     const one = await render(stated("M E 340"), { laterCount: 1 });
     expect(one).toContain(
-      "We found 1 course that lists M E 441 as a requisite.",
+      "We found 1 course that lists M E 441 as a requisite. Some requisites couldn&#39;t be read and may name it too.",
     );
     for (const extra of [{ laterCount: 0 }, {}]) {
       expect(await render(stated("M E 340"), extra)).not.toContain(

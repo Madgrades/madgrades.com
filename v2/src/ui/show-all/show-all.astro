@@ -5,7 +5,8 @@
 // `.show-all-input:not(:checked) ~ <list> <rows past the first N>`, so the
 // checkbox must stay a sibling of the list (slot content has no wrapper).
 // That rule goes in `@media screen` and printing hides the pill, so paper
-// gets every row, with or without JavaScript.
+// gets every row in the page's HTML, also without JavaScript. Rows that load
+// late (`data-lazy-html`) aren't in it and need the script.
 // Without `less` the pill goes away once open, as on the course page's
 // instructor tiles.
 interface Props {

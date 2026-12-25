@@ -26,6 +26,12 @@ describe("askingWords", () => {
       ),
     ).toBe("Students must take one course before C.E. 1500.");
   });
+
+  it("keeps the name before each, which tells them apart", () => {
+    const named =
+      "United States or European History: Complete 3 credits from the list of courses below. Global Perspectives: Complete 3 credits from the list of courses below.";
+    expect(askingWords(`These may count twice. ${named}`)).toBe(named);
+  });
 });
 
 const group = (

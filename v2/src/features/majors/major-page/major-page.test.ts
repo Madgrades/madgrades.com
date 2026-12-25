@@ -67,12 +67,14 @@ const render = (
   });
 
 describe("MajorPage: how much of a list", () => {
-  it("says all only when the Guide's label does", async () => {
+  it("says all only when the data does", async () => {
     const said = await render("x-bs", [
       group(1, "Complete all of the following:", all, ["A 1", "A 2"]),
     ]);
     expect(said).toContain("Take all of these");
-    const silent = await render("x-bs", [group(1, "", all, ["A 1", "A 2"])]);
+    const silent = await render("x-bs", [
+      group(1, "", unstated, ["A 1", "A 2"]),
+    ]);
     expect(silent).not.toContain("Take all of these");
     expect(silent).toContain("Check the catalog for how many");
     expect(silent).toContain("the catalog lists A 1 and A 2");
@@ -89,6 +91,35 @@ describe("MajorPage: how much of a list", () => {
       group(1, "", unstated, ["A 1", "A 2"], "THEME 1: LAW"),
     ]);
     expect(theme).toContain("Check the catalog for how many");
+  });
+
+  it("lets the credits beside a list say how much of it", async () => {
+    const credits = { min: 6, max: 6 };
+    const html = await render("x-bs", [
+      { ...group(1, "Area", unstated, ["A 1", "A 2"]), credits },
+    ]);
+    expect(html).toMatch(/<p class="rule"[^>]*> ?6 credits/);
+    expect(html).not.toContain("Check the catalog for how many");
+  });
+
+  it("boxes one row of choices without saying to pick", async () => {
+    const row = {
+      ...group(1, "", unstated, []),
+      lines: [
+        {
+          ownCredits: true,
+          options: ["MATH 431", "MATH 309"].map((listing) => ({
+            listings: [listing],
+            title: "",
+          })),
+        },
+      ],
+    };
+    const html = await render("x-bs", [row]);
+    expect(html).toContain("One of these");
+    expect(html).toContain("the catalog lists MATH 431 or MATH 309");
+    expect(html).not.toContain("Pick one");
+    expect(html).not.toContain("Check the catalog for how many");
   });
 
   it("tells one course from several", async () => {
@@ -209,6 +240,40 @@ describe("MajorPage: choices", () => {
     );
   });
 
+  it("counts a fold of pairs as options, as the overview does", async () => {
+    const pairs = Array.from({ length: 5 }, (_, index) => ({
+      ownCredits: false,
+      options: [{ listings: [`A ${String(index)}`, "B 1"], title: "" }],
+    }));
+    const html = await render("x-bs", [
+      { ...group(1, "Thesis", unstated, []), lines: pairs },
+    ]);
+    expect(html).toContain("Show 5 listed options");
+    expect(html).toContain("the catalog lists 5 options");
+  });
+
+  it("counts the same rows in the overview and on the fold", async () => {
+    // Computer Sciences: one of its rows is "COMP SCI 536 or 538".
+    const rows = group(1, "", { kind: "courses", count: 2 }, [
+      "A 1",
+      "A 2",
+      "A 3",
+      "A 4",
+    ]);
+    const choice = {
+      ownCredits: false,
+      options: ["A 5", "A 6"].map((listing) => ({
+        listings: [listing],
+        title: "",
+      })),
+    };
+    const html = await render("x-bs", [
+      { ...rows, lines: [...rows.lines, choice] },
+    ]);
+    expect(html).toContain("2 of 5 courses");
+    expect(html).toContain("Show all 5");
+  });
+
   it("opens a folded list on paper", async () => {
     const html = await render("x-bs", [
       group(1, "Electives", unstated, ["A 1", "A 2", "A 3", "A 4", "A 5"]),
@@ -240,6 +305,74 @@ describe("MajorPage: headings", () => {
     expect(overview).toMatch(/<h3[^>]*>(?:(?!<\/h3>).)*Electives/);
   });
 
+  it("links a section's first line to the section's heading", async () => {
+    const html = await render("x-bs", [
+      group(1, "", unstated, ["A 1", "A 2"], "CORE"),
+      group(2, "Theory", unstated, ["B 1"], "DEPTH"),
+      group(3, "", unstated, ["C 1"], "DEPTH"),
+    ]);
+    expect(html).toMatch(/<h3 class="section-heading" id="section-1"/);
+    expect(html).toContain('href="#section-1"');
+    // A list with a name of its own starts at that.
+    expect(html).toContain('href="#group-2"');
+    expect(html).toContain('href="#group-3"');
+  });
+
+  it("shows the lists and paragraphs of a long text", async () => {
+    const html = await render("x-bs", [
+      {
+        ...group(
+          1,
+          "Students must take 24 credits of electives. Plan ahead.\n\u2022 One lab\n\u2022 One seminar\nThen, in order:\n1. Declare\n2. Apply\nAsk an advisor.",
+          unstated,
+          [],
+        ),
+        credits: { min: 24, max: 24 },
+      },
+    ]);
+    const text = /<div class="rule text".*?<\/div>/.exec(html)?.[0] ?? "";
+    expect(text).toContain('lang="en"');
+    expect(text.replace(/ class="astro-\w+"| (?=<)|(?<=>) /g, "")).toContain(
+      '<p>Students must take 24 credits of electives. Plan ahead.</p><ul><li>One lab</li><li>One seminar</li></ul><p>Then, in order:</p><ol start="1"><li>Declare</li><li>Apply</li></ol><p>Ask an advisor.</p>',
+    );
+    const overview = /<nav class="overview.*?<\/nav>/.exec(html)?.[0] ?? "";
+    expect(overview).toContain("see the full text below \u00b7 24 credits");
+    expect(overview).not.toContain("One lab");
+  });
+
+  it("gives a section of words alone a line in the overview", async () => {
+    const html = await render("x-bs", [
+      group(1, "Theory", unstated, ["A 1"]),
+      group(
+        2,
+        "BFA students must participate at least once in the exhibit. It is held in spring.",
+        unstated,
+        [],
+        "EXHIBIT",
+      ),
+    ]);
+    const overview = /<nav class="overview.*?<\/nav>/.exec(html)?.[0] ?? "";
+    expect(overview).toMatch(
+      /href="#section-2"[^>]*>BFA students must participate at least once in the exhibit\.</,
+    );
+    expect(overview).not.toContain("held in spring");
+  });
+
+  it("tells lists with the same words apart by their courses", async () => {
+    const label = "At least one of the following courses:";
+    const one = { kind: "courses", count: 1 } as const;
+    const html = await render("x-bs", [
+      group(1, label, one, ["A 1", "A 2"]),
+      group(2, label, one, ["B 1", "B 2", "B 3", "B 4"]),
+    ]);
+    const overview = /<nav class="overview.*?<\/nav>/.exec(html)?.[0] ?? "";
+    const lines = overview.replace(/<[^>]+>/g, "");
+    expect(lines).toMatch(/the following courses \u00b7 A 1, A 2(?!,)/);
+    expect(lines).toContain(
+      "the following courses \u00b7 B 1, B 2, B 3, \u2026",
+    );
+  });
+
   it("repeats no long paragraph in the overview", async () => {
     const words = `Students must ${"plan ahead ".repeat(18)}each year.`;
     const html = await render("x-bs", [
@@ -247,7 +380,7 @@ describe("MajorPage: headings", () => {
       group(2, "Theory", unstated, ["A 1", "A 2"]),
     ]);
     expect(html.split(words)).toHaveLength(2);
-    expect(html).toContain("See the catalog's words".replace("'", "&#39;"));
+    expect(html).toContain("See the full text below");
   });
 
   it("marks the Guide's English in another language", async () => {

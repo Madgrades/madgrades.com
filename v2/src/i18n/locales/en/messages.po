@@ -361,6 +361,12 @@ msgstr "{count, plural, one {Pick one} other {Pick #}}"
 msgid "majorPage.showCourses"
 msgstr "{count, plural, one {Show # listed course} other {Show # listed courses}}"
 
+#. As majorPage.showCourses, when some of the options are courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showOptions"
+msgstr "{count, plural, one {Show # listed option} other {Show # listed options}}"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.moreSubjects"
@@ -372,17 +378,17 @@ msgstr "{count, plural, one {Show # more subject} other {Show # more subjects}}"
 msgid "majorPage.ruleAll"
 msgstr "{count, plural, one {Take this course} other {Take all of these}}"
 
-#. How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' It says 'found' since a course whose requisites we couldn't read may be missing
+#. How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' The second sentence: we couldn't read the requisites of a few courses, so the count may leave some out
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.requiredForFound"
-msgstr "{count, plural, one {We found # course in {subjects, plural, one {# subject} other {# subjects}} that lists {code} as a requisite.} other {We found # courses in {subjects, plural, one {# subject} other {# subjects}} that list {code} as a requisite.}}"
+msgid "requisites.requiredForRead"
+msgstr "{count, plural, one {We found # course in {subjects, plural, one {# subject} other {# subjects}} that lists {code} as a requisite.} other {We found # courses in {subjects, plural, one {# subject} other {# subjects}} that list {code} as a requisite.}} Some requisites couldn't be read and may name it too."
 
-#. How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.'
+#. How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.', then that we couldn't read the requisites of a few courses, so the count may leave some out
 #. js-lingui-explicit-id
 #: src/features/course/course-requisites/course-requisites.messages.ts
-msgid "courseRequisites.listedByFound"
-msgstr "{count, plural, one {We found # course that lists {code} as a requisite.} other {We found # courses that list {code} as a requisite.}}"
+msgid "courseRequisites.listedByRead"
+msgstr "{count, plural, one {We found # course that lists {code} as a requisite.} other {We found # courses that list {code} as a requisite.}} Some requisites couldn't be read and may name it too."
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -617,6 +623,18 @@ msgstr "{level}s"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.standing"
 msgstr "{levels} standing"
+
+#. Class standing card that takes nobody else, such as 'Junior or senior standing only'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingOnly"
+msgstr "{levels} standing only"
+
+#. Class standing card for a minimum, such as 'Sophomore standing or higher': juniors, seniors and graduate students count too, so it must not read as 'a second-year student'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingOrHigher"
+msgstr "{levels} standing or higher"
 
 #. Browser tab title of a major's page; {major} is like 'Computer Sciences, BS'
 #. js-lingui-explicit-id
@@ -1351,6 +1369,12 @@ msgstr "Any {subject} course numbered {first} to {last}"
 msgid "ai.othersText"
 msgstr "Any app that supports remote MCP servers can use the same link."
 
+#. Overview line for a single row that is any one of several courses, when the data doesn't say whether the row is required; {pairs} is yes when some are courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryOneOf"
+msgstr "any one of {pairs, select, yes {{count, plural, one {# option} other {# options}}} other {{count, plural, one {# course} other {# courses}}}}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.any"
@@ -1686,11 +1710,11 @@ msgstr "Check the catalog for how many"
 msgid "majorPage.ruleUnstatedLists"
 msgstr "Check the catalog for how many from each list"
 
-#. One line above the first checkbox of a course's requisites
+#. Muted line above the first checkbox of a course's requisites: what to check there
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.checkHint"
-msgstr "Check what you've taken to see what's left"
+msgid "requisites.checkHintCredit"
+msgstr "Check what you've taken, are taking now, or have AP or transfer credit for"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5210,17 +5234,17 @@ msgstr "See its page for its requisites"
 msgid "majorStanding.seeCatalog"
 msgstr "See the <0>course catalog</0>."
 
-#. Overview line for a list that names no single course, such as 'Any DANCE course'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.summarySeeList"
-msgstr "see the catalog's words"
-
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.majors.summary"
 msgstr "See the courses a major asks for, with each course's grades."
+
+#. Overview line, a link to the catalog's own text further down the same page, for a requirement worded too long to repeat here
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summarySeeText"
+msgstr "see the full text below"
 
 #. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
 #. js-lingui-explicit-id
@@ -5566,6 +5590,12 @@ msgstr "Some of these have other options in the list above."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.plans"
 msgstr "Some plans and school accounts don't allow custom connectors. If you can't find the setting, that's probably why."
+
+#. On a course in the 'Required for' list that needs this page's course, except from students with a standing or in a program its requisites name
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterNotForAll"
+msgstr "Some standings or programs don't need {code}"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -6665,10 +6695,11 @@ msgstr "We don't have requisites for {courses}."
 msgid "majorPage.noRequirements"
 msgstr "We don't have this major's requirements yet. <0>See them in the catalog.</0>"
 
+#. As requisites.requiredForRead, when we found none
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.requiredForNoneFound"
-msgstr "We found no course that lists {code} as a requisite."
+msgid "requisites.requiredForNoneRead"
+msgstr "We found no course that lists {code} as a requisite. Some requisites couldn't be read and may name it too."
 
 #. On a major's page when nobody has read the newest catalog for closing notices yet
 #. js-lingui-explicit-id
@@ -6894,6 +6925,12 @@ msgstr "You checked {courses} as taken, so you can't also take this course for c
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedAbove"
 msgstr "You checked a course that rules this one out."
+
+#. The result when the student checked a class standing, such as graduate/professional, and the catalog's note above says 'Not open to graduate/professional students'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingKeptOut"
+msgstr "You checked a standing this course may not be open to. See the note above."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

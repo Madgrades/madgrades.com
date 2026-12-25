@@ -364,6 +364,12 @@ msgstr "{count, plural, other {选 # 门}}"
 msgid "majorPage.showCourses"
 msgstr "{count, plural, other {显示所列 # 门课程}}"
 
+#. As majorPage.showCourses, when some of the options are courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showOptions"
+msgstr "{count, plural, other {显示所列 # 个选项}}"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.moreSubjects"
@@ -375,17 +381,17 @@ msgstr "{count, plural, other {再显示 # 个学科}}"
 msgid "majorPage.ruleAll"
 msgstr "{count, plural, other {以下全部都要修}}"
 
-#. How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' It says 'found' since a course whose requisites we couldn't read may be missing
+#. How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' The second sentence: we couldn't read the requisites of a few courses, so the count may leave some out
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.requiredForFound"
-msgstr "{count, plural, other {我们找到 # 门把 {code} 列为先修要求的课程，来自 {subjects, plural, other {# 个学科}}。}}"
+msgid "requisites.requiredForRead"
+msgstr "{count, plural, other {我们找到 # 门把 {code} 列为先修要求的课程，来自 {subjects, plural, other {# 个学科}}。}}有些课程的先修要求无法读取，其中可能也提到这门课。"
 
-#. How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.'
+#. How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.', then that we couldn't read the requisites of a few courses, so the count may leave some out
 #. js-lingui-explicit-id
 #: src/features/course/course-requisites/course-requisites.messages.ts
-msgid "courseRequisites.listedByFound"
-msgstr "{count, plural, other {我们找到 # 门把 {code} 列为先修要求的课程。}}"
+msgid "courseRequisites.listedByRead"
+msgstr "{count, plural, other {我们找到 # 门把 {code} 列为先修要求的课程。}}有些课程的先修要求无法读取，其中可能也提到这门课。"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -620,6 +626,18 @@ msgstr "{level} 级别"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.standing"
 msgstr "{levels}学生身份"
+
+#. Class standing card that takes nobody else, such as 'Junior or senior standing only'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingOnly"
+msgstr "仅限{levels}学生身份"
+
+#. Class standing card for a minimum, such as 'Sophomore standing or higher': juniors, seniors and graduate students count too, so it must not read as 'a second-year student'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingOrHigher"
+msgstr "{levels}及以上学生身份"
 
 #. Browser tab title of a major's page; {major} is like 'Computer Sciences, BS'
 #. js-lingui-explicit-id
@@ -1354,6 +1372,12 @@ msgstr "任何编号 {first} 到 {last} 的 {subject} 课程"
 msgid "ai.othersText"
 msgstr "任何支持远程 MCP 服务器的应用都可以使用同一个链接。"
 
+#. Overview line for a single row that is any one of several courses, when the data doesn't say whether the row is required; {pairs} is yes when some are courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryOneOf"
+msgstr "{pairs, select, yes {{count, plural, other {# 个选项任选其一}}} other {{count, plural, other {# 门课程任选其一}}}}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.any"
@@ -1689,11 +1713,11 @@ msgstr "需修多少请查看课程目录"
 msgid "majorPage.ruleUnstatedLists"
 msgstr "每个列表需修多少门，请查看课程目录"
 
-#. One line above the first checkbox of a course's requisites
+#. Muted line above the first checkbox of a course's requisites: what to check there
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.checkHint"
-msgstr "勾选你已修过的课程，查看还差什么"
+msgid "requisites.checkHintCredit"
+msgstr "勾选你已修过、正在修读，或已有 AP 学分或转学分的课程"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5213,17 +5237,17 @@ msgstr "请在该课程的页面查看其先修要求"
 msgid "majorStanding.seeCatalog"
 msgstr "请查看<0>课程目录</0>。"
 
-#. Overview line for a list that names no single course, such as 'Any DANCE course'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.summarySeeList"
-msgstr "见课程目录原文"
-
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.majors.summary"
 msgstr "查看一个专业要求的课程和每门课的成绩。"
+
+#. Overview line, a link to the catalog's own text further down the same page, for a requirement worded too long to repeat here
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summarySeeText"
+msgstr "见下方全文"
 
 #. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
 #. js-lingui-explicit-id
@@ -5569,6 +5593,12 @@ msgstr "其中一些在上方列表中还有其他选项。"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.plans"
 msgstr "部分套餐和学校账号不允许添加自定义连接器。如果找不到这个设置，多半是这个原因。"
+
+#. On a course in the 'Required for' list that needs this page's course, except from students with a standing or in a program its requisites name
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterNotForAll"
+msgstr "部分年级身份或专业的学生不需要修 {code}"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -6668,10 +6698,11 @@ msgstr "我们没有 {courses} 的先修要求信息。"
 msgid "majorPage.noRequirements"
 msgstr "我们还没有这个专业的要求。<0>请在课程目录中查看。</0>"
 
+#. As requisites.requiredForRead, when we found none
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.requiredForNoneFound"
-msgstr "我们没有找到把 {code} 列为先修要求的课程。"
+msgid "requisites.requiredForNoneRead"
+msgstr "我们没有找到把 {code} 列为先修要求的课程。有些课程的先修要求无法读取，其中可能提到这门课。"
 
 #. On a major's page when nobody has read the newest catalog for closing notices yet
 #. js-lingui-explicit-id
@@ -6897,6 +6928,12 @@ msgstr "你把 {courses} 勾选为已修，所以不能再修这门课获得学�
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedAbove"
 msgstr "你勾选的某门课使你不能修这门课。"
+
+#. The result when the student checked a class standing, such as graduate/professional, and the catalog's note above says 'Not open to graduate/professional students'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingKeptOut"
+msgstr "你勾选的年级身份可能不能修这门课。请查看上方说明。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

@@ -123,7 +123,7 @@ const noticeLinks = [
     {sections.map((section) => (
       <section class="requirement-section" data-major-section>
         {section.name !== undefined && (
-          <h3 class="section-heading" lang="en">
+          <h3 class="section-heading" id={section.id} lang="en">
             {section.name}
           </h3>
         )}
@@ -253,7 +253,11 @@ const noticeLinks = [
               )}
               <RuleLine
                 {...ask}
-                muted={unstated && ask.sentence === undefined}
+                muted={
+                  unstated &&
+                  ask.sentence === undefined &&
+                  group.credits === undefined
+                }
               />
               {shown.length > 0 && (
                 <ul class="lines">{shown.map(renderLine)}</ul>
@@ -262,8 +266,15 @@ const noticeLinks = [
                 <details class="more" data-print-expand>
                   <summary data-print-hide>
                     {unstated
-                      ? t(m.showCourses, { count: group.lines.flat().length })
-                      : t(m.showAll, { count: group.lines.flat().length })}
+                      ? t(
+                          group.lines
+                            .flat()
+                            .some((option) => option.courses.length > 1)
+                            ? m.showOptions
+                            : m.showCourses,
+                          { count: group.lines.flat().length },
+                        )
+                      : t(m.showAll, { count: group.lines.length })}
                   </summary>
                   <ul class="lines">{hidden.map(renderLine)}</ul>
                 </details>

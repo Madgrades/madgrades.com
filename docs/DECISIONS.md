@@ -1397,8 +1397,9 @@ a new entry, not an edit.
 - **A major's page keeps the Guide's words, and no computed order of
   courses** (2026-12-24). The page said "Take all of these" over 145 lists,
   on 53 of 210 majors, that the Guide doesn't ask students to take whole:
-  the data gives an unlabelled list the rule "all", which is a guess. The
-  page now says "all" only when the Guide's label does, shows the Guide's
+  the data then gave an unlabelled list the rule "all", which was a guess.
+  The page says "all" only when the data does (see the 2026-12-25 entry on
+  what the data's rules mean), shows the Guide's
   sentence when it says more than a count, and otherwise says to check the
   catalog. `domain/program/requirement-outline.ts` puts this together for
   data with and without the sentence above each table. The suggested order
@@ -1565,3 +1566,99 @@ a new entry, not an edit.
     asks for nothing, so it doesn't say it.
   - The overview repeats a sentence up to 180 characters, or only the part
     of a longer one that asks for a number.
+- **A standing is a minimum, and courses in progress count**
+  (2026-12-25, Labs `prerequisites`). Both come from the 2026-27 course
+  catalog (the spring update's PDF).
+  - Page 7: "If the requisite is Sophomore standing, this includes sophomore,
+    junior, senior, graduate/professional, or special career students. If the
+    requisite is Sophomore standing only, only undergraduate students with
+    24-53 credits may enroll in the course." So a row says "Sophomore standing
+    or higher", or "only" where the catalog does, and a check on junior
+    standing meets a sophomore minimum. Before, it left juniors with "You
+    still need 1 more".
+  - A standing's check is stored as everyone it takes
+    (`domain/prerequisites/standing.ts`), so the rule for "A or B" above
+    decides what it meets, on every page, and older checks still count.
+    "Graduate" and "professional" each meet "graduate/professional", never
+    the reverse. The catalog names special students for sophomore standing;
+    we don't assume it for junior or senior.
+  - Page 6: "It is assumed that courses in progress at the time of enrollment
+    will be completed successfully and thus fulfill a course requisite." The
+    limit: departments "may drop enrolled students who failed or dropped a
+    requisite course". AP, IB and CLEP scores "are converted into UW-Madison
+    credit via equivalent courses", though "there isn't always a direct
+    equivalent"; a transfer equivalent "can be used just like the courses
+    above", in most cases. So the line above the boxes names courses a
+    student is taking now and ones they have AP or transfer credit for, not
+    any such credit. A minimum grade is the exception: a transfer course
+    counts as a 2.0 there (page 7), and the row states the grade.
+  - A "Required for" row says "Some standings or programs don't need FINANCE
+    320" where only those replace the course (602 of 6,368 rows), and keeps
+    "is one option" for another course, a placement or the like: a business
+    student does need FINANCE 320 for FINANCE 410.
+- **A list that loads when opened prints nothing until it has**
+  (2026-12-25). Without JavaScript its empty box printed under "18 semester
+  reports"; the count still prints.
+- **A major's page takes the data's "all" at its word, and never makes an
+  optional list a rule** (2026-12-25, Labs `majors`).
+  - The course data now says "all" only where the Guide does, or where the
+    list's credits add up to the total the Guide prints. So "Take all of
+    these" also stands over lists with no label. Data older than
+    `db-2026-12-25-b5b5594` still guesses: this ships with that data or
+    after it.
+  - A list of one row of choices with no rule says "One of these" on the
+    row, not "Pick one" above it: Mathematics lists MATH 431 or 309 among
+    its electives, and needs neither.
+  - Kinds of course that may be taken ("Courses numbered 300+ in the CoE")
+    stand side by side. The first is never the heading of the next.
+  - Sections "may be one of several to choose from" only while no sentence
+    on the page says to choose, and also where the Guide's own summary
+    names focus areas and those sections aren't in it (Engineering
+    Physics). `domain/program/requirement-paths.ts` holds this.
+  - Credits beside a list answer "how many", so the page doesn't also send
+    the reader to the catalog for it.
+  - Long text from the Guide keeps its paragraphs, bullets and numbers as
+    real lists (`domain/program/guide-text.ts`). A lone "1." is text. The
+    overview says "see the full text below" for it, in one line.
+  - A note that names courses of the list before it moves above the last
+    rows it names, and the rows above those become a list of their own: the
+    limit on MATH 319, 320 and 376 isn't said of MATH 310
+    (`domain/program/requirement-rows.ts`).
+  - "Show all 12" counts the rows, as "2 of 12 courses" does: "COMP SCI 536
+    or 538" is one of them.
+- **What a check on a standing doesn't prove, and what we couldn't read**
+  (2026-12-25, Labs `prerequisites`).
+  - "Junior standing or (graduate/professional standing and concurrent
+    enrollment in HIST SCI 623)" sets graduates a condition of their own, so
+    graduate standing alone doesn't meet its "Junior standing", and the row
+    says "Junior or senior standing". The rule holds for any requisites
+    with a way that asks graduates for more. Of the 7,117 we can check, only
+    HISTORY 323 has one.
+  - A check on "First year, freshman or sophomore standing only" doesn't
+    count for "Freshman or sophomore standing only". The catalog (page 7)
+    counts standing in credits, so a first-year student can have junior
+    standing. The other way round it counts.
+  - The number of courses that list a course is followed by "Some requisites
+    couldn't be read and may name it too." 72 courses' requisites weren't
+    read at all, and the API sends no links for them, so we can't say which
+    pages they are missing from.
+- **Every section of a major has a line at the top, and a closed course is
+  never "met"** (2026-12-25, Labs `majors` and `prerequisites`).
+  - A section of words alone ("BFA students must participate at least once
+    in the department-sponsored exhibit") gets one line under "Courses at a
+    glance": its first sentence. Notes beside other lines still get none.
+  - Two lines of a section that read alike add their first three courses.
+    Requirements in one text keep the names the Guide gives them.
+  - A section under a heading in capitals ("RESEARCH AND DEVELOPMENT/SENIOR
+    THESIS: Senior Thesis") is never one of several paths. Only the focus
+    areas of Engineering Physics and Plant Pathology and the emphases of
+    Classics say they may be; the Guide words each as a choice.
+  - "0-3" credits shows as "0 to 3 credits": nothing need be taken.
+  - Headings in capitals turn to sentence case also before a colon, and
+    keep place names and roman numerals.
+  - "Not open to graduate/professional students" and a check on that
+    standing, on any page, give "You checked a standing this course may not
+    be open to" in place of "you've met the requisites". The same goes for
+    special students. "Not open to graduate students" counts a check on
+    professional standing too, since the usual box is for both. A check on
+    "Sophomore standing or higher" says nothing of who is kept out.

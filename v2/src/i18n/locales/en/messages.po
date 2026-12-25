@@ -337,6 +337,12 @@ msgstr "{count, plural, one {# term} other {# terms}}"
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# student graded/yr} other {~# students graded/yr}}"
 
+#. Heading over {count} courses the catalog prints, with no heading, after a choice such as 'Design: pick one'; they are needed besides that choice
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.alsoNeeded"
+msgstr "{count, plural, one {Also needed} other {Also needed}}"
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -821,6 +827,18 @@ msgstr "{season, select, fall {Fall} spring {Spr} summer {Sum} other {}}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {Usually Spring} other {Usually Fall}}"
+
+#. Under 'Courses the catalog lists' on every major's page: what the page may not show; {shown} is both when the page shows the major's GPA and residence rules, gpa when only its GPA rules; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.notShown"
+msgstr "{shown, select, both {This list may leave out whole requirements of the major, and admission, general education, and school or college requirements: see <0>the catalog</0>.} gpa {This list may leave out whole requirements of the major, and admission, residence, general education, and school or college requirements: see <0>the catalog</0>.} other {This list may leave out whole requirements of the major, and admission, GPA, residence, general education, and school or college requirements: see <0>the catalog</0>.}}"
+
+#. Overview line, a link to the catalog's rules on the GPA a major asks for and, unless {shown} is gpa, how many credits must be taken at UW-Madison ('residence')
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryLimits"
+msgstr "{shown, select, gpa {grade rules} other {grade and residence rules}}"
 
 #. Heading of a subject's courses that list this course as a requisite, such as 'COMP SCI (12)'
 #. js-lingui-explicit-id
@@ -3845,6 +3863,12 @@ msgstr "Methodology"
 msgid "about.methodology"
 msgstr "Methodology"
 
+#. End of an overview line that shows only some of the catalog's statements in a row; the rest, which may be requirements, limits or alternatives, are further down the same page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryMoreBelow"
+msgstr "more below"
+
 #. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -6207,12 +6231,6 @@ msgstr "This link's catalog tag filter is off in this browser. <0>Turn it on in 
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.scope"
 msgstr "This list has majors only. For options within a major, certificates and minors, see the <0>course catalog</0>."
-
-#. Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.mayLeaveOut"
-msgstr "This list may leave out whole requirements of the major, and admission, GPA, residence, general education, and school or college requirements: see <0>the catalog</0>."
 
 #. Shown in place of a major's requirements when the catalog lists them only under its named options, which the page links above
 #. js-lingui-explicit-id

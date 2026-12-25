@@ -340,6 +340,12 @@ msgstr "{count, plural, one {# semestre} other {# semestres}}"
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# estudiante calificado/año} other {~# estudiantes calificados/año}}"
 
+#. Heading over {count} courses the catalog prints, with no heading, after a choice such as 'Design: pick one'; they are needed besides that choice
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.alsoNeeded"
+msgstr "{count, plural, one {También se necesita} other {También se necesitan}}"
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -824,6 +830,18 @@ msgstr "{season, select, fall {Oto} spring {Pri} summer {Ver} other {}}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {Suele ser en primavera} other {Suele ser en otoño}}"
+
+#. Under 'Courses the catalog lists' on every major's page: what the page may not show; {shown} is both when the page shows the major's GPA and residence rules, gpa when only its GPA rules; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.notShown"
+msgstr "{shown, select, both {Es posible que esta lista no incluya requisitos enteros de la carrera ni los de admisión, educación general y de la facultad: consulta <0>el catálogo</0>.} gpa {Es posible que esta lista no incluya requisitos enteros de la carrera ni los de admisión, residencia, educación general y de la facultad: consulta <0>el catálogo</0>.} other {Es posible que esta lista no incluya requisitos enteros de la carrera ni los de admisión, promedio (GPA), residencia, educación general y de la facultad: consulta <0>el catálogo</0>.}}"
+
+#. Overview line, a link to the catalog's rules on the GPA a major asks for and, unless {shown} is gpa, how many credits must be taken at UW-Madison ('residence')
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryLimits"
+msgstr "{shown, select, gpa {reglas de calificaciones} other {reglas de calificaciones y residencia}}"
 
 #. Heading of a subject's courses that list this course as a requisite, such as 'COMP SCI (12)'
 #. js-lingui-explicit-id
@@ -3848,6 +3866,12 @@ msgstr "Metodología"
 msgid "about.methodology"
 msgstr "Metodología"
 
+#. End of an overview line that shows only some of the catalog's statements in a row; the rest, which may be requirements, limits or alternatives, are further down the same page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryMoreBelow"
+msgstr "hay más abajo"
+
 #. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -6210,12 +6234,6 @@ msgstr "El filtro por etiqueta del catálogo de este enlace está desactivado en
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.scope"
 msgstr "Esta lista solo tiene carreras. Para opciones dentro de una carrera, certificados y minors, consulta el <0>catálogo de cursos</0>."
-
-#. Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.mayLeaveOut"
-msgstr "Es posible que esta lista no incluya requisitos enteros de la carrera ni los de admisión, promedio (GPA), residencia, educación general y de la facultad: consulta <0>el catálogo</0>."
 
 #. Shown in place of a major's requirements when the catalog lists them only under its named options, which the page links above
 #. js-lingui-explicit-id

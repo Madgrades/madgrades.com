@@ -110,6 +110,25 @@ export const majorPageMessages = {
     comment:
       "Overview rule where the catalog asks for one of several options, each its own list below",
   },
+  summaryMoreBelow: /*i18n*/ {
+    id: "majorPage.summaryMoreBelow",
+    message: "more below",
+    comment:
+      "End of an overview line that shows only some of the catalog's statements in a row; the rest, which may be requirements, limits or alternatives, are further down the same page",
+  },
+  summaryLimits: /*i18n*/ {
+    id: "majorPage.summaryLimits",
+    message:
+      "{shown, select, gpa {grade rules} other {grade and residence rules}}",
+    comment:
+      "Overview line, a link to the catalog's rules on the GPA a major asks for and, unless {shown} is gpa, how many credits must be taken at UW-Madison ('residence')",
+  },
+  alsoNeeded: /*i18n*/ {
+    id: "majorPage.alsoNeeded",
+    message: "{count, plural, one {Also needed} other {Also needed}}",
+    comment:
+      "Heading over {count} courses the catalog prints, with no heading, after a choice such as 'Design: pick one'; they are needed besides that choice",
+  },
   coursesHeading: /*i18n*/ {
     id: "majorPage.coursesHeading",
     message: "Courses the catalog lists",
@@ -134,11 +153,11 @@ export const majorPageMessages = {
       "Says a requirement group needs this many credits from its courses",
   },
   notShown: /*i18n*/ {
-    id: "majorPage.mayLeaveOut",
+    id: "majorPage.notShown",
     message:
-      "This list may leave out whole requirements of the major, and admission, GPA, residence, general education, and school or college requirements: see <0>the catalog</0>.",
+      "{shown, select, both {This list may leave out whole requirements of the major, and admission, general education, and school or college requirements: see <0>the catalog</0>.} gpa {This list may leave out whole requirements of the major, and admission, residence, general education, and school or college requirements: see <0>the catalog</0>.} other {This list may leave out whole requirements of the major, and admission, GPA, residence, general education, and school or college requirements: see <0>the catalog</0>.}}",
     comment:
-      "Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major",
+      "Under 'Courses the catalog lists' on every major's page: what the page may not show; {shown} is both when the page shows the major's GPA and residence rules, gpa when only its GPA rules; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major",
   },
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",

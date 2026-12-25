@@ -1484,9 +1484,10 @@ a new entry, not an edit.
   (2026-12-25). The page was headed "Requirements in full" but never showed
   admission, general education, residence or GPA rules. Its lists now stand
   under "Courses the catalog lists", and one line says what it may leave
-  out: whole requirements the catalog prints as text, and admission, GPA,
-  residence, general education, and school or college ones. The data
-  doesn't say which it lacks, so that line covers every major.
+  out: whole requirements the catalog prints as text, and admission,
+  general education, and school or college ones. GPA and residence are
+  named there only on pages that don't show the Guide's own rules on them.
+  The data doesn't say what else it lacks, so the rest covers every major.
   - Every label the API sends shows: as a name, a rule or the Guide's
     sentence. A label over other lists is its own line, so nothing is lost
     when the data moves a group's rule there.
@@ -1647,6 +1648,33 @@ a new entry, not an edit.
   - A section of words alone ("BFA students must participate at least once
     in the department-sponsored exhibit") gets one line under "Courses at a
     glance": its first sentence. Notes beside other lines still get none.
+  - Statements in a row show as one compact list, each with its name in
+    bold, and as one line at the top: their names with their credits, or
+    the first that asks for something and "more below". It gives no number,
+    since the rest can be limits, or alternatives of which one is needed.
+    "Any ART course" after a list of courses is one more way to meet that
+    list, so it isn't at the top. A statement whose name heads the lists
+    after it stays a heading
+    (`features/majors/major-page/statement-runs.ts`). The Guide's order is
+    kept, so "from the list of courses below" is as near its list as the
+    Guide puts it.
+  - "Total Credits" closes its table. It is a line of its own, heads
+    nothing, and isn't in the overview.
+  - Sections on residence, quality of work and graduation show the Guide's
+    words, and are one line at the top: "grade and residence rules". They
+    limit the major and are no list to take from.
+  - Rows with credits of their own that the Guide prints with no label
+    after a choice (Dance's 355, 365 and 374 after "Design") are needed
+    too, so they say "Take all of these" even where the data has no rule.
+    What they follow must be a choice: a list with a rule or a single row
+    of alternatives, and credits beside its label. Mechanical Engineering
+    prints the credits on the row itself (CHEM 103, 104 or 109), which
+    counts only under a plain "Select one of the following". Ten labs
+    under "Naval Laboratory", with no word of choosing, are no choice; the
+    rows after them are needed because their section is "Required courses".
+    After a choice with a name they stand under "Also needed", or they
+    would read as part of it. All 16 such lists, in 12 majors, were checked
+    in the Guide.
   - Two lines of a section that read alike add their first three courses.
     Requirements in one text keep the names the Guide gives them.
   - A section under a heading in capitals ("RESEARCH AND DEVELOPMENT/SENIOR

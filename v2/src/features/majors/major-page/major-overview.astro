@@ -7,7 +7,15 @@ import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import type { PageSection } from "./major-sections.ts";
-import { firstCourses, joined, overviewText } from "./requirement-copy.ts";
+import {
+  firstCourses,
+  joined,
+  listName,
+  overviewText,
+  runText,
+  shownLimits,
+} from "./requirement-copy.ts";
+import { sectionBlocks } from "./statement-runs.ts";
 
 interface Props {
   sections: readonly PageSection[];
@@ -25,17 +33,52 @@ const headed = sections.some(
 // neither is a note that asks for nothing, unless its section would have no
 // line: "BFA students must participate at least once in the exhibit".
 const overview = sections.map((section) => {
-  const lines = section.entries.map((entry, index) => ({
-    // Under a heading of its section's alone, the link starts at it.
-    id:
-      index === 0 && entry.heading === undefined && section.name !== undefined
-        ? section.id
-        : entry.id,
-    name: entry.heading ?? (headed ? undefined : section.name),
-    rule: overviewText(section.entries, entry, index),
-    asks: entry.kind === "statement" ? entry.asks : !entry.option,
-    courses: entry.kind === "list" ? firstCourses(entry) : "",
-  }));
+  const sectionLine = {
+    name:
+      headed || section.name === undefined
+        ? undefined
+        : { text: section.name, english: true },
+    asks: true,
+    courses: "",
+  };
+  const lines = section.limits
+    ? [
+        {
+          ...sectionLine,
+          id: section.id,
+          rule: t(m.summaryLimits, { shown: shownLimits(section.entries) }),
+        },
+      ]
+    : sectionBlocks(section.entries).flatMap((block) => {
+        const entry = section.entries[block.index];
+        // A table's total asks for nothing more than its rows do.
+        if (entry === undefined || entry.kind === "total") {
+          return [];
+        }
+        const name = block.kind === "run" ? undefined : listName(entry);
+        return [
+          {
+            // Under a heading of its section's alone, the link starts at it.
+            id:
+              block.index === 0 &&
+              name === undefined &&
+              section.name !== undefined
+                ? section.id
+                : entry.id,
+            name: name ?? sectionLine.name,
+            ...(block.kind === "run"
+              ? {
+                  rule: runText(block.statements),
+                  asks: block.statements.some((statement) => statement.asks),
+                }
+              : {
+                  rule: overviewText(section.entries, entry, block.index),
+                  asks: entry.kind === "statement" ? entry.asks : !entry.option,
+                }),
+            courses: entry.kind === "list" ? firstCourses(entry) : "",
+          },
+        ];
+      });
   const asking = lines.filter((line) => line.asks);
   const shown = asking.length > 0 ? asking : lines.slice(0, 1);
   return {
@@ -46,7 +89,7 @@ const overview = sections.map((section) => {
       const repeated = shown.some(
         (other) =>
           other !== line &&
-          other.name === line.name &&
+          other.name?.text === line.name?.text &&
           other.rule === line.rule,
       );
       return repeated && line.courses !== ""
@@ -92,10 +135,16 @@ const alone = (rule: string) =>
             ) : (
               <RichText
                 message={t(m.overviewLine, {
-                  group: line.name,
+                  group: line.name.text,
                   rule: line.rule,
                 })}
-                links={[{ href: `#${line.id}`, lang: "en" }, { lang: "en" }]}
+                links={[
+                  {
+                    href: `#${line.id}`,
+                    lang: line.name.english ? "en" : undefined,
+                  },
+                  { lang: "en" },
+                ]}
               />
             )}
           </p>

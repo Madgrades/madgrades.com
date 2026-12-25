@@ -16,11 +16,43 @@ export type LaterRequirement =
   | {
       readonly kind: "understood";
       readonly tree: Requirement;
-      /** Whether other courses would do in the page's course's place. */
-      readonly optional: boolean;
+      /** How a student gets in without the page's course. */
+      readonly without: WithoutCourse;
       /** When the page's course may be taken, if the same semester counts. */
       readonly sameTime: "may" | "only" | undefined;
     };
+
+/**
+ * How a requirement can be met without a course: not at all, only by who the
+ * student is (a standing or program), or also by something they can do in
+ * its place, such as another course or a placement.
+ */
+export type WithoutCourse = "never" | "status" | "option";
+
+/** {@link WithoutCourse}, for the course whose keys are `own`. */
+function withoutCourse(
+  node: Requirement,
+  own: ReadonlySet<string>,
+): WithoutCourse {
+  if (isLeaf(node)) {
+    return own.has(node.key)
+      ? "never"
+      : node.kind === "condition" &&
+          (node.condition.kind === "standing" ||
+            node.condition.kind === "program")
+        ? "status"
+        : "option";
+  }
+  const parts = node.parts.map((part) => withoutCourse(part, own));
+  if (node.kind === "all" && parts.includes("never")) {
+    return "never";
+  }
+  return parts.includes("option")
+    ? "option"
+    : parts.includes("status")
+      ? "status"
+      : "never";
+}
 
 function leaves(node: Requirement): readonly RequirementLeaf[] {
   return isLeaf(node) ? [node] : node.parts.flatMap(leaves);
@@ -54,13 +86,10 @@ export function laterRequirement(
   ) {
     return { kind: "words", text };
   }
-  const others = new Set(
-    all.map((leaf) => leaf.key).filter((key) => !own.has(key)),
-  );
   return {
     kind: "understood",
     tree,
-    optional: isMet(tree, others),
+    without: withoutCourse(tree, own),
     sameTime: mentions.every((timing) => timing === "with")
       ? "only"
       : mentions.some((timing) => timing !== "before")

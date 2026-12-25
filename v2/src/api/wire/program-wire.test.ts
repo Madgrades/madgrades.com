@@ -235,6 +235,7 @@ describe("program wire conversion", () => {
             }),
             create(RequirementGroupSchema, { creditsMin: 3 }),
             create(RequirementGroupSchema, { creditsMin: 0 }),
+            create(RequirementGroupSchema, { creditsMin: 0, creditsMax: 3 }),
           ],
         }),
       }),
@@ -243,6 +244,7 @@ describe("program wire conversion", () => {
       { min: 5, max: 9 },
       { min: 3, max: 3 },
       undefined,
+      { min: 0, max: 3 },
     ]);
     expect(view?.groups[0]?.lines.map((line) => line.ownCredits)).toEqual([
       false,

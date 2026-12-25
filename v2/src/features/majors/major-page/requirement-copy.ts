@@ -1,8 +1,15 @@
-import { formatAndList, formatOrList } from "../../../i18n/format.ts";
+import {
+  formatAndList,
+  formatList,
+  formatOrList,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
-import { asksForNumber } from "../../../domain/program/counted-lists.ts";
+import {
+  asksForNumber,
+  firstSentence,
+} from "../../../domain/program/counted-lists.ts";
 import type { CreditSpan } from "../../../domain/program/major.ts";
-import { groupSummary, shortWords } from "./group-summary.ts";
+import { groupCodes, groupSummary, shortWords } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import type {
   GroupSection,
@@ -49,10 +56,16 @@ const saysHowMany =
   /\b(?:one|two|three|four|five|six|all|both)\b|\b\d+ (?:courses?|credits?)\b|^required (?:\w+ ){0,3}courses?\b/i;
 /** A list the Guide adds for information, which nobody has to take from. */
 const forInformation = /^additional information$/i;
+/** One line of choices, which says "One of these" itself. */
+const isOneChoice = (entry: GroupSection): boolean =>
+  entry.lines.length === 1 && entry.lines.flat().length > 1;
 /** Whether nothing on the page says how much of a list is needed. */
 const uncounted = (entry: GroupSection, section: PageSection): boolean =>
   entry.rule.kind === "unstated" &&
   entry.sentence === undefined &&
+  // The credits beside a list are how much of it.
+  entry.credits === undefined &&
+  !isOneChoice(entry) &&
   !entry.option &&
   !entry.counted &&
   !saysHowMany.test(entry.heading ?? section.name ?? "") &&
@@ -104,6 +117,16 @@ export const optionsText = (
   });
 };
 
+/** Most courses that tell two lines of the overview apart. */
+const tellingCourses = 3;
+/** The first courses of a list, for a line that reads like another's. */
+export const firstCourses = (group: GroupSection): string => {
+  const codes = groupCodes(group);
+  return codes.length > tellingCourses
+    ? `${formatList(codes.slice(0, tellingCourses))}, \u2026`
+    : formatList(codes);
+};
+
 const summaryText = (group: GroupSection): string => {
   const summary = groupSummary(group);
   switch (summary.kind) {
@@ -129,14 +152,23 @@ const summaryText = (group: GroupSection): string => {
     case "sentence":
       return summary.text;
     case "names":
-      return t(m.summaryNames, { courses: formatAndList(summary.codes) });
+      return t(m.summaryNames, {
+        courses: summary.choice
+          ? formatOrList(summary.codes)
+          : formatAndList(summary.codes),
+      });
+    case "oneOf":
+      return t(m.summaryOneOf, {
+        count: summary.total,
+        pairs: summary.pairs ? "yes" : "no",
+      });
     case "counts":
       return t(m.summaryCounts, {
         count: summary.total,
         pairs: summary.pairs ? "yes" : "no",
       });
     case "seeList":
-      return t(m.summarySeeList);
+      return t(m.summarySeeText);
   }
 };
 /**
@@ -150,7 +182,14 @@ export const overviewText = (
 ): string => {
   const english = (text: string) => `<1>${text}</1>`;
   const short =
-    entry.sentence === undefined ? undefined : shortWords(entry.sentence);
+    entry.sentence === undefined
+      ? undefined
+      : shortWords(
+          // With no number to look for, its start says what it is about.
+          entry.kind === "statement" && !entry.asks
+            ? firstSentence(entry.sentence)
+            : entry.sentence,
+        );
   if (entry.kind === "list") {
     const text = summaryText(entry);
     return text === short
@@ -158,7 +197,7 @@ export const overviewText = (
       : // The number is in words too long to repeat here.
         joined(
           text,
-          asksForNumber(entry.sentence ?? "") ? t(m.summarySeeList) : undefined,
+          asksForNumber(entry.sentence ?? "") ? t(m.summarySeeText) : undefined,
         );
   }
   const words =
@@ -169,7 +208,7 @@ export const overviewText = (
         : entry.sentence === undefined
           ? undefined
           : short === undefined
-            ? t(m.summarySeeList)
+            ? t(m.summarySeeText)
             : english(short);
   return joined(
     words,

@@ -7,7 +7,7 @@ import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import type { PageSection } from "./major-sections.ts";
-import { overviewText } from "./requirement-copy.ts";
+import { firstCourses, joined, overviewText } from "./requirement-copy.ts";
 
 interface Props {
   sections: readonly PageSection[];
@@ -22,24 +22,39 @@ const headed = sections.some(
     section.entries.some((entry) => entry.heading !== undefined),
 );
 // The options of "one option" are named in the list below, not here, and
-// neither is a note that asks for nothing.
-const overview = sections
-  .map((section) => ({
+// neither is a note that asks for nothing, unless its section would have no
+// line: "BFA students must participate at least once in the exhibit".
+const overview = sections.map((section) => {
+  const lines = section.entries.map((entry, index) => ({
+    // Under a heading of its section's alone, the link starts at it.
+    id:
+      index === 0 && entry.heading === undefined && section.name !== undefined
+        ? section.id
+        : entry.id,
+    name: entry.heading ?? (headed ? undefined : section.name),
+    rule: overviewText(section.entries, entry, index),
+    asks: entry.kind === "statement" ? entry.asks : !entry.option,
+    courses: entry.kind === "list" ? firstCourses(entry) : "",
+  }));
+  const asking = lines.filter((line) => line.asks);
+  const shown = asking.length > 0 ? asking : lines.slice(0, 1);
+  return {
     name: headed ? section.name : undefined,
     path: section.path,
-    lines: section.entries.flatMap((entry, index) =>
-      (entry.kind === "statement" ? entry.asks : !entry.option)
-        ? [
-            {
-              id: entry.id,
-              name: entry.heading ?? (headed ? undefined : section.name),
-              rule: overviewText(section.entries, entry, index),
-            },
-          ]
-        : [],
-    ),
-  }))
-  .filter((section) => section.lines.length > 0);
+    lines: shown.map((line) => {
+      // Two of "At least one of the following courses" need their courses.
+      const repeated = shown.some(
+        (other) =>
+          other !== line &&
+          other.name === line.name &&
+          other.rule === line.rule,
+      );
+      return repeated && line.courses !== ""
+        ? { ...line, rule: joined(line.rule, line.courses) }
+        : line;
+    }),
+  };
+});
 /** A line with no name is all link, and starts like a sentence. */
 const alone = (rule: string) =>
   `<0>${rule.replace(/<\/?1>/g, "").replace(/^\p{Ll}/u, (letter) => letter.toUpperCase())}</0>`;

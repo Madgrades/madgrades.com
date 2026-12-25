@@ -20,7 +20,11 @@ const all = (...parts: Requirement[]): Requirement => ({
 });
 const standing: Requirement = {
   kind: "condition",
-  condition: { kind: "standing", levels: ["graduate/professional"] },
+  condition: {
+    kind: "standing",
+    levels: ["graduate/professional"],
+    reach: "as-named",
+  },
   key: "standing:graduate-professional",
 };
 

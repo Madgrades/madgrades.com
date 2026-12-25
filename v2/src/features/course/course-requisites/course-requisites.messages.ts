@@ -13,11 +13,11 @@ export const courseRequisitesMessages = {
       "On a course page's Requisites section when the course was offered recently but the newest Guide doesn't print it",
   },
   listedBy: /*i18n*/ {
-    id: "courseRequisites.listedByFound",
+    id: "courseRequisites.listedByRead",
     message:
-      "{count, plural, one {We found # course that lists {code} as a requisite.} other {We found # courses that list {code} as a requisite.}}",
+      "{count, plural, one {We found # course that lists {code} as a requisite.} other {We found # courses that list {code} as a requisite.}} Some requisites couldn't be read and may name it too.",
     comment:
-      "How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.'",
+      "How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.', then that we couldn't read the requisites of a few courses, so the count may leave some out",
   },
   openPage: /*i18n*/ {
     id: "courseRequisites.openPage",

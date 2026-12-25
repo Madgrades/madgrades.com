@@ -47,6 +47,7 @@ const page = (...cards: CourseCard[]): PrerequisitesView => ({
     },
   },
   restrictions: [],
+  keptOut: [],
   exclusions: [],
   cards: new Map(cards.map((each) => [each.listing, each])),
   later: [],

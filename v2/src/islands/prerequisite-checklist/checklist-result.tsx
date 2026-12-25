@@ -60,6 +60,7 @@ export function ChecklistResult({
   clear,
   onClear,
   excluded,
+  keptOut,
   restricted,
   onSeeAbove,
 }: {
@@ -72,6 +73,8 @@ export function ChecklistResult({
   readonly onClear: () => void;
   /** Whether a checked course keeps the student out of this one. */
   readonly excluded: boolean;
+  /** Whether the note above may keep out a standing that is checked. */
+  readonly keptOut: boolean;
   /** Whether a note above says who can't take the course. */
   readonly restricted: boolean;
   /** Takes the student to the exclusions box, where the warning is. */
@@ -100,6 +103,9 @@ export function ChecklistResult({
         </>
       );
     }
+    if (met && keptOut) {
+      return labels.standingKeptOut;
+    }
     if (met) {
       return `${labels.met}${restricted ? ` ${labels.metRestricted}` : ""}`;
     }
@@ -121,7 +127,7 @@ export function ChecklistResult({
     isLeaf(way)
       ? optionLabel(way, context)
       : needsWords(stillNeeded(way, ticks).groups, words);
-  const allMet = met && !excluded;
+  const allMet = met && !excluded && !keptOut;
   // The status is there, empty, before the first check: screen readers skip
   // a region that arrives with its text. All of it is below the rows, so a
   // check never moves them; Clear is here for the same reason.

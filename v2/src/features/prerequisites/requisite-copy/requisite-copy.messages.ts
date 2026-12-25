@@ -8,6 +8,12 @@ export const requisiteCopyMessages = {
     comment:
       "Small line under the catalog's own requisites text, which is always in English",
   },
+  noneWord: /*i18n*/ {
+    id: "requisites.noneWord",
+    message: "None",
+    comment:
+      "In place of the catalog's own words when it prints only 'None' as a course's requisites, such as 'Requisites: None' on a course card",
+  },
   concurrentGloss: /*i18n*/ {
     id: "requisites.concurrentGloss",
     message: "Concurrent enrollment means taking it in the same semester.",

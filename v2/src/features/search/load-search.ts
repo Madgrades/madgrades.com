@@ -41,8 +41,8 @@ export async function loadSearch(
   api: Pick<VisitorApi, "searchPage">,
   query: SearchQuery,
   options: {
-    /** Also read every designation, for the filter's choices and the tags
-     * the words name. */
+    /** Also read every designation, for the filter's choices and
+     * {@link withNamedTags}. */
     readonly listDesignations: boolean;
   } = { listDesignations: false },
 ): Promise<SearchResults | undefined> {
@@ -63,11 +63,22 @@ export async function loadSearch(
   if (result === undefined) {
     return undefined;
   }
-  if (defaultBrowse) {
-    return { ...result, courses: prioritizeActiveGraded(result.courses) };
-  }
+  return defaultBrowse
+    ? { ...result, courses: prioritizeActiveGraded(result.courses) }
+    : result;
+}
+
+/**
+ * A page of search results, read with every designation, with the tags its
+ * words name.
+ */
+export async function withNamedTags(
+  api: Pick<VisitorApi, "searchPage">,
+  result: SearchView | undefined,
+  query: Pick<SearchQuery, "query" | "page" | "compareWith">,
+): Promise<SearchView | undefined> {
   if (
-    !options.listDesignations ||
+    result === undefined ||
     query.query === "" ||
     query.page !== 1 ||
     query.compareWith !== undefined

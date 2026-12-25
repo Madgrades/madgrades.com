@@ -164,7 +164,7 @@ export const tagNameMessages: Readonly<Record<string, MessageDescriptor>> = {
 export const tagFillerMessage: MessageDescriptor = /*i18n*/ {
   id: "tagNames.filler",
   message:
-    "and, with, a, course, courses, class, classes, credit, credits, easy, requirement, requirements",
+    "and, with, a, also, both, that, meet, meets, satisfy, satisfies, course, courses, class, classes, credit, credits, easy, requirement, requirements",
   comment:
-    "Search words, separated by commas and never shown: words in your language that mean nothing beside a requirement's name, as in 'easy humanities courses' or 'ethnic studies requirement'. English words work too.",
+    "Search words, separated by commas and never shown: words in your language that mean nothing beside a requirement's name, as in 'easy humanities courses' or 'humanities that meet ethnic studies'. English words work too.",
 };

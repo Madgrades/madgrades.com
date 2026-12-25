@@ -40,6 +40,11 @@
   min-height: 44px;
 }
 
+/* Under the page's notice, with no box between them. */
+.pq-panels:first-child {
+  margin-top: var(--space-2);
+}
+
 .pq-hint {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
@@ -529,8 +534,7 @@ label.pq-card .pq-check {
 }
 
 .pq-empty,
-.pq-later-met,
-.pq-unclear-line {
+.pq-later-met {
   margin: 0;
   color: var(--color-text-muted);
 }
@@ -538,12 +542,6 @@ label.pq-card .pq-check {
 /* The same size as the count line above it, not a headline. */
 .pq-later-met {
   font-size: var(--font-size-xs);
-}
-
-.pq-unclear {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
 }
 
 /* Wide screens show both directions side by side, so the link down goes. */
@@ -565,4 +563,17 @@ label.pq-card .pq-check {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* On paper a row or a box stays together when it fits a page, and the "or"
+   between two ways goes with the second. */
+@media print {
+  .pq-card,
+  .pq-group:not(.is-subject) {
+    break-inside: avoid;
+  }
+
+  .pq-or {
+    break-after: avoid;
+  }
 }

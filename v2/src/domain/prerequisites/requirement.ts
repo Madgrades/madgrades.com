@@ -75,17 +75,14 @@ export function isLeaf(node: Requirement): node is RequirementLeaf {
  * makes it; unknown, when we don't have the Guide's words; one Madgrades
  * read in full and can check; or one it couldn't fully read (a part it
  * didn't understand, or a course that counts only before some semester),
- * shown as the Guide's words.
+ * shown as the Guide's words alone: a list of the courses they name would
+ * mix up ones to take with placements, exclusions and the course itself.
  */
 export type RequirementState =
   | { readonly kind: "none" }
   | { readonly kind: "unknown" }
   | { readonly kind: "understood"; readonly tree: Requirement }
-  | {
-      readonly kind: "unclear";
-      /** The listings the wording names, in order. */
-      readonly named: readonly string[];
-    };
+  | { readonly kind: "unclear" };
 
 /** A course a requirement names, as a card. */
 export interface CourseCard {

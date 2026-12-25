@@ -395,6 +395,29 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(page.locator("[data-prereq-before] button")).toHaveCount(0);
     await context.close();
   });
+
+  test("print every folded row without JavaScript", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    await context.addCookies([
+      { name: "mg_labs", value: "majors_prerequisites", url: baseURL ?? "" },
+    ]);
+    const page = await context.newPage();
+    for (const [path, row] of [
+      ["/courses/pmlx/prerequisites", "details.pq-more [data-prereq-card]"],
+      ["/majors/economics-ba", "details.more .line"],
+    ] as const) {
+      await page.goto(path);
+      const folded = page.locator(row).first();
+      await expect(folded).toBeHidden();
+      await page.emulateMedia({ media: "print" });
+      await expect(folded).toBeVisible();
+      await page.emulateMedia({ media: "screen" });
+    }
+    await context.close();
+  });
 });
 
 test.describe("where to start", { tag: "@journey:subject" }, () => {

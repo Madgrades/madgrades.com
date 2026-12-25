@@ -163,10 +163,8 @@ export const Unclear: Story = {
   args: {
     ...base,
     requirement: {
-      kind: "unclear",
-      sentence:
-        "We couldn't fully read these requisites, so we can't check them for you. Go by the catalog's exact words above.",
-      named: ["COMP SCI 300"],
+      kind: "line",
+      text: "We couldn't fully read these requisites, so we can't check them for you. Go by the catalog's exact words above.",
     },
   },
 };

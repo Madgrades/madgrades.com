@@ -4,7 +4,8 @@
 // it; the list hides its own overflow with
 // `.show-all-input:not(:checked) ~ <list> <rows past the first N>`, so the
 // checkbox must stay a sibling of the list (slot content has no wrapper).
-// Printing ticks the checkbox and hides the pill, so paper gets every row.
+// That rule goes in `@media screen` and printing hides the pill, so paper
+// gets every row, with or without JavaScript.
 // Without `less` the pill goes away once open, as on the course page's
 // instructor tiles.
 interface Props {
@@ -27,7 +28,6 @@ const { id, enabled, more, less, checked = false } = Astro.props;
     id={id}
     type="checkbox"
     class="visually-hidden show-all-input"
-    data-print-expand
     checked={checked}
   />
 )}

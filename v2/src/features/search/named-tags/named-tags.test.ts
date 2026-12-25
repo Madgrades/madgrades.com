@@ -24,6 +24,7 @@ describe("namedTags", () => {
     ["comm b humanities", [[commB, "breadth/humanities"]]],
     ["Humanities & Communication B courses", [["breadth/humanities", commB]]],
     ["ethnic studies comm b", [[ethnic, commB]]],
+    ["humanities that meet ethnic studies", [["breadth/humanities", ethnic]]],
     // A level goes with either set of requirements.
     [
       "humanities elementary",
@@ -48,6 +49,7 @@ describe("namedTags", () => {
     ["族裔研究", "zh-CN", [ethnic]],
     ["民族研究", "zh-CN", [ethnic]],
     ["人文", "zh-CN", humanities],
+    ["简单的人文课", "zh-CN", humanities],
     [
       "定量推理",
       "zh-CN",

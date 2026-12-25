@@ -445,24 +445,6 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                 }}
               />
             </div>
-          ) : requirement.kind === "unclear" ? (
-            <div className="pq-unclear">
-              <p className="pq-unclear-line">{requirement.sentence}</p>
-              {requirement.named.length > 0 ? (
-                <div className="pq-rows">
-                  {requirement.named.map((listing) => {
-                    const card = props.cards[listing];
-                    return card === undefined ? null : (
-                      <PrerequisiteCard
-                        key={listing}
-                        card={card}
-                        tick={undefined}
-                      />
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
           ) : (
             <p className="pq-empty">{requirement.text}</p>
           )}

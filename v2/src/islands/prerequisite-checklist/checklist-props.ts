@@ -165,14 +165,12 @@ export interface ChecklistLabels {
 
 /** What the page's requirement section shows. */
 export type RequirementSection =
-  /** Nothing to check: the catalog lists none, or we have no words for it. */
+  /**
+   * Nothing to check: the catalog lists none, we have no words for it, or we
+   * couldn't fully read them.
+   */
   | { readonly kind: "line"; readonly text: string }
-  | { readonly kind: "understood"; readonly tree: Requirement }
-  | {
-      readonly kind: "unclear";
-      readonly sentence: string;
-      readonly named: readonly string[];
-    };
+  | { readonly kind: "understood"; readonly tree: Requirement };
 
 export interface ChecklistProps {
   readonly labels: ChecklistLabels;

@@ -233,11 +233,16 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
     background: var(--color-divider);
   }
 
-  .show-all-input:not(:checked):is(.instructor-timeline, .instructor-timeline *)
-    ~ .timeline-scroll:is(.instructor-timeline, .instructor-timeline *)
-    tbody:is(.instructor-timeline, .instructor-timeline *)
-    tr:nth-child(n + 9):is(.instructor-timeline, .instructor-timeline *) {
-    display: none;
+  @media screen {
+    .show-all-input:not(:checked):is(
+        .instructor-timeline,
+        .instructor-timeline *
+      )
+      ~ .timeline-scroll:is(.instructor-timeline, .instructor-timeline *)
+      tbody:is(.instructor-timeline, .instructor-timeline *)
+      tr:nth-child(n + 9):is(.instructor-timeline, .instructor-timeline *) {
+      display: none;
+    }
   }
 
   @media (max-width: 767px) {

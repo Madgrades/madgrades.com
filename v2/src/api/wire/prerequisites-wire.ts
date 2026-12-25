@@ -222,13 +222,15 @@ function withoutRestrictions(tree: Requirement): {
 }
 
 /**
- * The Guide's "not open to students with credit for" words when they hold
- * only for credit before some semester or for one topic: the listings alone
- * would keep out students the Guide lets in.
+ * The Guide's "not open to students with credit for" words when the listings
+ * alone would keep out students it may let in: credit that counts only before
+ * some semester or for one topic, or for "X and Y", which the data stores
+ * like "X or Y".
  */
 function limitedExclusion(text: string): string | undefined {
   const words = /not open to students? with credit for .*$/i.exec(text)?.[0];
-  return words !== undefined && /\b(prior to|topic)\b/i.test(words)
+  return words !== undefined &&
+    (/\b(prior to|topic)\b/i.test(words) || /^[^.;]*\band\b/i.test(words))
     ? words
     : undefined;
 }
@@ -320,32 +322,6 @@ function cardFromWire(wire: PrerequisiteCourse): CourseCard {
   };
 }
 
-/**
- * The courses an unread requirement asks for, for rows under its words, or
- * those its words name when no part of them was read. A placement target, or
- * a course in an unread part of a partly read text ("MATH 118 does not
- * fulfill the prerequisite"), isn't one to take.
- */
-function namedInUnread(tree: JsonObject | undefined): readonly string[] {
-  const asked = new Set<string>();
-  const mentioned = new Set<string>();
-  const visit = (node: JsonObject | undefined): void => {
-    if (node === undefined) {
-      return;
-    }
-    const code = asString(node.code);
-    if (node.type === "course" && code !== undefined) {
-      asked.add(code);
-    }
-    strings(node.mentions).forEach((listing) => mentioned.add(listing));
-    if (Array.isArray(node.args)) {
-      node.args.map(asObject).forEach(visit);
-    }
-  };
-  visit(tree);
-  return [...(asked.size > 0 ? asked : mentioned)];
-}
-
 /** A course's requisites read into what the page can check and say. */
 interface ReadRequisites {
   readonly requirement: RequirementState;
@@ -372,7 +348,7 @@ function readRequisites(
         ? { kind: "unknown" }
         : parseCoverage === Coverage.NONE || kept !== undefined
           ? { kind: "none" }
-          : { kind: "unclear", named: namedInUnread(tree) };
+          : { kind: "unclear" };
   return {
     requirement,
     restrictions: [

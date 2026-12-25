@@ -271,7 +271,7 @@ describe("SearchPage for a catalog designation's list", () => {
     );
     expect(html).toMatch(/class="designation-count[^"]*"[^>]*>691 courses</);
     // Cited once, like the course page's catalog line.
-    expect(html).toContain("Course designations: current course catalog");
+    expect(html).toContain("Course tags: current course catalog");
     expect(html).toContain(
       'href="/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf"',
     );

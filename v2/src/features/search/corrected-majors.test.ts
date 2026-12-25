@@ -78,19 +78,26 @@ describe("withCorrectedMajors", () => {
     expect(api.asked).toEqual([]);
   });
 
-  it("still shows the courses when the majors can't be read", async () => {
-    const found = await withCorrectedMajors(
-      fakeApi(true),
-      { ...results, correctedQuery: "psychology" },
-      firstPage,
-    );
-    expect(found).toMatchObject({ courses: [], majors: undefined });
+  it("fails when the majors can't be read, so the page can say it's partial", async () => {
+    await expect(
+      withCorrectedMajors(
+        fakeApi(true),
+        { ...results, correctedQuery: "psychology" },
+        firstPage,
+      ),
+    ).rejects.toThrow("down");
   });
 });
 
 describe("majorsForMisspelled", () => {
   it("finds the majors once search corrects the words", async () => {
     expect(await majorsForMisspelled(fakeApi(), "psycology")).toEqual(matches);
+  });
+
+  it("fails when the majors can't be read", async () => {
+    await expect(
+      majorsForMisspelled(fakeApi(true), "psycology"),
+    ).rejects.toThrow("down");
   });
 
   it("asks search nothing for words near no major's name", async () => {

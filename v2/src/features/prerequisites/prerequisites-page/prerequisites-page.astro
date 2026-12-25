@@ -77,7 +77,8 @@ const props = checklistProps(view);
       }}
     />
     <div class="pp-title-block">
-      <h1>{t(m.heading, { code })}</h1>
+      {/* The code stays on one line, so "ACCT I S 100" never splits. */}
+      <h1>{t(m.heading, { code: code.replaceAll(" ", "\u00a0") })}</h1>
       <p class="pp-title">{view.course.title}</p>
     </div>
   </header>

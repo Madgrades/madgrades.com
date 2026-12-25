@@ -6,7 +6,7 @@ import DesignationGone from "../features/search/designation-list/designation-gon
 import { designationListTitle } from "../features/search/designation-list/designation-list-name.ts";
 import { withCorrectedMajors } from "../features/search/corrected-majors.ts";
 import { loadMatches } from "../features/search/load-matches.ts";
-import { loadSearch } from "../features/search/load-search.ts";
+import { loadSearch, withNamedTags } from "../features/search/load-search.ts";
 import SearchPage from "../features/search/search-page/search-page.astro";
 import { searchPageMessages as m } from "../features/search/search-page/search-page.messages.ts";
 import {
@@ -17,6 +17,7 @@ import { t } from "../i18n/i18n.ts";
 import { isFlagOn } from "../site/flags/flag-evaluation.ts";
 import { openLab } from "../site/flags/flag-settings.ts";
 import { loadChrome } from "../site/load-chrome.ts";
+import { optionalSection } from "../site/optional-section.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
 const api = apiForRequest(
@@ -33,8 +34,24 @@ const asked = searchQueryFromUrl(Astro.url.searchParams, {
 });
 const [chrome, results, matches, terms] = await Promise.all([
   loadChrome(api),
-  loadSearch(api, asked, { listDesignations: catalogTags }).then((found) =>
-    majors ? withCorrectedMajors(api, found, asked) : found,
+  loadSearch(api, asked, { listDesignations: catalogTags }).then(
+    async (found) => {
+      // Extras: when the API can't look one up, the courses still show.
+      const tagged = catalogTags
+        ? ((await optionalSection(
+            Astro.response,
+            "Named tags",
+            withNamedTags(api, found, asked),
+          )) ?? found)
+        : found;
+      return majors
+        ? ((await optionalSection(
+            Astro.response,
+            "Corrected majors",
+            withCorrectedMajors(api, tagged, asked),
+          )) ?? tagged)
+        : tagged;
+    },
   ),
   loadMatches(api, asked),
   api.terms(),
@@ -74,7 +91,7 @@ const canonicalPath =
 const tagsOff =
   !catalogTags &&
   openLab("catalog-tags") !== undefined &&
-  Astro.url.searchParams.has("designation");
+  Astro.url.searchParams.getAll("designation").some((slug) => slug !== "");
 const searchBar = {
   query: query.query,
   keep: [

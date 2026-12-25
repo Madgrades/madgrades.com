@@ -1,24 +1,19 @@
 /**
- * Prints the data a page keeps folded away: every element marked
- * `data-print-expand` (a `<details>` with grade math or reports, or the
- * checkbox behind a "Show all" list) is opened on `beforeprint` and put back
- * as the reader left it on `afterprint`. A CSS rule can't open a
- * `<details>`, so this is the one mechanism for both kinds.
+ * Prints the data a page keeps folded away: every `<details>` marked
+ * `data-print-expand` (grade math, reports, the rest of a list) is opened on
+ * `beforeprint` and put back as the reader left it on `afterprint`. The
+ * print stylesheet shows their contents by itself where the browser knows
+ * `::details-content`, also without JavaScript; this is for older browsers.
  */
 export function expandForPrint(doc: Document): () => void {
   const changed: (() => void)[] = [];
-  for (const element of doc.querySelectorAll("[data-print-expand]")) {
-    if (element instanceof HTMLDetailsElement && !element.open) {
-      element.open = true;
-      changed.push(() => {
-        element.open = false;
-      });
-    } else if (element instanceof HTMLInputElement && !element.checked) {
-      element.checked = true;
-      changed.push(() => {
-        element.checked = false;
-      });
-    }
+  for (const element of doc.querySelectorAll<HTMLDetailsElement>(
+    "details[data-print-expand]:not([open])",
+  )) {
+    element.open = true;
+    changed.push(() => {
+      element.open = false;
+    });
   }
   return () => {
     for (const undo of changed) {

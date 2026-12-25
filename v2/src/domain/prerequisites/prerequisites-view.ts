@@ -45,11 +45,9 @@ export interface PrerequisitesView {
   readonly later: readonly LaterCourse[];
 }
 
-/** The listings a view's requisites name, each once, in the Guide's order. */
+/** The listings a view's read requisites name, each once, in the Guide's order. */
 export function requisiteListings(view: PrerequisitesView): readonly string[] {
   return view.requirement.kind === "understood"
     ? namedListings(view.requirement.tree)
-    : view.requirement.kind === "unclear"
-      ? view.requirement.named
-      : [];
+    : [];
 }

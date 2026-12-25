@@ -53,7 +53,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     // its own PDFs.
     await expect(
       page.getByRole("link", {
-        name: "Course designations: current course catalog",
+        name: "Course tags: current course catalog",
       }),
     ).toHaveAttribute(
       "href",

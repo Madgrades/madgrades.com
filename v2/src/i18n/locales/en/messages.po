@@ -1322,11 +1322,11 @@ msgstr "Also requires {needs}. There are other ways too."
 msgid "privacy.collectAnalyticsTitle"
 msgstr "Analytics and ads on the website"
 
-#. Search words, separated by commas and never shown: words in your language that mean nothing beside a requirement's name, as in 'easy humanities courses' or 'ethnic studies requirement'. English words work too.
+#. Search words, separated by commas and never shown: words in your language that mean nothing beside a requirement's name, as in 'easy humanities courses' or 'humanities that meet ethnic studies'. English words work too.
 #. js-lingui-explicit-id
 #: src/features/search/named-tags/tag-names.messages.ts
 msgid "tagNames.filler"
-msgstr "and, with, a, course, courses, class, classes, credit, credits, easy, requirement, requirements"
+msgstr "and, with, a, also, both, that, meet, meets, satisfy, satisfies, course, courses, class, classes, credit, credits, easy, requirement, requirements"
 
 #. A range of courses with no upper end a requirement allows
 #. js-lingui-explicit-id
@@ -2115,12 +2115,6 @@ msgstr "Course catalog tags"
 msgid "error.text"
 msgstr "Course data is unavailable right now. Try again in a minute."
 
-#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now: what the link shows (the courses' designations), then the source.
-#. js-lingui-explicit-id
-#: src/features/search/designation-list/designation-list.messages.ts
-msgid "search.designation.source"
-msgstr "Course designations: current course catalog"
-
 #. Heading of a section under a course's grade chart that lists facts about the course: its size rank at UW and what UW's course catalog (the Guide) says it counts toward.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
@@ -2149,6 +2143,12 @@ msgstr "Course requisites"
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.citation"
 msgstr "Course requisites: {year} course catalog"
+
+#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now: what the link shows (the courses' tags), then the source.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr "Course tags: current course catalog"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -4179,6 +4179,12 @@ msgstr "No Work"
 msgid "nonLetterGrades.definition.NW"
 msgstr "No Work: enrolled in the course but submitted little or no work."
 
+#. In place of the catalog's own words when it prints only 'None' as a course's requisites, such as 'Requisites: None' on a course card
+#. js-lingui-explicit-id
+#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
+msgid "requisites.noneWord"
+msgstr "None"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
@@ -4223,8 +4229,8 @@ msgstr "Not official and may be wrong."
 #. Shown once under a course's catalog tags, and under the heading of a list of courses by tag. <0> links to UW's official course catalog, the Guide, at the course when there is one; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.disclaimer"
-msgstr "Not official, and may be wrong or out of date. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>."
+msgid "courseTags.disclaimerCurrent"
+msgstr "Not official, and may be wrong or out of date. Tags are from the current catalog, so earlier terms may differ. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>."
 
 #. One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit
 #. js-lingui-explicit-id

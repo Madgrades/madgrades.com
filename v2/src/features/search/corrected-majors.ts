@@ -5,22 +5,6 @@ import { matchRows, prepareRows } from "../../domain/text-match/text-match.ts";
 import type { SearchQuery } from "./search-query.ts";
 
 /**
- * The majors the words name, or undefined when none do. They are extras: if
- * the API can't say, the search shows without them.
- */
-async function majorsFor(
-  api: Pick<VisitorApi, "suggest">,
-  words: string,
-): Promise<MajorMatches | undefined> {
-  try {
-    return (await api.suggest(words)).majors;
-  } catch {
-    // Extras only; the courses still show.
-    return undefined;
-  }
-}
-
-/**
  * A page of search results with the majors its corrected words name, since
  * the API matches majors on the words as typed.
  */
@@ -34,7 +18,10 @@ export async function withCorrectedMajors(
     query.page !== 1 ||
     query.compareWith !== undefined
     ? results
-    : { ...results, majors: await majorsFor(api, results.correctedQuery) };
+    : {
+        ...results,
+        majors: (await api.suggest(results.correctedQuery)).majors,
+      };
 }
 
 /** Whether every word is a word of one major's name, give or take a typo. */
@@ -55,23 +42,18 @@ export async function majorsForMisspelled(
   api: Pick<VisitorApi, "suggest" | "majors" | "searchPage">,
   query: string,
 ): Promise<MajorMatches | undefined> {
-  try {
-    if (!nearAMajor(query, await api.majors())) {
-      return undefined;
-    }
-    const { correctedQuery } = await api.searchPage({
-      query,
-      subjects: [],
-      instructors: [],
-      sort: "relevance",
-      page: 1,
-      compareWith: undefined,
-    });
-    return correctedQuery === undefined
-      ? undefined
-      : await majorsFor(api, correctedQuery);
-  } catch {
-    // Extras only; the other suggestions still show.
+  if (!nearAMajor(query, await api.majors())) {
     return undefined;
   }
+  const { correctedQuery } = await api.searchPage({
+    query,
+    subjects: [],
+    instructors: [],
+    sort: "relevance",
+    page: 1,
+    compareWith: undefined,
+  });
+  return correctedQuery === undefined
+    ? undefined
+    : (await api.suggest(correctedQuery)).majors;
 }

@@ -127,6 +127,15 @@ export function withTickKey(key: string): string {
   return `with:${key}`;
 }
 
+/**
+ * What a tick on a course that needs a grade is stored as: apart from
+ * {@link tickKey}, since a tick on another page says it was taken, not how
+ * it went.
+ */
+export function gradeTickKey(key: string, minGrade: string): string {
+  return `grade-${minGrade}:${key}`;
+}
+
 /** The listings a requirement names, each once, in order. */
 export function namedListings(tree: Requirement): readonly string[] {
   const listings = new Set<string>();

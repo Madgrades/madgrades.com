@@ -13,6 +13,7 @@ import { eitherKey } from "../../domain/prerequisites/ticks.ts";
 import {
   tickKey,
   withTickKey,
+  gradeTickKey,
   type Condition,
   type CourseCard,
   type Requirement,
@@ -322,7 +323,10 @@ export function requirementFromTree(
       if (listing === undefined || tree.before_term !== undefined) {
         return undefined;
       }
-      const key = tickKey(listing, keys.codeOf(listing));
+      const course = tickKey(listing, keys.codeOf(listing));
+      const minGrade = asString(tree.min_grade);
+      const key =
+        minGrade === undefined ? course : gradeTickKey(course, minGrade);
       return {
         kind: "course",
         listing,
@@ -332,7 +336,7 @@ export function requirementFromTree(
           : tree.concurrent_ok === true
             ? "before-or-with"
             : "before",
-        minGrade: asString(tree.min_grade),
+        minGrade,
       };
     }
     case undefined:

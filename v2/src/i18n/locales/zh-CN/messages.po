@@ -6579,12 +6579,6 @@ msgstr "UW-Madison {year} 课程目录"
 msgid "sourceAttribution.guideWithPage"
 msgstr "UW-Madison {year} 课程目录，第 {page} 页"
 
-#. On a course page's Requisites section when the course was offered recently but the newest Guide doesn't print it
-#. js-lingui-explicit-id
-#: src/features/course/course-requisites/course-requisites.messages.ts
-msgid "courseRequisites.notInGuide"
-msgstr "UW-Madison 最新的课程目录（Guide）没有收录这门课程，因此我们不知道它的先修要求。"
-
 #. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -6670,6 +6664,12 @@ msgstr "我们无法替你核对这一项"
 #: src/features/majors/major-not-found/major-not-found.messages.ts
 msgid "majorNotFound.title"
 msgstr "找不到这个专业"
+
+#. On a course page's Requisites section when the course was offered recently but we found no listing for it in the newest Guide, which may print it under a new subject
+#. js-lingui-explicit-id
+#: src/features/course/course-requisites/course-requisites.messages.ts
+msgid "courseRequisites.notInGuide"
+msgstr "我们在 UW-Madison 最新的课程目录（Guide）中没有找到这门课程，因此无法显示它的先修要求。"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts

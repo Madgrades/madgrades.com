@@ -1101,6 +1101,12 @@ msgstr "Agregar un curso (p. ej., COMP SCI 300)"
 msgid "shortlist.addCourseAdded"
 msgstr "Agregado"
 
+#. One line on the Labs page saying what the Where to start filter on subject pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartSummaryFilter"
+msgstr "Agrega el filtro \"Por dónde empezar\" sobre los cursos de una materia: qué puedes tomar primero y qué exige cada curso."
+
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.termNav"
@@ -1562,6 +1568,12 @@ msgstr "amplitud"
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.breadth"
 msgstr "Amplitud (Breadth)"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.title"
+msgstr "Etiquetas de Breadth y Gen Ed"
 
 #. Heading of the footer's column of links to courses, subjects, instructors and semesters.
 #. js-lingui-explicit-id
@@ -5508,6 +5520,12 @@ msgstr "Mostrando {term}, quitar filtro de semestre"
 msgid "search.corrected"
 msgstr "Mostrando resultados para {query}"
 
+#. One line on the Labs page saying what the catalog tags do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.summary"
+msgstr "Muestra las etiquetas que el catálogo de cursos da a un curso, como \"Breadth: Humanities\" o \"Quantitative Reasoning A\", bajo sus calificaciones, cada una con un enlace a los cursos que la comparten."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
@@ -6853,6 +6871,12 @@ msgstr "De dónde vienen los datos"
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.chip"
 msgstr "Por dónde empezar"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartTitle"
+msgstr "Por dónde empezar en una materia"
 
 #. One line under the 'Honors' group of search filters.
 #. js-lingui-explicit-id

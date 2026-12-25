@@ -1098,6 +1098,12 @@ msgstr ""
 msgid "shortlist.addCourseAdded"
 msgstr ""
 
+#. One line on the Labs page saying what the Where to start filter on subject pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartSummaryFilter"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.termNav"
@@ -1558,6 +1564,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.breadth"
+msgstr ""
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.title"
 msgstr ""
 
 #. Heading of the footer's column of links to courses, subjects, instructors and semesters.
@@ -5505,6 +5517,12 @@ msgstr ""
 msgid "search.corrected"
 msgstr ""
 
+#. One line on the Labs page saying what the catalog tags do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.summary"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
@@ -6849,6 +6867,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.chip"
+msgstr ""
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartTitle"
 msgstr ""
 
 #. One line under the 'Honors' group of search filters.

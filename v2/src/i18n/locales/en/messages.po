@@ -1098,6 +1098,12 @@ msgstr "Add a course (e.g. COMP SCI 300)"
 msgid "shortlist.addCourseAdded"
 msgstr "Added"
 
+#. One line on the Labs page saying what the Where to start filter on subject pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartSummaryFilter"
+msgstr "Adds a \"Where to start\" filter above a subject's courses: what you can take first, and what each course requires."
+
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.termNav"
@@ -1559,6 +1565,12 @@ msgstr "breadth"
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.breadth"
 msgstr "Breadth"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.title"
+msgstr "Breadth and Gen Ed tags"
 
 #. Heading of the footer's column of links to courses, subjects, instructors and semesters.
 #. js-lingui-explicit-id
@@ -5505,6 +5517,12 @@ msgstr "Showing {term}, clear term filter"
 msgid "search.corrected"
 msgstr "Showing results for {query}"
 
+#. One line on the Labs page saying what the catalog tags do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.summary"
+msgstr "Shows the tags the course catalog gives a course, such as \"Breadth: Humanities\" or \"Quantitative Reasoning A\", under its grades, each linked to the courses that share it."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
@@ -6850,6 +6868,12 @@ msgstr "Where the data comes from"
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.chip"
 msgstr "Where to start"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartTitle"
+msgstr "Where to start in a subject"
 
 #. One line under the 'Honors' group of search filters.
 #. js-lingui-explicit-id

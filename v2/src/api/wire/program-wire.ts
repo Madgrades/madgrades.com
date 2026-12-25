@@ -17,11 +17,18 @@ import type {
 } from "../../domain/program/major.ts";
 import {
   catalogNotes,
+  closingLast,
+  honorsSections,
   nextProgramPage,
   type CatalogNotes,
 } from "../../domain/program/catalog-notes.ts";
 import { majorName, majorSchool } from "../../domain/program/school.ts";
-import { courseFromWire, gpaGradesFromWire, idOf } from "./wire-conversion.ts";
+import {
+  courseFromWire,
+  gpaGradesFromWire,
+  idOf,
+  termFromWire,
+} from "./wire-conversion.ts";
 
 const pageOf = (program: Program): number | undefined =>
   program.source !== undefined && program.source.page > 0
@@ -46,9 +53,6 @@ export function majorSummaryFromWire(program: Program): MajorSummary {
     notes: notesOf(program),
   };
 }
-
-const isEnding = (major: MajorSummary) =>
-  major.notes.admissions.kind === "ending";
 
 function optionFromWire(program: Program): MajorOption {
   return {
@@ -77,10 +81,7 @@ export function majorMatchesFromWire(
   }
   const majors = shown.map(majorSummaryFromWire);
   return {
-    majors: [
-      ...majors.filter((major) => !isEnding(major)),
-      ...majors.filter(isEnding),
-    ],
+    majors: closingLast(majors),
     lead: programs.lead && shown[0] === programs.programs[0],
   };
 }
@@ -145,13 +146,16 @@ export function majorViewFromWire(
         course:
           card.course === undefined ? undefined : courseFromWire(card.course),
         grades: gpaGradesFromWire(card.grades),
+        lastTerm:
+          card.lastTerm === undefined ? undefined : termFromWire(card.lastTerm),
       },
     ]),
   );
   const source = program.source;
   const page = pageOf(program);
-  const next =
-    nextProgramPage(source?.edition ?? "", idOf(program.name)) ?? Infinity;
+  const edition = source?.edition ?? "";
+  const next = nextProgramPage(edition, idOf(program.name)) ?? Infinity;
+  const honors = honorsSections(edition, idOf(program.name));
   return {
     slug: idOf(program.name),
     name: majorName(program.displayName, program.qualifier),
@@ -173,7 +177,10 @@ export function majorViewFromWire(
     notes: notesOf(program),
     options: response.options.map(optionFromWire),
     groups: program.requirementGroups
-      .filter((group) => (group.source?.page ?? 0) < next)
+      .filter(
+        (group) =>
+          (group.source?.page ?? 0) < next && !honors.includes(group.section),
+      )
       .map(groupFromWire),
     courses,
   };

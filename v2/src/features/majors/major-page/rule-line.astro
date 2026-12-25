@@ -1,0 +1,40 @@
+---
+// The line under a requirement's name: the Guide's sentence, marked as
+// English in every language, then what the page says itself, as `rest` or as
+// the slot when it holds a link.
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"p"> {
+  sentence?: string | undefined;
+  rest?: string | undefined;
+  /** Small print, when it only says to check the catalog. */
+  muted?: boolean | undefined;
+}
+const { sentence, rest = "", muted = false, ...attributes } = Astro.props;
+---
+
+{(sentence !== undefined || rest !== "" || Astro.slots.has("default")) && (
+  <p class:list={["rule", { unstated: muted }]} {...attributes}>
+    {sentence !== undefined && <span lang="en">{sentence}</span>}
+    {sentence !== undefined && rest !== "" && " \u00b7 "}
+    {rest}
+    <slot />
+  </p>
+)}
+
+<style>
+  .rule {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .rule.unstated {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .rule.unstated :global(a) {
+    color: inherit;
+  }
+</style>

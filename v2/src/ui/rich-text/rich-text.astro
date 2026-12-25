@@ -4,7 +4,11 @@ import { richParts } from "./rich-text.ts";
 
 interface Props {
   message: string;
-  links: readonly { href: string; external?: boolean }[];
+  /** What each tag becomes; one with only a `lang` is that language's words. */
+  links: readonly (
+    | { href: string; external?: boolean; lang?: "en" | undefined }
+    | { href?: undefined; lang: "en" }
+  )[];
 }
 const { message, links } = Astro.props;
 ---
@@ -16,11 +20,20 @@ const { message, links } = Astro.props;
   const link = links[part.index];
   return link === undefined ? (
     part.text
+  ) : link.href === undefined ? (
+    <span lang={link.lang}>{part.text}</span>
   ) : link.external === true ? (
-    <a href={link.href} target="_blank" rel="noopener noreferrer">
+    <a
+      href={link.href}
+      lang={link.lang}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {part.text}
     </a>
   ) : (
-    <a href={link.href}>{part.text}</a>
+    <a href={link.href} lang={link.lang}>
+      {part.text}
+    </a>
   );
 })}

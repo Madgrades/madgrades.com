@@ -4,7 +4,7 @@
 // under letters. Majors have no grades of their own, so a row is the name,
 // the school offering it and what the Guide says to know before picking it.
 import type { Subject } from "../../../domain/course/course.ts";
-import { majorNicknames } from "../../../domain/program/major-nicknames.ts";
+import { nicknameFinder } from "../../../domain/program/major-nicknames.ts";
 import type { MajorSummary } from "../../../domain/program/major.ts";
 import { majorPath } from "../../../domain/url/entity-path.ts";
 import { htmlLang, t } from "../../../i18n/i18n.ts";
@@ -51,10 +51,13 @@ const noteOf = (major: MajorSummary): string | undefined => {
 };
 // "cs major" means the major called CS.
 const ignored = ["major", "majors"];
-const nicknamesOf = (major: MajorSummary) => {
-  const nicknames = majorNicknames(major, subjects);
-  return nicknames.length === 0 ? undefined : nicknames;
-};
+const findNicknames = nicknameFinder(subjects);
+const nicknames = new Map(
+  majors.map((major) => {
+    const names = findNicknames(major);
+    return [major.slug, names.length === 0 ? undefined : names];
+  }),
+);
 const unchecked = majors.some(
   (major) => major.notes.admissions.kind === "unchecked",
 );
@@ -66,7 +69,7 @@ const groups = matchGroups(
     name: major.name,
     note: noteOf(major) ?? "",
     extra: "",
-    nicknames: nicknamesOf(major),
+    nicknames: nicknames.get(major.slug),
   }),
   query,
   ignored,
@@ -119,7 +122,7 @@ const countTemplates = {
       rows: group.items.map(({ item: major, visible, marks }) => ({
         visible,
         extra: "",
-        nicknames: nicknamesOf(major),
+        nicknames: nicknames.get(major.slug),
         row: {
           name: major.name,
           href: majorPath(major.slug),

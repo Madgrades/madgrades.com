@@ -27,7 +27,7 @@ const { matches, query } = Astro.props;
 interface Group {
   readonly label: string;
   readonly icon: IconName;
-  /** The Guide's English names, marked as such on other pages' text. */
+  /** The names' language when it isn't the page's: the Guide's English. */
   readonly lang?: "en";
   readonly links: readonly {
     readonly href: string;
@@ -98,9 +98,9 @@ const groups: readonly Group[] = [
         <ul>
           {group.links.map((link) => (
             <li>
-              <a class="match" href={link.href} lang={group.lang}>
+              <a class="match" href={link.href}>
                 <Icon name={group.icon} size={14} />
-                <span>{link.name}</span>
+                <span lang={group.lang}>{link.name}</span>
                 {link.detail !== undefined && (
                   <span class="detail">{link.detail}</span>
                 )}

@@ -1,5 +1,6 @@
 import type { Subject } from "../../../domain/course/course.ts";
-import { majorNicknames } from "../../../domain/program/major-nicknames.ts";
+import { closingLast } from "../../../domain/program/catalog-notes.ts";
+import { nicknameFinder } from "../../../domain/program/major-nicknames.ts";
 import type { MajorSummary } from "../../../domain/program/major.ts";
 import {
   matchRows,
@@ -26,15 +27,11 @@ export function similarMajors(
   const matches = matchRows(
     prepareRows(
       majors.map((major) => [major.name, major.school]),
-      majors.map((major) => majorNicknames(major, subjects)),
+      majors.map(nicknameFinder(subjects)),
     ),
     words,
   );
-  const found = majors.filter((_, index) => matches[index] !== undefined);
-  const ending = (major: MajorSummary) =>
-    major.notes.admissions.kind === "ending";
-  return [
-    ...found.filter((major) => !ending(major)),
-    ...found.filter(ending),
-  ].slice(0, shown);
+  return closingLast(
+    majors.filter((_, index) => matches[index] !== undefined),
+  ).slice(0, shown);
 }

@@ -170,7 +170,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await context.addCookies([
       { name: "mg_labs", value: "majors", url: baseURL ?? "" },
     ]);
-    await page.goto("/majors/communication-arts-ba");
+    await page.goto("/majors/health-promotion-and-health-equity-bs");
     const empty = page.locator("[data-major-empty]");
     await expect(empty).toContainText(
       "We don't have this major's requirements yet.",
@@ -203,11 +203,11 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(groups.filter({ hasText: /^or / })).toHaveCount(0);
     await expect(
       groups.filter({ hasText: "Data Modeling" }).locator(".rule"),
-    ).toHaveText("Take all of these");
+    ).toHaveText("Complete both");
     // A group with a choice inside never says "Take all of these": Data
     // Programming is (COMP SCI 220 or 300) and COMP SCI 320.
     const programming = groups.filter({ hasText: "Data Programming" });
-    await expect(programming.locator(".rule")).toHaveText("Take both");
+    await expect(programming.locator(".rule")).toHaveText("Complete both");
     await expect(programming.locator("[data-major-one-of]")).toHaveCount(1);
     await expect(page.locator("[data-major-requirements] .or")).toHaveCount(0);
     // A list the Guide states no number for shows no rows, only its folded
@@ -220,7 +220,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
         .locator(":scope > .lines"),
     ).toHaveCount(0);
     await expect(
-      page.locator("[data-major-words-note]").getByRole("link"),
+      page.locator("[data-major-not-shown]").getByRole("link"),
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
   });
 
@@ -253,13 +253,18 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ]);
     await page.goto("/majors/data-science-bs");
     const overview = page.locator("[data-major-overview]");
-    await expect(overview).toContainText(
-      "Foundational math courses: the catalog lists MATH 221 and MATH 222",
-    );
-    await expect(overview).toContainText(
-      "Linear Algebra: Choose one from the following",
-    );
-    await overview.getByRole("link", { name: "Linear Algebra" }).click();
+    // Each section has its heading, and a list with no name is all link.
+    await expect(
+      overview.getByRole("heading", { name: "Foundational math courses" }),
+    ).toBeVisible();
+    await expect(
+      overview.getByRole("link", {
+        name: "The catalog lists MATH 221 and MATH 222",
+      }),
+    ).toBeVisible();
+    await overview
+      .getByRole("link", { name: "Choose one from the following" })
+      .click();
     await expect(page).toHaveURL(/#group-\d+$/);
     await expect(page.locator(":target")).toContainText(
       "Choose one from the following",
@@ -286,11 +291,53 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(more.locator(".line")).toHaveCount(5);
 
     // Back from a course finds the list as it was left.
-    await more.locator("a[href^='/courses/']").first().click();
+    await page.goto(computerSciences);
+    const linked = page
+      .locator("details.more")
+      .filter({ has: page.locator("a[href^='/courses/']") })
+      .first();
+    await linked.locator("summary").click();
+    await linked.locator("a[href^='/courses/']").first().click();
     await expect(page).toHaveURL(/\/courses\//);
     await page.goBack();
-    await expect(page).toHaveURL(/\/majors\/economics-ba$/);
-    await expect(statistics.locator("details.more[open]")).toHaveCount(1);
+    await expect(page).toHaveURL(computerSciences);
+    await expect(page.locator("details.more[open]")).toHaveCount(1);
+  });
+
+  test("print shows the courses a list folds", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/economics-ba");
+    const folded = page.locator("details.more .line").first();
+    await expect(folded).toBeHidden();
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    await expect(folded).toBeVisible();
+    await expect(page.locator("details.more summary").first()).toBeHidden();
+  });
+
+  test("an overview line is a 44px target on a phone", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/majors/data-science-bs");
+    const heights = await page
+      .locator("[data-major-overview] li")
+      .evaluateAll((lines) =>
+        lines.map((line) => line.getBoundingClientRect().height),
+      );
+    expect(heights.length).toBeGreaterThan(3);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
   });
 
   test("a major with a choice of paths says so on each", async ({

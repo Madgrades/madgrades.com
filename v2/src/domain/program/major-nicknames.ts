@@ -13,40 +13,53 @@ const wordsOf = (text: string): readonly string[] =>
   text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /**
- * The abbreviation of the subject a major is named for, such as COMP SCI for
- * Computer Sciences, BS: the subjects of exactly its name, else the only one
- * whose name has all its words, as api-v2's search finds majors.
+ * A way to look up the abbreviation of the subject a major is named for, such
+ * as COMP SCI for Computer Sciences, BS: the subjects of exactly its name,
+ * else the only one whose name has all its words, as api-v2's search finds
+ * majors.
  */
-function subjectAbbreviations(
-  major: MajorSummary,
+function abbreviationFinder(
   subjects: readonly Subject[],
-): readonly string[] {
-  const name = wordsOf(major.name.split(/[,:]/)[0] ?? "");
-  if (name.length === 0) {
-    return [];
-  }
-  const named = subjects.filter(
-    (subject) => wordsOf(subject.name).join(" ") === name.join(" "),
-  );
-  if (named.length > 0) {
-    return named.map((subject) => subject.abbreviation);
-  }
-  const having = subjects.filter((subject) => {
-    const words = new Set(wordsOf(subject.name));
-    return name.every((word) => words.has(word));
+): (major: MajorSummary) => readonly string[] {
+  const split = subjects.map((subject) => {
+    const words = wordsOf(subject.name);
+    return {
+      abbreviation: subject.abbreviation,
+      name: words.join(" "),
+      words: new Set(words),
+    };
   });
-  return having.length === 1
-    ? having.map((subject) => subject.abbreviation)
-    : [];
+  return (major) => {
+    const words = wordsOf(major.name.split(/[,:]/)[0] ?? "");
+    if (words.length === 0) {
+      return [];
+    }
+    const name = words.join(" ");
+    const named = split.filter((subject) => subject.name === name);
+    const having =
+      named.length > 0
+        ? named
+        : split.filter((subject) =>
+            words.every((word) => subject.words.has(word)),
+          );
+    return named.length > 0 || having.length === 1
+      ? having.map((subject) => subject.abbreviation)
+      : [];
+  };
 }
 
-/** Names students type for a major that its row on /majors doesn't show. */
-export function majorNicknames(
-  major: MajorSummary,
+/**
+ * Finds the names students type for a major that its row on /majors doesn't
+ * show. Make one finder for a whole list: it splits the subjects' names once,
+ * where splitting them for each major took most of the page's render.
+ */
+export function nicknameFinder(
   subjects: readonly Subject[],
-): readonly string[] {
-  return [
-    ...subjectAbbreviations(major, subjects),
-    ...(schoolNicknames[major.school] ?? []),
-  ].filter((name) => name !== "");
+): (major: MajorSummary) => readonly string[] {
+  const abbreviationsOf = abbreviationFinder(subjects);
+  return (major) =>
+    [
+      ...abbreviationsOf(major),
+      ...(schoolNicknames[major.school] ?? []),
+    ].filter((name) => name !== "");
 }

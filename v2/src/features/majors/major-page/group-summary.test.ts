@@ -11,6 +11,7 @@ const option = (...listings: string[]): OptionEntry => ({
     href: undefined,
     grades: undefined,
     taken: 0,
+    lastTerm: undefined,
   })),
 });
 

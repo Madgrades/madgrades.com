@@ -1459,3 +1459,24 @@ a new entry, not an edit.
     thing to read. The line counts what is left ("You still need 2 more"),
     so it makes sense without the list below it.
   - The boxes have no numbers: they aren't steps, and any order will do.
+- **A major's page lists the catalog's courses, not its requirements**
+  (2026-12-25). The page was headed "Requirements in full" but never showed
+  admission, general education, residence or GPA rules. Its lists now stand
+  under "Courses the catalog lists", and one line names what isn't shown and
+  links the catalog. The data doesn't say which majors need an application
+  or a minimum GPA, so that line covers every major.
+  - Every label the API sends shows: as a name, a rule or the Guide's
+    sentence. A label over other lists is its own line, so nothing is lost
+    when the data moves a group's rule there.
+  - "Option 1", "Option 2" with no rule read as options to choose from, with
+    a pointer to the catalog for how many. "Pick one" shows only where the
+    data's rule or a plain "Select one of the following" says so, and there
+    it stops at the row it is about when the rows after it stand alone
+    (Mechanical Engineering's Basic Science).
+  - Lists only honors students need are left out by hand
+    (`honorsSections` in `domain/program/catalog-notes.ts`), like the
+    closing notices, until the data drops them.
+  - A misspelled search finds majors through search's own correction, never
+    a looser match of ours: "Chen" is a name, not "Chem".
+  - A course not offered in the last 3 academic years says "Last taught"
+    and the term, from api-v2's `last_term`; without the field, no note.

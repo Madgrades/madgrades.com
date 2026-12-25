@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { catalogNotes, nextProgramPage } from "./catalog-notes.ts";
+import {
+  catalogNotes,
+  closingLast,
+  honorsSections,
+  nextProgramPage,
+} from "./catalog-notes.ts";
 
 const edition = "guide-catalog:ay:2026-27:2";
 
@@ -57,5 +62,27 @@ describe("nextProgramPage", () => {
     expect(nextProgramPage(edition, "microbiology-bs-l-s")).toBe(1232);
     expect(nextProgramPage(edition, "economics-bs")).toBeUndefined();
     expect(nextProgramPage("newer", "microbiology-bs-l-s")).toBeUndefined();
+  });
+});
+
+describe("honorsSections", () => {
+  it("names an edition's lists only honors students need", () => {
+    expect(honorsSections(edition, "biochemistry-bs-cals")).toContain("Math");
+    expect(honorsSections(edition, "economics-bs")).toEqual([]);
+    expect(honorsSections("newer", "biochemistry-bs-cals")).toEqual([]);
+  });
+});
+
+describe("closingLast", () => {
+  it("puts majors that take no new students last, keeping the order", () => {
+    const major = (slug: string) => ({
+      slug,
+      notes: catalogNotes(edition, slug),
+    });
+    expect(
+      closingLast(
+        ["animal-sciences-bs", "genetics-bs", "economics-bs"].map(major),
+      ).map(({ slug }) => slug),
+    ).toEqual(["genetics-bs", "economics-bs", "animal-sciences-bs"]);
   });
 });

@@ -50,6 +50,28 @@ export function nextProgramPage(
   return editions[edition]?.nextProgram[slug];
 }
 
+/**
+ * The sections the Guide prints under "Honors in the major", which the data
+ * gives as the major's own. Empty for the rest.
+ */
+export function honorsSections(
+  edition: string,
+  slug: string,
+): readonly string[] {
+  return editions[edition]?.honors[slug] ?? [];
+}
+
+/** Majors that still take new students first, each in the order given. */
+export function closingLast<T extends { readonly notes: CatalogNotes }>(
+  majors: readonly T[],
+): readonly T[] {
+  const closing = (major: T) => major.notes.admissions.kind === "ending";
+  return [
+    ...majors.filter((major) => !closing(major)),
+    ...majors.filter(closing),
+  ];
+}
+
 type Season = NamedTerm["season"];
 type TermText = `${Capitalize<Season>} ${number}`;
 
@@ -69,6 +91,8 @@ interface EditionNotes {
   readonly withoutPlan: ReadonlySet<string>;
   /** See `nextProgramPage`: majors that end where a missed one starts. */
   readonly nextProgram: Readonly<Record<string, number>>;
+  /** See `honorsSections`. */
+  readonly honors: Readonly<Record<string, readonly string[]>>;
 }
 
 const mhrOption = "business-management-and-human-resources";
@@ -239,6 +263,14 @@ const editions: Readonly<Record<string, EditionNotes>> = {
       "elementary-education-and-special-education-bse": 1956,
       // Applied Mathematics, Engineering, and Physics, BS AMEP.
       "microbiology-bs-l-s": 1232,
+    },
+    honors: {
+      "atmospheric-and-oceanic-sciences-ba": ["REQUIREMENTS"],
+      "atmospheric-and-oceanic-sciences-bs": ["REQUIREMENTS"],
+      "biochemistry-ba-l-s": ["Math", "Chemistry", "Physics"],
+      "biochemistry-bs-cals": ["Math", "Chemistry", "Physics"],
+      "biochemistry-bs-l-s": ["Math", "Chemistry", "Physics"],
+      "microbiology-bs-cals": ["Math", "Chemistry", "Physics", "Biocore"],
     },
   },
 };

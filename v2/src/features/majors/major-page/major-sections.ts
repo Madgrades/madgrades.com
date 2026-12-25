@@ -2,6 +2,7 @@ import { listingCodes } from "../../../domain/program/listing-codes.ts";
 import {
   requirementOutline,
   type RequirementList,
+  type RequirementStatement,
 } from "../../../domain/program/requirement-outline.ts";
 import type {
   CourseRange,
@@ -10,6 +11,7 @@ import type {
   MajorView,
 } from "../../../domain/program/major.ts";
 import type { Grades } from "../../../domain/grades/grades.ts";
+import type { Term } from "../../../domain/terms/term.ts";
 import { courseCanonicalPath } from "../../../domain/url/entity-path.ts";
 
 /** A course a requirement names, ready for a course card. */
@@ -23,6 +25,8 @@ export interface CourseEntry {
   readonly grades: Grades | undefined;
   /** A to F grades it has given, to rank choices by how often they're taken. */
   readonly taken: number;
+  /** The newest term it ran in, when that is years ago. */
+  readonly lastTerm: Term | undefined;
 }
 
 /** One way to meet a line: its courses, taken together. */
@@ -49,7 +53,7 @@ export interface GroupSection {
    * serves it, shown plainly after the courses.
    */
   readonly notes: readonly string[];
-  /** Whether it is one of the options the statement before it offers. */
+  /** Whether it is, or belongs to, one of the options offered before it. */
   readonly option: boolean;
 }
 
@@ -62,7 +66,7 @@ export interface StatementSection {
   readonly credits: CreditSpan | undefined;
   /** Whether it asks for something, rather than explaining. */
   readonly asks: boolean;
-  readonly pickOption: boolean;
+  readonly offers: RequirementStatement["offers"];
 }
 
 /** The entries under one of the Guide's section headings. */
@@ -122,6 +126,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
       href: course === undefined ? undefined : courseCanonicalPath(course),
       grades: course === undefined ? undefined : card?.grades,
       taken: course?.graded ?? 0,
+      lastTerm: card?.lastTerm,
     };
   };
   const used = new Set<string>();
@@ -177,7 +182,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
             sentence: item.sentence,
             credits: item.credits,
             asks: item.asks,
-            pickOption: item.pickOption,
+            offers: item.offers,
           },
     ),
   }));

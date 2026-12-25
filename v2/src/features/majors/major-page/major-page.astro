@@ -6,15 +6,12 @@
 // A choice shows its 3 most taken courses first and folds the rest; the
 // catalog is cited below.
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
-import type {
-  CreditSpan,
-  MajorSummary,
-  MajorView,
-} from "../../../domain/program/major.ts";
-import { formatAndList, formatOrList } from "../../../i18n/format.ts";
+import type { MajorSummary, MajorView } from "../../../domain/program/major.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
 import Breadcrumb from "../../../ui/breadcrumb/breadcrumb.astro";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
+import { courseCuesMessages } from "../../../ui/course-cues/course-cues.messages.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
@@ -22,15 +19,18 @@ import SourceAttribution from "../../../ui/source-attribution/source-attribution
 import MajorStanding from "../major-standing/major-standing.astro";
 import { majorNoteMessages } from "../major-note.messages.ts";
 import NamedOptions from "../named-options/named-options.astro";
-import { groupSummary } from "./group-summary.ts";
+import MajorOverview from "./major-overview.astro";
 import { majorPageMessages as m } from "./major-page.messages.ts";
-import { majorsPageMessages } from "../majors-page/majors-page.messages.ts";
 import {
-  majorSections,
-  shownChoices,
-  type GroupSection,
-  type StatementSection,
-} from "./major-sections.ts";
+  askOf,
+  creditsText,
+  joined,
+  oneCourseLists,
+  optionsText,
+} from "./requirement-copy.ts";
+import RuleLine from "./rule-line.astro";
+import { majorsPageMessages } from "../majors-page/majors-page.messages.ts";
+import { majorSections, shownChoices } from "./major-sections.ts";
 
 interface Props {
   major: MajorView;
@@ -64,125 +64,6 @@ const noticeLinks = [
   { href: darsHref, external: true },
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
-const ruleText = (group: GroupSection): string => {
-  switch (group.rule.kind) {
-    case "all":
-      // "Take all of these" would hide a line's choice, so a group with
-      // one counts its lines instead ("Take both"), each choice boxed.
-      // One line of choices is a pick: "Pick one", never "Take all 1".
-      return group.lines.length === 1 && (group.lines[0]?.length ?? 0) > 1
-        ? t(m.ruleCourses, { count: 1 })
-        : group.lines.some((line) => line.length > 1)
-          ? t(m.ruleAllLines, { count: group.lines.length })
-          : t(m.ruleAll, {
-              count: group.lines.flat().flatMap((option) => option.courses)
-                .length,
-            });
-    case "courses":
-      return t(m.ruleCourses, { count: group.rule.count });
-    case "credits":
-      return t(m.ruleCredits, { count: group.rule.count });
-    case "unstated":
-      return t(m.ruleUnstated);
-  }
-};
-const creditsText = ({ min, max }: CreditSpan) =>
-  t(m.credits, { min, max, same: min === max ? "yes" : "no" });
-// Names such as "ART HIST (two required)", "Core courses, 9 credits" and
-// "Required courses" already say how many.
-const saysHowMany =
-  /\b(?:one|two|three|four|five|six|all|both)\b|\b\d+ (?:courses?|credits?)\b|^required (?:\w+ ){0,3}courses?\b/i;
-/** The line under a list's name: its rule or the Guide's words, and credits. */
-const askText = (
-  entry: GroupSection,
-  section: string | undefined,
-): string | undefined => {
-  const silent =
-    entry.rule.kind === "unstated" &&
-    (entry.option ||
-      entry.lines.flat().length === 1 ||
-      saysHowMany.test(entry.heading ?? section ?? ""));
-  const rule = entry.sentence ?? (silent ? undefined : ruleText(entry));
-  const credits =
-    entry.credits === undefined ||
-    entry.sentence?.includes(creditsText(entry.credits)) === true ||
-    (entry.rule.kind === "credits" &&
-      entry.rule.count === entry.credits.min &&
-      entry.credits.min === entry.credits.max)
-      ? undefined
-      : creditsText(entry.credits);
-  return (
-    [rule, credits].filter((part) => part !== undefined).join(" · ") ||
-    undefined
-  );
-};
-const summaryText = (group: GroupSection): string => {
-  const summary = groupSummary(group);
-  switch (summary.kind) {
-    case "listed":
-      return formatAndList(summary.codes);
-    case "all":
-      return t(m.summaryAll, { count: summary.count });
-    case "allLines":
-      return t(m.summaryAllLines, { count: summary.count });
-    case "pick":
-      return summary.pairs
-        ? t(m.summaryPickOptions, {
-            count: summary.count,
-            total: summary.total,
-          })
-        : t(m.summaryPick, { count: summary.count, total: summary.total });
-    case "credits":
-      return summary.total === undefined
-        ? t(m.summaryCreditsListed, { count: summary.count })
-        : t(m.summaryCredits, { count: summary.count, total: summary.total });
-    case "either":
-      return formatOrList(summary.codes);
-    case "sentence":
-      return summary.text;
-    case "names":
-      return t(m.summaryNames, { courses: formatAndList(summary.codes) });
-    case "counts":
-      return t(m.summaryCounts, {
-        count: summary.total,
-        pairs: summary.pairs ? "yes" : "no",
-      });
-    case "seeList":
-      return t(m.summarySeeList);
-  }
-};
-const lineOf = (entry: GroupSection | StatementSection): string => {
-  if (entry.kind === "list") {
-    return summaryText(entry);
-  }
-  const words = entry.pickOption ? t(m.summaryPickOption) : entry.sentence;
-  const credits =
-    entry.credits === undefined ? undefined : creditsText(entry.credits);
-  return [words, credits].filter((part) => part !== undefined).join(" · ");
-};
-// The options of "one option" are named in the list below, not here, and
-// neither is a note that asks for nothing. A section whose lists have no
-// names of their own is one line, not a heading over a line of its name.
-const overview = sections
-  .map((section) => {
-    const titled =
-      section.path ||
-      section.entries.some((entry) => entry.heading !== undefined);
-    return {
-      name: titled ? section.name : undefined,
-      path: section.path,
-      lines: section.entries
-        .filter((entry) =>
-          entry.kind === "statement" ? entry.asks : !entry.option,
-        )
-        .map((entry) => ({
-          id: entry.id,
-          name: entry.heading ?? (titled ? undefined : section.name),
-          rule: lineOf(entry),
-        })),
-    };
-  })
-  .filter((section) => section.lines.length > 0);
 ---
 
 <div class="container major-page">
@@ -215,41 +96,7 @@ const overview = sections
 
   <NamedOptions options={major.options} archiveUrl={citation?.archiveUrl} />
 
-  {sections.length > 0 && (
-    <nav class="overview" data-major-overview aria-labelledby="major-overview">
-      <h2 id="major-overview" class="overview-heading">
-        {t(m.overviewHeading)}
-      </h2>
-      {overview.map((section) => (
-        <Fragment>
-          {section.name !== undefined && (
-            <h3 class="overview-section">
-              {section.path
-                ? t(m.pathName, { name: section.name })
-                : section.name}
-            </h3>
-          )}
-          <ul>
-            {section.lines.map((line) => (
-              <li>
-                {line.name === undefined ? (
-                  <a href={`#${line.id}`}>{line.rule}</a>
-                ) : (
-                  <RichText
-                    message={t(m.overviewLine, {
-                      group: line.name,
-                      rule: line.rule,
-                    })}
-                    links={[{ href: `#${line.id}` }]}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        </Fragment>
-      ))}
-    </nav>
-  )}
+  {sections.length > 0 && <MajorOverview sections={sections} />}
 
   {citation !== undefined && major.notes.samplePlan && (
     <p class="plan-link" data-major-plan>
@@ -258,10 +105,10 @@ const overview = sections
   )}
 
   <section class="requirements" data-major-requirements>
-    <SectionHeader title={t(m.requirementsHeading)} />
+    <SectionHeader title={t(m.coursesHeading)} />
     {sections.length > 0 && (
-      <p class="words-note" data-major-words-note>
-        <RichText message={t(m.wordsNote)} links={[catalogLink]} />
+      <p class="words-note" data-major-not-shown>
+        <RichText message={t(m.notShown)} links={[catalogLink]} />
       </p>
     )}
     {sections.length === 0 && (
@@ -276,12 +123,21 @@ const overview = sections
     {sections.map((section) => (
       <section class="requirement-section" data-major-section>
         {section.name !== undefined && (
-          <h3 class="section-heading">{section.name}</h3>
+          <h3 class="section-heading" lang="en">
+            {section.name}
+          </h3>
+        )}
+        {oneCourseLists(section) && (
+          <RuleLine
+            rest={t(m.ruleUnstated)}
+            muted
+            data-major-one-course-lists
+          />
         )}
         {section.path && (
-          <p class="rule unstated" data-major-path>
+          <RuleLine muted data-major-path>
             <RichText message={t(m.pathNote)} links={[catalogLink]} />
-          </p>
+          </RuleLine>
         )}
         {section.entries.map((group, index) => {
           const heading =
@@ -289,25 +145,32 @@ const overview = sections
               ? undefined
               : group.heading;
           if (group.kind === "statement") {
+            const credits =
+              group.credits === undefined
+                ? undefined
+                : creditsText(group.credits);
             return (
               <div class="group" id={group.id} data-major-statement>
                 {heading !== undefined && (
-                  <h4 class="group-heading">{heading}</h4>
+                  <h4 class="group-heading" lang="en">
+                    {heading}
+                  </h4>
                 )}
-                <p class="rule">
-                  {[
-                    group.sentence,
-                    group.credits === undefined
-                      ? undefined
-                      : creditsText(group.credits),
-                  ]
-                    .filter((part) => part !== undefined)
-                    .join(" · ")}
-                </p>
+                {group.offers === "alternatives" ? (
+                  <RuleLine
+                    rest={joined(
+                      optionsText(section.entries, index),
+                      t(m.ruleUnstated),
+                    )}
+                    data-major-alternatives
+                  />
+                ) : (
+                  <RuleLine sentence={group.sentence} rest={credits} />
+                )}
               </div>
             );
           }
-          const ask = askText(group, section.name);
+          const ask = askOf(group, section.name);
           // A long choice shows its most taken courses and folds the rest; a
           // long list with no rule folds whole, so no three look picked.
           const unstated = group.rule.kind === "unstated";
@@ -338,6 +201,13 @@ const overview = sections
                 code={course.codes[0] ?? course.listing}
                 href={course.href}
                 grades={course.grades}
+                note={
+                  course.lastTerm === undefined
+                    ? undefined
+                    : t(courseCuesMessages.lastTaught, {
+                        term: termName(course.lastTerm),
+                      })
+                }
                 inlineCode
               />
             );
@@ -374,24 +244,20 @@ const overview = sections
               data-major-group
             >
               {heading !== undefined && (
-                <h4 class="group-heading">{heading}</h4>
+                <h4 class="group-heading" lang="en">
+                  {heading}
+                </h4>
               )}
-              {ask !== undefined && (
-                <p
-                  class:list={[
-                    "rule",
-                    { unstated: unstated && group.sentence === undefined },
-                  ]}
-                >
-                  {ask}
-                </p>
-              )}
+              <RuleLine
+                {...ask}
+                muted={unstated && ask.sentence === undefined}
+              />
               {shown.length > 0 && (
                 <ul class="lines">{shown.map(renderLine)}</ul>
               )}
               {hidden.length > 0 && (
-                <details class="more">
-                  <summary>
+                <details class="more" data-print-expand>
+                  <summary data-print-hide>
                     {unstated
                       ? t(m.showCourses, { count: group.lines.flat().length })
                       : t(m.showAll, { count: group.lines.flat().length })}
@@ -403,7 +269,7 @@ const overview = sections
                 <ul class="lines">
                   {group.notes.map((note) => (
                     <li class="line">
-                      <p class="catalog-text" data-major-catalog-text>
+                      <p class="catalog-text" lang="en" data-major-catalog-text>
                         {note}
                       </p>
                     </li>
@@ -545,17 +411,12 @@ const overview = sections
     border-bottom: 1px solid var(--color-divider);
   }
 
-  .section-heading,
-  .overview-section {
+  /* Between the page's section heading and its groups' names. */
+  .section-heading {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
+    font-size: 1.2rem;
     overflow-wrap: anywhere;
-  }
-
-  .overview-section {
-    margin-top: var(--space-3);
-    font-size: var(--font-size-md);
   }
 
   .requirement-section {
@@ -569,25 +430,11 @@ const overview = sections
     border-left: 2px solid var(--color-divider);
   }
 
+  /* Right under its heading, as a subtitle is. */
   .words-note {
-    margin: 0;
+    margin: calc(-1 * var(--space-5)) 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
-  }
-
-  .rule {
-    margin: var(--space-2) 0 0;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-  }
-
-  .rule.unstated {
-    font-weight: 400;
-    color: var(--color-text-muted);
-  }
-
-  .rule.unstated :global(a) {
-    color: inherit;
   }
 
   .lines,
@@ -661,31 +508,6 @@ const overview = sections
     color: var(--color-text-muted);
   }
 
-  .overview-heading {
-    margin: 0 0 var(--space-2);
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-  }
-
-  .overview ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .overview li {
-    font-size: var(--font-size-sm);
-    overflow-wrap: anywhere;
-  }
-
-  .overview :global(a) {
-    font-weight: 600;
-    color: var(--color-link-accent);
-  }
-
   .plan-link {
     margin: 0;
     font-size: var(--font-size-sm);
@@ -709,6 +531,10 @@ const overview = sections
   }
 
   @media (max-width: 767px) {
+    .section-heading {
+      font-size: 1.1rem;
+    }
+
     .unlisted {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;

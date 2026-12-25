@@ -1617,7 +1617,18 @@ a new entry, not an edit.
     names focus areas and those sections aren't in it (Engineering
     Physics). `domain/program/requirement-paths.ts` holds this.
   - Credits beside a list answer "how many", so the page doesn't also send
-    the reader to the catalog for it.
+    the reader to the catalog for it. Nor does it where a sentence above
+    counts that list: one about areas or categories ("one course from
+    four of these areas"), over the lists under it; "one of the following",
+    over the next list alone, and only if it has no name of its own; one
+    that says "see list below"; or one with the list's name and credits.
+    One that ends a section counts every section after it up to a heading
+    in capitals or a part of another heading: "APPROACHES: 1 course from
+    each area" says nothing of "ISSUE AREAS: Global". A capstone or career
+    readiness is never one of the areas. A section with a sentence of its
+    own that asks for something is left to that. Where it isn't clear, the
+    page sends the reader to the catalog
+    (`domain/program/counted-lists.ts`).
   - Long text from the Guide keeps its paragraphs, bullets and numbers as
     real lists (`domain/program/guide-text.ts`). A lone "1." is text. The
     overview says "see the full text below" for it, in one line.
@@ -1626,7 +1637,9 @@ a new entry, not an edit.
     limit on MATH 319, 320 and 376 isn't said of MATH 310
     (`domain/program/requirement-rows.ts`).
   - "Show all 12" counts the rows, as "2 of 12 courses" does: "COMP SCI 536
-    or 538" is one of them.
+    or 538" is one of them. So does "18 credits from 33 courses", where
+    each such row is boxed as "One of these". A credits list of one row
+    alone still shows its courses side by side, since all can count.
 - **What a check on a standing doesn't prove, and what we couldn't read**
   (2026-12-25, Labs `prerequisites`).
   - "Junior standing or (graduate/professional standing and concurrent
@@ -1655,11 +1668,29 @@ a new entry, not an edit.
     "Any ART course" after a list of courses is one more way to meet that
     list, so it isn't at the top. A statement whose name heads the lists
     after it stays a heading
-    (`features/majors/major-page/statement-runs.ts`). The Guide's order is
-    kept, so "from the list of courses below" is as near its list as the
-    Guide puts it.
+    (`features/majors/major-page/statement-runs.ts`). They stay in
+    the Guide's order, so "from the list of courses below" is as near its
+    list as the Guide puts it.
+  - A footnote starts with the courses or rows that carry its mark:
+    "MATH 320, MATH 340: ...". It shows whole in the body and never at the
+    top, where its courses would read as required. It is known by shape:
+    only course codes and names of other rows before the colon, and no
+    credits or courses of its own. "Ethnic Studies: Complete 3 credits"
+    stays a row. It goes back under its own heading, first there if the
+    data has it first. One about the whole major, under "Requirements for
+    the major", can so stand before groups the data has ahead of it
+    (Gender and Women's Studies)
+    (`domain/program/requirement-footnotes.ts`).
+  - "Plus two from" goes on with the option above it, so it doesn't end the
+    list of options, and one line beside both joins them. A row that ends in "AND" is one with the next, and
+    the credits beside the second are for both.
   - "Total Credits" closes its table. It is a line of its own, heads
     nothing, and isn't in the overview.
+  - Engineering's "Summary of Requirements" gives the credits of the parts
+    printed below it, by section or by a label within one, so only what
+    they lack shows: the degree's total, free electives with no section,
+    and footnotes. The numbers are the Guide's, never our sums
+    (`domain/program/requirement-summary.ts`).
   - Sections on residence, quality of work and graduation show the Guide's
     words, and are one line at the top: "grade and residence rules". They
     limit the major and are no list to take from.

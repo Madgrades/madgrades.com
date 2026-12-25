@@ -87,10 +87,18 @@ describe("MajorPage: how much of a list", () => {
       group(1, "", unstated, ["A 1", "A 2"], "CORE COURSES, 9 CREDITS"),
     ]);
     expect(heading).not.toContain("Check the catalog for how many");
+    const semesters = await render("x-bs", [
+      group(1, "2 semesters of Greek", unstated, ["A 1", "A 2"]),
+    ]);
+    expect(semesters).not.toContain("Check the catalog for how many");
     const theme = await render("x-bs", [
       group(1, "", unstated, ["A 1", "A 2"], "THEME 1: LAW"),
     ]);
     expect(theme).toContain("Check the catalog for how many");
+    const phase = await render("x-bs", [
+      group(1, "Phase One: Design Core", unstated, ["A 1", "A 2"]),
+    ]);
+    expect(phase).toContain("Check the catalog for how many");
   });
 
   it("lets the credits beside a list say how much of it", async () => {
@@ -547,5 +555,73 @@ describe("MajorPage: statements, totals and limits", () => {
         rows.map((entry) => ({ ...entry, lines: entry.lines.slice(0, 1) })),
       ),
     ).toMatch(/También se necesita\b/);
+  });
+
+  it("shows a footnote whole in the body, and not in the overview", async () => {
+    const note = "A 100, A 200: Students may count only one of these.";
+    const html = await render("x-bs", [
+      group(1, "Core", all, ["A 100", "A 200", "A 300"]),
+      says(2, note),
+    ]);
+    expect(html).toContain(note);
+    expect(overviewOf(html)).not.toContain("A 100, A 200:");
+    expect(overviewOf(html).match(/<li/g)).toHaveLength(1);
+  });
+
+  it("prints a section's heading once when a footnote opens it", async () => {
+    const note = "A 100, A 200: Students may count only one of these.";
+    const html = await render("x-bs", [
+      says(1, note),
+      group(2, "Core", all, ["A 100", "A 200", "A 300"]),
+    ]);
+    expect(html.match(/class="section-heading"/g)).toHaveLength(1);
+    expect(html.indexOf('class="section-heading"')).toBeLessThan(
+      html.indexOf(note),
+    );
+    expect(overviewOf(html)).not.toContain("A 100, A 200:");
+  });
+
+  it("sums the major up with the total its table gives, once", async () => {
+    const summary = "SUMMARY OF REQUIREMENTS";
+    const html = await render("x-bs", [
+      { ...says(1, "Core", summary), credits: { min: 40, max: 40 } },
+      { ...says(2, "Total Credits", summary), credits: { min: 129, max: 129 } },
+      group(3, "", all, ["A 1", "A 2"]),
+    ]);
+    expect(overviewOf(html)).toContain("129 credits");
+    expect(html).toContain("Summary of requirements");
+    expect(html).not.toContain("40 credits");
+  });
+
+  it("gives two halves of a row their credits together", async () => {
+    const html = await render("x-bs", [
+      says(1, "Area Electives (see below) AND"),
+      { ...says(2, "One Advanced Elective"), credits: { min: 18, max: 18 } },
+    ]);
+    expect(overviewOf(html)).toMatch(
+      /Area Electives \(see below\) AND One Advanced Elective.* 18 credits/,
+    );
+    expect(overviewOf(html).match(/<li/g)).toHaveLength(1);
+  });
+
+  it("offers every option when one goes on with more courses", async () => {
+    const html = await render("x-bs", [
+      says(1, "Choose one option:"),
+      group(2, "Option A, Biology:", unstated, ["A 1", "A 2"]),
+      group(3, "Option B, Biocore:", unstated, ["B 1", "B 2"]),
+      group(4, "Plus two from:", { kind: "courses", count: 2 }, [
+        "B 3",
+        "B 4",
+        "B 5",
+      ]),
+      group(5, "Option C, Zoology:", unstated, ["C 1", "C 2"]),
+    ]);
+    expect(overviewOf(html)).toContain("Choose one option");
+    expect(overviewOf(html)).not.toMatch(/Plus two|Option C/);
+    expect(html).toContain("Plus two from");
+    expect(html).toContain("Option C, Zoology");
+    // The one that goes on is no option of its own beside A, B and C.
+    expect(html.match(/class="group option"/g)).toHaveLength(3);
+    expect(html.match(/class="group option goes-on"/g)).toHaveLength(1);
   });
 });

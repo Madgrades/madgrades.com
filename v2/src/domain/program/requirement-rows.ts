@@ -55,13 +55,30 @@ function withoutLaterRows(group: RequirementGroup): RequirementGroup[] {
   ];
 }
 
-/** Puts the rows on each side of an "or" back together. */
+/** A row that goes on in the next one: "Area Technical Electives AND". */
+const goesOn = /\band$/i;
+
+/** Puts the rows on each side of an "or" or an "and" back together. */
 function joined(groups: readonly RequirementGroup[]): RequirementGroup[] {
   const out: RequirementGroup[] = [];
   for (const group of groups) {
     const label = cleaned(group.label);
     const previous = out.at(-1);
     if (previous?.section === group.section) {
+      if (
+        goesOn.test(previous.label) &&
+        !hasRows(previous) &&
+        !hasRows(group) &&
+        previous.credits === undefined
+      ) {
+        // The credits beside the second half are for both.
+        out[out.length - 1] = {
+          ...group,
+          number: previous.number,
+          label: `${previous.label} ${label}`,
+        };
+        continue;
+      }
       const lastLine = previous.lines.at(-1);
       const [firstLine, ...rest] = group.lines;
       if (

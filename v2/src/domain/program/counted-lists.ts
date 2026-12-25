@@ -1,4 +1,7 @@
-import type { OutlineEntry } from "./requirement-outline.ts";
+import type {
+  OutlineEntry,
+  RequirementStatement,
+} from "./requirement-outline.ts";
 
 /** A label that says a number of courses or credits: "Two courses, one each". */
 export const quantity =
@@ -8,9 +11,23 @@ export const quantity =
 export const demand =
   /\b(?:complete|completion|select|choose|take|must|requires?|required|minimum)\b/i;
 
-/** Words that make a sentence's number one for the lists under it. */
-const overLists =
-  /\b(?:from|of|in|between)\b.*\b(?:areas?|categor(?:y|ies)|groups?|themes?|disciplines|lists?|below|following|options?|sequences?)\b|\b(?:areas?|categories|groups?) required\b|\beach from\b/i;
+/** Words that make a sentence's number one for several lists under it. */
+const overAreas =
+  /\b(?:from|of|in|between)\b.*\b(?:areas?|categor(?:y|ies)|groups?|themes?|disciplines|subsets|applications|lists)\b|\b(?:areas?|categories|groups?) required\b|\beach from\b/i;
+
+/** Words that make it one for what comes next: "one of the following". */
+const overNext =
+  /\b(?:from|of|in|between)\b.*\b(?:list|below|following|options?|sequences?)\b/i;
+
+const overLists = (sentence: string): boolean =>
+  overAreas.test(sentence) || overNext.test(sentence);
+
+/** Names of requirements of their own, never one of the areas above them. */
+const ownRequirement = /^(?:capstone|career readiness)\b/i;
+
+/** "ISSUE AREAS" of "ISSUE AREAS: Global": the heading a section is part of. */
+const partOf = (raw: string): string | undefined =>
+  /^([^a-z]*[A-Z]{2}[^a-z]*): /.exec(raw)?.[1];
 
 /** Its sentences and bullets; the periods of "C.E. 1500" end none. */
 const sentencesOf = (text: string): readonly string[] =>
@@ -47,6 +64,10 @@ export const askingWords = (text: string): string =>
 export const firstSentence = (text: string): string =>
   (sentencesOf(text)[0] ?? "").replace(/^\u2022\s*|[:;]$/g, "");
 
+/** "Complete one course (see list below)", about lists further down. */
+const listBelow =
+  /\b(?:see|in the) (?:course )?list below\b|\bfrom the list of courses below\b/i;
+
 /** Whether an entry's sentence counts lists: those `test` finds it about. */
 const counts = (
   entry: OutlineEntry | undefined,
@@ -60,10 +81,37 @@ const counts = (
   );
 
 /**
+ * Whether a statement above says how much of the list with these names is
+ * needed, sections further down or not. "Group A: complete one course (see
+ * list below)" is about "Social Science Group A", and "Advanced Physics
+ * Electives, 4-9 credits" about "Advanced Physics Elective Courses".
+ */
+function countsByName(
+  { name, credits, sentence = "" }: RequirementStatement,
+  own: string,
+): boolean {
+  // Without the plural's "s", to match both.
+  const about = name?.toLowerCase().replace(/s$/, "");
+  if (about === undefined) {
+    return false;
+  }
+  return (
+    (credits !== undefined && own.startsWith(about)) ||
+    (listBelow.test(sentence) &&
+      (credits !== undefined || quantity.test(sentence)) &&
+      (own.startsWith(about) || own.endsWith(` ${about}`)))
+  );
+}
+
+/**
  * Marks the lists a sentence above them already counts: "Complete one course
  * from three different area groups", then Biological, Clinical and so on.
- * Such a sentence can be a section of its own, over the sections after it
- * whose headings the Guide doesn't print in capitals, as it does its own.
+ * "Choose one of the following" counts no list with another name.
+ *
+ * A sentence that ends a section counts the sections after it, up to a
+ * heading the Guide prints in capitals, as it does its own, or one that is
+ * part of another: "APPROACHES: 1 course from each area" counts Humanities,
+ * and not "ISSUE AREAS: Global" after it.
  */
 export function withCounted<
   Section extends {
@@ -71,38 +119,74 @@ export function withCounted<
     readonly entries: readonly OutlineEntry[];
   },
 >(sections: readonly Section[]): readonly Section[] {
-  /** Whether a section of sentences alone counts the sections under it. */
+  /** Whether a sentence that ended a section counts the sections under it. */
   let over = false;
+  /** The section with that sentence, and how the first one under it relates. */
+  let ruling = "";
+  let kin: "own" | "other" | "none" | undefined;
+  const statements: RequirementStatement[] = [];
   return sections.map((section, index) => {
+    const heading = section.raw.toLowerCase();
+    if (over) {
+      const whole = partOf(section.raw);
+      const relation =
+        whole === undefined ? "none" : whole === ruling ? "own" : "other";
+      kin ??= relation;
+      over =
+        relation === kin &&
+        section.raw !== section.raw.toUpperCase() &&
+        !ownRequirement.test(section.raw);
+    }
+    // One with sentences of its own says itself how many, as "Laboratory".
     let counted =
       over &&
-      section.raw !== section.raw.toUpperCase() &&
-      section.entries.every((entry) => entry.kind !== "statement");
-    over = counted;
+      !section.entries.some(
+        (entry) => entry.kind === "statement" && entry.asks,
+      );
+    /** Whether a sentence above counts the next list, if it has no name. */
+    let next = false;
+    /** What stands after the section's last list, for the sections under it. */
+    let after: OutlineEntry[] = [];
     const entries = section.entries.map((entry): OutlineEntry => {
       if (entry.kind === "list") {
+        after = [];
         // "One of these options" says nothing of the list after them.
-        counted &&= !entry.option;
-        return { ...entry, counted };
+        counted &&= !entry.option && !ownRequirement.test(entry.name ?? "");
+        const own = entry.name?.toLowerCase();
+        const isNext = next && own === undefined && !entry.option;
+        next = false;
+        const byName = statements.some(
+          (statement) =>
+            countsByName(statement, heading) ||
+            (own !== undefined && countsByName(statement, own)),
+        );
+        return { ...entry, counted: counted || isNext || byName };
       }
       if (entry.kind === "total") {
         return entry;
       }
-      counted ||= counts(entry, (sentence) => overLists.test(sentence));
+      after.push(entry);
+      statements.push(entry);
+      counted ||= counts(entry, (sentence) => overAreas.test(sentence));
+      next ||= counts(entry, (sentence) => overNext.test(sentence));
       return entry;
     });
-    if (entries.every((entry) => entry.kind !== "list")) {
-      // "Chronological breadth" is about "Chronological Breadth Courses".
-      const name = section.raw.replace(/:$/, "").toLowerCase();
-      const namesNext =
-        sections[index + 1]?.raw.toLowerCase().startsWith(name) === true;
-      over =
-        counted ||
-        (namesNext &&
-          counts(
-            entries.findLast((entry) => entry.kind === "statement"),
-            () => true,
-          ));
+    const own = heading.replace(/:$/, "");
+    const following = sections[index + 1]?.raw.toLowerCase();
+    const last = after.at(-1);
+    const starts =
+      after.some((entry) => counts(entry, overLists)) ||
+      (following !== undefined &&
+        // "Chronological breadth" is about "Chronological Breadth Courses",
+        // and "Limit on courses taught in English" about those courses.
+        (following.startsWith(own) ||
+          own.endsWith(following) ||
+          listBelow.test(last?.sentence ?? "")) &&
+        counts(last, () => true));
+    if (starts) {
+      over = true;
+      ruling = section.raw.replace(/:$/, "");
+      kin = undefined;
     }
     return { ...section, entries };
   });

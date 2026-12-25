@@ -324,4 +324,24 @@ describe("majorSections", () => {
     expect(groups[0]?.lines.map((line) => line.length)).toEqual([1, 1, 1]);
     expect(groups[1]?.lines.map((line) => line.length)).toEqual([1, 2]);
   });
+
+  it("keeps courses joined by or as one line of a credits group", () => {
+    const line = (...listings: string[]) => ({
+      ownCredits: false,
+      options: listings.map((listing) => ({ listings: [listing], title: "" })),
+    });
+    const credits: RequirementGroup = {
+      ...group(1, [], { kind: "credits", count: 18 }),
+      lines: [line("BOTANY 400", "BOTANY 401"), line("GEOG 301")],
+    };
+    const lengthsOf = (entry: RequirementGroup) =>
+      listsOf({ ...view, groups: [entry] })[0]?.lines.map(
+        (options) => options.length,
+      );
+    expect(lengthsOf(credits)).toEqual([2, 1]);
+    // From one row alone the credits can come from both.
+    expect(lengthsOf({ ...credits, lines: credits.lines.slice(0, 1) })).toEqual(
+      [1, 1],
+    );
+  });
 });

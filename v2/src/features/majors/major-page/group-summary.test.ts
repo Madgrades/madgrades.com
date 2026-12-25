@@ -84,6 +84,15 @@ describe("groupSummary", () => {
     expect(
       groupSummary(group({ kind: "credits", count: 12 }, singles(60))),
     ).toEqual({ kind: "credits", count: 12, total: 60 });
+    // Courses joined by "or" are one row, here as in the list.
+    expect(
+      groupSummary(
+        group({ kind: "credits", count: 12 }, [
+          [option("A"), option("B")],
+          [option("C")],
+        ]),
+      ),
+    ).toEqual({ kind: "credits", count: 12, total: 2 });
     expect(
       groupSummary(
         group({ kind: "credits", count: 12 }, singles(3), [

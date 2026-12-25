@@ -68,9 +68,9 @@ GAGE BONNER, PSYCH 202, POLI SCI 365 and E C E 252 (cross-listed), LAW 821
 (renamed), MATH courses for the subject filter, 17 courses over the explore
 page's default minimums (two pages), and small courses that make
 "introduction" and "chemistry" page in search. Instructors with and
-without grades and typo searches come with them. No course qualifies for
-"Where to start"; adding COMP SCI 300 and COMP SCI 400 gives the COMP SCI
-subject page one in each group (E C E/COMP SCI 252 and COMP SCI 300).
+without grades and typo searches come with them. COMP SCI's "Where to start" has
+E C E/COMP SCI 252 and COMP SCI 272, among its most taken; MATH has no list,
+since each of its courses needs another first.
 
 Refresh it when api-v2 needs a newer schema (it refuses an older
 `mv_schema`) or a spec needs a course it lacks:

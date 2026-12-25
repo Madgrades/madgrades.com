@@ -22,6 +22,13 @@ interface DetailHighlight {
   readonly suffix: string;
 }
 
+/** A detail line around words quoted in English, whatever the page's language. */
+interface DetailQuote {
+  readonly prefix: string;
+  readonly quote: string;
+  readonly suffix: string;
+}
+
 interface Props {
   title: string;
   codes: readonly string[];
@@ -29,6 +36,7 @@ interface Props {
   compareHref?: string | undefined;
   detail?: string | undefined;
   detailHighlight?: DetailHighlight | undefined;
+  detailQuote?: DetailQuote | undefined;
   /** What helps confirm it's the right course, on search results. */
   cues?: Cues | undefined;
   /** The course's A to F grades in one term, said in its cues on that term's page. */
@@ -47,6 +55,7 @@ const {
   compareHref,
   detail,
   detailHighlight,
+  detailQuote,
   cues,
   termGraded,
   grades,
@@ -93,6 +102,12 @@ const trailingCode =
           segment.match ? <mark>{segment.text}</mark> : segment.text,
         )}
         {detailHighlight.suffix}
+      </span>
+    ) : detailQuote !== undefined ? (
+      <span class="detail">
+        {detailQuote.prefix}
+        <span lang="en">{detailQuote.quote}</span>
+        {detailQuote.suffix}
       </span>
     ) : (
       detail !== undefined && <span class="detail">{detail}</span>

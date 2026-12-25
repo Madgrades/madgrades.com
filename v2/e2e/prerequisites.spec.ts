@@ -370,10 +370,30 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     expect((await response?.text()) ?? "").not.toContain("where-to-start");
   });
 
-  // No course in the fixture qualifies: that takes 3 later courses, and
-  // only MATH 340 has them, which needs another MATH course first. The
-  // chip and its list are covered by subject-page.test.ts until the fixture
-  // holds COMP SCI 300 and 400 (docs/TESTING.md, "The fixture").
+  test("narrows COMP SCI to its first courses, and Back returns to every course", async ({
+    page,
+  }) => {
+    await turnOn(page, "where-to-start");
+    await page.goto("/subjects/266");
+    const list = page.locator("[data-where-to-start]");
+    await expect(list).toHaveCount(0);
+    await page.locator("[data-where-to-start-chip]").click();
+    await expect(page).toHaveURL(/\?start=1#courses$/);
+    await expect(
+      list.getByRole("heading", { name: "No specific course needed first" }),
+    ).toBeVisible();
+    // Open with no course, and the subject's most taken introduction.
+    await expect(
+      list.locator(".course-card").filter({ hasText: "COMP SCI 252" }),
+    ).toContainText("Requisites: None");
+    // It needs other COMP SCI courses first.
+    await expect(list).not.toContainText("COMP SCI 577");
+    await page.goBack();
+    await expect(list).toHaveCount(0);
+    await expect(page.locator("#courses")).toContainText("COMP SCI 577");
+  });
+
+  // Every MATH course in the fixture needs another MATH course first.
   test("offers no chip where no course qualifies, and a shared link shows every course", async ({
     page,
   }) => {

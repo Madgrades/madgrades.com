@@ -9,10 +9,15 @@
 import { formatAcademicYear } from "../../../i18n/format.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import type { GuideCitation } from "../../../domain/prerequisites/guide-requisites.ts";
+import {
+  darsUrl,
+  guideCoursesUrl,
+} from "../../../domain/course/course-tags.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { prerequisitesPageMessages as pm } from "../../prerequisites/prerequisites-page/prerequisites-page.messages.ts";
 import { whereToStartMessages as m } from "./where-to-start.messages.ts";
 import { whereToStartCss } from "./where-to-start-css.ts";
 
@@ -27,11 +32,13 @@ const { source, report } = Astro.props;
 // longer serves its own PDFs.
 const guideHref =
   source === undefined
-    ? "https://guide.wisc.edu/courses/"
+    ? guideCoursesUrl
     : guideArchiveHref(source.archiveUrl, undefined);
 const noticeLinks = [
   { href: guideHref, external: true },
-  { href: "https://registrar.wisc.edu/dars/", external: true },
+  { href: darsUrl, external: true },
+];
+const advisorLinks = [
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
 ---
@@ -41,7 +48,8 @@ const noticeLinks = [
   <p class="wts-line">{t(m.line)}</p>
   <slot />
   <p class="wts-notice">
-    <RichText message={t(m.notice)} links={noticeLinks} />
+    <RichText message={t(pm.notice)} links={noticeLinks} />{" "}
+    <RichText message={t(pm.advisor)} links={advisorLinks} />
   </p>
   {source !== undefined && (
     <SourceAttribution

@@ -13,8 +13,8 @@ export interface StartingCourse {
 }
 
 /**
- * A subject's "Where to start": first courses that others build on, each
- * group in course number order. api-v2 decides which qualify; the site
+ * A subject's "Where to start": first courses that others build on or that
+ * the most students take, each group in course number order. api-v2 decides which qualify; the site
  * shows them all.
  */
 export interface WhereToStart {

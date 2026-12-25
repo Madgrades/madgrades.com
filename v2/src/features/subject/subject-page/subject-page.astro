@@ -260,33 +260,42 @@ const enrollmentShown =
 
 const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
-const filteringByTerm =
-  query.termCode !== undefined && query.termCode === latestTerm?.code;
-const nextSeason = nextRegularSeason(latestTerm);
-const filteringBySeason =
-  !filteringByTerm && query.season !== undefined && query.season === nextSeason;
-const levelOptions = availableLevels(allRows);
-const showLevelFilters = levelOptions.length > 1;
-const availableLevelSet = new Set(levelOptions);
-const selectedLevels = showLevelFilters
-  ? query.levels.filter((level) => availableLevelSet.has(level))
-  : [];
-const selectedLevelSet = new Set(selectedLevels);
-const activeTermCode = filteringByTerm ? latestTerm.code : undefined;
-const activeSeason = filteringBySeason ? nextSeason : undefined;
 // "Where to start" is a chip of its own: a short list that replaces the
-// course list, with no other filter beside it, offered only when some
-// course qualifies.
+// course list, with no other filter beside it (a link that names one shows
+// the short list), offered only when some course qualifies.
 const startCount =
   whereToStart === undefined
     ? 0
     : whereToStart.starting.length + whereToStart.afterAnother.length;
 const showStartChip = startCount > 0;
 const filteringByStart = query.start && showStartChip;
+const filteringByTerm =
+  !filteringByStart &&
+  query.termCode !== undefined &&
+  query.termCode === latestTerm?.code;
+const nextSeason = nextRegularSeason(latestTerm);
+const filteringBySeason =
+  !filteringByStart &&
+  !filteringByTerm &&
+  query.season !== undefined &&
+  query.season === nextSeason;
+const levelOptions = availableLevels(allRows);
+const showLevelFilters = levelOptions.length > 1;
+const availableLevelSet = new Set(levelOptions);
+const selectedLevels =
+  showLevelFilters && !filteringByStart
+    ? query.levels.filter((level) => availableLevelSet.has(level))
+    : [];
+const selectedLevelSet = new Set(selectedLevels);
+const activeTermCode = filteringByTerm ? latestTerm.code : undefined;
+const activeSeason = filteringBySeason ? nextSeason : undefined;
+const [prefix = "", suffix = ""] = t(whereToStartMessages.requisites, {
+  text: "\u0000",
+}).split("\u0000");
 const startRow = (course: StartingCourse) => ({
   course,
   cues: allRows.find((row) => row.course.code === course.code)?.cues,
-  detail: t(whereToStartMessages.requisites, { text: course.requisites }),
+  detail: { prefix, quote: course.requisites, suffix },
 });
 const startGroups =
   whereToStart === undefined
@@ -657,7 +666,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                     codes={row.course.codes}
                     href={coursePath(row.course)}
                     cues={row.cues}
-                    detail={row.detail}
+                    detailQuote={row.detail}
                   />
                 ))}
               </div>

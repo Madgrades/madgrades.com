@@ -8,6 +8,7 @@ import type {
   Timeframe,
   TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
+import { withLocale } from "../../../i18n/i18n.ts";
 import type { SubjectQuery } from "../subject-query.ts";
 import SubjectPage from "./subject-page.astro";
 
@@ -127,6 +128,8 @@ const whereToStart: WhereToStart = {
   afterAnother: [algoStart],
   source: undefined,
 };
+/** `html` without the classes Astro scopes styles by. */
+const plainSpans = (html: string) => html.replaceAll(/ class="astro-\w+"/g, "");
 const noCourseHeading = "No specific course needed first";
 const anotherFirstHeading = "Placement or other courses needed first";
 
@@ -161,16 +164,46 @@ describe("SubjectPage's Where to start chip", () => {
     const order = [
       noCourseHeading,
       "Programming Fundamentals",
-      "Requisites: Satisfied Quantitative Reasoning (QR) A",
+      'Requisites: <span lang="en">Satisfied Quantitative Reasoning (QR) A</span>',
       anotherFirstHeading,
       "Introduction to Algorithms",
-      "Requisites: MATH 217 or 221",
-    ].map((text) => html.indexOf(text));
+      'Requisites: <span lang="en">MATH 217 or 221</span>',
+    ].map((text) => plainSpans(html).indexOf(text));
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     // Tapping it again, or another chip, leaves it.
     expect(html).toContain('href="/subjects/266/computer-sciences#courses"');
     expect(html).not.toContain("start=1&amp;");
+  });
+
+  it.each([
+    ["a level", { levels: ["100"] }],
+    ["a term", { termCode: spring.code }],
+    ["a season", { season: "fall" }],
+  ] as const)(
+    "is the only chip on when a link also names %s",
+    async (_, filter) => {
+      const html = await render({
+        view,
+        whereToStart,
+        query: { ...query, ...filter, start: true },
+      });
+      expect(html.match(/class="chip filter-chip active\b/g)).toHaveLength(1);
+      expect(html).toMatch(/aria-current="true"[^>]*data-where-to-start-chip/);
+      expect(html).toContain("Clear (1)");
+      expect(html).toContain("2 courses");
+      // Another chip leaves the list with only its own filter.
+      expect(html).toContain("?levels=100#courses");
+    },
+  );
+
+  it("marks the catalog's words as English on a page in another language", async () => {
+    const html = await withLocale("es", () =>
+      render({ view, whereToStart, query: { ...query, start: true } }),
+    );
+    expect(plainSpans(html)).toContain(
+      'Requisitos: <span lang="en">MATH 217 or 221</span>',
+    );
   });
 
   it.each([

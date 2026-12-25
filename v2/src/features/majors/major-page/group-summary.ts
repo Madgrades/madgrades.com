@@ -1,3 +1,4 @@
+import { askingWords } from "../../../domain/program/counted-lists.ts";
 import type { GroupSection } from "./major-sections.ts";
 
 /** One line of the overview: what a group asks for, in a few words. */
@@ -39,7 +40,19 @@ export type GroupSummary =
 const namedAtMost = 4;
 
 /** Longest sentence of the Guide's the overview repeats. */
-export const longestSentence = 120;
+const longestSentence = 180;
+
+/**
+ * The Guide's words when they are short, or else the sentences of them that
+ * ask for a number of courses or credits; undefined when those are long too.
+ */
+export function shortWords(sentence: string): string | undefined {
+  // A sentence the Guide's table cut off starts with "\u2026".
+  const whole = sentence.startsWith("\u2026") ? [] : [sentence];
+  return [...whole, askingWords(sentence), sentence].find(
+    (words) => words !== "" && words.length <= longestSentence,
+  );
+}
 
 export function groupSummary(group: GroupSection): GroupSummary {
   const options = group.lines.flat();
@@ -80,12 +93,11 @@ export function groupSummary(group: GroupSection): GroupSummary {
             ? undefined
             : options.length,
       };
-    case "unstated":
-      if (
-        group.sentence !== undefined &&
-        group.sentence.length <= longestSentence
-      ) {
-        return { kind: "sentence", text: group.sentence };
+    case "unstated": {
+      const words =
+        group.sentence === undefined ? undefined : shortWords(group.sentence);
+      if (words !== undefined) {
+        return { kind: "sentence", text: words };
       }
       if (codes.length === 0) {
         return { kind: "seeList" };
@@ -97,5 +109,6 @@ export function groupSummary(group: GroupSection): GroupSummary {
         group.lines.every((line) => line.length === 1)
         ? { kind: "names", codes }
         : { kind: "counts", total: options.length, pairs };
+    }
   }
 }

@@ -25,8 +25,8 @@ import {
   askOf,
   creditsText,
   joined,
-  oneCourseLists,
   optionsText,
+  uncountedLists,
 } from "./requirement-copy.ts";
 import RuleLine from "./rule-line.astro";
 import { majorsPageMessages } from "../majors-page/majors-page.messages.ts";
@@ -127,12 +127,8 @@ const noticeLinks = [
             {section.name}
           </h3>
         )}
-        {oneCourseLists(section) && (
-          <RuleLine
-            rest={t(m.ruleUnstated)}
-            muted
-            data-major-one-course-lists
-          />
+        {uncountedLists(section) && (
+          <RuleLine rest={t(m.ruleUnstatedLists)} muted data-major-uncounted />
         )}
         {section.path && (
           <RuleLine muted data-major-path>
@@ -170,7 +166,7 @@ const noticeLinks = [
               </div>
             );
           }
-          const ask = askOf(group, section.name);
+          const ask = askOf(group, section);
           // A long choice shows its most taken courses and folds the rest; a
           // long list with no rule folds whole, so no three look picked.
           const unstated = group.rule.kind === "unstated";
@@ -192,7 +188,9 @@ const noticeLinks = [
                 </span>
                 <span class="unlisted-title">
                   {course.title === "" ? course.listing : course.title}
-                  <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
+                  <span class="unlisted-note">
+                    {t(course.numberReused ? m.numberReused : m.notOnMadgrades)}
+                  </span>
                 </span>
               </div>
             ) : (
@@ -217,7 +215,12 @@ const noticeLinks = [
           const renderOption = (option: Line[number]) =>
             option.courses.length > 1 ? (
               <div class="nested" data-major-all-of>
-                <p class="nested-label">{t(m.allOfThese)}</p>
+                <p class="nested-label">
+                  {t(m.allOfThese)}
+                  {option.note !== undefined && (
+                    <span lang="en">({option.note})</span>
+                  )}
+                </p>
                 {option.courses.map(renderCourse)}
               </div>
             ) : (

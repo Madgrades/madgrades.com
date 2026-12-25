@@ -129,24 +129,52 @@ describe("requirementOutline: the label's own words", () => {
     );
   });
 
-  it("puts a sentence the table cut back together", () => {
-    const [entry, ...rest] = entriesOf(
-      group(
-        "Elective Coursework: Select a minimum of 9 additional",
-        unstated,
-        [],
-        {
-          credits: { min: 9, max: 9 },
-        },
+  it("keeps a heading after a sentence with no period", () => {
+    const words =
+      "Students must complete 12 credits of courses at the 300 level";
+    expect(
+      entriesOf(
+        group(words, unstated),
+        group("Career Readiness", unstated, ["A 1", "A 2"]),
       ),
-      group('MARKETNG credits. Students may choose a "career path".', unstated),
-    );
-    expect(rest).toEqual([]);
-    expect(entry).toMatchObject({
-      name: "Elective Coursework",
-      sentence:
-        'Select a minimum of 9 additional MARKETNG credits. Students may choose a "career path".',
+    ).toMatchObject([
+      { kind: "statement", sentence: words },
+      { kind: "list", name: "Career Readiness" },
+    ]);
+  });
+
+  it('reads "One of the following" as a rule, never as a heading', () => {
+    expect(
+      entriesOf(group("One of the following", unstated, ["A 1", "A 2"])),
+    ).not.toMatchObject([{ name: "One of the following" }]);
+  });
+
+  it("asks for one of a single line of choices", () => {
+    const choices = group("Statics", unstated, [], {
+      lines: [
+        {
+          ownCredits: false,
+          options: [
+            { listings: ["A 1"], title: "" },
+            { listings: ["A 2"], title: "" },
+          ],
+        },
+      ],
     });
+    expect(entriesOf(choices)).toMatchObject([
+      { name: "Statics", rule: courses(1) },
+    ]);
+  });
+
+  it("knows a sentence asks for courses wherever its number stands", () => {
+    expect(
+      entriesOf(
+        group(
+          "At minimum, majors must complete one course from four of the eight categories.",
+          unstated,
+        ),
+      ),
+    ).toMatchObject([{ kind: "statement", asks: true }]);
   });
 });
 

@@ -1677,6 +1677,12 @@ msgstr "请查看<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>，并�
 msgid "majorPage.ruleUnstated"
 msgstr "需修多少请查看课程目录"
 
+#. Over several lists of courses under one heading, when we don't have the rule of any
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstatedLists"
+msgstr "每个列表需修多少门，请查看课程目录"
+
 #. One line above the first checkbox of a course's requisites
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2782,7 +2788,7 @@ msgstr "起始学期"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.subtitle"
-msgstr "出自威斯康星大学麦迪逊分校 {year} 课程目录（Guide）"
+msgstr "出自 UW-Madison {year} 课程目录（Guide）"
 
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
@@ -4087,6 +4093,12 @@ msgstr "暂无成绩记录。"
 msgid "shortlist.noGradesReported"
 msgstr "暂无成绩记录"
 
+#. On a course a requirement names whose number belonged to a course with another title before; Madgrades has grades only for that one
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.numberReused"
+msgstr "没有此课程名称下的成绩"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
@@ -4098,11 +4110,11 @@ msgstr "没有匹配的教师。"
 msgid "shortlist.levelUnknown"
 msgstr "无级别"
 
-#. Shown on the list of majors when the filter matches none
+#. Shown on the list of majors when the filter matches none; students often look for 'pre-med' and 'pre-law' there
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.empty"
-msgstr "没有匹配的专业。"
+msgid "majorsPage.emptyPaths"
+msgstr "没有匹配的专业。医学预科（pre-med）和法学预科（pre-law）是升学指导方向，不是专业。"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4240,12 +4252,6 @@ msgstr "非官方信息。选课前请查看<0>威斯康星大学麦迪逊分校
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.exclusionsLabel"
 msgstr "已获得以下课程学分的学生不能选"
-
-#. Under 'Courses the catalog lists' on every major's page: what the major asks for beyond courses; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.notShown"
-msgstr "未列出：如何进入专业（有些专业需要申请或有最低 GPA 要求）、通识教育要求，以及在校修读学分和 GPA 的规定。请查看<0>课程目录</0>。"
 
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
@@ -6162,6 +6168,12 @@ msgstr "此链接的课程目录标签筛选在此浏览器中未开启。<0>在
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.scope"
 msgstr "这里只列出专业。专业内的方向（option）、证书（certificate）和辅修（minor）请查看<0>课程目录</0>。"
+
+#. Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.mayLeaveOut"
+msgstr "此列表可能缺少该专业的整项要求，以及录取、GPA、在校学分、通识教育和学院方面的要求：请查看<0>课程目录</0>。"
 
 #. Shown in place of a major's requirements when the catalog lists them only under its named options, which the page links above
 #. js-lingui-explicit-id

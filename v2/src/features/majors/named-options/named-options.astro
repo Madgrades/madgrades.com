@@ -4,6 +4,7 @@
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import type { MajorOption } from "../../../domain/program/major.ts";
 import { t } from "../../../i18n/i18n.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { majorNote } from "../major-note.ts";
 import { namedOptionsMessages as m } from "./named-options.messages.ts";
 
@@ -21,7 +22,7 @@ const { options, archiveUrl } = Astro.props;
     aria-labelledby="named-options"
     data-major-options
   >
-    <h2 id="named-options">{t(m.heading)}</h2>
+    <SectionHeader title={t(m.heading)} headingId="named-options" />
     <p>{t(m.note)}</p>
     <ul>
       {options.map((option) => {
@@ -48,12 +49,6 @@ const { options, archiveUrl } = Astro.props;
 )}
 
 <style>
-  h2 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-  }
-
   p,
   .note {
     font-size: var(--font-size-sm);

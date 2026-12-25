@@ -146,6 +146,8 @@ export function majorViewFromWire(
         course:
           card.course === undefined ? undefined : courseFromWire(card.course),
         grades: gpaGradesFromWire(card.grades),
+        titles: card.course?.titles ?? [],
+        inCatalog: card.hasPage,
         lastTerm:
           card.lastTerm === undefined ? undefined : termFromWire(card.lastTerm),
       },

@@ -132,13 +132,31 @@ describe("MajorPage: choices", () => {
     expect(html).not.toContain("Pick one");
   });
 
-  it("asks how many once over several lists of one course each", async () => {
+  it("asks how many once over several lists", async () => {
     const html = await render("x-bs", [
-      group(1, "Ancient history", unstated, ["A 1"]),
+      group(1, "Ancient history", unstated, ["A 1", "A 2"]),
       group(2, "Ancient art", unstated, ["B 1"]),
       group(3, "Ancient religion", unstated, ["C 1"]),
     ]);
-    expect(html.match(/data-major-one-course-lists/g)).toHaveLength(1);
+    expect(html.match(/data-major-uncounted/g)).toHaveLength(1);
+    expect(html.match(/Check the catalog for how many/g)).toHaveLength(1);
+  });
+
+  it("doesn't ask how many where a sentence above says so", async () => {
+    const html = await render("x-bs", [
+      group(1, "Take one course from three of these areas.", unstated, []),
+      group(2, "Ancient history", unstated, ["A 1", "A 2"]),
+      group(3, "Ancient art", unstated, ["B 1", "B 2"]),
+    ]);
+    expect(html).not.toContain("Check the catalog for how many");
+  });
+
+  it("asks nothing of a list that is there for information", async () => {
+    const html = await render("x-bs", [
+      group(1, "", unstated, ["A 1", "A 2"], "ADDITIONAL INFORMATION"),
+    ]);
+    expect(html).toContain("Additional information");
+    expect(html).not.toContain("Check the catalog for how many");
   });
 
   it("says when a course was last taught long ago", async () => {
@@ -158,6 +176,8 @@ describe("MajorPage: choices", () => {
               averageGraded: 0,
               gpa: undefined,
             },
+            titles: ["Old course"],
+            inCatalog: true,
             grades: { kind: "none" },
             lastTerm,
           },
@@ -204,7 +224,7 @@ describe("MajorPage: headings", () => {
     expect(html).toContain("Courses the catalog lists");
     expect(html).not.toContain("Requirements in full");
     expect(html).toMatch(
-      /data-major-not-shown[^>]*>(?:(?!<\/p>).)*minimum GPA(?:(?!<\/p>).)*guide\.pdf/,
+      /data-major-not-shown[^>]*>(?:(?!<\/p>).)*leave out whole requirements(?:(?!<\/p>).)*guide\.pdf/,
     );
   });
 
@@ -215,11 +235,13 @@ describe("MajorPage: headings", () => {
     ]);
     const overview = /<nav class="overview.*?<\/nav>/.exec(html)?.[0] ?? "";
     expect(overview.match(/<h3/g)).toHaveLength(2);
+    // One list, so a screen reader counts its lines once.
+    expect(overview.match(/<ul/g)).toHaveLength(1);
     expect(overview).toMatch(/<h3[^>]*>(?:(?!<\/h3>).)*Electives/);
   });
 
   it("repeats no long paragraph in the overview", async () => {
-    const words = `Students must ${"plan ahead ".repeat(12)}each year.`;
+    const words = `Students must ${"plan ahead ".repeat(18)}each year.`;
     const html = await render("x-bs", [
       group(1, words, unstated, []),
       group(2, "Theory", unstated, ["A 1", "A 2"]),

@@ -127,16 +127,22 @@ export const majorPageMessages = {
       "Says a requirement group needs this many credits from its courses",
   },
   notShown: /*i18n*/ {
-    id: "majorPage.notShown",
+    id: "majorPage.mayLeaveOut",
     message:
-      "Not shown: how to get in (some majors need an application or a minimum GPA), general education, residence and GPA rules. See <0>the catalog</0>.",
+      "This list may leave out whole requirements of the major, and admission, GPA, residence, general education, and school or college requirements: see <0>the catalog</0>.",
     comment:
-      "Under 'Courses the catalog lists' on every major's page: what the major asks for beyond courses; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major",
+      "Under 'Courses the catalog lists' on every major's page: what the page may not show; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major",
   },
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",
     message: "Check the catalog for how many",
     comment: "Under a list of courses whose rule we don't have",
+  },
+  ruleUnstatedLists: /*i18n*/ {
+    id: "majorPage.ruleUnstatedLists",
+    message: "Check the catalog for how many from each list",
+    comment:
+      "Over several lists of courses under one heading, when we don't have the rule of any",
   },
   optionCount: /*i18n*/ {
     id: "majorPage.optionCount",
@@ -197,6 +203,12 @@ export const majorPageMessages = {
     id: "majorPage.notOnMadgrades",
     message: "No grades on Madgrades",
     comment: "On a course a requirement names that has no grade reports",
+  },
+  numberReused: /*i18n*/ {
+    id: "majorPage.numberReused",
+    message: "No grades under this title",
+    comment:
+      "On a course a requirement names whose number belonged to a course with another title before; Madgrades has grades only for that one",
   },
   showAll: /*i18n*/ {
     id: "majorPage.showAll",

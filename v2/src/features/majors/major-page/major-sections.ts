@@ -1,3 +1,8 @@
+import {
+  isOtherCourse,
+  pairNote,
+  shownTitle,
+} from "../../../domain/program/guide-title.ts";
 import { listingCodes } from "../../../domain/program/listing-codes.ts";
 import {
   requirementOutline,
@@ -9,6 +14,7 @@ import type {
   CreditSpan,
   GroupRule,
   MajorView,
+  RequirementOption,
 } from "../../../domain/program/major.ts";
 import type { Grades } from "../../../domain/grades/grades.ts";
 import type { Term } from "../../../domain/terms/term.ts";
@@ -22,6 +28,8 @@ export interface CourseEntry {
   readonly title: string;
   /** Its course page; unset when Madgrades has no course for the listing. */
   readonly href: string | undefined;
+  /** Whether Madgrades' course of this number is an earlier, other one. */
+  readonly numberReused: boolean;
   readonly grades: Grades | undefined;
   /** A to F grades it has given, to rank choices by how often they're taken. */
   readonly taken: number;
@@ -32,6 +40,8 @@ export interface CourseEntry {
 /** One way to meet a line: its courses, taken together. */
 export interface OptionEntry {
   readonly courses: readonly CourseEntry[];
+  /** What the Guide adds after courses taken together: `recommended`. */
+  readonly note: string | undefined;
 }
 
 /** A list of courses, ready to show. */
@@ -55,6 +65,8 @@ export interface GroupSection {
   readonly notes: readonly string[];
   /** Whether it is, or belongs to, one of the options offered before it. */
   readonly option: boolean;
+  /** Whether a sentence above it says how many of its lists to take. */
+  readonly counted: boolean;
 }
 
 /** Something asked for in the Guide's words, with no courses of its own. */
@@ -116,18 +128,38 @@ export function optionTaken(option: OptionEntry): number {
 export function majorSections(view: MajorView): readonly PageSection[] {
   const entry = (listing: string, title: string): CourseEntry => {
     const card = view.courses.get(listing);
-    const course = card?.course;
+    const numberReused =
+      card !== undefined && isOtherCourse(listing, title, card);
+    const course = numberReused ? undefined : card?.course;
     return {
       listing,
       codes: listingCodes(listing),
-      title: course?.title ?? title,
+      title: shownTitle(title, course?.title ?? ""),
+      numberReused,
       // Without the title in the address: a major lists up to 850 courses,
       // and repeating each title was a tenth of the page.
       href: course === undefined ? undefined : courseCanonicalPath(course),
       grades: course === undefined ? undefined : card?.grades,
       taken: course?.graded ?? 0,
-      lastTerm: card?.lastTerm,
+      lastTerm: course === undefined ? undefined : card?.lastTerm,
     };
+  };
+  const optionEntry = ({ listings, title }: RequirementOption): OptionEntry => {
+    // Courses taken together share one title, "General Physics and General
+    // Physics", so each shows its own.
+    const own = (listing: string) =>
+      view.courses.get(listing)?.course?.title ?? "";
+    return listings.length === 1
+      ? {
+          courses: listings.map((listing) => entry(listing, title)),
+          note: undefined,
+        }
+      : {
+          courses: listings.map((listing) =>
+            entry(listing, own(listing) || title),
+          ),
+          note: pairNote(title, listings.map(own)),
+        };
   };
   const used = new Set<string>();
   /** The entry's anchor; a group split in two gives its second part `-2`. */
@@ -153,11 +185,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
         .map((options) =>
           options
             .filter((option) => option.listings.length > 0)
-            .map((option): OptionEntry => ({
-              courses: option.listings.map((listing) =>
-                entry(listing, option.title),
-              ),
-            })),
+            .map(optionEntry),
         )
         .filter((options) => options.length > 0),
     ),
@@ -168,6 +196,7 @@ export function majorSections(view: MajorView): readonly PageSection[] {
         .map((option) => option.title),
     ),
     option: group.option,
+    counted: group.counted,
   });
   return requirementOutline(view.groups).map((section): PageSection => ({
     name: section.name,

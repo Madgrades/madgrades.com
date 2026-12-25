@@ -127,6 +127,14 @@ describe("designationListPath", () => {
     ).toBe("/search?designation=core-gened%2Fsocial-and-behavioral-science");
   });
 
+  it("opens several tags at once, one parameter each", () => {
+    expect(
+      designationListPath(["comm-qr/communication-b", "breadth/humanities"]),
+    ).toBe(
+      "/search?designation=comm-qr%2Fcommunication-b&designation=breadth%2Fhumanities",
+    );
+  });
+
   it("keeps the search page's filters, in place of its own category's", () => {
     const keep = [
       ["designation", "ethnic-st/ethnic-studies"],

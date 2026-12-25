@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { withLocale } from "../../../i18n/i18n.ts";
 import DesignationGone from "./designation-gone.astro";
+import DesignationHeading from "./designation-heading.astro";
 import { genEdListNote } from "../../../i18n/gen-ed-note.ts";
 import { designationListTitle } from "./designation-list-name.ts";
 
@@ -95,7 +96,16 @@ describe("designationListTitle for one tag", () => {
         ),
       );
     expect(title(3)).toContain("Humanities, Literature, or Social Science");
-    expect(title(4)).toBe("Courses with these catalog tags");
+    // A course has any one of a group's tags, never "these" as if all.
+    expect(title(4)).toBe("Courses with any of these catalog tags");
+    expect(
+      withLocale("en", () =>
+        designationListTitle([
+          ...values.slice(0, 3).map((v) => designation("Breadth", v)),
+          designation("Level", "Elementary"),
+        ]),
+      ),
+    ).toBe("Courses with a catalog tag from each group you chose");
   });
 });
 
@@ -134,7 +144,11 @@ describe("genEdListNote", () => {
     const humanities = ["Breadth", "Humanities"] as const;
     const natural = ["Breadth", "Natural Science"] as const;
     expect(note(humanities, ["Ethnic St", "Ethnic Studies"])).toMatch(
-      /In L&S, Literature courses count as Humanities too$/,
+      /In L&S and some other colleges, Literature courses count as Humanities too$/,
+    );
+    // An "or" tag's list opens both areas, so it says both.
+    expect(note(humanities, natural)).toMatch(
+      /Literature courses count as Humanities too, and Biological and Physical Science courses as Natural Science$/,
     );
     expect(note(humanities, ["Breadth", "Literature"])).not.toContain("L&S");
     expect(note(natural, ["Breadth", "Biological Science"])).toMatch(
@@ -147,6 +161,54 @@ describe("genEdListNote", () => {
         ["Breadth", "Physical Science"],
       ),
     ).not.toContain("L&S");
+  });
+});
+
+// The two sets of requirements swapped in a translation would send students
+// to the wrong list, and nothing on the page would look broken.
+describe("genEdListNote in other languages", () => {
+  it.each([
+    ["es", "en el verano de 2026 o después", "antes del verano de 2026"],
+    ["zh-CN", "2026 年夏季或之后", "2026 年夏季之前"],
+  ] as const)("keeps before and after Summer 2026 apart in %s", (...args) => {
+    const [locale, after, before] = args;
+    const note = (category: string, value: string) =>
+      withLocale(locale, () => genEdListNote([{ category, value }]));
+    for (const value of [
+      "Humanities & Arts",
+      "Natural Science & Wellness + Lab",
+    ]) {
+      expect(note("Core GenEd", value)).toContain(after);
+      expect(note("Core GenEd", value)).not.toContain(before);
+    }
+    for (const [category, value] of [
+      ["Breadth", "Literature"],
+      ["Breadth", "Humanities"],
+      ["Breadth", "Natural Science"],
+      ["Breadth", "Humanities or Social Science"],
+      ["Comm QR", "Communication B"],
+      ["Ethnic St", "Ethnic Studies"],
+    ] as const) {
+      expect(note(category, value)).toContain(before);
+      expect(note(category, value)).not.toContain(after);
+    }
+  });
+});
+
+describe("DesignationHeading", () => {
+  it("says the list isn't official and where to check, once", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(DesignationHeading, {
+        props: {
+          designations: [designation("Breadth", "Humanities")],
+          count: "839 courses",
+        },
+      }),
+    );
+    expect(html.match(/Not official, and may be wrong/g)).toHaveLength(1);
+    expect(html).toContain('href="https://registrar.wisc.edu/dars/"');
+    expect(html).toContain('href="https://guide.wisc.edu/courses/"');
   });
 });
 

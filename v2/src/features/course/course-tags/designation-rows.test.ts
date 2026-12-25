@@ -51,12 +51,31 @@ describe("designationRow", () => {
 
   it("shortens the catalog's own Level definitions", () => {
     expect(row("Level", "Elementary").gloss).toBe(
-      "Introductory; usually open to all students, including first-years",
+      "Introductory; some need another course or a placement first",
     );
     // The catalog's one definition of both ("sensible prerequisites") isn't
     // true of the courses with no requisites.
     expect(row("Level", "Intermediate").gloss).toBeUndefined();
     expect(row("Level", "Advanced").gloss).toBeUndefined();
+  });
+
+  // 85 of these courses also take a placement, so none is "needed first".
+  it.each([
+    ["2nd semester language", "Second"],
+    ["3rd semester language", "Third"],
+    ["4th semester language", "Fourth"],
+  ])("gives %s's level, not what it requires", (value, level) => {
+    expect(row("Frgn Lang", value).gloss).toBe(
+      `${level}-semester level; eligible for retroactive credit`,
+    );
+  });
+
+  it("asks for no earlier course in any language note", () => {
+    for (const value of ["1st", "2nd", "3rd", "4th", "5th +"]) {
+      const { gloss } = row("Frgn Lang", `${value} semester language`);
+      expect(gloss).toBeDefined();
+      expect(gloss).not.toMatch(/needs|requires|first;/i);
+    }
   });
 
   it("keeps every note short: one line on desktop, two on a phone", () => {

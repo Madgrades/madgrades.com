@@ -44,24 +44,35 @@ function groupName(group: readonly DesignationList[]): string {
     : formatOrList(group.map(designationName));
 }
 
+/**
+ * Designations named together, as the search combines them: one category's
+ * as alternatives ("Breadth: Humanities or Literature"), and the categories
+ * as all needed ("and").
+ */
+export function designationNames(
+  designations: readonly DesignationList[],
+): string {
+  return formatAndList(
+    [...designationsByCategory(designations).values()].map(groupName),
+  );
+}
+
 /** The most tags a heading names; the filter chips under it name them all. */
 const maxNamed = 3;
 
 /**
  * A designation list's heading: "Courses tagged Core GenEd: ...", not
- * "courses that count for", which each school or college decides. A course
- * needs one of each category's designations, so one category's read as
- * alternatives ("Breadth: Humanities or Literature") and the categories as
- * all needed ("and").
+ * "courses that count for", which each school or college decides. Past
+ * `maxNamed` it still says whether a course has any of them or one of each
+ * category.
  */
 export function designationListTitle(
   designations: readonly DesignationList[],
 ): string {
-  return designations.length > maxNamed
-    ? t(m.titleMany)
-    : t(m.title, {
-        designations: formatAndList(
-          [...designationsByCategory(designations).values()].map(groupName),
-        ),
-      });
+  if (designations.length <= maxNamed) {
+    return t(m.title, { designations: designationNames(designations) });
+  }
+  return designationsByCategory(designations).size === 1
+    ? t(m.titleAnyOf)
+    : t(m.titleOneOfEach);
 }

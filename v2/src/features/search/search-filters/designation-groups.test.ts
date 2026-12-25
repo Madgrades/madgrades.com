@@ -103,6 +103,15 @@ describe("designationGroups", () => {
     expect(gloss("Basket Weaving")).toBeUndefined();
   });
 
+  it("leaves out Honors Optional, which the catalog prints for one course", () => {
+    const honors = [
+      designation("Honors", "Honors Only Courses (H)", "honors/only"),
+      designation("Honors", "Honors Optional (%)", "honors/optional"),
+    ];
+    const group = withLocale("en", () => designationGroups(honors, []))[0];
+    expect(group?.options.map((o) => o.value)).toEqual(["honors/only"]);
+  });
+
   it("is empty without the designations", () => {
     expect(
       withLocale("en", () => designationGroups([], ["level/advanced"])),

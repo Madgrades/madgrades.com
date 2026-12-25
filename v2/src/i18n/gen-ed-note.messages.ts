@@ -35,24 +35,32 @@ export const genEdNoteMessages = {
     comment:
       "Small line under a Breadth tag that names two areas, such as 'Humanities or Social Science': the course can count toward either area, but only one of them. The second sentence is the genEdNote.earlierOrDegree message.",
   },
-  // Undergraduate PDF, page 439: "12 credits in Humanities, including at
-  // least 6 credits in Literature".
+  // Undergraduate PDF, page 439 (L&S): "12 credits in Humanities, including
+  // at least 6 credits in Literature". Human Ecology (page 2013) and Nursing
+  // (page 2074) count Literature too; Business (page 1548) asks for each.
   humanities: /*i18n*/ {
-    id: "genEdNote.humanities",
+    id: "genEdNote.humanitiesList",
     message:
-      "For students who started college before Summer 2026, and for many degrees. In L&S, Literature courses count as Humanities too",
+      "For students who started college before Summer 2026, and for many degrees. In L&S and some other colleges, Literature courses count as Humanities too",
     comment:
       "The line under the heading of the list of courses tagged Breadth: Humanities, which leaves out courses tagged Literature. The first sentence is the genEdNote.earlierOrDegree message. L&S is the College of Letters & Science; Literature and Humanities are tags quoted from the catalog in English.",
   },
   // The same page: "12 credits in Natural Sciences, including at least one
   // 3+ credit course in Biological Science and one 3+ credit course in
-  // Physical Science".
+  // Physical Science". Business (page 1548) counts any of the three.
   naturalScience: /*i18n*/ {
-    id: "genEdNote.naturalScience",
+    id: "genEdNote.naturalScienceList",
     message:
-      "For students who started college before Summer 2026, and for many degrees. In L&S, Biological and Physical Science courses count as Natural Science too",
+      "For students who started college before Summer 2026, and for many degrees. In L&S and some other colleges, Biological and Physical Science courses count as Natural Science too",
     comment:
       "The line under the heading of the list of courses tagged Breadth: Natural Science, which leaves out courses tagged Biological Science or Physical Science. The first sentence is the genEdNote.earlierOrDegree message. L&S is the College of Letters & Science; the areas are tags quoted from the catalog in English.",
+  },
+  humanitiesAndNaturalScience: /*i18n*/ {
+    id: "genEdNote.humanitiesAndNaturalScienceList",
+    message:
+      "For students who started college before Summer 2026, and for many degrees. In L&S and some other colleges, Literature courses count as Humanities too, and Biological and Physical Science courses as Natural Science",
+    comment:
+      "The line under the heading of a list of courses tagged Breadth: Humanities or Natural Science: the genEdNote.humanitiesList and genEdNote.naturalScienceList messages in one.",
   },
   both: /*i18n*/ {
     id: "genEdNote.both",

@@ -10,7 +10,10 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import type { DesignationList } from "../../domain/course/course-tags.ts";
+import type {
+  DesignationList,
+  TagSuggestion,
+} from "../../domain/course/course-tags.ts";
 import {
   algorithmsWithGrades,
   compSciNames,
@@ -52,7 +55,7 @@ function api(
   courses: readonly CourseSuggestion[],
   subjects: readonly Subject[] = [],
   instructors: readonly Instructor[] = [],
-  designations: readonly DesignationList[] = [],
+  designations: readonly TagSuggestion[] = [],
   designationsLead = false,
 ): BrowserApi & {
   readonly queries: string[];
@@ -161,6 +164,28 @@ describe("SearchBox catalog designation lists", () => {
     ).toHaveAttribute(
       "href",
       "/search?level=100&designation=ethnic-st%2Fethnic-studies&designation=breadth%2Fhumanities",
+    );
+  });
+
+  it("offers several tags the words name as one list with all of them", async () => {
+    const both = {
+      slugs: ["comm-qr/communication-b", "breadth/humanities"],
+      name: "Communication B and Breadth: Humanities",
+      courseCount: 23,
+    };
+    renderBox(
+      api([algorithmsWithGrades], [], [], [both], true),
+      "header",
+      true,
+    );
+    await typeQuery("comm b humanities");
+    const option = screen.getByRole("option", {
+      name: "Communication B and Breadth: Humanities 23 courses",
+    });
+    expect(screen.getAllByRole("option")[0]).toBe(option);
+    expect(option).toHaveAttribute(
+      "href",
+      "/search?designation=comm-qr%2Fcommunication-b&designation=breadth%2Fhumanities",
     );
   });
 

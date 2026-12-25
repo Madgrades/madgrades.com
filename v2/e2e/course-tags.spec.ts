@@ -161,7 +161,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     await expect(tags.locator("dd")).toHaveText([
       /^Social & Behavioral Science\s*For students who started college in Summer 2026 or later$/,
       /^Social Science\s*For students who started college before Summer 2026, and for many degrees$/,
-      /^Elementary\s*Introductory; usually open to all students/,
+      /^Elementary\s*Introductory; some need another course or a placement first/,
       /^Counts as liberal arts and science credit\s*Builds the College of Letters & Science's liberal arts/,
     ]);
     await expect(block.locator(".stat-badge")).toHaveCount(0);

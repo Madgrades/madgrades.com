@@ -1352,14 +1352,16 @@ a new entry, not an edit.
   Science & Wellness, because the catalog defines those tags that way (the
   2026-27 undergraduate PDF, page 440, and courses PDF, page 4; api-v2 does
   the matching). Literature stays out of Humanities, and Biological and
-  Physical Science out of Natural Science: adding them is the College of
-  Letters & Science's rule (page 439), so the list says so in words.
+  Physical Science out of Natural Science: adding them is a rule of the
+  College of Letters & Science (page 439) and some other colleges, so the
+  list says so in words, for both halves of an "or" tag.
 - **Tags a search names are links above its results, and picking one never
   widens a search** (2026-12-24, Labs `catalog-tags`). "comm b" as words
   finds 2,099 courses and as a tag 104, so the results page offers the tag
   first. Enter still searches the words, because "comm" or "gen ed" name
-  several lists. api-v2 decides which names lead, for the box and the page,
-  so there is one copy of the names. A tag picked from either keeps the
+  several lists. api-v2 decides which names lead, for the box and the page
+  (other languages and several names at once: the last tag entry below).
+  A tag picked from either keeps the
   other filters and takes the place of its own category's, as two of one
   category mean either one. Under leading lists the box draws no large
   course, which read as one of the list's.
@@ -1438,3 +1440,23 @@ a new entry, not an edit.
     (`first_courses`, `gated_first_courses`). The site never falls
     back to the older fields: against an api-v2 without the new ones, the
     chip is hidden.
+- **Catalog tags are also found by translated names and several at once, and
+  notes claim no more than the catalog does** (2026-12-24, Labs
+  `catalog-tags`).
+  - api-v2 matches one English name. When no tag leads its answer, the site
+    reads the words as tag names in the page's language or English
+    (`src/features/search/named-tags/`), and only when every word is part of
+    a name: none of the 7,416 course titles is. The names live in the
+    message catalogs, where a translator can correct them. "comm b
+    humanities" offers the 29 courses with both, then each tag; a
+    combination no course has is left out. "easy a" offers no tag, because
+    its "a" is a grade.
+  - Past three tags a heading no longer reads as if every course had them
+    all: "any of these" for one group, "one from each group" for several.
+  - A language course's note gives its level only. 85 of the 240 courses
+    from the second semester on also take a placement, so none is "needed
+    first". Elementary says that some need a course or placement: 137 of 778
+    name a course, and 33 a placement.
+  - Every list carries the course page's line that it isn't official.
+  - Honors Optional stays out of the filters: the catalog prints it for one
+    course. Its list still opens from that course.

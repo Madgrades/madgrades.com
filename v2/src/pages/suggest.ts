@@ -13,6 +13,10 @@ import {
 } from "../features/search/labs-suggestions.ts";
 import { queryWithinLimits } from "../features/search/search-query.ts";
 import { currentLocale } from "../i18n/i18n.ts";
+import {
+  allTags,
+  suggestTags,
+} from "../features/search/named-tags/suggest-tags.ts";
 import { noStoreCacheControl } from "../site/cache-control.ts";
 import { scopeSuggestPreview } from "../site/suggest-timeframe.ts";
 
@@ -54,9 +58,27 @@ export const GET: APIRoute = async ({
     query === ""
       ? { courses: [], subjects: [], instructors: [], designations: [] }
       : await api.suggest(query, limit);
+  const wanted = wantedGroups(url.searchParams);
+  const [scoped, offered] = await Promise.all([
+    scopeSuggestPreview(api, raw, preset),
+    wanted.designations && query !== ""
+      ? suggestTags(
+          api,
+          query,
+          { tags: raw.designations, lead: raw.designationsLead === true },
+          () => allTags(api),
+        )
+      : undefined,
+  ]);
   const filtered = suggestionsFor(
-    await scopeSuggestPreview(api, raw, preset),
-    wantedGroups(url.searchParams),
+    offered === undefined
+      ? scoped
+      : {
+          ...scoped,
+          designations: offered.tags,
+          designationsLead: offered.lead,
+        },
+    wanted,
   );
   const found: SuggestResult = {
     ...filtered,

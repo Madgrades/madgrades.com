@@ -1,7 +1,8 @@
 ---
 // The filters a page is showing, as one line of chips for a FilterSheet's
-// summary: each chip's link loads the page without that filter. The line
-// scrolls sideways, so short chips never make it taller; a chip whose label
+// summary: each chip's link loads the page without that filter. On a phone
+// the line scrolls sideways, so short chips never make it taller; wider, the
+// chips wrap, as a mouse can't swipe a line with no scrollbar. A chip whose label
 // is a long name (`wrap`) wraps its label onto more lines instead of cutting
 // it off.
 import { t } from "../../i18n/i18n.ts";
@@ -79,6 +80,12 @@ const { chips } = Astro.props;
 
   .chip :global(.icon) {
     opacity: 0.72;
+  }
+
+  @media (min-width: 768px) {
+    .filter-chips {
+      flex-wrap: wrap;
+    }
   }
 
   /* Thumb-sized on phones. */

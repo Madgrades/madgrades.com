@@ -7,6 +7,7 @@ import type {
   CourseCardView,
   OfferingFilter,
 } from "../../../domain/listing/list-views.ts";
+import { suggestedSlugs } from "../../../domain/course/course-tags.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import {
   coursePath,
@@ -245,12 +246,17 @@ const resolvedMatches: Matches = {
   tags:
     query.compareWith === undefined && catalogTags
       ? (results.matchingDesignations ?? [])
-          .filter((d) => !query.designations.includes(d.slug))
+          .filter((d) =>
+            suggestedSlugs(d).some((s) => !query.designations.includes(s)),
+          )
           .map((d) => ({
-            name: designationName(d),
+            name: "slugs" in d ? d.name : designationName(d),
             href: urlFor({
               query: "",
-              designations: withDesignation(query.designations, d.slug),
+              designations: withDesignation(
+                query.designations,
+                suggestedSlugs(d),
+              ),
               page: 1,
             }),
             count:

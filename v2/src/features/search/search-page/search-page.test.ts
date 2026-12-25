@@ -275,7 +275,7 @@ describe("SearchPage for a catalog designation's list", () => {
     expect(html).toContain(
       'href="/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf"',
     );
-    expect(html).not.toMatch(/\bGuide\b/);
+    expect(html).not.toMatch(/(?<!\(the )\bGuide\b/);
   });
 
   it("counts the courses left after the other filters", async () => {

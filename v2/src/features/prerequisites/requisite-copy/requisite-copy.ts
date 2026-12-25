@@ -45,6 +45,14 @@ export function requiredForSentence(
     : t(m.requiredForNone, { code });
 }
 
+/**
+ * "None" in the page's language when that is all the Guide prints for a
+ * course's requisites; undefined for any other words, quoted as printed.
+ */
+export function noneWord(text: string): string | undefined {
+  return text === "None" ? t(m.noneWord) : undefined;
+}
+
 /** Options a group's row names before it's only counted. */
 const groupOptions = 4;
 

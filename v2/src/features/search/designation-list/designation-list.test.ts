@@ -84,7 +84,7 @@ describe("designationListTitle for one tag", () => {
       withLocale("es", () =>
         designationListTitle([designation("Comm QR", "Communication B")]),
       ),
-    ).toBe("Cursos con la etiqueta Comunicación: Communication B");
+    ).toBe("Cursos etiquetados como Comunicación: Communication B");
   });
 
   it("leaves the names to the chips past three tags", () => {

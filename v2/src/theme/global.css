@@ -447,6 +447,14 @@ p a:hover,
     display: none !important;
   }
 
+  /* What a page folds away prints open, also without JavaScript
+     (site/print-expand.ts opens it in browsers without this part). */
+  [data-print-expand]::details-content {
+    display: block;
+    block-size: auto;
+    content-visibility: visible;
+  }
+
   .timeframe-popover .trigger-label {
     text-decoration: none;
   }
@@ -478,7 +486,8 @@ p a:hover,
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     break-after: avoid;
   }
 
@@ -487,6 +496,7 @@ p a:hover,
   .course-card,
   .content-card,
   .citation-row,
+  .major-page .nested,
   .shortlist-grid .shortlist-col,
   .chart-card:not([data-view="table"]),
   .print-colophon {
@@ -546,6 +556,11 @@ p a:hover,
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
+  }
+
+  /* The fill that marks a chosen filter is gone, so a border says it. */
+  .filter-chip.active {
+    border: 2px solid;
   }
 }
 

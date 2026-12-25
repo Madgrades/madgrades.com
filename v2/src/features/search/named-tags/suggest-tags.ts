@@ -32,6 +32,15 @@ export async function allTags(
 }
 
 /**
+ * The matches without a tag left out of suggestions, unless it is the only
+ * one: "honors" doesn't list Honors Optional, and its full name still does.
+ */
+function offeredOf(matched: OfferedTags): OfferedTags {
+  const tags = matched.tags.filter((tag) => "slugs" in tag || isOffered(tag));
+  return tags.length === 0 ? matched : { ...matched, tags };
+}
+
+/**
  * The tags to offer for `query`: those api-v2 says it names outright, else the
  * ones named in the page's language or several at once, else api-v2's guesses. Several come
  * first as one list, so picking it loses none of them, when any course has
@@ -40,12 +49,13 @@ export async function allTags(
 export async function suggestTags(
   api: Pick<VisitorApi, "searchPage">,
   query: string,
-  found: OfferedTags,
+  matched: OfferedTags,
   all: () => Promise<readonly DesignationList[]>,
 ): Promise<OfferedTags> {
   if (namesNoTag(query)) {
     return { tags: [], lead: false };
   }
+  const found = offeredOf(matched);
   if (found.lead && found.tags.length > 0) {
     return found;
   }
@@ -54,7 +64,7 @@ export async function suggestTags(
     return found;
   }
   if (named.kind === "one") {
-    return { tags: named.tags.filter(isOffered), lead: true };
+    return offeredOf({ tags: named.tags, lead: true });
   }
   const sets = await Promise.all(
     named.sets.map(async (set) => {

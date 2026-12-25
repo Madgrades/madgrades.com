@@ -74,7 +74,7 @@ describe("suggestTags", () => {
     const client = api(1);
     const found = { tags: only("ethnic-st/ethnic-studies"), lead: true };
     const never = () => Promise.reject(new Error("asked for every tag"));
-    expect(await suggestTags(client, "ethnic studies", found, never)).toBe(
+    expect(await suggestTags(client, "ethnic studies", found, never)).toEqual(
       found,
     );
     expect(client.asked).toEqual([]);
@@ -92,11 +92,26 @@ describe("suggestTags", () => {
       tags: only("comm-qr/communication-b"),
       lead: true,
     });
-    expect(await suggestTags(api(1), "comm b hist", found, all)).toBe(found);
+    expect(await suggestTags(api(1), "comm b hist", found, all)).toEqual(found);
   });
 
   it("offers no tag for 'easy a', whatever the API found", async () => {
     const found = { tags: only("comm-qr/communication-a"), lead: false };
     expect(await suggestTags(api(1), "easy a", found, all)).toEqual(nothing);
+  });
+
+  it("leaves out Honors Optional, unless it is what the search names", async () => {
+    const honors = (value: string): DesignationList => ({
+      slug: value,
+      category: "Honors",
+      value,
+      courseCount: 1,
+    });
+    const honorsOnly = honors("Honors Only Courses (H)");
+    const optional = honors("Honors Optional (%)");
+    const offered = (tags: readonly DesignationList[]) =>
+      suggestTags(api(1), "honors", { tags, lead: true }, all);
+    expect((await offered([honorsOnly, optional])).tags).toEqual([honorsOnly]);
+    expect((await offered([optional])).tags).toEqual([optional]);
   });
 });

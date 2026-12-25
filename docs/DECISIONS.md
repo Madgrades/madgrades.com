@@ -1442,7 +1442,8 @@ a new entry, not an edit.
     above the list gives both reasons, and no card says which is its own,
     since a course that many take may lead to nothing.
   - **Each card prints the requisites as the catalog does**, in English in
-    every language, so no condition is lost in a summary. The count of later
+    every language, so no condition is lost in a summary. Only a bare "None"
+    is translated. The count of later
     courses is gone: it credited every option of a "one of" in full, which
     one short line can't say.
   - **The chip stands alone**: a link that also names a level or a term
@@ -1510,3 +1511,23 @@ a new entry, not an edit.
   - Every list carries the course page's line that it isn't official.
   - Honors Optional stays out of the filters: the catalog prints it for one
     course. Its list still opens from that course.
+- **Requisites we couldn't fully read are the Guide's words alone**
+  (2026-12-25, Labs `prerequisites`). 33 pages listed the courses such words
+  name. SPANISH 226 ("SPANISH 204 or placement into SPANISH 226 or SPANISH
+  311") listed itself and SPANISH 311, not SPANISH 204, and said we had no
+  requisites for 204, which we do. The page now draws no rows there; the
+  words stand at the top and "Required for" stays. A course that the Guide
+  itself names in its own requisites, such as MUS PERF 401, still shows: it
+  is repeated each semester, and leaving it out would say there are none.
+  - "Not open to students with credit for PORTUG 101 and 102" is quoted, with
+    no warning: the data stores "and" and "or" alike.
+- **Folded lists print without JavaScript** (2026-12-25). `::details-content`
+  shows a closed `<details>` on paper, and "Show all" hides rows on screens
+  only. The `beforeprint` script stays for browsers without that selector.
+- **An answer missing a lookup is never cached for everyone** (2026-12-25).
+  `/suggest` and `/search` treat majors and catalog tags as extras through
+  `optionalSection`, so one failed call leaves them out, keeps the courses
+  and marks the answer `no-store`.
+- **Honors Optional is suggested only by its full name** (2026-12-25, Labs
+  `catalog-tags`): beside other honors tags, a list of one course would say
+  that no other course has optional honors.

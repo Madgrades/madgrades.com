@@ -63,9 +63,9 @@ export const courseTagsMessages = {
       "Source link under a course's details, opening UW-Madison's General Education website (gened.wisc.edu), which says which students follow Core GenEd and which the earlier requirements: what the link shows, then the source.",
   },
   disclaimer: /*i18n*/ {
-    id: "courseTags.disclaimer",
+    id: "courseTags.disclaimerCurrent",
     message:
-      "Not official, and may be wrong or out of date. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>.",
+      "Not official, and may be wrong or out of date. Tags are from the current catalog, so earlier terms may differ. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>.",
     comment:
       "Shown once under a course's catalog tags, and under the heading of a list of courses by tag. <0> links to UW's official course catalog, the Guide, at the course when there is one; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).",
   },

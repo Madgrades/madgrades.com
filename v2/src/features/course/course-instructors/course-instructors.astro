@@ -85,8 +85,10 @@ const { axes, tiles } = instructorTilesMarkup(
     gap: var(--space-3);
   }
 
-  .show-all-input:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
-    display: none;
+  @media screen {
+    .show-all-input:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
+      display: none;
+    }
   }
 
   .ci-tile {

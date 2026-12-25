@@ -206,6 +206,18 @@ describe("SubjectPage's Where to start chip", () => {
     );
   });
 
+  it("says 'None' in the page's language", async () => {
+    const starting = [{ ...introStart, requisites: "None" }];
+    const html = await withLocale("es", () =>
+      render({
+        view,
+        whereToStart: { ...whereToStart, starting },
+        query: { ...query, start: true },
+      }),
+    );
+    expect(html).toContain("Requisitos: Ninguno");
+  });
+
   it.each([
     [
       "placement or other courses",

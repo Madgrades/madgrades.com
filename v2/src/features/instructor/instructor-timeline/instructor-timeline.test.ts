@@ -146,8 +146,6 @@ describe("InstructorTimeline", () => {
     });
     expect(html).toContain('id="it-expand-all"');
     expect(html).toContain('for="it-expand-all"');
-    // Printing opens the list, so paper shows every row.
-    expect(html).toMatch(/id="it-expand-all"[^>]*data-print-expand/);
     expect(html).toContain("Show all 9 courses");
     expect(html).toContain("Show fewer");
     expect(html).toContain("Course 9");

@@ -26,8 +26,8 @@ export const designationListMessages = {
   source: /*i18n*/ {
     id: "search.designation.source",
     comment:
-      "Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now: what the link shows (the courses' designations), then the source.",
-    message: "Course designations: current course catalog",
+      "Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now: what the link shows (the courses' tags), then the source.",
+    message: "Course tags: current course catalog",
   },
   gone: /*i18n*/ {
     id: "search.designation.gone",

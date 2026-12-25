@@ -19,6 +19,7 @@ import {
   suggestTags,
 } from "../features/search/named-tags/suggest-tags.ts";
 import { noStoreCacheControl } from "../site/cache-control.ts";
+import { optionalSection } from "../site/optional-section.ts";
 import { scopeSuggestPreview } from "../site/suggest-timeframe.ts";
 
 const maxLimit = 10;
@@ -56,22 +57,44 @@ export const GET: APIRoute = async ({
   const preset: TimeframePreset = urlRange ?? locals.timeframePreset ?? "all";
   const api = apiForRequest(request, clientAddress, locals.apiTiming);
   const wanted = wantedGroups(url.searchParams);
+  const cookieDriven =
+    (urlRange === undefined && preset !== "all") || currentLocale() !== "en";
+  // An extra the API can't look up is left out, and marks this `no-store`.
+  const response = {
+    headers: new Headers({
+      "content-type": "application/json",
+      "cache-control": cookieDriven
+        ? noStoreCacheControl
+        : "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
+    }),
+  };
   const answer: SuggestResult =
     query === ""
       ? { courses: [], subjects: [], instructors: [], designations: [] }
       : await api.suggest(query, limit);
   const raw =
     wanted.majors && query !== "" && answer.majors === undefined
-      ? { ...answer, majors: await majorsForMisspelled(api, query) }
+      ? {
+          ...answer,
+          majors: await optionalSection(
+            response,
+            "Majors for a misspelled search",
+            majorsForMisspelled(api, query),
+          ),
+        }
       : answer;
   const [scoped, offered] = await Promise.all([
     scopeSuggestPreview(api, raw, preset),
     wanted.designations && query !== ""
-      ? suggestTags(
-          api,
-          query,
-          { tags: raw.designations, lead: raw.designationsLead === true },
-          () => allTags(api),
+      ? optionalSection(
+          response,
+          "Named tags",
+          suggestTags(
+            api,
+            query,
+            { tags: raw.designations, lead: raw.designationsLead === true },
+            () => allTags(api),
+          ),
         )
       : undefined,
   ]);
@@ -89,14 +112,5 @@ export const GET: APIRoute = async ({
     ...filtered,
     courses: localizeCourseSuggestions(filtered.courses),
   };
-  const cookieDriven =
-    (urlRange === undefined && preset !== "all") || currentLocale() !== "en";
-  return new Response(JSON.stringify(found), {
-    headers: {
-      "content-type": "application/json",
-      "cache-control": cookieDriven
-        ? noStoreCacheControl
-        : "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
-    },
-  });
+  return new Response(JSON.stringify(found), response);
 };

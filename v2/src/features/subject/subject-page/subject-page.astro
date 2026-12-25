@@ -50,6 +50,7 @@ import type {
   StartingCourse,
   WhereToStart as WhereToStartView,
 } from "../../../domain/prerequisites/starting-course.ts";
+import { noneWord } from "../../prerequisites/requisite-copy/requisite-copy.ts";
 import { whereToStartMessages } from "../where-to-start/where-to-start.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -292,11 +293,17 @@ const activeSeason = filteringBySeason ? nextSeason : undefined;
 const [prefix = "", suffix = ""] = t(whereToStartMessages.requisites, {
   text: "\u0000",
 }).split("\u0000");
-const startRow = (course: StartingCourse) => ({
-  course,
-  cues: allRows.find((row) => row.course.code === course.code)?.cues,
-  detail: { prefix, quote: course.requisites, suffix },
-});
+const startRow = (course: StartingCourse) => {
+  const none = noneWord(course.requisites);
+  return {
+    course,
+    cues: allRows.find((row) => row.course.code === course.code)?.cues,
+    detail:
+      none === undefined
+        ? { detailQuote: { prefix, quote: course.requisites, suffix } }
+        : { detail: `${prefix}${none}${suffix}` },
+  };
+};
 const startGroups =
   whereToStart === undefined
     ? []
@@ -666,7 +673,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                     codes={row.course.codes}
                     href={coursePath(row.course)}
                     cues={row.cues}
-                    detailQuote={row.detail}
+                    {...row.detail}
                   />
                 ))}
               </div>
@@ -970,9 +977,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     flex-direction: column;
   }
 
-  :global(.show-all-input:not(:checked)) ~ .levels .level-group-overflow,
-  :global(.show-all-input:not(:checked)) ~ .levels .course-overflow {
-    display: none;
+  @media screen {
+    :global(.show-all-input:not(:checked)) ~ .levels .level-group-overflow,
+    :global(.show-all-input:not(:checked)) ~ .levels .course-overflow {
+      display: none;
+    }
   }
 
   .older {

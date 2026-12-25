@@ -12,6 +12,7 @@ import {
 import { formatAndList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import ShowAll from "../../../ui/show-all/show-all.astro";
+import { noneWord } from "../requisite-copy/requisite-copy.ts";
 import { prerequisitesPageMessages as pm } from "../prerequisites-page/prerequisites-page.messages.ts";
 import { nextRequisitesMessages as m } from "./next-requisites.messages.ts";
 
@@ -44,7 +45,8 @@ const preview = previewCount(rows.length, shownRows);
               >
                 {t(m.requisitesFor, { code: listing })}
               </a>
-              {text !== undefined && <span lang="en">{text}</span>}
+              {text !== undefined &&
+                (noneWord(text) ?? <span lang="en">{text}</span>)}
             </li>
           ))}
         </ul>
@@ -108,8 +110,16 @@ const preview = previewCount(rows.length, shownRows);
     }
   }
 
-  .show-all-input:not(:checked) ~ .nr-rows .is-rest {
-    display: none;
+  @media screen {
+    .show-all-input:not(:checked) ~ .nr-rows .is-rest {
+      display: none;
+    }
+  }
+
+  @media print {
+    .nr-row {
+      break-inside: avoid;
+    }
   }
 
   .nr-missing {

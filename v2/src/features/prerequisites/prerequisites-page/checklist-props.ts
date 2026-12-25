@@ -203,9 +203,11 @@ function laterRole(
 function nothingToCheck(view: PrerequisitesView, code: string): string {
   return view.requirement.kind === "unknown"
     ? t(nextMessages.missing, { courses: code })
-    : view.restrictions.length + view.exclusions.length > 0
-      ? t(m.noneElse)
-      : t(m.none);
+    : view.requirement.kind === "unclear"
+      ? t(m.unclear)
+      : view.restrictions.length + view.exclusions.length > 0
+        ? t(m.noneElse)
+        : t(m.none);
 }
 
 /** The island's props for a course's requisites page. */
@@ -267,13 +269,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
   const requirement: RequirementSection =
     view.requirement.kind === "understood"
       ? { kind: "understood", tree: view.requirement.tree }
-      : view.requirement.kind === "unclear"
-        ? {
-            kind: "unclear",
-            sentence: t(m.unclear),
-            named: view.requirement.named,
-          }
-        : { kind: "line", text: nothingToCheck(view, code) };
+      : { kind: "line", text: nothingToCheck(view, code) };
   const others: Record<number, string> = {};
   const andMore: Record<number, string> = {};
   const stillNeeded: Record<number, string> = {};

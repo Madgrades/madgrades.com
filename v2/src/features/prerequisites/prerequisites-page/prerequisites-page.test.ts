@@ -68,11 +68,16 @@ describe("PrerequisitesPage", () => {
       view(Coverage.PARTIAL, "PSYCH 202 or consent of instructor", {
         type: "unparsed",
         text: "PSYCH 202 or consent of instructor",
+        mentions: ["PSYCH 202"],
       }),
     );
     expect(html).toContain("PSYCH 202 or consent of instructor");
     expect(html).not.toContain('type="checkbox"');
     expect(html).toContain("Not official");
+    expect(html).toContain("We couldn&#39;t fully read these requisites");
+    // No rows, and nothing said of courses it can't tell apart.
+    expect(html).not.toContain("data-prereq-card");
+    expect(html).not.toContain("data-next-requisites");
   });
 
   it("gives the Guide's words once when it can't read them", async () => {

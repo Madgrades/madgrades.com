@@ -4,7 +4,7 @@ import { ShowCoursePrerequisitesPageResponseSchema } from "../../gen/madgrades/v
 import { CourseRequisites_ParseCoverage as Coverage } from "../../gen/madgrades/v2/requisites_pb.ts";
 import { isMet } from "../../domain/prerequisites/checklist.ts";
 import { guideCitation } from "../../domain/prerequisites/guide-requisites.ts";
-import { requisiteListings } from "../../domain/prerequisites/prerequisites-view.ts";
+import { nextRequisites } from "../../domain/prerequisites/next-requisites.ts";
 import {
   and,
   audience,
@@ -283,10 +283,7 @@ describe("prerequisitesViewFromWire", () => {
 
   it("shows a partly read requirement as the Guide's words", () => {
     const view = prerequisitesViewFromWire(page(Coverage.PARTIAL, cs400));
-    expect(view?.requirement).toEqual({
-      kind: "unclear",
-      named: ["COMP SCI 300"],
-    });
+    expect(view?.requirement).toEqual({ kind: "unclear" });
   });
 
   it("says none only on the Guide's word, never when the words are missing", () => {
@@ -324,25 +321,37 @@ describe("prerequisitesViewFromWire", () => {
     });
   });
 
-  it("names the courses an unread text asks for, not a placement's target or an exclusion", () => {
-    // CHEM 103's shape: placement into MATH 114, and a course.
-    const partly = view(
-      Coverage.PARTIAL,
-      "Placement into MATH 114, or PSYCH 202, or something else",
-      or({ type: "placement", targets: ["MATH 114"] }, course("PSYCH 202"), {
+  it("names no course from an unread text, which may name a placement or the course itself", () => {
+    // SPANISH 226's shape, whose listings the API sends no cards for.
+    const unread = view(
+      Coverage.UNPARSED,
+      "SPANISH 204 or placement into PSYCH 403 or SPANISH 311",
+      {
         type: "unparsed",
         text: "x",
-        mentions: ["MATH 118"],
-      }),
-      { exclusions: ["X 1"] },
+        mentions: ["SPANISH 204", "PSYCH 403", "SPANISH 311"],
+      },
     );
-    expect(requisiteListings(partly)).toEqual(["PSYCH 202"]);
-    const unread = view(Coverage.UNPARSED, "ECON 101 prior to Fall 2024", {
-      type: "unparsed",
-      text: "x",
-      mentions: ["ECON 101"],
+    expect(unread.requirement).toEqual({ kind: "unclear" });
+    expect(nextRequisites(unread)).toEqual({ rows: [], missing: [] });
+    const partly = view(
+      Coverage.PARTIAL,
+      "PSYCH 202, or something else",
+      or(course("PSYCH 202"), { type: "unparsed", text: "x" }),
+    );
+    expect(nextRequisites(partly)).toEqual({ rows: [], missing: [] });
+  });
+
+  it.each([
+    ["Not open to students with credit for X 1 and 2", true],
+    ["Not open to students with credit for X 1 or 2", false],
+    ["Not open to students with credit for X 1. Sophomore and up", false],
+  ])("quotes %j rather than read it as either course: %s", (words, quoted) => {
+    const read = view(Coverage.FULL, `A 1. ${words}`, course("A 1"), {
+      exclusions: ["X 1"],
     });
-    expect(requisiteListings(unread)).toEqual(["ECON 101"]);
+    expect(read.restrictions).toEqual(quoted ? [words] : []);
+    expect(read.exclusions).toHaveLength(quoted ? 0 : 1);
   });
 
   it("keeps the Guide's words for a later course it can't sum up", () => {

@@ -34,8 +34,17 @@ const page = (...cards: CourseCard[]): PrerequisitesView => ({
   key: "self",
   guide: undefined,
   requirement: {
-    kind: "unclear",
-    named: cards.map(({ listing }) => listing),
+    kind: "understood",
+    tree: {
+      kind: "all",
+      parts: cards.map(({ listing, key }) => ({
+        kind: "course",
+        listing,
+        key,
+        timing: "before",
+        minGrade: undefined,
+      })),
+    },
   },
   restrictions: [],
   exclusions: [],

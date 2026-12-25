@@ -55,8 +55,7 @@ const moved = movedSubjectUrl(
 if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
-// The enrollment chart's call and "Where to start"'s, made at once. Only
-// browsers with the "Where to start" experiment on pay for its call. The
+// The enrollment chart's call and "Where to start"'s, made at once. The
 // page renders without either section when its call fails.
 const [whereToStart, enrollment] = await Promise.all([
   isFlagOn(Astro.locals.flags, "where-to-start")

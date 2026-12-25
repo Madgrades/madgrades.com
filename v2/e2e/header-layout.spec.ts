@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { isLab, turnOn } from "./labs.ts";
 
 // One header layout on every page (docs/DESIGN.md, "Header", 2026-12-12).
 // Phones: the menu button first on the left, at the same x everywhere; then
@@ -129,12 +130,11 @@ async function rows(page: Page, paths: readonly string[]): Promise<Row[]> {
   return out;
 }
 
+const headerLabs = ["prerequisites", "catalog-tags", "majors"] as const;
+
 async function turnOnLabs(page: Page): Promise<void> {
-  await page.goto("/labs");
-  for (const name of ["prerequisites", "catalog-tags", "majors"]) {
-    const flag = page.locator(`[data-flag='${name}']`);
-    await flag.getByRole("button", { name: "Turn on" }).click();
-    await expect(flag).toHaveAttribute("data-flag-on", "");
+  for (const name of headerLabs) {
+    await turnOn(page, name);
   }
 }
 
@@ -231,7 +231,7 @@ for (const width of phoneWidths) {
         for (const [i, path] of [course, search].entries()) {
           const row = await phoneRow(page, path);
           await expect(page.locator("[data-experiments-on]")).toHaveText(
-            "Labs · 3 on",
+            `Labs · ${String(headerLabs.filter(isLab).length)} on`,
           );
           await expect(page.locator(".site-header")).not.toContainText("Labs");
           expect(across(row)).toBe(plain[i]);

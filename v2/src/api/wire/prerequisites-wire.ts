@@ -4,6 +4,10 @@ import {
   type LaterRequirement,
 } from "../../domain/prerequisites/later-requirement.ts";
 import type { PrerequisitesView } from "../../domain/prerequisites/prerequisites-view.ts";
+import {
+  namesGraduates,
+  standingCondition,
+} from "../../domain/prerequisites/standing.ts";
 import { eitherKey } from "../../domain/prerequisites/ticks.ts";
 import {
   tickKey,
@@ -54,9 +58,8 @@ const strings = (value: JsonValue | undefined): readonly string[] =>
     : [];
 
 /**
- * A condition's tick key: course-db's normalized ID when it has one, so
- * "grad/professional" and "graduate/professional" standing are one tick on
- * every page, or else its kind and words. A condition naming several ("A or
+ * A condition's tick key: course-db's normalized ID when it has one, so two
+ * spellings are one tick on every page, or else its kind and words. A condition naming several ("A or
  * B") is keyed by all of them, so A alone counts for it and never the other
  * way round ({@link eitherKey}).
  */
@@ -88,19 +91,49 @@ export interface TreeKeys {
   readonly courseCode: string;
 }
 
+/** What the requisites around a part of a tree say about it. */
+interface Surroundings {
+  /** Whether it stands under "concurrent enrollment in". */
+  readonly concurrent: boolean;
+  /** Whether another way sets graduates a condition of their own. */
+  readonly graduatesApart: boolean;
+}
+
+const childrenOf = (node: JsonObject): readonly JsonObject[] =>
+  (Array.isArray(node.args) ? node.args : []).flatMap(
+    (arg): readonly JsonObject[] => {
+      const child = asObject(arg);
+      return child === undefined ? [] : [child];
+    },
+  );
+
+const takesGraduates = (node: JsonObject): boolean =>
+  (asString(node.type) === "standing" &&
+    namesGraduates(strings(node.levels))) ||
+  childrenOf(node).some(takesGraduates);
+
+/**
+ * Whether a way asks graduates for more than their standing, such as
+ * "graduate/professional standing and concurrent enrollment in HIST SCI 623".
+ */
+const graduatesNeedMore = (way: JsonObject): boolean =>
+  asString(way.type) === "and"
+    ? takesGraduates(way)
+    : childrenOf(way).some(graduatesNeedMore);
+
 function conditionFrom(
   node: JsonObject,
   type: string,
   courseCode: string,
+  graduatesApart: boolean,
 ): { condition: Condition; key: string } | undefined {
   switch (type) {
-    case "standing": {
-      const levels = strings(node.levels);
-      return {
-        condition: { kind: "standing", levels },
-        key: conditionKey(node, `standing:${levels.join("/")}`),
-      };
-    }
+    case "standing":
+      return standingCondition(
+        strings(node.levels),
+        node.only === true,
+        graduatesApart,
+      );
     case "program": {
       const names = strings(node.names);
       return {
@@ -243,7 +276,7 @@ function limitedExclusion(text: string): string | undefined {
 export function requirementFromTree(
   tree: JsonObject,
   keys: TreeKeys,
-  concurrent = false,
+  around: Surroundings = { concurrent: false, graduatesApart: false },
 ): Requirement | undefined {
   const type = asString(tree.type);
   switch (type) {
@@ -252,16 +285,22 @@ export function requirementFromTree(
     case "concurrent": {
       const args = Array.isArray(tree.args) ? tree.args : [];
       const parts: Requirement[] = [];
-      for (const arg of args) {
+      for (const [index, arg] of args.entries()) {
         const object = asObject(arg);
         const part =
           object === undefined
             ? undefined
-            : requirementFromTree(
-                object,
-                keys,
-                concurrent || type === "concurrent",
-              );
+            : requirementFromTree(object, keys, {
+                concurrent: around.concurrent || type === "concurrent",
+                graduatesApart:
+                  around.graduatesApart ||
+                  (type === "or" &&
+                    args.some(
+                      (other, at) =>
+                        at !== index &&
+                        graduatesNeedMore(asObject(other) ?? {}),
+                    )),
+              });
         if (part === undefined) {
           return undefined;
         }
@@ -286,8 +325,8 @@ export function requirementFromTree(
       return {
         kind: "course",
         listing,
-        key: concurrent ? withTickKey(key) : key,
-        timing: concurrent
+        key: around.concurrent ? withTickKey(key) : key,
+        timing: around.concurrent
           ? "with"
           : tree.concurrent_ok === true
             ? "before-or-with"
@@ -298,7 +337,12 @@ export function requirementFromTree(
     case undefined:
       return undefined;
     default: {
-      const condition = conditionFrom(tree, type, keys.courseCode);
+      const condition = conditionFrom(
+        tree,
+        type,
+        keys.courseCode,
+        around.graduatesApart,
+      );
       return condition === undefined
         ? undefined
         : { kind: "condition", ...condition };

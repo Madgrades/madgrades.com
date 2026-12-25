@@ -58,13 +58,13 @@ describe("groupLabel", () => {
 describe("requiredForSentence", () => {
   it("says what we found, which can't be more than there is", () => {
     expect(requiredForSentence("MATH 221", 48, 9)).toBe(
-      "We found 48 courses in 9 subjects that list MATH 221 as a requisite.",
+      "We found 48 courses in 9 subjects that list MATH 221 as a requisite. Some requisites couldn't be read and may name it too.",
     );
     expect(requiredForSentence("MATH 221", 1, 1)).toBe(
-      "We found 1 course in 1 subject that lists MATH 221 as a requisite.",
+      "We found 1 course in 1 subject that lists MATH 221 as a requisite. Some requisites couldn't be read and may name it too.",
     );
     expect(requiredForSentence("COMP SCI 540", 0, 0)).toBe(
-      "We found no course that lists COMP SCI 540 as a requisite.",
+      "We found no course that lists COMP SCI 540 as a requisite. Some requisites couldn't be read and may name it too.",
     );
   });
 });

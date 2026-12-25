@@ -65,6 +65,13 @@ function levelName(level: string): string {
   return level in levels ? t(levels[level as keyof typeof levels]) : level;
 }
 
+/** A standing's label, by who else it takes. */
+const standings = {
+  "or-higher": m.standingOrHigher,
+  only: m.standingOnly,
+  "as-named": m.standing,
+} as const;
+
 /** How the Guide ties a student to a program, by its own words. */
 const programVerbs = {
   "declared in": m.programDeclaredIn,
@@ -97,7 +104,7 @@ export function conditionCopy(
         // A break after each slash, so "graduate/professional" wraps there
         // on a phone rather than mid-word.
         label: capitalized(
-          t(m.standing, {
+          t(standings[condition.reach], {
             levels: formatOrList(condition.levels.map(levelName)),
           }),
         ).replaceAll("/", "/\u200b"),
@@ -188,12 +195,15 @@ function laterRole(
   if (requirement.kind === "words") {
     return undefined;
   }
-  const { optional, sameTime } = requirement;
-  if (sameTime === "only") {
-    return t(optional ? m.laterOptionSameTime : m.laterMustSameTime, { code });
-  }
+  const { without, sameTime } = requirement;
+  const option = without === "option";
   const parts = [
-    ...(optional ? [t(m.laterOption, { code })] : []),
+    ...(sameTime === "only"
+      ? [t(option ? m.laterOptionSameTime : m.laterMustSameTime, { code })]
+      : option
+        ? [t(m.laterOption, { code })]
+        : []),
+    ...(without === "status" ? [t(m.laterNotForAll, { code })] : []),
     ...(sameTime === "may" ? [t(m.laterMaySameTime)] : []),
   ];
   return parts.length === 0 ? undefined : parts.join(" · ");

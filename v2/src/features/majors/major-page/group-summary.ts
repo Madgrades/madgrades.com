@@ -1,4 +1,5 @@
 import { askingWords } from "../../../domain/program/counted-lists.ts";
+import { guideText } from "../../../domain/program/guide-text.ts";
 import type { GroupSection } from "./major-sections.ts";
 
 /** One line of the overview: what a group asks for, in a few words. */
@@ -27,7 +28,14 @@ export type GroupSummary =
   /** The Guide's own words, when short: "Complete two courses from:". */
   | { readonly kind: "sentence"; readonly text: string }
   /** What a list with no stated rule names: "the catalog lists PSYCH 202". */
-  | { readonly kind: "names"; readonly codes: readonly string[] }
+  | {
+      readonly kind: "names";
+      readonly codes: readonly string[];
+      /** Whether they are one row's choices: "MATH 431 or MATH 309". */
+      readonly choice: boolean;
+    }
+  /** One row of more choices than that: "one of 6 courses". */
+  | { readonly kind: "oneOf"; readonly total: number; readonly pairs: boolean }
   | {
       readonly kind: "counts";
       readonly total: number;
@@ -42,11 +50,24 @@ const namedAtMost = 4;
 /** Longest sentence of the Guide's the overview repeats. */
 const longestSentence = 180;
 
+/** Longest text one sentence can stand for. */
+const longestText = 600;
+
+/** Whether a text is too long, or has too many parts, for the overview. */
+const isLongText = (text: string): boolean =>
+  text.length > longestText ||
+  text.includes("\n") ||
+  (text.length > longestSentence && guideText(text).length > 1);
+
 /**
  * The Guide's words when they are short, or else the sentences of them that
  * ask for a number of courses or credits; undefined when those are long too.
+ * Of a text with lists it repeats nothing: one line would hide the rest.
  */
 export function shortWords(sentence: string): string | undefined {
+  if (isLongText(sentence)) {
+    return undefined;
+  }
   // A sentence the Guide's table cut off starts with "\u2026".
   const whole = sentence.startsWith("\u2026") ? [] : [sentence];
   return [...whole, askingWords(sentence), sentence].find(
@@ -80,7 +101,8 @@ export function groupSummary(group: GroupSection): GroupSummary {
       return {
         kind: "pick",
         count: group.rule.count,
-        total: options.length,
+        // "Pick 2" is of the lines, each of them one course to take.
+        total: group.rule.count === 1 ? options.length : group.lines.length,
         pairs,
       };
     case "credits":
@@ -102,12 +124,17 @@ export function groupSummary(group: GroupSection): GroupSummary {
       if (codes.length === 0) {
         return { kind: "seeList" };
       }
+      if (group.lines.length === 1 && options.length > 1) {
+        return !pairs && codes.length <= namedAtMost
+          ? { kind: "names", codes, choice: true }
+          : { kind: "oneOf", total: options.length, pairs };
+      }
       // "MATH 221 or 211" or a pair would lose its "or" or "with" in a list,
       // unless the pair is all there is.
       return codes.length <= namedAtMost &&
         (options.length === codes.length || options.length === 1) &&
         group.lines.every((line) => line.length === 1)
-        ? { kind: "names", codes }
+        ? { kind: "names", codes, choice: false }
         : { kind: "counts", total: options.length, pairs };
     }
   }

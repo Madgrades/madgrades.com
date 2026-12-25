@@ -64,8 +64,12 @@ describe("requirementFromTree", () => {
         },
         {
           kind: "condition",
-          condition: { kind: "standing", levels: ["graduate/professional"] },
-          key: "standing:graduate-professional",
+          condition: {
+            kind: "standing",
+            levels: ["graduate/professional"],
+            reach: "as-named",
+          },
+          key: "standing:graduate|standing:graduate-professional|standing:professional",
         },
         {
           kind: "condition",
@@ -157,13 +161,13 @@ describe("tick keys", () => {
   });
 
   it("keys 'A or B' by both, in any order, and never as A alone", () => {
-    const standing = (...ids: string[]) =>
-      requirementFromTree({ type: "standing", levels: ["x"], ids }, keys);
-    expect(standing("standing:junior", "standing:senior")).toEqual(
-      standing("standing:senior", "standing:junior"),
+    const placement = (...ids: string[]) =>
+      requirementFromTree({ type: "placement", targets: ["x"], ids }, keys);
+    expect(placement("placement:a", "placement:b")).toEqual(
+      placement("placement:b", "placement:a"),
     );
-    expect(standing("standing:junior", "standing:senior")).not.toEqual(
-      standing("standing:junior"),
+    expect(placement("placement:a", "placement:b")).not.toEqual(
+      placement("placement:a"),
     );
   });
 
@@ -209,6 +213,31 @@ describe("tick keys", () => {
     );
     expect(both).toMatchObject({ kind: "all" });
     expect(both && isMet(both, new Set(["with:listing:A 1"]))).toBe(false);
+  });
+
+  // HISTORY 323, and the same with graduate standing as a way of its own.
+  it("lets graduate standing meet a lower one unless graduates need more", () => {
+    const standing = (level: string) => ({ type: "standing", levels: [level] });
+    const graduate = standing("graduate/professional");
+    const met = (tree: Record<string, unknown>, ticks: readonly string[]) => {
+      const read = requirementFromTree(tree as never, keys);
+      return read !== undefined && isMet(read, new Set(ticks));
+    };
+    const checked = "standing:graduate-professional";
+    const more = {
+      type: "and",
+      args: [graduate, { type: "concurrent", args: [cs("HIST SCI 623")] }],
+    };
+    const apart = { type: "or", args: [standing("junior"), more] };
+    expect(met(apart, [checked])).toBe(false);
+    expect(met(apart, [checked, "with:listing:HIST SCI 623"])).toBe(true);
+    expect(met(apart, ["standing:junior"])).toBe(true);
+    const own = {
+      type: "or",
+      args: [{ type: "and", args: [standing("junior"), cs("A 1")] }, graduate],
+    };
+    expect(met(own, [checked])).toBe(true);
+    expect(met(own.args[0] as never, [checked, "listing:A 1"])).toBe(true);
   });
 
   it("keeps a credit condition's count", () => {
@@ -271,7 +300,7 @@ describe("prerequisitesViewFromWire", () => {
     expect(view?.later[0]).toMatchObject({
       code: "hcmz",
       key: "course:hcmz",
-      requirement: { kind: "understood", optional: false },
+      requirement: { kind: "understood", without: "never" },
     });
     expect(guideCitation(view?.guide)).toEqual({
       academicYear: "2026-27",

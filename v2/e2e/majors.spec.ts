@@ -148,9 +148,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     }
 
     const groups = page.locator("[data-major-group]");
-    await expect(groups.first()).toContainText(
-      "Check the catalog for how many",
-    );
+    await expect(groups.first()).toContainText("Take all of these");
     await expect(page.getByText("Pick one").first()).toBeVisible();
     const card = page
       .locator("[data-major-requirements] .directory-row")
@@ -212,6 +210,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(page.locator("[data-major-requirements] .or")).toHaveCount(0);
     // A list the Guide states no number for shows no rows, only its folded
     // courses, so no three look picked.
+    await page.goto("/majors/mathematics-bs");
     const unread = groups.filter({ hasText: "Check the catalog for how many" });
     await expect(unread.first()).toBeVisible();
     await expect(
@@ -259,16 +258,19 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ).toBeVisible();
     await expect(
       overview.getByRole("link", {
-        name: "The catalog lists MATH 221 and MATH 222",
+        name: "MATH 221 and MATH 222",
       }),
     ).toBeVisible();
-    await overview
-      .getByRole("link", { name: "Choose one from the following" })
-      .click();
-    await expect(page).toHaveURL(/#group-\d+$/);
-    await expect(page.locator(":target")).toContainText(
-      "Choose one from the following",
+    // It leads to its section's heading, which has the name.
+    await overview.getByRole("link", { name: "MATH 221 and MATH 222" }).click();
+    await expect(page.locator(":target")).toHaveText(
+      "Foundational math courses",
     );
+    await expect(page.locator(":target")).toBeInViewport();
+    // A list with a name of its own is where its link leads.
+    await overview.getByRole("link", { name: "Data Ethics" }).click();
+    await expect(page).toHaveURL(/#group-\d+$/);
+    await expect(page.locator(":target")).toContainText("Data Ethics");
   });
 
   test("a long choice shows its 3 most taken courses, then all of them", async ({

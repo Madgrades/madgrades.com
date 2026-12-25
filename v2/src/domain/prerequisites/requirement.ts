@@ -9,6 +9,11 @@ export type Condition =
       readonly kind: "standing";
       /** Such as `sophomore` or `graduate/professional`. */
       readonly levels: readonly string[];
+      /**
+       * Whether higher standings count too, nobody but these, or, for
+       * standings with none above them, just what they say.
+       */
+      readonly reach: "or-higher" | "only" | "as-named";
     }
   | {
       readonly kind: "program";

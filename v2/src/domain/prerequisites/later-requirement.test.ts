@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { laterRequirement, laterStatus } from "./later-requirement.ts";
+import {
+  laterRequirement,
+  laterStatus,
+  type WithoutCourse,
+} from "./later-requirement.ts";
 import {
   withTickKey,
   type CourseTiming,
@@ -20,7 +24,7 @@ const any = (...parts: Requirement[]): Requirement => ({ kind: "any", parts });
 const all = (...parts: Requirement[]): Requirement => ({ kind: "all", parts });
 const senior: Requirement = {
   kind: "condition",
-  condition: { kind: "standing", levels: ["senior"] },
+  condition: { kind: "standing", levels: ["senior"], reach: "or-higher" },
   key: "standing:senior",
 };
 const own = course("CHEM 343");
@@ -36,21 +40,34 @@ const status = (tree: Requirement, ...ticks: string[]) =>
   laterStatus(read(tree), "CHEM 343", new Set(ticks));
 
 describe("laterRequirement", () => {
-  it.each<[string, Requirement, boolean, "may" | "only" | undefined]>([
-    ["the only course", own, false, undefined],
-    ["one of two", any(own, course("CHEM 341")), true, undefined],
+  it.each<[string, Requirement, WithoutCourse, "may" | "only" | undefined]>([
+    ["the only course", own, "never", undefined],
+    ["one of two", any(own, course("CHEM 341")), "option", undefined],
     [
       "one way of two, with a course both share",
       all(any(own, course("CHEM 341")), course("A 1")),
-      true,
+      "option",
       undefined,
     ],
-    ["or senior standing", any(own, senior), true, undefined],
-    ["required with others", all(own, course("A 1")), false, undefined],
-    ["allowed together", course("CHEM 343", "before-or-with"), false, "may"],
-    ["only together", course("CHEM 343", "with"), false, "only"],
-  ])("reads the page's course as %s", (_, tree, optional, sameTime) => {
-    expect(read(tree)).toMatchObject({ optional, sameTime });
+    ["or senior standing", any(own, senior), "status", undefined],
+    // FINANCE 410's shape.
+    [
+      "one of several courses, or senior standing",
+      any(all(own, course("A 1")), senior),
+      "status",
+      undefined,
+    ],
+    [
+      "one of two, with senior standing",
+      all(any(own, course("CHEM 341")), senior),
+      "option",
+      undefined,
+    ],
+    ["required with others", all(own, course("A 1")), "never", undefined],
+    ["allowed together", course("CHEM 343", "before-or-with"), "never", "may"],
+    ["only together", course("CHEM 343", "with"), "never", "only"],
+  ])("reads the page's course as %s", (_, tree, without, sameTime) => {
+    expect(read(tree)).toMatchObject({ without, sameTime });
   });
 
   it.each<[string, Requirement | undefined]>([

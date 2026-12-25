@@ -49,10 +49,16 @@ const saysHowMany =
   /\b(?:one|two|three|four|five|six|all|both)\b|\b\d+ (?:courses?|credits?)\b|^required (?:\w+ ){0,3}courses?\b/i;
 /** A list the Guide adds for information, which nobody has to take from. */
 const forInformation = /^additional information$/i;
+/** One line of choices, which says "One of these" itself. */
+const isOneChoice = (entry: GroupSection): boolean =>
+  entry.lines.length === 1 && entry.lines.flat().length > 1;
 /** Whether nothing on the page says how much of a list is needed. */
 const uncounted = (entry: GroupSection, section: PageSection): boolean =>
   entry.rule.kind === "unstated" &&
   entry.sentence === undefined &&
+  // The credits beside a list are how much of it.
+  entry.credits === undefined &&
+  !isOneChoice(entry) &&
   !entry.option &&
   !entry.counted &&
   !saysHowMany.test(entry.heading ?? section.name ?? "") &&
@@ -129,14 +135,23 @@ const summaryText = (group: GroupSection): string => {
     case "sentence":
       return summary.text;
     case "names":
-      return t(m.summaryNames, { courses: formatAndList(summary.codes) });
+      return t(m.summaryNames, {
+        courses: summary.choice
+          ? formatOrList(summary.codes)
+          : formatAndList(summary.codes),
+      });
+    case "oneOf":
+      return t(m.summaryOneOf, {
+        count: summary.total,
+        pairs: summary.pairs ? "yes" : "no",
+      });
     case "counts":
       return t(m.summaryCounts, {
         count: summary.total,
         pairs: summary.pairs ? "yes" : "no",
       });
     case "seeList":
-      return t(m.summarySeeList);
+      return t(m.summarySeeText);
   }
 };
 /**
@@ -158,7 +173,7 @@ export const overviewText = (
       : // The number is in words too long to repeat here.
         joined(
           text,
-          asksForNumber(entry.sentence ?? "") ? t(m.summarySeeList) : undefined,
+          asksForNumber(entry.sentence ?? "") ? t(m.summarySeeText) : undefined,
         );
   }
   const words =
@@ -169,7 +184,7 @@ export const overviewText = (
         : entry.sentence === undefined
           ? undefined
           : short === undefined
-            ? t(m.summarySeeList)
+            ? t(m.summarySeeText)
             : english(short);
   return joined(
     words,

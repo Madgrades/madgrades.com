@@ -255,6 +255,48 @@ describe("the checklist from the API's shape", () => {
     expect(statusOf(root, "L 1")).toBe("Also requires B 1");
   });
 
+  it("counts a higher standing, checked on another page, for a lower minimum", async () => {
+    const standing = (level: string, only = false) => ({
+      type: "standing",
+      levels: [level],
+      only,
+    });
+    // COMP SCI 570's page, then GEN BUS 311's and one that names 403.
+    const first = show(page(standing("junior")));
+    await act(() => {
+      first.querySelector<HTMLInputElement>("input")?.click();
+    });
+    const stored = [...readTicks()];
+    cleanup();
+    const root = show(
+      page(standing("sophomore"), [
+        { listing: "L 1", tree: and(own, standing("sophomore")) },
+        { listing: "L 2", tree: and(own, standing("senior")) },
+        { listing: "L 3", tree: or(own, standing("senior", true)) },
+      ]),
+      ...stored,
+    );
+    await waitFor(() => {
+      expect(resultOf(root)).toContain("you've met the requisites");
+    });
+    expect(root.querySelector("[data-prereq-before]")?.textContent).toContain(
+      "Sophomore standing or higher",
+    );
+    expect(root.querySelector("input")?.checked).toBe(true);
+    expect(statusOf(root, "L 1")).toBe("✓ You'd meet the requisites");
+    expect(statusOf(root, "L 2")).toBe(
+      "Also requires senior standing or higher",
+    );
+    expect(roleOf(root, "L 3")).toBe(
+      "Some standings or programs don't need PSYCH 403",
+    );
+    // Unchecking the lower standing takes back the check that met it.
+    await act(() => {
+      root.querySelector<HTMLInputElement>("input")?.click();
+    });
+    expect([...readTicks()]).toEqual([]);
+  });
+
   it("never sums up a later course it couldn't read", async () => {
     const text = "PSYCH 403 and two of its kind";
     const root = show(

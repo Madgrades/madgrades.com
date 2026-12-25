@@ -35,7 +35,7 @@ const own = course("CHEM 343");
 const understood = (tree: Requirement): LaterRequirement => ({
   kind: "understood",
   tree,
-  optional: false,
+  without: "never",
   sameTime: undefined,
 });
 const row = (requirement: LaterRequirement, ...ticks: string[]) =>

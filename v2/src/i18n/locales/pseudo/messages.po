@@ -361,6 +361,12 @@ msgstr ""
 msgid "majorPage.showCourses"
 msgstr ""
 
+#. As majorPage.showCourses, when some of the options are courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showOptions"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.moreSubjects"
@@ -372,16 +378,16 @@ msgstr ""
 msgid "majorPage.ruleAll"
 msgstr ""
 
-#. How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' It says 'found' since a course whose requisites we couldn't read may be missing
+#. How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' The second sentence: we couldn't read the requisites of a few courses, so the count may leave some out
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.requiredForFound"
+msgid "requisites.requiredForRead"
 msgstr ""
 
-#. How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.'
+#. How many courses name this one in their requisites, such as 'We found 23 courses that list COMP SCI 540 as a requisite.', then that we couldn't read the requisites of a few courses, so the count may leave some out
 #. js-lingui-explicit-id
 #: src/features/course/course-requisites/course-requisites.messages.ts
-msgid "courseRequisites.listedByFound"
+msgid "courseRequisites.listedByRead"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -616,6 +622,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.standing"
+msgstr ""
+
+#. Class standing card that takes nobody else, such as 'Junior or senior standing only'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingOnly"
+msgstr ""
+
+#. Class standing card for a minimum, such as 'Sophomore standing or higher': juniors, seniors and graduate students count too, so it must not read as 'a second-year student'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingOrHigher"
 msgstr ""
 
 #. Browser tab title of a major's page; {major} is like 'Computer Sciences, BS'
@@ -1351,6 +1369,12 @@ msgstr ""
 msgid "ai.othersText"
 msgstr ""
 
+#. Overview line for a single row that is any one of several courses, when the data doesn't say whether the row is required; {pairs} is yes when some are courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryOneOf"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.any"
@@ -1686,10 +1710,10 @@ msgstr ""
 msgid "majorPage.ruleUnstatedLists"
 msgstr ""
 
-#. One line above the first checkbox of a course's requisites
+#. Muted line above the first checkbox of a course's requisites: what to check there
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.checkHint"
+msgid "requisites.checkHintCredit"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5210,16 +5234,16 @@ msgstr ""
 msgid "majorStanding.seeCatalog"
 msgstr ""
 
-#. Overview line for a list that names no single course, such as 'Any DANCE course'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.summarySeeList"
-msgstr ""
-
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.majors.summary"
+msgstr ""
+
+#. Overview line, a link to the catalog's own text further down the same page, for a requirement worded too long to repeat here
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summarySeeText"
 msgstr ""
 
 #. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
@@ -5565,6 +5589,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.plans"
+msgstr ""
+
+#. On a course in the 'Required for' list that needs this page's course, except from students with a standing or in a program its requisites name
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterNotForAll"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -6665,9 +6695,10 @@ msgstr ""
 msgid "majorPage.noRequirements"
 msgstr ""
 
+#. As requisites.requiredForRead, when we found none
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.requiredForNoneFound"
+msgid "requisites.requiredForNoneRead"
 msgstr ""
 
 #. On a major's page when nobody has read the newest catalog for closing notices yet

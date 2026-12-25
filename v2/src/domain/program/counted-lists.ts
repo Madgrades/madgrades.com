@@ -14,7 +14,7 @@ const overLists =
 
 /** Its sentences and bullets; the periods of "C.E. 1500" end none. */
 const sentencesOf = (text: string): readonly string[] =>
-  text.split(/(?<=(?<!\p{Lu})[.;:])\s+(?=[\p{Lu}\u2022\d])/u);
+  text.split(/(?<=(?<!\p{Lu})[.;:])\s+(?=[\p{Lu}\u2022\d])|\n/u);
 
 /**
  * Whether a sentence of the Guide's asks for a number of courses or credits:

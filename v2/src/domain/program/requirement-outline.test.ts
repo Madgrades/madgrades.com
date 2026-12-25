@@ -28,20 +28,34 @@ const group = (
   ...more,
 });
 
+/** A row of courses any one of which meets it. */
+const oneOf = (...listings: string[]) => ({
+  ownCredits: false,
+  options: listings.map((listing) => ({ listings: [listing], title: "" })),
+});
+
 const entriesOf = (...groups: RequirementGroup[]) =>
   requirementOutline(groups).flatMap((section) => section.entries);
 
 describe("requirementOutline: how many", () => {
-  it("never says all of a list whose label says nothing", () => {
+  it("says all where the data does, with a label or without", () => {
     expect(entriesOf(group("", all, ["A 1", "A 2"]))[0]).toMatchObject({
-      rule: unstated,
+      rule: all,
     });
-  });
-
-  it("says all when the label does", () => {
     expect(
       entriesOf(group("Complete all of the following:", all, ["A 1", "A 2"])),
     ).toMatchObject([{ rule: all, sentence: undefined }]);
+  });
+
+  it("says all for a count of every line", () => {
+    // French: 228, 271 and one of six.
+    expect(
+      entriesOf(
+        group("Complete three courses from:", courses(3), [], {
+          lines: [oneOf("A 1"), oneOf("B 1"), oneOf("C 1", "C 2")],
+        }),
+      ),
+    ).toMatchObject([{ rule: all, sentence: undefined, lines: { length: 3 } }]);
   });
 
   it("doesn't say a count the list can't be a choice for", () => {
@@ -149,20 +163,18 @@ describe("requirementOutline: the label's own words", () => {
     ).not.toMatchObject([{ name: "One of the following" }]);
   });
 
-  it("asks for one of a single line of choices", () => {
-    const choices = group("Statics", unstated, [], {
-      lines: [
-        {
-          ownCredits: false,
-          options: [
-            { listings: ["A 1"], title: "" },
-            { listings: ["A 2"], title: "" },
-          ],
-        },
-      ],
-    });
-    expect(entriesOf(choices)).toMatchObject([
-      { name: "Statics", rule: courses(1) },
+  it("picks one of a single row of choices only where the data or label asks", () => {
+    const row = (label: string, rule: Rule) =>
+      entriesOf(
+        group(label, rule, [], { lines: [oneOf("MATH 431", "MATH 309")] }),
+      );
+    // Mathematics' additional electives, which nobody has to take.
+    expect(row("", unstated)).toMatchObject([{ rule: unstated }]);
+    expect(row("Engr Comm 1", all)).toMatchObject([
+      { name: "Engr Comm 1", rule: courses(1) },
+    ]);
+    expect(row("Select one of the following:", unstated)).toMatchObject([
+      { rule: courses(1), sentence: undefined },
     ]);
   });
 
@@ -380,6 +392,120 @@ describe("requirementOutline: numbered options no words introduce", () => {
   });
 });
 
+describe("requirementOutline: kinds of course side by side", () => {
+  const shown = (...groups: RequirementGroup[]) =>
+    entriesOf(...groups).map((entry) => [entry.name, entry.sentence]);
+  const inCollege = "Courses numbered 300+ in the CoE";
+  const inScience = "Courses numbered 300+ in MATH, PHYSICS and STAT";
+
+  it("never makes one the heading of the next", () => {
+    expect(
+      shown(
+        group("Choose from the following courses:", unstated),
+        group(inCollege, unstated),
+        group(`${inScience} (except STAT 301) departments`, unstated),
+        group("Students may also propose any class.", unstated),
+      ),
+    ).toEqual([
+      [undefined, "Choose from the following courses"],
+      [undefined, inCollege],
+      [undefined, `${inScience} (except STAT 301) departments`],
+      [undefined, "Students may also propose any class."],
+    ]);
+  });
+
+  it("ends a list of departments before the next sentence", () => {
+    const next = `${inScience} and other departments may be used`;
+    expect(
+      shown(
+        group("Nuclear Engineering", unstated),
+        group("Engineering Physics", unstated),
+        group(next, unstated),
+      ),
+    ).toEqual([
+      [undefined, "Nuclear Engineering"],
+      [undefined, "Engineering Physics"],
+      [undefined, next],
+    ]);
+  });
+
+  it("keeps a name over what it asks for", () => {
+    expect(
+      shown(
+        group("Capstone", unstated),
+        group("Electives", unstated),
+        group("Select electives to reach 120 credits", unstated),
+      )[1],
+    ).toEqual(["Electives", "Select electives to reach 120 credits"]);
+  });
+});
+
+describe("requirementOutline: notes about the rows before them", () => {
+  const note = "MATH 390 will only count once toward the major.";
+  const labels = (...groups: RequirementGroup[]) =>
+    entriesOf(...groups).map((entry) => entry.sentence);
+
+  it("puts each over the rows it limits", () => {
+    const entries = entriesOf(
+      group("", unstated, ["MATH/STAT 431", "MATH/STAT 309"]),
+      group("At most one of STAT/ MATH 309 and 431 counts.", unstated, [
+        "MATH 321",
+        "MATH 390",
+      ]),
+      group(note, unstated, ["MATH 407"]),
+    );
+    expect(
+      entries.map((entry) => [
+        entry.sentence,
+        ...(entry.kind === "list"
+          ? entry.lines.map((line) => line.options[0]?.listings[0])
+          : []),
+      ]),
+    ).toEqual([
+      [
+        "At most one of STAT/ MATH 309 and 431 counts.",
+        "MATH/STAT 431",
+        "MATH/STAT 309",
+      ],
+      // Not limited, though the data has it in one list with MATH 390.
+      [undefined, "MATH 321"],
+      [note, "MATH 390"],
+      [undefined, "MATH 407"],
+    ]);
+  });
+
+  it("leaves one that names its own rows, or stands under a label", () => {
+    expect(
+      labels(
+        group("", unstated, ["MATH 390"]),
+        group(note, unstated, ["MATH 390", "MATH 407"]),
+      ),
+    ).toEqual([undefined, note]);
+    expect(
+      labels(
+        group("Complete these in any order.", unstated, ["MATH 390"]),
+        group(note, unstated, ["MATH 407"]),
+      ),
+    ).toEqual(["Complete these in any order.", note]);
+  });
+});
+
+describe("requirementOutline: long words-only groups", () => {
+  it("keeps the lines and bullets of a text, and its name apart", () => {
+    const text = "Complete 12 credits.\n\u2022 One lab\n\u2022 One seminar";
+    expect(entriesOf(group(`Breadth: ${text}`, unstated))).toMatchObject([
+      { kind: "statement", name: "Breadth", sentence: text, asks: true },
+    ]);
+  });
+
+  it("keeps a text that speaks of students interested in the major", () => {
+    const text = "Students interested in the major meet an advisor first.";
+    expect(entriesOf(group(text, unstated))).toMatchObject([
+      { sentence: text },
+    ]);
+  });
+});
+
 describe("requirementOutline: rows the table broke up", () => {
   it("makes a bare or join the rows on each side of it", () => {
     const entries = entriesOf(
@@ -443,16 +569,49 @@ describe("requirementOutline: sections", () => {
       false,
       false,
     ]);
-    expect(
-      paths(
-        group(
-          "Students must complete 1 of 3 focus areas: 1. Turf 2. Soil",
-          courses(1),
-        ),
-        track("Turf"),
-        track("Soil"),
-      ),
-    ).toEqual([false, true, true]);
+  });
+
+  it("leaves the doubt out where a sentence says to choose one", () => {
+    const track = (name: string) =>
+      group("", unstated, ["A 1"], { section: name });
+    for (const words of [
+      "Choose one of the following two focus areas.",
+      "Students must complete 1 of 3 focus areas: 1. Turf 2. Soil",
+      "Students must complete either Option A, or Option B, for 16 credits.",
+      "Select an emphasis",
+    ]) {
+      expect(
+        requirementOutline([
+          group(words, unstated),
+          track("Fusion Focus Area"),
+          track("Nuclear Focus Area"),
+        ]).map((section) => section.path),
+        words,
+      ).toEqual([false, false, false]);
+    }
+  });
+
+  it("finds focus areas headed by their names alone from the summary", () => {
+    // Engineering Physics, whose Guide says to choose one of the three.
+    const sections = (row: string) =>
+      requirementOutline([
+        group(row, unstated, [], { section: "SUMMARY OF REQUIREMENTS" }),
+        ...[
+          "ENGINEERING SCIENCE",
+          "Research and Development",
+          "Nanoengineering",
+          "Scientific Computing",
+          "TECHNICAL ELECTIVE",
+        ].map((section) => group("", unstated, ["A 1"], { section })),
+      ]).map((section) => section.path);
+    expect(sections("Research & Development / Focus Area Electives")).toEqual([
+      false,
+      false,
+      true,
+      true,
+      false,
+    ]);
+    expect(sections("Research & Development")).not.toContain(true);
   });
 
   it("names a section as the Guide does, without its boilerplate", () => {

@@ -91,11 +91,18 @@ export const majorPageMessages = {
       "the catalog lists {pairs, select, yes {{count, plural, one {# option} other {# options}}} other {{count, plural, one {# course} other {# courses}}}}",
     comment: "Overview line for a long list whose rule the data doesn't give",
   },
-  summarySeeList: /*i18n*/ {
-    id: "majorPage.summarySeeList",
-    message: "see the catalog's words",
+  summarySeeText: /*i18n*/ {
+    id: "majorPage.summarySeeText",
+    message: "see the full text below",
     comment:
-      "Overview line for a list that names no single course, such as 'Any DANCE course'",
+      "Overview line, a link to the catalog's own text further down the same page, for a requirement worded too long to repeat here",
+  },
+  summaryOneOf: /*i18n*/ {
+    id: "majorPage.summaryOneOf",
+    message:
+      "any one of {pairs, select, yes {{count, plural, one {# option} other {# options}}} other {{count, plural, one {# course} other {# courses}}}}",
+    comment:
+      "Overview line for a single row that is any one of several courses, when the data doesn't say whether the row is required; {pairs} is yes when some are courses taken together",
   },
   summaryPickOption: /*i18n*/ {
     id: "majorPage.summaryPickOption",
@@ -222,6 +229,13 @@ export const majorPageMessages = {
       "{count, plural, one {Show # listed course} other {Show # listed courses}}",
     comment:
       "Opens the courses of a requirement group whose rule we don't have; they start folded",
+  },
+  showOptions: /*i18n*/ {
+    id: "majorPage.showOptions",
+    message:
+      "{count, plural, one {Show # listed option} other {Show # listed options}}",
+    comment:
+      "As majorPage.showCourses, when some of the options are courses taken together",
   },
   samplePlan: /*i18n*/ {
     id: "majorPage.samplePlan",

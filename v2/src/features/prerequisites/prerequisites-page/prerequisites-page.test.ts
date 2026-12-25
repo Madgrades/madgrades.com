@@ -184,7 +184,7 @@ describe("PrerequisitesPage", () => {
       }),
     );
     expect(html).toContain(
-      "We found 3 courses in 2 subjects that list PSYCH 403 as a requisite.",
+      "We found 3 courses in 2 subjects that list PSYCH 403 as a requisite. Some requisites couldn&#39;t be read and may name it too.",
     );
     expect(html).toMatch(
       /Its requisites:(<!-- -->)? ?<span lang="en"[^>]*>PSYCH 403 and two others</,
@@ -198,7 +198,7 @@ describe("PrerequisitesPage", () => {
     );
     const alone = await render(view(Coverage.NONE, "None", undefined));
     expect(alone).toContain(
-      "We found no course that lists PSYCH 403 as a requisite.",
+      "We found no course that lists PSYCH 403 as a requisite. Some requisites couldn&#39;t be read and may name it too.",
     );
   });
 

@@ -7,7 +7,8 @@ import { PrerequisiteChecklist } from "./prerequisite-checklist.tsx";
 const labels: ChecklistLabels = {
   requiredForLink: "Required for (1)",
   requisitesHeading: "Requisites",
-  checkHint: "Check what you've taken to see what's left",
+  checkHint:
+    "Check what you've taken, are taking now, or have AP or transfer credit for",
   clear: "Clear ({count})",
   required: "Required",
   oneOfThese: "One of these",
@@ -51,7 +52,7 @@ const labels: ChecklistLabels = {
     "If you already have credit for COMP SCI 200, you can't also take this course for credit. They usually cover similar material.",
   laterHeading: "Courses that list COMP SCI 400 as a requisite",
   laterCount:
-    "We found 1 course in 1 subject that lists COMP SCI 400 as a requisite.",
+    "We found 1 course in 1 subject that lists COMP SCI 400 as a requisite. Some requisites couldn't be read and may name it too.",
   laterMetCount: {},
   otherWays: "Or instead:",
   partWays: "Some of these have other options in the list above.",
@@ -100,7 +101,11 @@ const tree: Requirement = {
     course("course:mgeo", "COMP SCI 300"),
     {
       kind: "condition",
-      condition: { kind: "standing", levels: ["graduate/professional"] },
+      condition: {
+        kind: "standing",
+        levels: ["graduate/professional"],
+        reach: "as-named",
+      },
       key: "standing:graduate-professional",
     },
   ],
@@ -146,7 +151,7 @@ const base = {
           requirement: {
             kind: "understood" as const,
             tree: course("course:nzkh", "COMP SCI 400"),
-            optional: false,
+            without: "never" as const,
             sameTime: undefined,
           },
         },

@@ -31,7 +31,13 @@ const overview = sections
       (entry.kind === "statement" ? entry.asks : !entry.option)
         ? [
             {
-              id: entry.id,
+              // Under a heading of its section's alone, the link starts at it.
+              id:
+                index === 0 &&
+                entry.heading === undefined &&
+                section.name !== undefined
+                  ? section.id
+                  : entry.id,
               name: entry.heading ?? (headed ? undefined : section.name),
               rule: overviewText(section.entries, entry, index),
             },

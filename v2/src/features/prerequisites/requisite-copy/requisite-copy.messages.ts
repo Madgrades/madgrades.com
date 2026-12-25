@@ -57,15 +57,17 @@ export const requisiteCopyMessages = {
       "A row standing for several requisites that are all needed, inside a box",
   },
   requiredFor: /*i18n*/ {
-    id: "requisites.requiredForFound",
+    id: "requisites.requiredForRead",
     message:
-      "{count, plural, one {We found # course in {subjects, plural, one {# subject} other {# subjects}} that lists {code} as a requisite.} other {We found # courses in {subjects, plural, one {# subject} other {# subjects}} that list {code} as a requisite.}}",
+      "{count, plural, one {We found # course in {subjects, plural, one {# subject} other {# subjects}} that lists {code} as a requisite.} other {We found # courses in {subjects, plural, one {# subject} other {# subjects}} that list {code} as a requisite.}} Some requisites couldn't be read and may name it too.",
     comment:
-      "How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' It says 'found' since a course whose requisites we couldn't read may be missing",
+      "How many courses name this one in their requisites, and in how many subjects, such as 'We found 23 courses in 6 subjects that list COMP SCI 540 as a requisite.' The second sentence: we couldn't read the requisites of a few courses, so the count may leave some out",
   },
   requiredForNone: /*i18n*/ {
-    id: "requisites.requiredForNoneFound",
-    message: "We found no course that lists {code} as a requisite.",
+    id: "requisites.requiredForNoneRead",
+    message:
+      "We found no course that lists {code} as a requisite. Some requisites couldn't be read and may name it too.",
+    comment: "As requisites.requiredForRead, when we found none",
   },
   citation: /*i18n*/ {
     id: "requisites.citation",

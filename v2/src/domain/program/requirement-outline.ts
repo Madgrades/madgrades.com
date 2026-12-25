@@ -6,6 +6,14 @@ import type {
   RequirementLine,
 } from "./major.ts";
 import { asksForNumber, quantity, withCounted } from "./counted-lists.ts";
+import { cleaned } from "./guide-text.ts";
+import { pathSections } from "./requirement-paths.ts";
+import {
+  hasRows,
+  longestName,
+  plainPick,
+  repairedGroups,
+} from "./requirement-rows.ts";
 
 /** Something the Guide asks for in a sentence, with no courses of its own. */
 export interface RequirementStatement {
@@ -58,9 +66,6 @@ export interface OutlineSection {
 const notTheMajor =
   /^(?:\d+ )?(?:preparation for|planning for|preparatory|recommended|advising|cals |college requirements|graduate study|summary of|(?:admission|completion) requirements$)|\binterested in\b|\btry these\b/i;
 
-/** A label that is the rest of an alternative, such as `or E C E/ Ethics…`. */
-const alternativeWords = /^or\b|\/$/i;
-
 /** A label that is part of a table's row, such as `3-4 Asia` or `Present)`. */
 const lowerStart = /^(?!or\b)[a-z]/;
 const tableScraps =
@@ -71,12 +76,13 @@ const tableScraps =
  * the label's end `(4 courses)`, `(all required)` or, after a dash, `one course`.
  */
 const rulePhrase =
-  /\s*\((?:complete|select|choose|take)\b[^)]*\)|(?:^|\s*[:\u2014\u2013-]+)\s*(?:complete|select|choose|take)\b.*$|\s*(?:\((?:[a-z\d]+ )?(?:required|minimum|courses?)\)|[\u2014\u2013]\s*[a-z\d]+ courses?)\s*:?$/i;
+  /\s*\((?:complete|select|choose|take)\b[^)]*\)|(?:^|\s*[:\u2014\u2013-]+)\s*(?:complete|select|choose|take)\b.*$|\s*(?:\((?:[a-z\d]+ )?(?:required|minimum|courses?)\)|[\u2014\u2013]\s*[a-z\d]+ courses?)\s*:?$/is;
+
+/** A name that is a kind of course itself: `E C E 300-699`. */
+const courseNumbers = /\b\d{3}\b/;
 
 const asks =
   /^(?:and |prior to graduation, )?(?:complete|select|choose|take|students|must|every student|you|at least|at most|up to|additional credits|any|only|one elective|one of|all|(?:one|two|three|four|five|six|\d+) (?:courses?|credits?))\b/i;
-
-const longestName = 60;
 
 /** A line that adds to others, not a name: a bullet, a footnote, "And one of". */
 const note = /^(?:[\u2022*]|see\b|and one\b)/i;
@@ -90,27 +96,9 @@ const plainWords = new Set(
 
 const optionLabel = /^option\s+[\dA-Z]\b/i;
 
-/** "Select one of the following:" and no word more. */
-const plainPick =
-  /^(?:complete|select|choose|take) (?:at least )?one of the following:?$/i;
-
-/** The Guide's text without web addresses and page references. */
-function cleaned(text: string): string {
-  return text
-    .replace(/\s*\((?:https?:|p\. ?\d)[^)]*(?:\)|$)/gi, "")
-    .replace(/\s*\((?:e\.g\.,?)?\s*$/, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 const isScrap = (text: string) =>
   !asks.test(text) &&
   (lowerStart.test(text) || (tableScraps.test(text) && !quantity.test(text)));
-
-const isAlternative = (text: string) =>
-  alternativeWords.test(text) &&
-  text.length <= longestName &&
-  !quantity.test(text);
 
 /**
  * The end of a sentence the table broke off, marked as one, or undefined for
@@ -123,6 +111,7 @@ function isName(text: string): boolean {
   return (
     text !== "" &&
     text.length <= longestName &&
+    !text.includes("\n") &&
     !asks.test(text) &&
     !text.endsWith(".") &&
     !note.test(text) &&
@@ -165,14 +154,6 @@ export function sectionName(section: string): string | undefined {
   return inner ?? (text === text.toUpperCase() ? sentenceCase(text) : text);
 }
 
-/** Section headings that name one path of several: `Fusion Plasma Focus Area`. */
-const pathWords =
-  /\b(?:focus|emphasis|track|pathway|concentration)$|\bfocus area$|^focus areas\b|\boption [A-Z] \(/i;
-
-/** `Students must complete 1 of 3 focus areas: …`, which names the paths. */
-const pathChoice =
-  /\b(?:one|1|either)\b.*\b(?:focus areas?|emphas[ei]s|tracks?|pathways?|depth (?:areas?|categor))/i;
-
 /** What a label says after the name it starts with: `Complete all three`. */
 function afterName(whole: string, name: string | undefined): string {
   if (name === undefined || !whole.startsWith(name)) {
@@ -201,23 +182,23 @@ function offered(group: RequirementGroup): number {
 }
 
 /**
- * How much of a list to say it needs. "All" only when the Guide's label says
- * so: a list with no label arrives as `all` from older data, which is a
- * guess. A count the list can't be a choice for ("5 of 2") is not said.
+ * How much of a list to say it needs. A count the list can't be a choice for
+ * ("5 of 2") is not said, and a count of every line is all of them.
  */
-function ruleOf(group: RequirementGroup, label: string): GroupRule {
+function ruleOf(group: RequirementGroup): GroupRule {
   const rule = group.rule;
-  if (rule.kind === "all" && label === "") {
-    return { kind: "unstated" };
+  const lines = group.ranges.length > 0 ? Infinity : group.lines.length;
+  if (rule.kind === "courses" && rule.count > 1 && rule.count === lines) {
+    return { kind: "all" };
   }
   if (rule.kind === "courses" && rule.count >= offered(group)) {
     return { kind: "unstated" };
   }
-  // One line of choices is one course, whether the label says so or not.
+  // All of one line of choices is one course. With no rule the line says
+  // "One of these" itself: Mathematics' first row of electives is optional.
   if (
-    (rule.kind === "all" || rule.kind === "unstated") &&
-    group.lines.length === 1 &&
-    group.ranges.length === 0 &&
+    (rule.kind === "all" || plainPick.test(group.label)) &&
+    lines === 1 &&
     offered(group) > 1
   ) {
     return { kind: "courses", count: 1 };
@@ -227,90 +208,6 @@ function ruleOf(group: RequirementGroup, label: string): GroupRule {
     return { kind: "unstated" };
   }
   return rule;
-}
-
-const hasRows = (group: RequirementGroup) =>
-  group.lines.length > 0 || group.ranges.length > 0;
-
-/**
- * Splits off the rows after a "Select one: 5-9" list. The choices have no
- * credits of their own, since they stand beside the rule; a row with credits
- * is the next requirement, which the data runs into the list. Where every
- * row has credits, "Select one of the following" over a first row that is
- * itself a choice is about that row: `CHEM 103 or 104 or 109`, then COMP SCI
- * 220 and PHYSICS 202, which are needed too.
- */
-function withoutLaterRows(group: RequirementGroup): RequirementGroup[] {
-  const pickRow =
-    group.lines.length > 1 &&
-    (group.lines[0]?.options.length ?? 0) > 1 &&
-    group.lines.every((line) => line.ownCredits) &&
-    plainPick.test(group.label);
-  const end = pickRow
-    ? 1
-    : group.credits === undefined ||
-        (group.rule.kind !== "courses" && group.rule.kind !== "credits")
-      ? -1
-      : group.lines.findIndex((line) => line.ownCredits);
-  if (end <= 0 || !group.lines.slice(end).every((line) => line.ownCredits)) {
-    return [group];
-  }
-  return [
-    { ...group, lines: group.lines.slice(0, end), ranges: [] },
-    {
-      ...group,
-      label: "",
-      rule: { kind: "unstated" },
-      credits: undefined,
-      lines: group.lines.slice(end),
-    },
-  ];
-}
-
-/** Puts the rows on each side of an "or" back together. */
-function rejoined(groups: readonly RequirementGroup[]): RequirementGroup[] {
-  const out: RequirementGroup[] = [];
-  for (const group of groups) {
-    const label = cleaned(group.label);
-    const previous = out.at(-1);
-    if (previous?.section === group.section) {
-      const lastLine = previous.lines.at(-1);
-      const [firstLine, ...rest] = group.lines;
-      if (
-        /^or$/i.test(label) &&
-        lastLine !== undefined &&
-        firstLine !== undefined
-      ) {
-        // An "or" on a row of its own joins the row above it to the one below.
-        out[out.length - 1] = {
-          ...previous,
-          lines: [
-            ...previous.lines.slice(0, -1),
-            {
-              ...lastLine,
-              options: [...lastLine.options, ...firstLine.options],
-            },
-            ...rest,
-          ],
-          ranges: [...previous.ranges, ...group.ranges],
-        };
-        continue;
-      }
-      if (hasRows(previous) && hasRows(group) && isAlternative(label)) {
-        out[out.length - 1] = {
-          ...previous,
-          // "All" was said of the rows before the "or".
-          rule:
-            previous.rule.kind === "all" ? { kind: "unstated" } : previous.rule,
-          lines: [...previous.lines, ...group.lines],
-          ranges: [...previous.ranges, ...group.ranges],
-        };
-        continue;
-      }
-    }
-    out.push({ ...group, label });
-  }
-  return out;
 }
 
 /** Whether another option follows in the section, so the two are choices. */
@@ -332,7 +229,7 @@ function hasLaterOption(
 
 const isBareName = (
   entry: OutlineEntry | undefined,
-): entry is RequirementStatement =>
+): entry is RequirementStatement & { readonly name: string } =>
   entry?.kind === "statement" &&
   entry.name !== undefined &&
   entry.sentence === undefined &&
@@ -358,14 +255,13 @@ function optionName(label: string): {
 export function requirementOutline(
   groups: readonly RequirementGroup[],
 ): readonly OutlineSection[] {
-  const kept = rejoined(
+  const kept = repairedGroups(
     groups.filter(
       (group) =>
         !notTheMajor.test(group.section.trim()) &&
-        !/\bhonors\b/i.test(group.section) &&
-        (!notTheMajor.test(group.label.trim()) || quantity.test(group.label)),
+        !/\bhonors\b/i.test(group.section),
     ),
-  ).flatMap(withoutLaterRows);
+  );
   const sections: {
     raw: string;
     entries: OutlineEntry[];
@@ -469,7 +365,13 @@ export function requirementOutline(
       }
       const own = withoutColon(label.replace(rulePhrase, ""));
       const named = own !== name && isName(own) ? own : undefined;
-      if (named !== undefined) {
+      // One allowed kind of course isn't a heading over the next: "Courses
+      // numbered 300+ in the CoE", then "Courses numbered 300+ in MATH…".
+      const parallel =
+        heading?.used === false &&
+        !asks.test(name) &&
+        (courseNumbers.test(heading.name) || isBareName(entries.at(-1)));
+      if (named !== undefined || parallel) {
         flush();
       }
       const pickOne = group.rule.kind === "courses" && group.rule.count === 1;
@@ -491,7 +393,7 @@ export function requirementOutline(
       options = beforeOption || pickOne ? "offered" : "none";
       continue;
     }
-    let rule = ruleOf(group, label);
+    let rule = ruleOf(group);
     const labelled = options !== "none" && isOption;
     if (labelled) {
       options = "begun";
@@ -551,7 +453,8 @@ export function requirementOutline(
     // departments whose courses count, not a heading over what comes next.
     section.entries = section.entries.map((entry, index, all) =>
       isBareName(entry) &&
-      (index === all.length - 1 ||
+      (courseNumbers.test(entry.name) ||
+        index === all.length - 1 ||
         isBareName(all[index - 1]) ||
         isBareName(all[index + 1]))
         ? { ...entry, name: undefined, sentence: entry.name }
@@ -561,16 +464,7 @@ export function requirementOutline(
   const filled = withCounted(
     sections.filter((section) => section.entries.length > 0),
   );
-  const choices = kept
-    .filter((group) => !hasRows(group) && pathChoice.test(group.label))
-    .map((group) => group.label.toLowerCase());
-  const paths = filled.filter((section) => {
-    const name = sectionName(section.raw)?.toLowerCase();
-    return (
-      pathWords.test(cleaned(section.raw)) ||
-      (name !== undefined && choices.some((choice) => choice.includes(name)))
-    );
-  });
+  const paths = pathSections(groups, kept, filled);
   return filled.map((section, index) => ({
     // "Requirements for the major" after another section needs its name, or
     // it reads as part of that one.
@@ -579,7 +473,7 @@ export function requirementOutline(
       (filled.slice(0, index).some((other) => sectionName(other.raw))
         ? sentenceCase(cleaned(section.raw)).replace(/:$/, "") || undefined
         : undefined),
-    path: paths.length > 1 && paths.includes(section),
+    path: paths.includes(section),
     entries: section.entries,
   }));
 }

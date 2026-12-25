@@ -614,6 +614,37 @@ describe("requirementOutline: sections", () => {
     expect(sections("Research & Development")).not.toContain(true);
   });
 
+  it("never calls a part of a heading in capitals a path", () => {
+    const sections = [
+      "RESEARCH AND DEVELOPMENT/SENIOR THESIS: Expectations",
+      "RESEARCH AND DEVELOPMENT/SENIOR THESIS: Senior Thesis",
+      "Research and Development",
+      "Nanoengineering",
+      "Scientific Computing",
+    ];
+    expect(
+      requirementOutline([
+        group("Research & Development / Focus Area Electives", unstated, [], {
+          section: "SUMMARY OF REQUIREMENTS",
+        }),
+        ...sections.map((section) => group("", unstated, ["A 1"], { section })),
+      ]).map((section) => section.path),
+    ).toEqual([false, false, false, true, true]);
+  });
+
+  it.each([
+    ["MAJOR DEPTH: Organisms", "Major depth: Organisms"],
+    ["WESTERN EUROPE: Language Courses", "Western Europe: Language Courses"],
+    [
+      "LATIN AMERICA AND THE CARIBBEAN: Area Studies Courses",
+      "Latin America and the Caribbean: Area Studies Courses",
+    ],
+    ["PHYSICS I AND II", "Physics I and II"],
+    ["Advanced MATH Elective", "Advanced MATH Elective"],
+  ])("puts %s in one case", (heading, name) => {
+    expect(sectionName(heading)).toBe(name);
+  });
+
   it("names a section as the Guide does, without its boilerplate", () => {
     expect(sectionName("REQUIREMENTS FOR THE MAJOR")).toBeUndefined();
     expect(sectionName("FOUNDATION")).toBe("Foundation");

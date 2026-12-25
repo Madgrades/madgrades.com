@@ -38,6 +38,8 @@ export interface PrerequisitesView {
    * students": read by the student, never checked.
    */
   readonly restrictions: readonly string[];
+  /** Checks on a standing that `restrictions` keep out (`keptOutKey`). */
+  readonly keptOut: readonly string[];
   /** Courses whose credit keeps a student out of this one. */
   readonly exclusions: readonly CourseCard[];
   /** A card for every listing the requirement and later courses name. */

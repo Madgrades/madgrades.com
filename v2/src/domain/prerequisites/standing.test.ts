@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { standingCondition } from "./standing.ts";
+import { keptOutKey, standingCondition } from "./standing.ts";
 import { isTicked } from "./ticks.ts";
 
 const minimum = (...levels: string[]) => standingCondition(levels, false);
@@ -122,5 +122,35 @@ describe("standingCondition", () => {
     expect(isTicked(minimum("sophomore").key, new Set([junior.key]))).toBe(
       true,
     );
+  });
+});
+
+describe("keptOutKey", () => {
+  const keepsOut = (words: string, standing: Standing) =>
+    isTicked(keptOutKey(words) ?? "", new Set([standing.key]));
+
+  it("is met by a check on the standing kept out, and no broader one", () => {
+    const words = "Not open to graduate/professional students";
+    expect(keepsOut(words, minimum("graduate/professional"))).toBe(true);
+    expect(keepsOut(words, minimum("graduate"))).toBe(true);
+    expect(keepsOut(words, minimum("sophomore"))).toBe(false);
+    expect(
+      keepsOut("not open to special students", minimum("special student")),
+    ).toBe(true);
+  });
+
+  it("holds the shared box when only graduates are named", () => {
+    expect(
+      keepsOut(
+        "Not open to graduate students",
+        minimum("graduate/professional"),
+      ),
+    ).toBe(true);
+  });
+
+  it("is of standings alone, never of a program or a course", () => {
+    expect(
+      keptOutKey("Not open to students declared in an MBA program"),
+    ).toBeUndefined();
   });
 });

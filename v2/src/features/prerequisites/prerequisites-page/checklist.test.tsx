@@ -179,6 +179,22 @@ describe("the checklist from the API's shape", () => {
     });
   });
 
+  it("never says met to a standing the course is closed to", async () => {
+    const standing = { type: "standing", levels: ["sophomore"] };
+    const root = show(
+      page(
+        and(standing, audience("Not open to graduate/professional students")),
+      ),
+      "standing:graduate|standing:graduate-professional|standing:professional",
+    );
+    await waitFor(() => {
+      expect(resultOf(root)).toBe(
+        "You checked a standing this course may not be open to. See the note above.",
+      );
+    });
+    expect(root.querySelector(".pq-result.is-met")).toBeNull();
+  });
+
   it("doesn't count one course's consent for another", async () => {
     const consent = { type: "consent", of: "instructor" };
     const root = show(page(consent), "consent:instructor@other");

@@ -51,8 +51,10 @@ export function pathSections<Section extends { readonly raw: string }>(
   if (!rows.some((row) => pathRow.test(row))) {
     return [];
   }
+  // "RESEARCH AND DEVELOPMENT/SENIOR THESIS: Senior Thesis" is a part of what
+  // its heading in capitals asks of everyone.
   const unlisted = (section: Section) =>
-    section.raw !== section.raw.toUpperCase() &&
+    !/^[^a-z]*[A-Z]{2}[^a-z]*(?::|$)/.test(section.raw) &&
     !rows.some((row) => letters(row).includes(letters(section.raw)));
   const sideBySide = sections.filter(
     (section, index) =>

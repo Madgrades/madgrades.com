@@ -23,9 +23,29 @@ const sentencesOf = (text: string): readonly string[] =>
 export const asksForNumber = (sentence: string): boolean =>
   quantity.test(sentence) && demand.test(sentence);
 
-/** The sentences of the Guide's text that ask for a number, together. */
+/** "Global Perspectives:", which names what the sentence after it asks for. */
+const nameBefore = /^\p{Lu}[^.;:]{0,60}:$/u;
+
+/**
+ * The sentences of the Guide's text that ask for a number, together, each
+ * with the name the Guide prints before it.
+ */
 export const askingWords = (text: string): string =>
-  sentencesOf(text).filter(asksForNumber).join(" ").replace(/:$/, "");
+  sentencesOf(text)
+    .flatMap((sentence, index, all) => {
+      const before = all[index - 1] ?? "";
+      return !asksForNumber(sentence)
+        ? []
+        : nameBefore.test(before) && !asksForNumber(before)
+          ? [before, sentence]
+          : [sentence];
+    })
+    .join(" ")
+    .replace(/:$/, "");
+
+/** The first sentence of the Guide's text, without a bullet or its end mark. */
+export const firstSentence = (text: string): string =>
+  (sentencesOf(text)[0] ?? "").replace(/^\u2022\s*|[:;]$/g, "");
 
 /** Whether an entry's sentence counts lists: those `test` finds it about. */
 const counts = (

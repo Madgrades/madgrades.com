@@ -6929,6 +6929,12 @@ msgstr "你把 {courses} 勾选为已修，所以不能再修这门课获得学�
 msgid "requisites.excludedAbove"
 msgstr "你勾选的某门课使你不能修这门课。"
 
+#. The result when the student checked a class standing, such as graduate/professional, and the catalog's note above says 'Not open to graduate/professional students'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingKeptOut"
+msgstr "你勾选的年级身份可能不能修这门课。请查看上方说明。"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary2"

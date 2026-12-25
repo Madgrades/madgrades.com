@@ -101,9 +101,11 @@ function ruleFromWire(group: WireGroup): GroupRule {
 
 function creditsFromWire(group: WireGroup): CreditSpan | undefined {
   const min = group.creditsMin ?? group.creditsMax;
-  return min === undefined || min === 0
+  const max = group.creditsMax ?? min;
+  // "0-3" credits is a list nobody has to take from; 0 alone says nothing.
+  return min === undefined || max === undefined || max === 0
     ? undefined
-    : { min, max: group.creditsMax ?? min };
+    : { min, max };
 }
 
 function groupFromWire(group: WireGroup): RequirementGroup {

@@ -353,6 +353,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
     isTicked(key, current),
   ).length;
   const words = needsWordsOf(props);
+  const keptOut = props.keptOut.some((key) => isTicked(key, current));
   const warning =
     excluded.length === 0
       ? undefined
@@ -438,6 +439,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                   boxes()[0]?.focus();
                 }}
                 excluded={warning !== undefined}
+                keptOut={keptOut}
                 restricted={props.restrictions.length > 0}
                 onSeeAbove={() => {
                   exclusionsBox.current?.scrollIntoView({ block: "center" });

@@ -13,6 +13,9 @@ const undergraduate = [
   ["senior"],
 ] as const;
 
+const standingKey = (levels: readonly string[]): string =>
+  eitherKey(levels.map((level) => `standing:${level}`));
+
 /** Standings after a first degree; the middle one is either of the others. */
 const graduate = ["graduate", "graduate-professional", "professional"];
 
@@ -28,6 +31,23 @@ const levelKey = (level: string) =>
 /** Whether any of the standings is one after a first degree. */
 export const namesGraduates = (levels: readonly string[]): boolean =>
   levels.some((level) => graduate.includes(levelKey(level)));
+
+/**
+ * The key of the standings the Guide's words keep out: those of "Not open to
+ * graduate/professional students". A check on one of them, and on no other
+ * standing, is a student the course may not be open to. "Graduate students"
+ * holds both, since the box a graduate checks is mostly "graduate/professional
+ * standing". Undefined when the words are about something else.
+ */
+export function keptOutKey(words: string): string | undefined {
+  const who =
+    /^not open to (graduate|graduate\/professional|special) students$/i
+      .exec(words)?.[1]
+      ?.toLowerCase();
+  return who === undefined
+    ? undefined
+    : standingKey(who === "special" ? [special.level] : graduate);
+}
 
 /** Everyone a standing takes: without "only", also each higher standing. */
 function takenBy(
@@ -68,9 +88,7 @@ export function standingCondition(
     level,
     taken: takenBy(levelKey(level), only, graduatesApart),
   }));
-  const key = eitherKey(
-    named.flatMap(({ taken }) => taken.map((level) => `standing:${level}`)),
-  );
+  const key = standingKey(named.flatMap(({ taken }) => taken));
   // "Junior or senior standing" is junior or higher: senior adds nothing.
   const lowest = named.filter(
     ({ taken }) =>

@@ -105,6 +105,8 @@ export interface ChecklistLabels {
   readonly atSameTime: string;
   /** After `met`, when the catalog keeps some students out. */
   readonly metRestricted: string;
+  /** In place of `met`, when it may keep out a standing that is checked. */
+  readonly standingKeptOut: string;
   readonly or: string;
   readonly youConfirm: string;
   readonly sameTimeOk: string;
@@ -187,6 +189,8 @@ export interface ChecklistProps {
   readonly exclusionsLabel: string;
   /** Who the Guide keeps out, in its words; never a checkbox. */
   readonly restrictions: readonly string[];
+  /** Checks on a standing the `restrictions` may keep out. */
+  readonly keptOut: readonly string[];
   /** By subject, largest first. */
   readonly later: readonly LaterGroupData[];
 }

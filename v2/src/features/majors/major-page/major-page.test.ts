@@ -340,6 +340,39 @@ describe("MajorPage: headings", () => {
     expect(overview).not.toContain("One lab");
   });
 
+  it("gives a section of words alone a line in the overview", async () => {
+    const html = await render("x-bs", [
+      group(1, "Theory", unstated, ["A 1"]),
+      group(
+        2,
+        "BFA students must participate at least once in the exhibit. It is held in spring.",
+        unstated,
+        [],
+        "EXHIBIT",
+      ),
+    ]);
+    const overview = /<nav class="overview.*?<\/nav>/.exec(html)?.[0] ?? "";
+    expect(overview).toMatch(
+      /href="#section-2"[^>]*>BFA students must participate at least once in the exhibit\.</,
+    );
+    expect(overview).not.toContain("held in spring");
+  });
+
+  it("tells lists with the same words apart by their courses", async () => {
+    const label = "At least one of the following courses:";
+    const one = { kind: "courses", count: 1 } as const;
+    const html = await render("x-bs", [
+      group(1, label, one, ["A 1", "A 2"]),
+      group(2, label, one, ["B 1", "B 2", "B 3", "B 4"]),
+    ]);
+    const overview = /<nav class="overview.*?<\/nav>/.exec(html)?.[0] ?? "";
+    const lines = overview.replace(/<[^>]+>/g, "");
+    expect(lines).toMatch(/the following courses \u00b7 A 1, A 2(?!,)/);
+    expect(lines).toContain(
+      "the following courses \u00b7 B 1, B 2, B 3, \u2026",
+    );
+  });
+
   it("repeats no long paragraph in the overview", async () => {
     const words = `Students must ${"plan ahead ".repeat(18)}each year.`;
     const html = await render("x-bs", [

@@ -167,6 +167,13 @@ export const prerequisitesPageMessages = {
     comment:
       "After 'Based on what you checked, you've met the requisites.' when the catalog keeps some students out",
   },
+  standingKeptOut: /*i18n*/ {
+    id: "requisites.standingKeptOut",
+    message:
+      "You checked a standing this course may not be open to. See the note above.",
+    comment:
+      "The result when the student checked a class standing, such as graduate/professional, and the catalog's note above says 'Not open to graduate/professional students'",
+  },
   sameTimeOk: /*i18n*/ {
     id: "requisites.sameTimeOk",
     message: "Or take it at the same time",

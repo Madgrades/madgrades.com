@@ -1642,3 +1642,23 @@ a new entry, not an edit.
     couldn't be read and may name it too." 72 courses' requisites weren't
     read at all, and the API sends no links for them, so we can't say which
     pages they are missing from.
+- **Every section of a major has a line at the top, and a closed course is
+  never "met"** (2026-12-25, Labs `majors` and `prerequisites`).
+  - A section of words alone ("BFA students must participate at least once
+    in the department-sponsored exhibit") gets one line under "Courses at a
+    glance": its first sentence. Notes beside other lines still get none.
+  - Two lines of a section that read alike add their first three courses.
+    Requirements in one text keep the names the Guide gives them.
+  - A section under a heading in capitals ("RESEARCH AND DEVELOPMENT/SENIOR
+    THESIS: Senior Thesis") is never one of several paths. Only the focus
+    areas of Engineering Physics and Plant Pathology and the emphases of
+    Classics say they may be; the Guide words each as a choice.
+  - "0-3" credits shows as "0 to 3 credits": nothing need be taken.
+  - Headings in capitals turn to sentence case also before a colon, and
+    keep place names and roman numerals.
+  - "Not open to graduate/professional students" and a check on that
+    standing, on any page, give "You checked a standing this course may not
+    be open to" in place of "you've met the requisites". The same goes for
+    special students. "Not open to graduate students" counts a check on
+    professional standing too, since the usual box is for both. A check on
+    "Sophomore standing or higher" says nothing of who is kept out.

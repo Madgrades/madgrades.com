@@ -5,6 +5,7 @@ import {
 } from "../../domain/prerequisites/later-requirement.ts";
 import type { PrerequisitesView } from "../../domain/prerequisites/prerequisites-view.ts";
 import {
+  keptOutKey,
   namesGraduates,
   standingCondition,
 } from "../../domain/prerequisites/standing.ts";
@@ -397,7 +398,10 @@ function readRequisites(
     requirement,
     restrictions: [
       ...(limited === undefined ? [] : [limited]),
-      ...(kept?.restrictions ?? []),
+      // The tree holds the quoted words too.
+      ...(kept?.restrictions ?? []).filter(
+        (words) => limited?.includes(words) !== true,
+      ),
     ],
     excludes: limited === undefined,
   };
@@ -449,6 +453,7 @@ export function prerequisitesViewFromWire(
     guide: guideRequisitesFromWire(requisites),
     requirement: read.requirement,
     restrictions: read.restrictions,
+    keptOut: read.restrictions.flatMap((words) => keptOutKey(words) ?? []),
     exclusions: (read.excludes ? (requisites?.exclusions ?? []) : []).flatMap(
       (listing) => {
         const card = cards.get(listing);

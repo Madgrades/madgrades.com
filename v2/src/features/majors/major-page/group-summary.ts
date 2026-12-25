@@ -50,6 +50,9 @@ const namedAtMost = 4;
 /** Longest sentence of the Guide's the overview repeats. */
 const longestSentence = 180;
 
+/** The same for several requirements with a name each, quicker to scan. */
+const longestNamed = 240;
+
 /** Longest text one sentence can stand for. */
 const longestText = 600;
 
@@ -70,17 +73,28 @@ export function shortWords(sentence: string): string | undefined {
   }
   // A sentence the Guide's table cut off starts with "\u2026".
   const whole = sentence.startsWith("\u2026") ? [] : [sentence];
-  return [...whole, askingWords(sentence), sentence].find(
-    (words) => words !== "" && words.length <= longestSentence,
+  const asks = askingWords(sentence);
+  const named = asks.split(": ").length > 2;
+  return [...whole, asks, sentence].find(
+    (words) =>
+      words !== "" &&
+      words.length <=
+        (named && words === asks ? longestNamed : longestSentence),
   );
 }
+
+/** The code of each course a list names, in its order. */
+export const groupCodes = (group: GroupSection): readonly string[] =>
+  group.lines
+    .flat()
+    .flatMap((option) =>
+      option.courses.map((course) => course.codes[0] ?? course.listing),
+    );
 
 export function groupSummary(group: GroupSection): GroupSummary {
   const options = group.lines.flat();
   const pairs = options.some((option) => option.courses.length > 1);
-  const codes = options.flatMap((option) =>
-    option.courses.map((course) => course.codes[0] ?? course.listing),
-  );
+  const codes = groupCodes(group);
   switch (group.rule.kind) {
     case "all": {
       // One line of choices is a pick, never "All 1 parts".

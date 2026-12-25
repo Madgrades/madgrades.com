@@ -123,9 +123,9 @@ const withoutColon = (text: string) => text.replace(/\s*:\s*$/, "").trim();
 
 /** Words of the Guide's upper-case headings that keep their capitals. */
 const abbreviations =
-  /\([a-z& ]{2,9}\)|\b(?:i sy e|l i s|cs&d|gen&ws|amep|bba|bla|bsn)\b|\bu\.s\./g;
+  /\([a-z& ]{2,9}\)|\b(?:i sy e|l i s|cs&d|gen&ws|amep|bba|bla|bsn|philos|i{1,3}|iv)\b|\bu\.s\./g;
 const properNames =
-  /\b(?:(?:east|south|southeast) asian|asian|african|american|european|english|latin|greek|hebrew|chinese|japanese|korean)\b/g;
+  /\b(?:(?:east|south|southeast|central) asian?|asian|(?:eastern|western) europe|middle east|latin america|caribbean|oceania|russia|african?|american|european|english|latin|greek|hebrew|chinese|japanese|korean)\b/g;
 
 /** An upper-case heading in sentence case, keeping `(R M I)` as printed. */
 function sentenceCase(text: string): string {
@@ -151,7 +151,12 @@ export function sectionName(section: string): string | undefined {
   }
   // The Guide stacks an upper-case heading over a mixed-case one.
   const inner = /^(?:[A-Z&,/-]+\s+)+([A-Z][a-z].*)$/.exec(text)?.[1];
-  return inner ?? (text === text.toUpperCase() ? sentenceCase(text) : text);
+  // Or before it: "MAJOR DEPTH: Organisms".
+  const [, outer, own] =
+    /^([^a-z]*[A-Z]{2}[^a-z]*): (.*[a-z].*)$/.exec(text) ?? [];
+  return outer !== undefined && own !== undefined
+    ? `${sentenceCase(outer)}: ${own}`
+    : (inner ?? (text === text.toUpperCase() ? sentenceCase(text) : text));
 }
 
 /** What a label says after the name it starts with: `Complete all three`. */

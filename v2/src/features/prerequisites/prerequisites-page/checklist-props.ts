@@ -315,6 +315,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       sameSemester: t(m.sameSemester),
       atSameTime: t(copyMessages.atSameTime, { name: "{name}" }),
       metRestricted: t(m.metRestricted),
+      standingKeptOut: t(m.standingKeptOut),
       or: t(m.or),
       youConfirm: t(m.youConfirm),
       sameTimeOk: t(m.sameTimeOk),
@@ -371,6 +372,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
     exclusions: view.exclusions.map(cardData),
     exclusionsLabel: t(m.exclusionsLabel),
     restrictions: view.restrictions.map(capitalized),
+    keptOut: view.keptOut,
     later: groups.map((group) => ({
       heading: t(m.subjectCount, {
         subject: group.subject,

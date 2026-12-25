@@ -6929,6 +6929,12 @@ msgstr "Marcaste {courses} como cursado, así que no puedes tomar también este 
 msgid "requisites.excludedAbove"
 msgstr "Marcaste un curso que te impide tomar este."
 
+#. The result when the student checked a class standing, such as graduate/professional, and the catalog's note above says 'Not open to graduate/professional students'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.standingKeptOut"
+msgstr "Marcaste un nivel académico al que este curso podría no estar abierto. Consulta la nota de arriba."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary2"

@@ -383,6 +383,16 @@ describe("prerequisitesViewFromWire", () => {
     expect(read.exclusions).toHaveLength(quoted ? 0 : 1);
   });
 
+  it("quotes an exclusion once when the tree holds its words too", () => {
+    const words = "Not open to students with credit for X 1 prior to fall 2024";
+    const read = view(
+      Coverage.FULL,
+      `A 1. ${words}.`,
+      and(course("A 1"), audience(words)),
+    );
+    expect(read.restrictions).toEqual([`${words}.`]);
+  });
+
   it("keeps the Guide's words for a later course it can't sum up", () => {
     const own = course("PSYCH 403");
     const text = "PSYCH 403 and two courses";

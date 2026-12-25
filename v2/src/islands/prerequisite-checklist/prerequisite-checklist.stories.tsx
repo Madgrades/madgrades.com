@@ -26,6 +26,8 @@ const labels: ChecklistLabels = {
   atSameTime: "{name} at the same time",
   metRestricted:
     "Also read the note above: some students can't take this course.",
+  standingKeptOut:
+    "You checked a standing this course may not be open to. See the note above.",
   or: "or",
   youConfirm: "We can't check this for you",
   sameTimeOk: "Or take it at the same time",
@@ -135,6 +137,7 @@ const base = {
   },
   exclusions: [],
   restrictions: [],
+  keptOut: [],
   exclusionsLabel: "Not open to students with credit for",
   later: [
     {

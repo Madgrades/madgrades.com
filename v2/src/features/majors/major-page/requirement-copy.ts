@@ -1,8 +1,15 @@
-import { formatAndList, formatOrList } from "../../../i18n/format.ts";
+import {
+  formatAndList,
+  formatList,
+  formatOrList,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
-import { asksForNumber } from "../../../domain/program/counted-lists.ts";
+import {
+  asksForNumber,
+  firstSentence,
+} from "../../../domain/program/counted-lists.ts";
 import type { CreditSpan } from "../../../domain/program/major.ts";
-import { groupSummary, shortWords } from "./group-summary.ts";
+import { groupCodes, groupSummary, shortWords } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import type {
   GroupSection,
@@ -110,6 +117,16 @@ export const optionsText = (
   });
 };
 
+/** Most courses that tell two lines of the overview apart. */
+const tellingCourses = 3;
+/** The first courses of a list, for a line that reads like another's. */
+export const firstCourses = (group: GroupSection): string => {
+  const codes = groupCodes(group);
+  return codes.length > tellingCourses
+    ? `${formatList(codes.slice(0, tellingCourses))}, \u2026`
+    : formatList(codes);
+};
+
 const summaryText = (group: GroupSection): string => {
   const summary = groupSummary(group);
   switch (summary.kind) {
@@ -165,7 +182,14 @@ export const overviewText = (
 ): string => {
   const english = (text: string) => `<1>${text}</1>`;
   const short =
-    entry.sentence === undefined ? undefined : shortWords(entry.sentence);
+    entry.sentence === undefined
+      ? undefined
+      : shortWords(
+          // With no number to look for, its start says what it is about.
+          entry.kind === "statement" && !entry.asks
+            ? firstSentence(entry.sentence)
+            : entry.sentence,
+        );
   if (entry.kind === "list") {
     const text = summaryText(entry);
     return text === short

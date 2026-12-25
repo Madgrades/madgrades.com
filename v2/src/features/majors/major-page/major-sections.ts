@@ -17,6 +17,7 @@ import type {
   MajorView,
   RequirementOption,
 } from "../../../domain/program/major.ts";
+import type { SummaryRow } from "../../../domain/program/requirement-summary.ts";
 import type { Grades } from "../../../domain/grades/grades.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import { courseCanonicalPath } from "../../../domain/url/entity-path.ts";
@@ -70,6 +71,8 @@ export interface GroupSection {
   readonly counted: boolean;
   /** Whether it is needed besides the named choice above it. */
   readonly alsoNeeded: boolean;
+  /** Whether the Guide prints credits on every line, not over them all. */
+  readonly lineCredits: boolean;
 }
 
 /** Something asked for in the Guide's words, with no courses of its own. */
@@ -96,7 +99,18 @@ export interface TotalSection {
   readonly credits: CreditSpan | undefined;
 }
 
-export type PageEntry = GroupSection | StatementSection | TotalSection;
+/** The table that sums the major up. */
+export interface SummarySection {
+  readonly kind: "summary";
+  readonly id: string;
+  readonly heading: undefined;
+  readonly sentence: undefined;
+  readonly credits: undefined;
+  readonly rows: readonly (SummaryRow & { readonly id: string })[];
+}
+
+export type PageEntry =
+  GroupSection | StatementSection | TotalSection | SummarySection;
 
 /** Whether an entry is a footnote, which stands between others as if absent. */
 export const isFootnote = (entry: PageEntry): boolean =>
@@ -110,8 +124,6 @@ export interface PageSection {
   readonly path: boolean;
   /** Whether it holds the grades and residence the major asks for. */
   readonly limits: boolean;
-  /** Whether it is what is left of the table that sums the major up. */
-  readonly summary: boolean;
   readonly entries: readonly PageEntry[];
 }
 
@@ -227,6 +239,8 @@ export function majorSections(view: MajorView): readonly PageSection[] {
     option: group.option,
     counted: group.counted,
     alsoNeeded: group.alsoNeeded,
+    lineCredits:
+      group.lines.length > 0 && group.lines.every((line) => line.ownCredits),
   });
   const entryOf = (item: OutlineEntry): PageEntry => {
     switch (item.kind) {
@@ -239,6 +253,16 @@ export function majorSections(view: MajorView): readonly PageSection[] {
           heading: undefined,
           sentence: item.sentence,
           credits: item.credits,
+        };
+      case "summary":
+        return {
+          ...item,
+          id: idFor(item.number),
+          heading: undefined,
+          rows: item.rows.map((row) => ({
+            ...row,
+            id: `row-${String(row.number)}`,
+          })),
         };
       case "statement":
         return {
@@ -258,7 +282,6 @@ export function majorSections(view: MajorView): readonly PageSection[] {
     name: section.name,
     path: section.path,
     limits: section.limits,
-    summary: section.summary,
     entries: section.entries.map(entryOf),
   }));
 }

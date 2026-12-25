@@ -22,6 +22,8 @@ export type GroupSummary =
       readonly kind: "credits";
       readonly count: number;
       readonly total: number | undefined;
+      /** Whether some of its rows are a choice, or courses together. */
+      readonly choices: boolean;
     }
   /** A choice of one from a few: "MATH 221 or MATH 211". */
   | { readonly kind: "either"; readonly codes: readonly string[] }
@@ -51,7 +53,7 @@ const namedAtMost = 4;
 const longestSentence = 180;
 
 /** The same for several requirements with a name each, quicker to scan. */
-const longestNamed = 240;
+export const longestNamed = 240;
 
 /** Longest text one sentence can stand for. */
 const longestText = 600;
@@ -109,15 +111,23 @@ export function groupSummary(group: GroupSection): GroupSummary {
         : { kind: "all", count: codes.length };
     }
     case "courses":
-      if (group.rule.count === 1 && !pairs && codes.length <= namedAtMost) {
+      if (
+        group.rule.count === 1 &&
+        !pairs &&
+        group.notes.length === 0 &&
+        codes.length <= namedAtMost
+      ) {
         return { kind: "either", codes };
       }
       return {
         kind: "pick",
         count: group.rule.count,
         // "Pick 2" is of the lines, each of them one course to take.
-        total: group.rule.count === 1 ? options.length : group.lines.length,
-        pairs,
+        total:
+          (group.rule.count === 1 ? options.length : group.lines.length) +
+          group.notes.length,
+        // "AP Biology score of 4" is an option, and no course.
+        pairs: pairs || group.notes.length > 0,
       };
     case "credits":
       return {
@@ -128,6 +138,7 @@ export function groupSummary(group: GroupSection): GroupSummary {
           options.length === 0 || group.ranges.length > 0
             ? undefined
             : group.lines.length,
+        choices: pairs || options.length > group.lines.length,
       };
     case "unstated": {
       const words =

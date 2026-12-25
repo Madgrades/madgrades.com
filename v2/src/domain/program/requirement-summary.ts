@@ -1,12 +1,21 @@
-import type { RequirementGroup } from "./major.ts";
+import type { CreditSpan, RequirementGroup } from "./major.ts";
 import { cleaned } from "./guide-text.ts";
-
-/** The heading of the table that sums the major up. */
-export const summaryOf = /^summary of/i;
 
 /** Whether a group is a row of the table that sums the major up. */
 export const isSummary = (group: RequirementGroup): boolean =>
-  summaryOf.test(group.section.trim());
+  /^summary of/i.test(group.section.trim());
+
+/** A row of that table: a part of the major, or the total, and its credits. */
+export interface SummaryRow {
+  readonly number: number;
+  /** The Guide's label: `Mathematics`, `Total Credits`. */
+  readonly label: string;
+  /** Undefined where the Guide prints none, as beside `Design`. */
+  readonly credits: CreditSpan | undefined;
+  readonly total: boolean;
+  /** Whether the page has it nowhere else, so its overview needs it. */
+  readonly onlyHere: boolean;
+}
 
 const total = /^total credits$/i;
 
@@ -14,34 +23,36 @@ const total = /^total credits$/i;
 const freeElectives = /^free electives?\b/i;
 
 /**
- * The rows of the "Summary of Requirements" table that the page has nowhere
- * else: the total, unless a table below has the same, free electives without
- * a section of their own, and footnotes, which have no credits. The other rows
- * give the credits of a part of the major: most name a section below, some a
- * part of one or a course in it. The numbers are the Guide's, never our sums.
+ * The table's rows, as printed. The page has most of them again: they name a
+ * section below, a part of one or a course in it. Only here are the total,
+ * unless a table below has the same, and free electives without a section of
+ * their own. The numbers are the Guide's, never our sums.
  */
-export function leftOfSummary(
+export function summaryRows(
   groups: readonly RequirementGroup[],
-): readonly RequirementGroup[] {
+): readonly SummaryRow[] {
   const others = groups.filter((group) => !isSummary(group));
-  return groups.filter((group) => {
-    const label = cleaned(group.label);
-    return (
-      isSummary(group) &&
-      (total.test(label)
+  return groups.filter(isSummary).map(({ number, label: text, credits }) => {
+    const label = cleaned(text);
+    const isTotal = total.test(label);
+    return {
+      number,
+      label,
+      credits,
+      total: isTotal,
+      onlyHere: isTotal
         ? !others.some(
             (other) =>
               total.test(cleaned(other.label)) &&
-              other.credits?.min === group.credits?.min &&
-              other.credits?.max === group.credits?.max,
+              other.credits?.min === credits?.min &&
+              other.credits?.max === credits?.max,
           )
-        : freeElectives.test(label)
-          ? !others.some(
-              (other) =>
-                freeElectives.test(other.section) ||
-                freeElectives.test(other.label),
-            )
-          : label.includes(": ") && group.credits === undefined)
-    );
+        : freeElectives.test(label) &&
+          !others.some(
+            (other) =>
+              freeElectives.test(other.section) ||
+              freeElectives.test(other.label),
+          ),
+    };
   });
 }

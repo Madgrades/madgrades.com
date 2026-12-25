@@ -5,6 +5,33 @@ import type { RequirementGroup, RequirementLine } from "./major.ts";
 /** The longest label that can be a name. */
 export const longestName = 60;
 
+/** "Select one of the following: AP Biology score of 4": a choice in words. */
+const pickOrWords =
+  /^((?:complete|select|choose|take) (?:at least )?one (?:of the following|option)): (\S.*[^.])$/i;
+
+/**
+ * Puts a choice that is no course among the others. The Guide prints it as
+ * their first row, and the data at the end of the label over them.
+ */
+function withChoiceInWords(group: RequirementGroup): RequirementGroup {
+  const [, pick, words] = pickOrWords.exec(group.label) ?? [];
+  return pick === undefined ||
+    words === undefined ||
+    words.length > longestName ||
+    group.rule.kind !== "unstated" ||
+    !hasRows(group)
+    ? group
+    : {
+        ...group,
+        label: `${pick}:`,
+        rule: { kind: "courses", count: 1 },
+        lines: [
+          { ownCredits: false, options: [{ listings: [], title: words }] },
+          ...group.lines,
+        ],
+      };
+}
+
 /** A label that is the rest of an alternative, such as `or E C E/ Ethics…`. */
 const alternativeWords = /^or\b|\/$/i;
 
@@ -178,4 +205,6 @@ function withNotesAbove(
 export const repairedGroups = (
   groups: readonly RequirementGroup[],
 ): readonly RequirementGroup[] =>
-  withNotesAbove(joined(groups)).flatMap(withoutLaterRows);
+  withNotesAbove(joined(groups).map(withChoiceInWords)).flatMap(
+    withoutLaterRows,
+  );

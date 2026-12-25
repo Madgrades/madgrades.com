@@ -443,6 +443,80 @@ describe("requirementOutline: kinds of course side by side", () => {
   });
 });
 
+describe("requirementOutline: a choice that is no course", () => {
+  const labelled = (label: string) =>
+    entriesOf(group(label, unstated, ["A 1", "A 2"]))[0];
+
+  it.each([
+    ["Select one of the following: AP score of 4", "AP score of 4"],
+    ["Complete one option: Placement into MATH 221", "Placement into MATH 221"],
+    [
+      "Complete one of the following: 3 credits numbered 300 or above",
+      "3 credits numbered 300 or above",
+    ],
+  ])("is the first of the choices: %s", (label, title) => {
+    expect(labelled(label)).toMatchObject({
+      name: undefined,
+      sentence: undefined,
+      rule: courses(1),
+      lines: [
+        { options: [{ listings: [], title }] },
+        { options: [{ listings: ["A 1"] }] },
+        { options: [{ listings: ["A 2"] }] },
+      ],
+    });
+  });
+
+  it("is none where a sentence follows, or no list", () => {
+    const sentence = "Select one of the following: Ask your advisor first.";
+    expect(labelled(sentence)).toMatchObject({ lines: { length: 2 } });
+    expect(
+      entriesOf(group("Select one of the following: AP score", unstated))[0],
+    ).toMatchObject({ kind: "statement" });
+  });
+});
+
+describe("requirementOutline: what a heading is over", () => {
+  const credits = (count: number) => ({ credits: { min: count, max: count } });
+
+  it("ends it at a row in words after a list, each with credits", () => {
+    const names = (label: string) =>
+      entriesOf(
+        group("Communication 2", unstated),
+        group("Complete one:", courses(1), ["A 1", "A 2"], credits(3)),
+        group(label, unstated, [], credits(15)),
+      ).map((entry) => entry.name);
+    expect(names("At least 15 credits of liberal studies")).toEqual([
+      "Communication 2",
+      undefined,
+    ]);
+  });
+
+  it("keeps it over a second list, and a row with no credits", () => {
+    expect(
+      entriesOf(
+        group("Statistics", unstated),
+        group("Complete one:", courses(1), ["A 1", "A 2"], credits(3)),
+        group("Select one:", courses(1), ["B 1", "B 2"], credits(4)),
+        group("Any other course of 3 credits", unstated),
+      ).map((entry) => entry.name),
+    ).toEqual(["Statistics", "Statistics", "Statistics"]);
+  });
+
+  it("takes no sentence about the major for one", () => {
+    const words = "The Latin major requires 26 total credits from below";
+    expect(
+      entriesOf(
+        group(`${words}:`, unstated),
+        group("Complete all of the following:", all, ["A 1", "A 2"]),
+      ),
+    ).toMatchObject([
+      { kind: "statement", name: undefined, sentence: words, asks: true },
+      { kind: "list", name: undefined },
+    ]);
+  });
+});
+
 describe("requirementOutline: notes about the rows before them", () => {
   const note = "MATH 390 will only count once toward the major.";
   const labels = (...groups: RequirementGroup[]) =>
@@ -550,7 +624,6 @@ describe("requirementOutline: sections", () => {
     for (const section of [
       "PREPARATION FOR PHD",
       "HONORS IN THE MAJOR",
-      "SUMMARY OF REQUIREMENTS",
       "Graduate Study",
     ]) {
       expect(
@@ -610,6 +683,7 @@ describe("requirementOutline: sections", () => {
     expect(sections("Research & Development / Focus Area Electives")).toEqual([
       false,
       false,
+      false,
       true,
       true,
       false,
@@ -632,7 +706,7 @@ describe("requirementOutline: sections", () => {
         }),
         ...sections.map((section) => group("", unstated, ["A 1"], { section })),
       ]).map((section) => section.path),
-    ).toEqual([false, false, false, true, true]);
+    ).toEqual([false, false, false, false, true, true]);
   });
 
   it.each([

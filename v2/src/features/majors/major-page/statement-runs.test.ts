@@ -35,6 +35,7 @@ const list = (heading: string | undefined): GroupSection => ({
   option: false,
   counted: false,
   alsoNeeded: false,
+  lineCredits: false,
 });
 const total: PageEntry = {
   kind: "total",

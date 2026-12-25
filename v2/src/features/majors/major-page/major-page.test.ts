@@ -581,16 +581,31 @@ describe("MajorPage: statements, totals and limits", () => {
     expect(overviewOf(html)).not.toContain("A 100, A 200:");
   });
 
-  it("sums the major up with the total its table gives, once", async () => {
-    const summary = "SUMMARY OF REQUIREMENTS";
+  it("sums the major up with the Guide's whole table, and the total at the top", async () => {
+    const row = (number: number, label: string, count: number) => ({
+      ...says(number, label, "SUMMARY OF REQUIREMENTS"),
+      credits: { min: count, max: count },
+    });
     const html = await render("x-bs", [
-      { ...says(1, "Core", summary), credits: { min: 40, max: 40 } },
-      { ...says(2, "Total Credits", summary), credits: { min: 129, max: 129 } },
-      group(3, "", all, ["A 1", "A 2"]),
+      row(1, "Core", 40),
+      row(2, "Free Electives", 4),
+      row(3, "Total Credits", 129),
+      group(4, "", all, ["A 1", "A 2"]),
     ]);
-    expect(overviewOf(html)).toContain("129 credits");
-    expect(html).toContain("Summary of requirements");
-    expect(html).not.toContain("40 credits");
+    const table = /<table data-major-summary.*?<\/table>/.exec(html)?.[0] ?? "";
+    expect(
+      [...table.matchAll(/<th[^>]*>([^<]*)<\/th><td[^>]*>([^<]*)/g)].map(
+        ([, label, credits]) => [label, credits],
+      ),
+    ).toEqual([
+      ["Core", "40 credits"],
+      ["Free Electives", "4 credits"],
+      ["Total Credits", "129 credits"],
+    ]);
+    expect(html).toContain('id="row-3"');
+    expect(overviewOf(html)).toMatch(/href="#row-3".*129 credits/);
+    expect(overviewOf(html)).toContain("Free Electives");
+    expect(overviewOf(html)).not.toContain("40 credits");
   });
 
   it("gives two halves of a row their credits together", async () => {
@@ -623,5 +638,113 @@ describe("MajorPage: statements, totals and limits", () => {
     // The one that goes on is no option of its own beside A, B and C.
     expect(html.match(/class="group option"/g)).toHaveLength(3);
     expect(html.match(/class="group option goes-on"/g)).toHaveLength(1);
+  });
+});
+
+describe("MajorPage: overview lines that say enough", () => {
+  const says = (number: number, label: string, section?: string) =>
+    group(number, label, unstated, [], section);
+  const overview = async (...groups: RequirementGroup[]) =>
+    (
+      /<nav class="overview.*?<\/nav>/.exec(
+        await render("x-bs", groups),
+      )?.[0] ?? ""
+    )
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ");
+  const withLineCredits = (entry: RequirementGroup): RequirementGroup => ({
+    ...entry,
+    lines: entry.lines.map((line) => ({ ...line, ownCredits: true })),
+  });
+
+  it("says a choice that is no course is one of several", async () => {
+    const groups = [
+      group(1, "Select one of the following: AP score of 4", unstated, [
+        "A 1",
+        "A 2",
+      ]),
+    ];
+    expect(await overview(...groups)).toContain("1 of 3 options");
+    const html = await render("x-bs", groups);
+    expect(html).toContain("Pick one");
+    expect(html).toMatch(/data-major-catalog-text[^>]*> ?AP score of 4/);
+    // Two such lines are told apart by it.
+    const second = group(
+      2,
+      "Complete one option: Placement into B 3",
+      unstated,
+      ["B 1", "B 2"],
+    );
+    expect(await overview(...groups, second)).toContain(
+      "1 of 3 options \u00b7 Placement into B 3, B 1, B 2",
+    );
+  });
+
+  it("names the courses under words that only remark on them", async () => {
+    const list = (label: string) =>
+      withLineCredits(group(1, label, unstated, ["A 1", "A 2"]));
+    const listed = "the catalog lists A 1 and A 2";
+    for (const label of [
+      "Up to two courses may be applied to the certificate.",
+      "The major is 30 credits, with 15 from required courses as follows:",
+    ]) {
+      expect(await overview(list(label)), label).toContain(listed);
+    }
+    for (const label of [
+      "Select a minimum of 2 credits in consultation with an advisor",
+      "One course is required",
+    ]) {
+      expect(await overview(list(label)), label).not.toContain(listed);
+    }
+  });
+
+  it("says what a long text is about where nothing names it", async () => {
+    const bullets = "\n\u2022 One lab\n\u2022 One seminar";
+    const words = `A major teaches much. It requires 30 credits.${bullets}`;
+    expect(await overview(says(1, words, "REQUIREMENTS"))).toContain(
+      "It requires 30 credits. \u00b7 see the full text below",
+    );
+    // A heading right over the line names it already.
+    expect(
+      await overview(group(1, "Theory", all, ["A 1"]), says(2, words, "DEPTH")),
+    ).toContain("DepthSee the full text below");
+  });
+
+  it("names the requirement after one with no name", async () => {
+    const credits = (count: number) => ({
+      credits: { min: count, max: count },
+    });
+    expect(
+      await overview(
+        { ...says(1, "At least one elective from any area"), ...credits(18) },
+        {
+          ...says(
+            2,
+            "Technical Elective: Any engineering course from a degree-granting program",
+          ),
+          ...credits(2),
+        },
+      ),
+    ).toMatch(
+      /any area \u00b7 18 credits \u00b7 Technical Elective \(2 credits\)/,
+    );
+  });
+
+  it("counts a list with choices among its rows in options", async () => {
+    const either = {
+      ownCredits: false,
+      options: ["A 1", "A 2"].map((listing) => ({
+        listings: [listing],
+        title: "",
+      })),
+    };
+    const list = group(1, "Electives", { kind: "credits", count: 6 }, [
+      "B 1",
+      "B 2",
+    ]);
+    expect(await overview(list)).toContain("6 credits from 2 courses");
+    expect(
+      await overview({ ...list, lines: [...list.lines, either] }),
+    ).toContain("6 credits from 3 options");
   });
 });

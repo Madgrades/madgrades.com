@@ -6,10 +6,16 @@ import {
 import { t } from "../../../i18n/i18n.ts";
 import {
   asksForNumber,
+  firstAsking,
   firstSentence,
 } from "../../../domain/program/counted-lists.ts";
 import type { CreditSpan } from "../../../domain/program/major.ts";
-import { groupCodes, groupSummary, shortWords } from "./group-summary.ts";
+import {
+  groupCodes,
+  groupSummary,
+  longestNamed,
+  shortWords,
+} from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
 import {
   isFootnote,
@@ -17,7 +23,6 @@ import {
   type PageEntry,
   type PageSection,
   type StatementSection,
-  type TotalSection,
 } from "./major-sections.ts";
 
 export const creditsText = ({ min, max }: CreditSpan): string =>
@@ -146,13 +151,17 @@ export const optionsText = (
   });
 };
 
+/** The Guide's own words, in the tag the page marks as English. */
+export const english = (text: string) => `<1>${text}</1>`;
+
 /** Most courses that tell two lines of the overview apart. */
 const tellingCourses = 3;
-/** The first courses of a list, for a line that reads like another's. */
+/** The first choices of a list, for a line that reads like another's. */
 export const firstCourses = (group: GroupSection): string => {
-  const codes = groupCodes(group);
+  // A choice in words is the first of its list in the Guide.
+  const codes = [...group.notes.map(english), ...groupCodes(group)];
   return codes.length > tellingCourses
-    ? `${formatList(codes.slice(0, tellingCourses))}, \u2026`
+    ? formatList([...codes.slice(0, tellingCourses), "\u2026"])
     : formatList(codes);
 };
 
@@ -175,7 +184,10 @@ const summaryText = (group: GroupSection): string => {
     case "credits":
       return summary.total === undefined
         ? t(m.summaryCreditsListed, { count: summary.count })
-        : t(m.summaryCredits, { count: summary.count, total: summary.total });
+        : t(summary.choices ? m.summaryCreditsOptions : m.summaryCredits, {
+            count: summary.count,
+            total: summary.total,
+          });
     case "either":
       return formatOrList(summary.codes);
     case "sentence":
@@ -200,9 +212,6 @@ const summaryText = (group: GroupSection): string => {
       return t(m.summarySeeText);
   }
 };
-/** The Guide's own words, in the tag the page marks as English. */
-const english = (text: string) => `<1>${text}</1>`;
-
 /** Words with the credits beside them, "Genetics Depth (9 credits)". */
 const withCredits = (
   words: string,
@@ -214,13 +223,6 @@ const withCredits = (
     : `${words} (${text})`;
 };
 
-/** "Total Credits", in the Guide's words, and how many. */
-export const totalText = ({ sentence, credits }: TotalSection): string =>
-  joined(
-    english(sentence),
-    credits === undefined ? undefined : creditsText(credits),
-  );
-
 /** Most names of a run of statements the overview repeats. */
 const namesAtMost = 10;
 
@@ -229,9 +231,12 @@ const namesAtMost = 10;
  * and their names, each with its credits ("Genetics Depth (9 credits),
  * Genetics Breadth (6 credits)"), or the first that asks for something, and
  * whether there is more. It doesn't count the rest: some are limits, or
- * alternatives of which one is needed.
+ * alternatives of which one is needed. `named` is as in `overviewText`.
  */
-export const runText = (statements: readonly StatementSection[]): string => {
+export const runText = (
+  statements: readonly StatementSection[],
+  named = false,
+): string => {
   const asking = statements.filter((statement) => statement.asks);
   const names = [...new Set(asking.flatMap(({ heading }) => heading ?? []))];
   const first =
@@ -250,6 +255,10 @@ export const runText = (statements: readonly StatementSection[]): string => {
     asking.every((statement) => statement === first || said(statement))
       ? undefined
       : t(m.summaryMoreBelow);
+  const nameWithCredits = (name: string): string =>
+    asking
+      .filter(({ heading }) => heading === name)
+      .reduce((words, { credits }) => withCredits(words, credits), name);
   if (names.length < 2) {
     // "Electives, 9 credits" and what they are, in one line.
     const same = asking.filter(
@@ -257,23 +266,32 @@ export const runText = (statements: readonly StatementSection[]): string => {
     );
     const text = joined(
       ...(same.length > 0 ? same : [first]).map((statement) =>
-        overviewText(statements, statement, statements.indexOf(statement)),
+        overviewText(
+          statements,
+          statement,
+          statements.indexOf(statement),
+          named || statement.heading !== undefined,
+        ),
       ),
     );
     return joined(
       first.heading === undefined
         ? text
         : english(`${first.heading}: ${text.replace(/<\/?1>/g, "")}`),
-      more((statement) => same.includes(statement)),
+      // Its name says enough of another requirement in the row.
+      ...(first.heading === undefined ? names : []).map((name) =>
+        english(nameWithCredits(name)),
+      ),
+      more(
+        ({ heading }) =>
+          heading !== undefined &&
+          (first.heading === undefined || heading === first.heading),
+      ),
     );
   }
   const shown = names.slice(0, namesAtMost);
   const list = shown
-    .map((name) =>
-      asking
-        .filter(({ heading }) => heading === name)
-        .reduce((words, { credits }) => withCredits(words, credits), name),
-    )
+    .map(nameWithCredits)
     .join(shown.some((name) => name.includes(",")) ? "; " : ", ");
   const intro =
     first.heading === undefined && first.sentence !== undefined
@@ -291,13 +309,34 @@ export const runText = (statements: readonly StatementSection[]): string => {
 };
 
 /**
+ * Words that say how much of a list to take, or name its course. Others over
+ * rows with credits of their own only remark on them, and don't stand for
+ * them: "Up to two courses may be applied to Certificate in Business Mgmt.".
+ */
+const asksOfList =
+  /\b(?:complete|select|choose|taken?)\b|\b(?:is|are) required$|\bfrom$|\b\d{3}\b/i;
+
+/**
+ * What a long text with no name is about: its first sentence that asks for a
+ * number, or its first, when short enough.
+ */
+const opening = (text: string): string | undefined => {
+  const words = [firstAsking(text), firstSentence(text)].find(
+    (sentence) => sentence !== undefined && sentence.length <= longestNamed,
+  );
+  return words === undefined ? undefined : english(words);
+};
+
+/**
  * A requirement's line of the overview, with the Guide's own sentence in a
- * <1> tag, which the page marks as English.
+ * <1> tag, which the page marks as English. `named` is whether a name or a
+ * heading already stands before the line.
  */
 export const overviewText = (
   entries: PageSection["entries"],
   entry: GroupSection | StatementSection,
   index: number,
+  named: boolean,
 ): string => {
   const short =
     entry.sentence === undefined
@@ -311,7 +350,12 @@ export const overviewText = (
   if (entry.kind === "list") {
     const text = summaryText(entry);
     return text === short
-      ? english(text)
+      ? joined(
+          english(text),
+          entry.lineCredits && !asksOfList.test(text)
+            ? summaryText({ ...entry, sentence: undefined })
+            : undefined,
+        )
       : // The number is in words too long to repeat here.
         joined(
           text,
@@ -326,7 +370,10 @@ export const overviewText = (
         : entry.sentence === undefined
           ? undefined
           : short === undefined
-            ? t(m.summarySeeText)
+            ? joined(
+                named ? undefined : opening(entry.sentence),
+                t(m.summarySeeText),
+              )
             : english(short);
   return joined(
     words,

@@ -20,7 +20,11 @@ import {
   plainPick,
   repairedGroups,
 } from "./requirement-rows.ts";
-import { leftOfSummary, summaryOf } from "./requirement-summary.ts";
+import {
+  isSummary,
+  summaryRows,
+  type SummaryRow,
+} from "./requirement-summary.ts";
 import { sectionName, sentenceCase } from "./section-name.ts";
 
 /** Something the Guide asks for in a sentence, with no courses of its own. */
@@ -79,8 +83,21 @@ export interface RequirementTotal {
   readonly credits: CreditSpan | undefined;
 }
 
+/** The table that sums the major up, which names no courses. */
+export interface RequirementSummary {
+  readonly kind: "summary";
+  readonly number: number;
+  readonly name: undefined;
+  readonly sentence: undefined;
+  readonly credits: undefined;
+  readonly rows: readonly SummaryRow[];
+}
+
 export type OutlineEntry =
-  RequirementStatement | RequirementList | RequirementTotal;
+  | RequirementStatement
+  | RequirementList
+  | RequirementTotal
+  | RequirementSummary;
 
 /** A run of the Guide's groups under one section heading. */
 export interface OutlineSection {
@@ -90,14 +107,12 @@ export interface OutlineSection {
   readonly path: boolean;
   /** Whether it holds the grades and residence the major asks for. */
   readonly limits: boolean;
-  /** Whether it is what is left of the table that sums the major up. */
-  readonly summary: boolean;
   readonly entries: readonly OutlineEntry[];
 }
 
 /** Tables printed with a major that aren't what the major asks for. */
 const notTheMajor =
-  /^(?:\d+ )?(?:preparation for|planning for|preparatory|recommended|advising|cals |college requirements|graduate study|summary of|(?:admission|completion) requirements$)|\binterested in\b|\btry these\b/i;
+  /^(?:\d+ )?(?:preparation for|planning for|preparatory|recommended|advising|cals |college requirements|graduate study|(?:admission|completion) requirements$)|\binterested in\b|\btry these\b/i;
 
 const totalLabel = /^total credits(?:: ?\d+(?:-\d+)?)?$/i;
 
@@ -126,6 +141,9 @@ const nameBefore = /^(?!Note\b)(\p{Lu}[^.:;\u2022\n]*): (?=\p{Lu}[^:]*[ .])/u;
 /** `Group A: complete one course`, which asks and heads nothing. */
 const namedAsk = /^\p{Lu}[^.:;(]*: (?:complete|select|choose|take)\b/iu;
 
+/** `The Latin major requires 26 total credits from below`, a sentence. */
+const majorRequires = /\brequires \d+\b/i;
+
 /** A name that is a kind of course itself: `E C E 300-699`. */
 const courseNumbers = /\b\d{3}\b/;
 
@@ -134,10 +152,11 @@ const asks =
 
 /**
  * What may count but need not: `Up to three credits of… may be used`, or
- * `Students may only earn degree credit for MATH 320 or… 340, not both`.
+ * `Students may only earn degree credit for MATH 320 or… 340, not both`, or
+ * `Students may propose a course`, the exception to the rows before it.
  */
 const allowance =
-  /^(?:(?:up to|at most)\b.*\b(?:may|can)\b|students may only\b)/is;
+  /^(?:(?:up to|at most)\b.*\b(?:may|can)\b|students may (?:only|(?:also )?propose)\b)/is;
 
 /**
  * A kind of course that counts: "Any ART course" after the listed Fine Arts
@@ -179,6 +198,7 @@ function isName(text: string): boolean {
     text.length <= longestName &&
     !text.includes("\n") &&
     !asks.test(text) &&
+    !majorRequires.test(text) &&
     !text.endsWith(".") &&
     !note.test(text) &&
     !isScrap(text)
@@ -328,11 +348,10 @@ function optionName(label: string): {
 export function requirementOutline(
   groups: readonly RequirementGroup[],
 ): readonly OutlineSection[] {
-  const summary = leftOfSummary(groups);
   const { rest, footnotes } = withoutFootnotes(
     groups.filter(
       (group) =>
-        summary.includes(group) ||
+        isSummary(group) ||
         (!notTheMajor.test(group.section.trim()) &&
           !/\bhonors\b/i.test(group.section)),
     ),
@@ -379,6 +398,19 @@ export function requirementOutline(
       sections.push({ raw: group.section, entries: [] });
     }
     const entries = sections.at(-1)?.entries ?? [];
+    if (isSummary(group)) {
+      if (entries.length === 0) {
+        entries.push({
+          kind: "summary",
+          number: group.number,
+          name: undefined,
+          sentence: undefined,
+          credits: undefined,
+          rows: summaryRows(kept),
+        });
+      }
+      continue;
+    }
     const label = group.label;
     const isOption = optionLabel.test(label);
     const next = kept[index + 1];
@@ -470,13 +502,13 @@ export function requirementOutline(
         heading?.used === false &&
         !asks.test(name) &&
         (courseNumbers.test(heading.name) || isBareName(entries.at(-1)));
-      // "Capstone, 3 credits", then "Additional credits…, 42 credits".
+      // "Capstone, 3 credits", then "Additional credits…, 42 credits", or
+      // "Engr Comm 2" over a list of 3 credits, then "At least 15 credits…".
       const row = entries.at(-1);
       const apart =
         group.credits !== undefined &&
         row?.credits !== undefined &&
-        row.kind === "statement" &&
-        row.sentence === undefined &&
+        (row.kind === "list" || row.sentence === undefined) &&
         row.name === heading?.name;
       if (named !== undefined || parallel || apart) {
         flush();
@@ -603,7 +635,6 @@ export function requirementOutline(
         : undefined),
     path: section.path,
     limits: limitsSection.test(cleaned(section.raw)),
-    summary: summaryOf.test(section.raw.trim()),
     entries: section.entries,
   }));
 }

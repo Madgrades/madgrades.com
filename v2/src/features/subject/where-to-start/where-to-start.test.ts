@@ -29,7 +29,7 @@ describe("WhereToStart", () => {
   it("says which courses these are, above them", async () => {
     const html = await render(source);
     expect(html).toContain(
-      "First courses here that at least 3 other courses build on. Others may be open to you too.",
+      "First courses here that at least 3 other courses build on, or that the most students took last year. Others may be open to you too.",
     );
     expect(html.indexOf("First courses here")).toBeLessThan(
       html.indexOf("MATH 340"),
@@ -45,6 +45,15 @@ describe("WhereToStart", () => {
     expect(html).not.toContain("guide.wisc.edu/pdf");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");
+    expect(html).toContain("advising.wisc.edu/find-an-advisor");
+  });
+
+  it("says it isn't official in the other labs' small muted text, with no box", async () => {
+    const html = await render(source);
+    expect(html).toMatch(/<p class="wts-notice"[^>]*>\s*Not official\./);
+    const rule = /\.wts-notice\{([^}]*)\}/.exec(html)?.[1] ?? "";
+    expect(rule).toContain("color:var(--color-text-muted)");
+    expect(rule).not.toMatch(/background|border/);
   });
 
   it("opens a saved Guide release asset on this site", async () => {

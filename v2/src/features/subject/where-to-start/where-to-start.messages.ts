@@ -6,11 +6,11 @@ export const whereToStartMessages = {
       "Filter chip on a subject page's course list: narrows it to first courses a new student can take",
   },
   line: /*i18n*/ {
-    id: "whereToStart.lineFirstCourses",
+    id: "whereToStart.lineBuildOnOrTaken",
     message:
-      "First courses here that at least 3 other courses build on. Others may be open to you too.",
+      "First courses here that at least 3 other courses build on, or that the most students took last year. Others may be open to you too.",
     comment:
-      "One line above the Where to start list on a subject page. 'Others' are other courses in the subject.",
+      "One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Others' are other courses in the subject.",
   },
   noCourseHeading: /*i18n*/ {
     id: "whereToStart.noCourseHeading",
@@ -29,13 +29,6 @@ export const whereToStartMessages = {
     message: "Requisites: {text}",
     comment:
       "Line on a course card. {text} is the catalog's own English wording, such as 'MATH 217 or 221'",
-  },
-  notice: /*i18n*/ {
-    id: "whereToStart.notice",
-    message:
-      "Madgrades interprets UW-Madison's course catalog (the Guide) automatically and can make mistakes. Check the official <0>catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
-    comment:
-      "Warning under Where to start: links to the Guide, the Degree Audit and advising",
   },
   citation: /*i18n*/ {
     id: "whereToStart.citation",

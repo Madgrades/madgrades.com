@@ -2660,10 +2660,10 @@ msgstr ""
 msgid "searchFilters.title"
 msgstr ""
 
-#. One line above the Where to start list on a subject page. 'Others' are other courses in the subject.
+#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Others' are other courses in the subject.
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineFirstCourses"
+msgid "whereToStart.lineBuildOnOrTaken"
 msgstr ""
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
@@ -3639,12 +3639,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.home"
-msgstr ""
-
-#. Warning under Where to start: links to the Guide, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.notice"
 msgstr ""
 
 #. js-lingui-explicit-id

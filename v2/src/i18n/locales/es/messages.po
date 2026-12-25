@@ -2663,11 +2663,11 @@ msgstr "Filtros"
 msgid "searchFilters.title"
 msgstr "Filtros"
 
-#. One line above the Where to start list on a subject page. 'Others' are other courses in the subject.
+#. One line above the Where to start list on a subject page: each course is there for one reason or the other. 'Others' are other courses in the subject.
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineFirstCourses"
-msgstr "Primeros cursos de esta materia en los que se basan al menos otros 3 cursos. Puede haber otros abiertos para ti."
+msgid "whereToStart.lineBuildOnOrTaken"
+msgstr "Primeros cursos de esta materia en los que se basan al menos otros 3 cursos o que más estudiantes tomaron el año pasado. Puede haber otros abiertos para ti."
 
 #. What UW's course catalog says the course designation '1st semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -3643,12 +3643,6 @@ msgstr "Madgrades no administra este sitio y no puede responder por él. Ten cui
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.home"
 msgstr "Inicio de Madgrades"
-
-#. Warning under Where to start: links to the Guide, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.notice"
-msgstr "Madgrades interpreta automáticamente el catálogo de cursos de UW-Madison (la Guía) y puede equivocarse. Revisa el <0>catálogo oficial</0> y tu <1>Degree Audit (DARS)</1>, y confírmalo con tu <2>asesor académico</2> antes de inscribirte."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

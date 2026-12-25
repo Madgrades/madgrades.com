@@ -1430,15 +1430,23 @@ a new entry, not an edit.
     that need none themselves, such as PHYSICS 201 after calculus. Courses
     open only by consent, a program, or a higher standing are left out, and
     so is any course whose requisites weren't read.
-  - **Which of those are shown**: at least 3 courses offered in the last 5
-    years build on it, directly or through others; numbered under 700;
-    offered in the last 3 academic years. All of them, in course number
-    order, so nothing reads as a ranking. 92 subjects have a list. Subjects
-    with none, such as MUSIC, show no chip.
+  - **Which of those are shown**: courses numbered under 700 and offered in
+    the last 3 academic years that at least 3 courses offered in the last 5
+    years build on, directly or through others, or that are among the
+    subject's 3 most taken: numbered 100 to 299, by students graded in the
+    last academic year. Links alone left the usual introduction out of 81
+    subjects (ASTRON 103, HISTORY 101), since no requisite names it. All of
+    them, in course number order, so nothing reads as a ranking. Later
+    semesters of a language and courses that need sophomore standing are
+    left out. 128 subjects have a list; the others show no chip. The line
+    above the list gives both reasons, and no card says which is its own,
+    since a course that many take may lead to nothing.
   - **Each card prints the requisites as the catalog does**, in English in
     every language, so no condition is lost in a summary. The count of later
     courses is gone: it credited every option of a "one of" in full, which
     one short line can't say.
+  - **The chip stands alone**: a link that also names a level or a term
+    shows the short list, with only this chip on.
   - api-v2 applies the rules and sends the lists in new fields
     (`first_courses`, `gated_first_courses`). The site never falls
     back to the older fields: against an api-v2 without the new ones, the

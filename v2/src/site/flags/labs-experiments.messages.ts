@@ -11,4 +11,15 @@ export const labsExperimentsMessages = {
     message: "See the courses a major asks for, with each course's grades.",
     comment: "One line on the Labs page saying what the Majors pages do",
   },
+  catalogTagsTitle: /*i18n*/ {
+    id: "labsExperiments.catalogTags.title",
+    message: "Breadth and Gen Ed tags",
+    comment: "Name of an experiment on the Labs page",
+  },
+  catalogTagsSummary: /*i18n*/ {
+    id: "labsExperiments.catalogTags.summary",
+    message:
+      'Shows the tags the course catalog gives a course, such as "Breadth: Humanities" or "Quantitative Reasoning A", under its grades, each linked to the courses that share it.',
+    comment: "One line on the Labs page saying what the catalog tags do",
+  },
 };

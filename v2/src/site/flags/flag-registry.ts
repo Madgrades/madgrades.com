@@ -90,7 +90,12 @@ export const flagRegistry = [
     description:
       "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Core GenEd and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831), which the search page's filter panel offers as checkboxes by category.",
     owner: "thekeenant",
-    stage: { kind: "launched", launched: "2026-12-24" },
+    stage: {
+      kind: "labs",
+      title: labs.catalogTagsTitle,
+      summary: labs.catalogTagsSummary,
+      example: "/search?designation=ethnic-st%2Fethnic-studies",
+    },
     added: "2026-12-11",
     removal:
       "After launch, delete every check that names it (the type checker lists them) and keep what they guard. If it is dropped instead, delete what they guard, the catalog rows of src/features/course/course-tags/ (its enrollment rank row stays), src/features/search/designation-list/, search-filters/designation-groups.ts and the search page's designation parameter.",
@@ -115,7 +120,12 @@ export const flagRegistry = [
     description:
       "Adds a Where to start filter to subject pages: first courses that at least 3 others build on or that the most students take, with each one's requisites as the catalog prints them.",
     owner: "thekeenant",
-    stage: { kind: "launched", launched: "2026-12-24" },
+    stage: {
+      kind: "labs",
+      title: m.whereToStartTitle,
+      summary: m.whereToStartSummary,
+      example: "/subjects/266?start=1#courses",
+    },
     added: "2026-12-11",
     removal:
       "After launch, delete the isFlagOn check in src/pages/subjects/[...path].astro and keep what it guards. If it is dropped instead, delete src/features/subject/where-to-start/, the subject page's start parameter and VisitorApi.subjectWhereToStart.",

@@ -1662,16 +1662,8 @@ a new entry, not an edit.
     special students. "Not open to graduate students" counts a check on
     professional standing too, since the usual box is for both. A check on
     "Sophomore standing or higher" says nothing of who is kept out.
-- **Catalog tags and Where to start launch at 90% found and 99.9% right**
-  (2026-12-24, #1031). A Labs feature that states facts from the Guide goes on
-  for everyone only when at least 90% of what the Guide prints is found and
-  at least 99.9% of what is shown is right, measured on the live data.
-  Tags: every course page with one was compared with the printed listing (1
-  wrong of 8,268), and 99.8% of printed labels are found. Where to start:
-  two readers who couldn't see the site's answers or each other's sorted
-  761 courses by the easiest way in; all 401 suggestions were right and 177
-  of the 178 that qualify are shown. The other, A F AERO 202, is the second
-  half of a course and is left out on purpose. With the tags launch what
-  they feed: tag lists in the search suggestions and catalog details on the
-  shortlist. Majors and requisites stay in
-  Labs until they pass the same test after #1029.
+- **A Labs feature goes on for everyone only on the owner's yes** (owner,
+  2026-12-25, #1031). Catalog tags and Where to start were on for everyone
+  for about an hour (#1032) because they met an accuracy bar of 90% found
+  and 99.9% right, and went back to Labs. Meeting the bar is needed before
+  asking, and isn't a yes. Fixes to a Labs feature still ship behind it.

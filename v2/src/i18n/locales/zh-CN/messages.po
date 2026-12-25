@@ -1101,6 +1101,12 @@ msgstr "添加课程（如 COMP SCI 300）"
 msgid "shortlist.addCourseAdded"
 msgstr "已添加"
 
+#. One line on the Labs page saying what the Where to start filter on subject pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartSummaryFilter"
+msgstr "在学科的课程列表上方添加“从哪里开始”筛选：可以先修哪些课程，以及每门课程的要求。"
+
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.termNav"
@@ -1562,6 +1568,12 @@ msgstr "广度, 广度要求"
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.breadth"
 msgstr "广度（Breadth）"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.title"
+msgstr "Breadth 和通识教育标签"
 
 #. Heading of the footer's column of links to courses, subjects, instructors and semesters.
 #. js-lingui-explicit-id
@@ -5508,6 +5520,12 @@ msgstr "当前显示 {term}，清除学期筛选"
 msgid "search.corrected"
 msgstr "以下为“{query}”的结果"
 
+#. One line on the Labs page saying what the catalog tags do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.summary"
+msgstr "在课程成绩下方显示课程目录给课程的标签，例如“Breadth: Humanities”或“Quantitative Reasoning A”，每个标签都链接到带有该标签的课程。"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
@@ -6853,6 +6871,12 @@ msgstr "数据来源"
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.chip"
 msgstr "从哪里开始"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.whereToStartTitle"
+msgstr "学科入门课程"
 
 #. One line under the 'Honors' group of search filters.
 #. js-lingui-explicit-id

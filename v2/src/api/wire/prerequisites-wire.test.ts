@@ -416,6 +416,18 @@ describe("whereToStartFromWire", () => {
     expect(
       view.afterAnother.map((course) => [course.code, course.requisites]),
     ).toEqual([["nnnn", "MATH 114 or placement into MATH 221"]]);
+    // An api-v2 without the field, or a subject with no language.
+    expect(view.laterSemesters).toBe(false);
+  });
+
+  it("knows when a listed language goes on in later semesters", () => {
+    const view = whereToStartFromWire(
+      create(ShowSubjectPageResponseSchema, {
+        firstCourses: [{ ...math221, requisitesText: "None" }],
+        hasLaterLanguageSemesters: true,
+      }),
+    );
+    expect(view.laterSemesters).toBe(true);
   });
 
   it("shows nothing from an api-v2 that sends only the older lists", () => {

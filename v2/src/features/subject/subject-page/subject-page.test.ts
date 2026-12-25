@@ -126,6 +126,7 @@ const algoStart = {
 const whereToStart: WhereToStart = {
   starting: [introStart],
   afterAnother: [algoStart],
+  laterSemesters: false,
   source: undefined,
 };
 /** `html` without the classes Astro scopes styles by. */
@@ -197,6 +198,21 @@ describe("SubjectPage's Where to start chip", () => {
     },
   );
 
+  it("speaks to a student who knows the language only when api-v2 says it goes on", async () => {
+    const start = { ...query, start: true };
+    const line = "Already know a language listed here?";
+    expect(await render({ view, whereToStart, query: start })).not.toContain(
+      line,
+    );
+    expect(
+      await render({
+        view,
+        whereToStart: { ...whereToStart, laterSemesters: true },
+        query: start,
+      }),
+    ).toContain(line);
+  });
+
   it("marks the catalog's words as English on a page in another language", async () => {
     const html = await withLocale("es", () =>
       render({ view, whereToStart, query: { ...query, start: true } }),
@@ -224,7 +240,7 @@ describe("SubjectPage's Where to start chip", () => {
     async (_, groups, shown, hidden) => {
       const html = await render({
         view,
-        whereToStart: { ...groups, source: undefined },
+        whereToStart: { ...whereToStart, ...groups },
         query: { ...query, start: true },
       });
       expect(html).toContain("1 course");
@@ -234,7 +250,7 @@ describe("SubjectPage's Where to start chip", () => {
   );
 
   it("offers nothing when no course qualifies", async () => {
-    const none = { starting: [], afterAnother: [], source: undefined };
+    const none = { ...whereToStart, starting: [], afterAnother: [] };
     const start = { ...query, start: true };
     const html = await render({ view, whereToStart: none, query: start });
     // A shared link shows the whole list, the same page as with Labs off.

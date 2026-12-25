@@ -650,7 +650,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       </div>
 
       {filteringByStart ? (
-        <WhereToStart source={whereToStart?.source} report={entityReportBase}>
+        <WhereToStart
+          laterSemesters={whereToStart?.laterSemesters ?? false}
+          source={whereToStart?.source}
+          report={entityReportBase}
+        >
           {startGroups.map((group) => (
             <section class="level-group">
               <div class="level-head">

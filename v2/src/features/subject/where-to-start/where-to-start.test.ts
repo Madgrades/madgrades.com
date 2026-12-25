@@ -10,10 +10,14 @@ const source: GuideCitation = {
   page: undefined,
 };
 
-async function render(citation: GuideCitation | undefined): Promise<string> {
+async function render(
+  citation: GuideCitation | undefined,
+  laterSemesters = false,
+): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(WhereToStart, {
     props: {
+      laterSemesters,
       source: citation,
       report: {
         entityName: "COMP SCI: Computer Sciences",
@@ -29,11 +33,18 @@ describe("WhereToStart", () => {
   it("says which courses these are, above them", async () => {
     const html = await render(source);
     expect(html).toContain(
-      "First courses here that at least 3 other courses build on, or that the most students took last year. Others may be open to you too.",
+      "Some first courses here, picked by how many other courses build on them or how many students took them last year. Others may be open to you too.",
     );
-    expect(html.indexOf("First courses here")).toBeLessThan(
+    expect(html.indexOf("Some first courses here")).toBeLessThan(
       html.indexOf("MATH 340"),
     );
+  });
+
+  it("points a student who knows a listed language to later courses, promising no test", async () => {
+    const line =
+      "Already know a language listed here? Ask the department about placement into a later course.";
+    expect(await render(source, true)).toContain(line);
+    expect(await render(source)).not.toContain("Already know");
   });
 
   it("cites the catalog edition by its archived copy, with Report a data issue", async () => {

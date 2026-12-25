@@ -14,14 +14,20 @@ export interface StartingCourse {
 
 /**
  * A subject's "Where to start": first courses that others build on or that
- * the most students take, each group in course number order. api-v2 decides which qualify; the site
- * shows them all.
+ * many students take, each group in course number order. api-v2 decides which
+ * qualify; the site shows them all.
  */
 export interface WhereToStart {
   /** Open to a student with no university credit and no placement. */
   readonly starting: readonly StartingCourse[];
   /** Entered by placement, or after courses in other subjects. */
   readonly afterAnother: readonly StartingCourse[];
+  /**
+   * Whether a listed course is a language's first semester and later ones,
+   * which are never listed, are offered. Not every language has a placement
+   * test.
+   */
+  readonly laterSemesters: boolean;
   /** The Guide edition the requisites come from, with no page. */
   readonly source: GuideCitation | undefined;
 }

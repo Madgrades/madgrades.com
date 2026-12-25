@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Subject } from "../course/course.ts";
 import { catalogNotes } from "./catalog-notes.ts";
-import { majorNicknames } from "./major-nicknames.ts";
+import { nicknameFinder } from "./major-nicknames.ts";
 
 const subject = (
   code: string,
@@ -23,19 +23,16 @@ const subjects = [
   subject("346", "Electrical and Computer Engineering", "E C E"),
 ];
 const nicknames = (name: string, school = "") =>
-  majorNicknames(
-    {
-      slug: "x",
-      name,
-      degree: "BS",
-      school,
-      page: undefined,
-      notes: catalogNotes("", ""),
-    },
-    subjects,
-  );
+  nicknameFinder(subjects)({
+    slug: "x",
+    name,
+    degree: "BS",
+    school,
+    page: undefined,
+    notes: catalogNotes("", ""),
+  });
 
-describe("majorNicknames", () => {
+describe("nicknameFinder", () => {
   it("is the abbreviation of the subject of exactly the major's name", () => {
     expect(nicknames("Computer Sciences, BS")).toEqual(["COMP SCI"]);
     expect(nicknames("Economics, BS")).toEqual(["ECON"]);
@@ -52,5 +49,29 @@ describe("majorNicknames", () => {
       "L&S",
       "Letters and Science",
     ]);
+  });
+
+  // The Majors page asks for every major; splitting each subject's name
+  // again for each one made it seven times slower.
+  it("reads the subjects once, however many majors ask", () => {
+    let reads = 0;
+    const counted = subjects.map((each) => ({
+      ...each,
+      get name() {
+        reads++;
+        return each.name;
+      },
+    }));
+    const find = nicknameFinder(counted);
+    const before = reads;
+    find({
+      slug: "x",
+      name: "Electrical Engineering, BS",
+      degree: "BS",
+      school: "",
+      page: undefined,
+      notes: catalogNotes("", ""),
+    });
+    expect(reads).toBe(before);
   });
 });

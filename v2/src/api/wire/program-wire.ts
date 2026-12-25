@@ -17,6 +17,8 @@ import type {
 } from "../../domain/program/major.ts";
 import {
   catalogNotes,
+  closingLast,
+  honorsSections,
   nextProgramPage,
   type CatalogNotes,
 } from "../../domain/program/catalog-notes.ts";
@@ -47,9 +49,6 @@ export function majorSummaryFromWire(program: Program): MajorSummary {
   };
 }
 
-const isEnding = (major: MajorSummary) =>
-  major.notes.admissions.kind === "ending";
-
 function optionFromWire(program: Program): MajorOption {
   return {
     name:
@@ -77,10 +76,7 @@ export function majorMatchesFromWire(
   }
   const majors = shown.map(majorSummaryFromWire);
   return {
-    majors: [
-      ...majors.filter((major) => !isEnding(major)),
-      ...majors.filter(isEnding),
-    ],
+    majors: closingLast(majors),
     lead: programs.lead && shown[0] === programs.programs[0],
   };
 }
@@ -150,8 +146,9 @@ export function majorViewFromWire(
   );
   const source = program.source;
   const page = pageOf(program);
-  const next =
-    nextProgramPage(source?.edition ?? "", idOf(program.name)) ?? Infinity;
+  const edition = source?.edition ?? "";
+  const next = nextProgramPage(edition, idOf(program.name)) ?? Infinity;
+  const honors = honorsSections(edition, idOf(program.name));
   return {
     slug: idOf(program.name),
     name: majorName(program.displayName, program.qualifier),
@@ -173,7 +170,10 @@ export function majorViewFromWire(
     notes: notesOf(program),
     options: response.options.map(optionFromWire),
     groups: program.requirementGroups
-      .filter((group) => (group.source?.page ?? 0) < next)
+      .filter(
+        (group) =>
+          (group.source?.page ?? 0) < next && !honors.includes(group.section),
+      )
       .map(groupFromWire),
     courses,
   };

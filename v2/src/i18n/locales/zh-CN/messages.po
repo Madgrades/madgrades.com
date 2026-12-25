@@ -266,6 +266,12 @@ msgstr "{count, plural, other {# 个匹配专业}}"
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, other {# 个匹配学科}}"
 
+#. Over lists the catalog calls 'Option 1', 'Option 2' and so on, when it isn't known how many to pick
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.optionCount"
+msgstr "{count, plural, other {# 个选项可选}}"
+
 #. The heading over the rest of a search's results, below its exact match, such as: 855 other courses.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1633,7 +1639,7 @@ msgstr "ChatGPT"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeBody"
-msgstr "Madgrades 自动解读课程目录，可能出错。请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
+msgstr "请查看<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>，并咨询你的<2>学业顾问</2>。"
 
 #. Under a list of courses whose rule we don't have
 #. js-lingui-explicit-id
@@ -2108,6 +2114,12 @@ msgstr "课程"
 msgid "subject.courses"
 msgstr "课程"
 
+#. Heading of the short list at the top of a major's page, one line per list of courses the catalog prints, each linking to its courses below; the major asks for more than courses, so not 'requirements'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.glanceHeading"
+msgstr "课程一览"
+
 #. One line under the 'Language' group of search filters.
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -2151,6 +2163,12 @@ msgstr "按学期排列的授课课程"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.requiredForHeading"
 msgstr "把 {code} 列为先修要求的课程"
+
+#. Heading over every list of courses the catalog prints for a major; not all the major asks for, which majorPage.notShown says under it
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.coursesHeading"
+msgstr "课程目录列出的课程"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -3026,12 +3044,6 @@ msgstr "GPA 的计算方式"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "ECON 101 历年的成绩分布有什么变化？"
-
-#. Once above a major's requirements; <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.wordsNote"
-msgstr "需修多少以课程目录原文（英文）为准。未注明时，请查看<0>课程目录</0>。"
 
 #. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW-Madison courses' sentence.
 #. js-lingui-explicit-id
@@ -4121,6 +4133,12 @@ msgstr "已获得以下课程学分的学生不能选"
 msgid "requisites.exclusionLine"
 msgstr "已获得 {courses} 学分的学生不能修读。"
 
+#. Under 'Courses the catalog lists' on every major's page: what the major asks for beyond courses; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.notShown"
+msgstr "未列出：如何进入专业（有些专业需要申请或有最低 GPA 要求）、通识教育要求，以及在校修读学分和 GPA 的规定。请查看<0>课程目录</0>。"
+
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4240,7 +4258,7 @@ msgstr "任选一项：{options}"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.summaryPickOption"
-msgstr "任选一个方案"
+msgstr "任选一个选项"
 
 #. On a major the catalog says is taken fully online
 #. js-lingui-explicit-id
@@ -4716,18 +4734,6 @@ msgstr "需要满足"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.requiredForTab"
 msgstr "后续课程（{count}）"
-
-#. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.overviewHeading"
-msgstr "要求一览"
-
-#. Heading of the list of a major's requirements
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.requirementsHeading"
-msgstr "全部要求"
 
 #. Last step of the breadcrumb 'Courses / COMP SCI 540 / Requisites' at the top of a course's requisites page
 #. js-lingui-explicit-id

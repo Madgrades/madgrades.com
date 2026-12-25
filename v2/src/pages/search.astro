@@ -4,6 +4,7 @@ import { designationListPath } from "../domain/url/entity-path.ts";
 import LabOffNote from "../features/flags/lab-off/lab-off-note.astro";
 import DesignationGone from "../features/search/designation-list/designation-gone.astro";
 import { designationListTitle } from "../features/search/designation-list/designation-list-name.ts";
+import { withCorrectedMajors } from "../features/search/corrected-majors.ts";
 import { loadMatches } from "../features/search/load-matches.ts";
 import { loadSearch } from "../features/search/load-search.ts";
 import SearchPage from "../features/search/search-page/search-page.astro";
@@ -26,12 +27,15 @@ const api = apiForRequest(
 // Lists of courses by catalog designation are a Labs experiment; without
 // the flag, `designation` is ignored.
 const catalogTags = isFlagOn(Astro.locals.flags, "catalog-tags");
+const majors = isFlagOn(Astro.locals.flags, "majors");
 const asked = searchQueryFromUrl(Astro.url.searchParams, {
   designations: catalogTags,
 });
 const [chrome, results, matches, terms] = await Promise.all([
   loadChrome(api),
-  loadSearch(api, asked, { listDesignations: catalogTags }),
+  loadSearch(api, asked, { listDesignations: catalogTags }).then((found) =>
+    majors ? withCorrectedMajors(api, found, asked) : found,
+  ),
   loadMatches(api, asked),
   api.terms(),
 ]);
@@ -124,7 +128,7 @@ const searchBar = {
       query={query}
       results={results}
       matches={matches}
-      majors={isFlagOn(Astro.locals.flags, "majors")}
+      majors={majors}
       catalogTags={catalogTags}
       latestTerm={latestTerm}
     />

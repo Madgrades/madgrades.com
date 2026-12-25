@@ -29,11 +29,11 @@ export const majorPageMessages = {
     comment:
       "Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
   },
-  overviewHeading: /*i18n*/ {
-    id: "majorPage.overviewHeading",
-    message: "Requirements at a glance",
+  glanceHeading: /*i18n*/ {
+    id: "majorPage.glanceHeading",
+    message: "Courses at a glance",
     comment:
-      "Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below",
+      "Heading of the short list at the top of a major's page, one line per list of courses the catalog prints, each linking to its courses below; the major asks for more than courses, so not 'requirements'",
   },
   overviewLine: /*i18n*/ {
     id: "majorPage.overviewLine",
@@ -103,10 +103,11 @@ export const majorPageMessages = {
     comment:
       "Overview rule where the catalog asks for one of several options, each its own list below",
   },
-  requirementsHeading: /*i18n*/ {
-    id: "majorPage.requirementsHeading",
-    message: "Requirements in full",
-    comment: "Heading of the list of a major's requirements",
+  coursesHeading: /*i18n*/ {
+    id: "majorPage.coursesHeading",
+    message: "Courses the catalog lists",
+    comment:
+      "Heading over every list of courses the catalog prints for a major; not all the major asks for, which majorPage.notShown says under it",
   },
   ruleAll: /*i18n*/ {
     id: "majorPage.ruleAll",
@@ -125,17 +126,23 @@ export const majorPageMessages = {
     comment:
       "Says a requirement group needs this many credits from its courses",
   },
-  wordsNote: /*i18n*/ {
-    id: "majorPage.wordsNote",
+  notShown: /*i18n*/ {
+    id: "majorPage.notShown",
     message:
-      "How many to take is given as the catalog says it. Where it's missing, check <0>the catalog</0>.",
+      "Not shown: how to get in (some majors need an application or a minimum GPA), general education, residence and GPA rules. See <0>the catalog</0>.",
     comment:
-      "Once above a major's requirements; <0> links to the catalog's page for the major",
+      "Under 'Courses the catalog lists' on every major's page: what the major asks for beyond courses; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major",
   },
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",
     message: "Check the catalog for how many",
     comment: "Under a list of courses whose rule we don't have",
+  },
+  optionCount: /*i18n*/ {
+    id: "majorPage.optionCount",
+    message: "{count, plural, one {# option} other {# options}} to choose from",
+    comment:
+      "Over lists the catalog calls 'Option 1', 'Option 2' and so on, when it isn't known how many to pick",
   },
   credits: /*i18n*/ {
     id: "majorPage.credits",

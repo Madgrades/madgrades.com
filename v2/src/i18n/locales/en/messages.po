@@ -263,6 +263,12 @@ msgstr "{count, plural, one {# matching major} other {# matching majors}}"
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
 
+#. Over lists the catalog calls 'Option 1', 'Option 2' and so on, when it isn't known how many to pick
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.optionCount"
+msgstr "{count, plural, one {# option} other {# options}} to choose from"
+
 #. The heading over the rest of a search's results, below its exact match, such as: 855 other courses.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -2105,6 +2111,12 @@ msgstr "Courses"
 msgid "subject.courses"
 msgstr "Courses"
 
+#. Heading of the short list at the top of a major's page, one line per list of courses the catalog prints, each linking to its courses below; the major asks for more than courses, so not 'requirements'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.glanceHeading"
+msgstr "Courses at a glance"
+
 #. One line under the 'Language' group of search filters.
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -2148,6 +2160,12 @@ msgstr "Courses taught by term"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.requiredForHeading"
 msgstr "Courses that list {code} as a requisite"
+
+#. Heading over every list of courses the catalog prints for a major; not all the major asks for, which majorPage.notShown says under it
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.coursesHeading"
+msgstr "Courses the catalog lists"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -3023,12 +3041,6 @@ msgstr "How GPA is calculated"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "How have grades in ECON 101 changed over the years?"
-
-#. Once above a major's requirements; <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.wordsNote"
-msgstr "How many to take is given as the catalog says it. Where it's missing, check <0>the catalog</0>."
 
 #. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW-Madison courses' sentence.
 #. js-lingui-explicit-id
@@ -4118,6 +4130,12 @@ msgstr "Not open to students with credit for"
 msgid "requisites.exclusionLine"
 msgstr "Not open to students with credit for {courses}."
 
+#. Under 'Courses the catalog lists' on every major's page: what the major asks for beyond courses; 'residence' is how many credits must be taken at UW-Madison; <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.notShown"
+msgstr "Not shown: how to get in (some majors need an application or a minimum GPA), general education, residence and GPA rules. See <0>the catalog</0>."
+
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4713,18 +4731,6 @@ msgstr "Required"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.requiredForTab"
 msgstr "Required for ({count})"
-
-#. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.overviewHeading"
-msgstr "Requirements at a glance"
-
-#. Heading of the list of a major's requirements
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.requirementsHeading"
-msgstr "Requirements in full"
 
 #. Last step of the breadcrumb 'Courses / COMP SCI 540 / Requisites' at the top of a course's requisites page
 #. js-lingui-explicit-id

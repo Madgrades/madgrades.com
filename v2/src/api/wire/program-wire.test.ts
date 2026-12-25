@@ -262,6 +262,24 @@ describe("program wire conversion", () => {
     ]);
   });
 
+  it("leaves out lists only honors students need", () => {
+    const sections = (slug: string) =>
+      majorViewFromWire(
+        create(ShowProgramPageResponseSchema, {
+          program: create(ProgramSchema, {
+            name: `programs/${slug}`,
+            source: create(CatalogSourceSchema, { edition, page: 70 }),
+            requirementGroups: [
+              create(RequirementGroupSchema, { section: "Math" }),
+              create(RequirementGroupSchema, { section: "CORE" }),
+            ],
+          }),
+        }),
+      )?.groups.map((group) => group.section);
+    expect(sections("biochemistry-bs-cals")).toEqual(["CORE"]);
+    expect(sections("economics-bs")).toEqual(["Math", "CORE"]);
+  });
+
   it("leaves out the next program's requirements where the data joins two", () => {
     const at = (number: number, page: number) =>
       create(RequirementGroupSchema, {

@@ -1,0 +1,145 @@
+---
+// The short list at the top of a major's page: one line per requirement,
+// each linking to its courses below.
+import { t } from "../../../i18n/i18n.ts";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
+import { majorPageMessages as m } from "./major-page.messages.ts";
+import type { PageSection } from "./major-sections.ts";
+import { overviewText } from "./requirement-copy.ts";
+
+interface Props {
+  sections: readonly PageSection[];
+}
+const { sections } = Astro.props;
+// Where no section's lists have names of their own, each section is a line.
+// Once one section has a heading they all do, or the next section's line
+// would stand under it.
+const headed = sections.some(
+  (section) =>
+    section.path ||
+    section.entries.some((entry) => entry.heading !== undefined),
+);
+// The options of "one option" are named in the list below, not here, and
+// neither is a note that asks for nothing.
+const overview = sections
+  .map((section) => ({
+    name: headed ? section.name : undefined,
+    path: section.path,
+    lines: section.entries.flatMap((entry, index) =>
+      (entry.kind === "statement" ? entry.asks : !entry.option)
+        ? [
+            {
+              id: entry.id,
+              name: entry.heading ?? (headed ? undefined : section.name),
+              rule: overviewText(section.entries, entry, index),
+            },
+          ]
+        : [],
+    ),
+  }))
+  .filter((section) => section.lines.length > 0);
+/** A line with no name is all link, and starts like a sentence. */
+const alone = (rule: string) =>
+  `<0>${rule.replace(/<\/?1>/g, "").replace(/^\p{Ll}/u, (letter) => letter.toUpperCase())}</0>`;
+---
+
+<nav class="overview" data-major-overview aria-labelledby="major-overview">
+  <SectionHeader title={t(m.glanceHeading)} headingId="major-overview" />
+  {overview.map((section) => (
+    <Fragment>
+      {section.name !== undefined && (
+        <h3 class="overview-section">
+          <RichText
+            message={
+              section.path
+                ? t(m.pathName, { name: `<0>${section.name}</0>` })
+                : `<0>${section.name}</0>`
+            }
+            links={[{ lang: "en" }]}
+          />
+        </h3>
+      )}
+      <ul>
+        {section.lines.map((line) => (
+          <li>
+            {line.name === undefined ? (
+              <RichText
+                message={alone(line.rule)}
+                links={[
+                  {
+                    href: `#${line.id}`,
+                    lang: line.rule.startsWith("<1>") ? "en" : undefined,
+                  },
+                ]}
+              />
+            ) : (
+              <RichText
+                message={t(m.overviewLine, {
+                  group: line.name,
+                  rule: line.rule,
+                })}
+                links={[{ href: `#${line.id}`, lang: "en" }, { lang: "en" }]}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  ))}
+</nav>
+
+<style>
+  .overview-section {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-serif);
+    overflow-wrap: anywhere;
+    font-size: var(--font-size-md);
+  }
+
+  .overview ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .overview li {
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .overview :global(a) {
+    font-weight: 600;
+    color: var(--color-link-accent);
+  }
+
+  .overview ul + ul {
+    margin-top: var(--space-1);
+  }
+
+  /* The whole line is the link, 44px tall for a thumb. */
+  @media (max-width: 767px) {
+    .overview ul {
+      gap: 0;
+    }
+
+    .overview ul + ul {
+      margin-top: 0;
+    }
+
+    .overview li {
+      position: relative;
+      padding-block: calc((44px - 1.45em) / 2);
+      line-height: 1.45;
+    }
+
+    .overview li :global(a)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+</style>

@@ -39,7 +39,7 @@ export type GroupSummary =
 const namedAtMost = 4;
 
 /** Longest sentence of the Guide's the overview repeats. */
-const longestSentence = 120;
+export const longestSentence = 120;
 
 export function groupSummary(group: GroupSection): GroupSummary {
   const options = group.lines.flat();

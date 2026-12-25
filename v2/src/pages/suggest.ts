@@ -6,6 +6,7 @@ import {
   parseTimeframePreset,
   type TimeframePreset,
 } from "../domain/terms/timeframe.ts";
+import { majorsForMisspelled } from "../features/search/corrected-majors.ts";
 import { localizeCourseSuggestions } from "../features/search/course-suggestions.ts";
 import {
   suggestionsFor,
@@ -50,13 +51,18 @@ export const GET: APIRoute = async ({
   const urlRange = parseTimeframePreset(url.searchParams.get("range"));
   const preset: TimeframePreset = urlRange ?? locals.timeframePreset ?? "all";
   const api = apiForRequest(request, clientAddress, locals.apiTiming);
-  const raw: SuggestResult =
+  const wanted = wantedGroups(url.searchParams);
+  const answer: SuggestResult =
     query === ""
       ? { courses: [], subjects: [], instructors: [], designations: [] }
       : await api.suggest(query, limit);
+  const raw =
+    wanted.majors && query !== "" && answer.majors === undefined
+      ? { ...answer, majors: await majorsForMisspelled(api, query) }
+      : answer;
   const filtered = suggestionsFor(
     await scopeSuggestPreview(api, raw, preset),
-    wantedGroups(url.searchParams),
+    wanted,
   );
   const found: SuggestResult = {
     ...filtered,

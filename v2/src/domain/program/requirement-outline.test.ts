@@ -177,6 +177,48 @@ describe("requirementOutline: rows run into a choice", () => {
     expect(entriesOf(chemistry(true, true, true))).toHaveLength(1);
     expect(entriesOf(chemistry(false, true, false))).toHaveLength(1);
   });
+
+  // Mechanical Engineering's Basic Science, whose rows all have credits.
+  const either = {
+    ownCredits: true,
+    options: ["CHEM 103", "CHEM 104", "CHEM 109"].map((listing) => ({
+      listings: [listing],
+      title: "",
+    })),
+  };
+  it.each([
+    ["with a rule", courses(1)],
+    ["without one", unstated],
+  ])("keeps a choice to its own row, %s", (_, rule) => {
+    const science = group("Select one of the following:", rule, [], {
+      lines: [either, row("PHYSICS 202", true), row("COMP SCI 220", true)],
+    });
+    expect(entriesOf(science)).toMatchObject([
+      { lines: [either] },
+      {
+        sentence: undefined,
+        rule: unstated,
+        lines: [{ ownCredits: true }, { ownCredits: true }],
+      },
+    ]);
+  });
+
+  it("leaves one course from each row, and a plain list, whole", () => {
+    const lines = [either, either];
+    expect(
+      entriesOf(
+        group("Select one course from each group:", courses(2), [], { lines }),
+      ),
+    ).toHaveLength(1);
+    // Data Science's Data Ethics: single courses, one of them needed.
+    expect(
+      entriesOf(
+        group("Data Ethics (complete one)", courses(1), [], {
+          lines: [row("E C E 570", true), row("L I S 461", true)],
+        }),
+      ),
+    ).toMatchObject([{ rule: courses(1), lines: { length: 2 } }]);
+  });
 });
 
 describe("requirementOutline: statements and options", () => {
@@ -193,9 +235,9 @@ describe("requirementOutline: statements and options", () => {
         ]),
         group("Electives:", unstated, ["C 1"]),
       ).map((entry) =>
-        entry.kind === "statement" ? entry.pickOption : entry.option,
+        entry.kind === "statement" ? entry.offers : entry.option,
       ),
-    ).toEqual([true, true, true, true, false]);
+    ).toEqual(["one", true, true, true, false]);
   });
 
   it("ends the options at a list with credits of its own", () => {
@@ -217,7 +259,7 @@ describe("requirementOutline: statements and options", () => {
         group("Clinical", unstated, ["A 2"]),
       ),
     ).toMatchObject([
-      { kind: "statement", sentence: words, asks: true, pickOption: false },
+      { kind: "statement", sentence: words, asks: true, offers: undefined },
       { kind: "list", name: "Biological", rule: unstated },
       { kind: "list", name: "Clinical", rule: unstated },
     ]);
@@ -234,6 +276,78 @@ describe("requirementOutline: statements and options", () => {
     ).toMatchObject([
       { kind: "statement", name: "Physical Environment", credits: { min: 6 } },
       { kind: "list", name: "Physical Environment", credits: undefined },
+    ]);
+  });
+});
+
+describe("requirementOutline: labels over other lists", () => {
+  const section = (name: string) => ({ section: name });
+  const text = (...groups: RequirementGroup[]) =>
+    JSON.stringify(requirementOutline(groups));
+
+  it.each([
+    "Two courses required",
+    "4 courses from at least 2 of these areas",
+    "at least 13 credits from these areas",
+    "Breadth areas",
+    "Two courses, one each from (Research and Statistics courses)",
+    "Take courses in groups 1-3",
+    "Recommended courses do not count; complete one course from each group",
+  ])("keeps %j over named lists", (label) => {
+    const shown = text(
+      group(`${label}:`, unstated),
+      group("Humanities", unstated, ["A 1", "A 2"]),
+      group("Science", unstated, ["B 1", "B 2"]),
+    );
+    expect(shown).toContain(label);
+    expect(shown).toContain("Humanities");
+    expect(shown).toContain("Science");
+  });
+
+  it("keeps a name whose lists stand in sections of their own", () => {
+    expect(
+      requirementOutline([
+        group("Breadth areas", unstated),
+        group("", unstated, ["B 1"], section("Biological")),
+      ]),
+    ).toMatchObject([
+      { entries: [{ kind: "statement", sentence: "Breadth areas" }] },
+      { name: "Biological" },
+    ]);
+  });
+
+  it("names a section of the major's own after a named one", () => {
+    const names = requirementOutline([
+      group("", unstated, ["A 1"], section("BUSINESS CORE")),
+      group("", unstated, ["B 1"], section("REQUIREMENTS FOR THE MAJOR")),
+    ]).map(({ name }) => name);
+    expect(names).toEqual(["Business core", "Requirements for the major"]);
+  });
+});
+
+describe("requirementOutline: numbered options no words introduce", () => {
+  const outline = () =>
+    entriesOf(
+      group("Option 1:", unstated, ["A 1"]),
+      group("Option 2:", unstated, ["B 1"]),
+      group("And one of the following electives:", unstated, ["C 1", "C 2"]),
+      group("Capstone", unstated, ["D 1"]),
+    );
+
+  it("says they are alternatives, not how many", () => {
+    expect(outline()).toMatchObject([
+      { kind: "statement", offers: "alternatives", sentence: undefined },
+      { name: "Option 1", option: true },
+      { name: "Option 2", option: true },
+      // Biochemistry's Option 2 is a course and one of these.
+      { name: undefined, option: true },
+      { name: "Capstone", option: false },
+    ]);
+  });
+
+  it("says nothing of an option that stands alone", () => {
+    expect(entriesOf(group("Option 1:", unstated, ["A 1"]))).toMatchObject([
+      { kind: "list", name: "Option 1", option: false },
     ]);
   });
 });

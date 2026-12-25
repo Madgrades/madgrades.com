@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isLab } from "./labs.ts";
 
 const algorithms = "gxsj";
 const linearAlgebra = "gmup";
@@ -423,7 +424,10 @@ test.describe("shortlist catalog details", { tag: "@journey:course" }, () => {
         course.catalogSource,
       ]);
     };
-    expect(await details()).toEqual([undefined, undefined, undefined]);
+    // Launched, every visitor gets them.
+    if (isLab("catalog-tags")) {
+      expect(await details()).toEqual([undefined, undefined, undefined]);
+    }
 
     await context.addCookies([
       { name: "mg_labs", value: "catalog-tags", url: baseURL ?? "" },

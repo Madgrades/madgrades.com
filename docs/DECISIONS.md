@@ -1574,5 +1574,7 @@ a new entry, not an edit.
   two readers who couldn't see the site's answers or each other's sorted
   761 courses by the easiest way in; all 401 suggestions were right and 177
   of the 178 that qualify are shown. The other, A F AERO 202, is the second
-  half of a course and is left out on purpose. Majors and requisites stay in
+  half of a course and is left out on purpose. With the tags launch what
+  they feed: tag lists in the search suggestions and catalog details on the
+  shortlist. Majors and requisites stay in
   Labs until they pass the same test after #1029.

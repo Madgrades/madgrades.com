@@ -1565,3 +1565,14 @@ a new entry, not an edit.
     asks for nothing, so it doesn't say it.
   - The overview repeats a sentence up to 180 characters, or only the part
     of a longer one that asks for a number.
+- **Catalog tags and Where to start launch at 90% found and 99.9% right**
+  (2026-12-24, #1031). A Labs feature that states facts from the Guide goes on
+  for everyone only when at least 90% of what the Guide prints is found and
+  at least 99.9% of what is shown is right, measured on the live data.
+  Tags: every course page with one was compared with the printed listing (1
+  wrong of 8,268), and 99.8% of printed labels are found. Where to start:
+  two readers who couldn't see the site's answers or each other's sorted
+  761 courses by the easiest way in; all 401 suggestions were right and 177
+  of the 178 that qualify are shown. The other, A F AERO 202, is the second
+  half of a course and is left out on purpose. Majors and requisites stay in
+  Labs until they pass the same test after #1029.

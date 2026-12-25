@@ -58,6 +58,18 @@ describe("watchFlagForms", () => {
     expect(sendPlainForm).not.toHaveBeenCalled();
   });
 
+  it("ignores a second press until the page has reloaded", async () => {
+    post.mockResolvedValue({ type: "opaqueredirect" } as Response);
+    watchFlagForms(fakeWindow());
+    press("majors");
+    press("where-to-start");
+
+    await vi.waitFor(() => {
+      expect(reload).toHaveBeenCalledOnce();
+    });
+    expect(post).toHaveBeenCalledOnce();
+  });
+
   it("puts focus back on the pressed button after the reload, once", () => {
     history.replaceState({ flag: "where-to-start" }, "");
     watchFlagForms(fakeWindow());

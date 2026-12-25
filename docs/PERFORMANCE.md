@@ -63,9 +63,9 @@ A click should show the next page about as soon as its HTML arrives
   A prerendered page loads GA4 and AdSense only once shown.
 - **Almost no stylesheet requests.** Each page's CSS is inlined in its HTML
   except the few files Astro keeps apart (`build.inlineStylesheets:
-  "auto"`): the layout's, 4.4 KB gzipped, and the warm look's while it is
-  on. A long-cached external stylesheet for the shared CSS was measured
-  against it and lost (see "Page weight" below).
+  "auto"`): the layout's, 4.4 KB gzipped. A long-cached external
+  stylesheet for the shared CSS was measured against it and lost (see
+  "Page weight" below).
 - **Real-user timing.** With analytics on (`GA4_ID`), `src/site/web-vitals.ts`
   sends `FCP`, `LCP` and `TTFB` events through gtag (value in ms, plus
   `metric_rating` and `navigation_type`). Register `metric_rating` and

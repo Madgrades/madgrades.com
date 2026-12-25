@@ -12,6 +12,7 @@ export function watchFlagForms(win: Window): void {
   const forms = [
     ...doc.querySelectorAll<HTMLFormElement>("form[data-flag-form]"),
   ];
+  let sending = false;
   const nameOf = (form: HTMLFormElement) => new FormData(form).get("flag");
   const state = history.state as { flag?: unknown } | null;
   if (state?.flag !== undefined) {
@@ -24,6 +25,12 @@ export function watchFlagForms(win: Window): void {
   for (const form of forms) {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      // A second press would post the cookie from before the first one's
+      // answer, and so undo it.
+      if (sending) {
+        return;
+      }
+      sending = true;
       void send(form);
     });
   }

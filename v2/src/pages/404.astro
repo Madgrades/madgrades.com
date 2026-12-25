@@ -8,8 +8,12 @@ import { notFoundMessages as m } from "../site/not-found.messages.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
 Astro.response.status = 404;
-// A page behind an experiment this visitor hasn't turned on (lab-off.ts).
-const labName = Astro.url.searchParams.get("lab") ?? "";
+// A page behind an experiment this visitor hasn't turned on (lab-off.ts),
+// not any other missing address that happens to have the parameter.
+const labName =
+  Astro.url.pathname === "/404"
+    ? (Astro.url.searchParams.get("lab") ?? "")
+    : "";
 const lab = openLab(labName);
 const title = t(lab === undefined ? m.title : labOff.title);
 const text =

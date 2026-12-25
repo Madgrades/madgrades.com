@@ -51,6 +51,7 @@ beforeEach(() => {
 async function notFound(
   query: string,
   locale: RenderLocale = "en",
+  path = "/404",
 ): Promise<Response> {
   const container = await AstroContainer.create({
     renderers: await loadRenderers([getContainerRenderer()]),
@@ -58,7 +59,7 @@ async function notFound(
   return withLocale(locale, () =>
     container.renderToResponse(NotFoundPage, {
       partial: false,
-      request: new Request(`http://localhost:4321/404${query}`),
+      request: new Request(`http://localhost:4321${path}${query}`),
       locals: { look: "parity", apiTiming: new ApiTiming(), flags: noFlags },
     }),
   );
@@ -73,6 +74,13 @@ describe("a page behind a lab the visitor doesn't have on", () => {
     expect(html).toContain("Turn on Course maps to see it.");
     expect(html).toMatch(/<a[^>]*href="\/labs#flag-open-lab"/);
     expect(html).toMatch(/<meta name="robots" content="noindex"/);
+  });
+
+  it("is the plain 404 for a missing address with the parameter", async () => {
+    const response = await notFound("?lab=open-lab", "en", "/nope");
+    const html = await response.text();
+    expect(html).toContain("Page not found");
+    expect(html).not.toContain("in Labs");
   });
 
   it("says so in the visitor's language", async () => {

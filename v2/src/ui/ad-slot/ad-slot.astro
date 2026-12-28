@@ -1,7 +1,7 @@
 ---
-// The one ad unit: in the search sidebar on wide screens, as v1 had it,
-// and after the first few results on phones, so it never pushes the
-// results down. A page renders both placements; CSS shows one, and only
+// The site's ads. Search has one display ad: in the sidebar on wide screens,
+// as v1 had it, and after the first few results on phones, so it never pushes
+// the results down. A page renders both placements; CSS shows one, and only
 // the one on screen is filled (a hidden one never intersects, and its
 // <ins> gets AdSense's class only when shown). It is as wide as
 // its column and a fixed 250px tall, so the ad never spills into the
@@ -9,6 +9,10 @@
 // configured. The unit is responsive: with its size set on the <ins> (and
 // so no data-ad-format, per AdSense's guide), AdSense fits the creative to
 // that box; full-width responsive is off so phones keep it in the gutter.
+// A course page has one text ad (AdSense's in-feed kind, with no picture),
+// which ends the list of instructors: AdSense allows that kind only in a
+// list or at its start or end. Its colours are fixed in AdSense and made for
+// the light theme, so in dark it is hidden and, never on screen, not filled.
 // AdSense's script loads only on pages with this slot, after the page has
 // loaded, once the visitor scrolls or taps the page, and once the slot comes
 // near the screen. It costs several hundred milliseconds of main thread on a
@@ -17,11 +21,24 @@
 import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
 import { t } from "../../i18n/i18n.ts";
 import { adSlotMessages as m } from "./ad-slot.messages.ts";
+import { textAdUnit } from "./text-ad-unit.ts";
 
 interface Props {
-  placement: "sidebar" | "inline";
+  placement: "sidebar" | "inline" | "instructors";
 }
 const { placement } = Astro.props;
+const unit =
+  placement === "instructors"
+    ? {
+        "data-ad-format": "fluid",
+        "data-ad-slot": textAdUnit.slot,
+        "data-ad-layout-key": textAdUnit.layoutKey,
+      }
+    : {
+        style: "display:block;width:100%;height:250px",
+        "data-ad-slot": ADSENSE_SEARCH_SLOT,
+        "data-full-width-responsive": "false",
+      };
 ---
 
 {ADSENSE_CLIENT !== undefined && ADSENSE_SEARCH_SLOT !== undefined && (
@@ -31,12 +48,7 @@ const { placement } = Astro.props;
     data-ad-placement={placement}
   >
     <span class="ad-label">{t(m.label)}</span>
-    <ins
-      style="display:block;width:100%;height:250px"
-      data-ad-client={ADSENSE_CLIENT}
-      data-ad-slot={ADSENSE_SEARCH_SLOT}
-      data-full-width-responsive="false"
-    />
+    <ins data-ad-client={ADSENSE_CLIENT} {...unit} />
     <script is:inline>
       (() => {
         const slot = document.currentScript.closest("[data-ad-slot-box]");
@@ -159,6 +171,39 @@ const { placement } = Astro.props;
     line-height: 1.75rem;
     color: var(--color-text-muted);
     border-bottom: 1px solid var(--color-divider);
+  }
+
+  /* The text ad is part of the page rather than a card: a line above it and
+     its label set it apart from the instructors. */
+  .instructors {
+    margin-top: var(--space-3);
+    border: 0;
+    border-top: 1px solid var(--color-divider);
+    border-radius: 0;
+    background: none;
+  }
+
+  :global([data-theme="dark"]) .instructors {
+    display: none;
+  }
+
+  .instructors .ad-label {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  /* Reserved for a headline and text of two lines each and the address. A
+     tablet's column beside the filters is as narrow as a phone's. */
+  .instructors ins {
+    display: block;
+    width: 100%;
+    height: 140px;
+  }
+
+  @media (min-width: 1120px) {
+    .instructors ins {
+      height: 100px;
+    }
   }
 
   /* AdSense leaves a white frame when it has no ad; fade it out but keep

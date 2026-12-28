@@ -111,6 +111,6 @@ export const aboutMessages = {
   adsText: /*i18n*/ {
     id: "about.adsText",
     message:
-      "Servers and the domain cost money. One ad on the search page pays for them. We don't sell other ad spots, but if you've built something for students, we're glad to link to it.",
+      "Servers and the domain cost money. Ads on the search and course pages pay for them. We don't sell other ad spots, but if you've built something for students, we're glad to link to it.",
   },
 };

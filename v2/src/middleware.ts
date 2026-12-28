@@ -114,6 +114,7 @@ export const onRequest = defineMiddleware((context, next) => {
       response.headers.set("cache-control", cacheControl.value);
     }
     if (
+      !flagged &&
       context.request.method === "GET" &&
       response.status === 200 &&
       contentType?.startsWith("text/html") === true

@@ -78,12 +78,10 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* A subject and number, such as COMP SCI 577: small, spaced capitals. */
+/* A subject and number, such as COMP SCI 577. */
 .course-code {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
 }
 
 p {
@@ -358,6 +356,11 @@ p a,
 .content-card li a,
 .about-page li a,
 .ai-page li a,
+.chip-link-name,
+.ci-profile,
+.contributor-name,
+.search-box-try-chip,
+.term-pill-name,
 .course-tag-list {
   text-decoration: underline;
   text-decoration-color: var(--link-underline-color, var(--color-text-faint));
@@ -444,6 +447,19 @@ p a:hover,
     display: none !important;
   }
 
+  /* What a page folds away prints open, also without JavaScript
+     (site/print-expand.ts opens it in browsers without this part). */
+  [data-print-expand]::details-content {
+    display: block;
+    block-size: auto;
+    content-visibility: visible;
+  }
+
+  /* A list that loads when opened has nothing to print before it does. */
+  .citations-list[data-lazy-html]:empty {
+    display: none;
+  }
+
   .timeframe-popover .trigger-label {
     text-decoration: none;
   }
@@ -475,7 +491,8 @@ p a:hover,
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     break-after: avoid;
   }
 
@@ -484,6 +501,7 @@ p a:hover,
   .course-card,
   .content-card,
   .citation-row,
+  .major-page .nested,
   .shortlist-grid .shortlist-col,
   .chart-card:not([data-view="table"]),
   .print-colophon {
@@ -518,8 +536,6 @@ p a:hover,
   .print-tagline {
     font-size: var(--font-size-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--color-text-muted);
   }
 
@@ -545,6 +561,11 @@ p a:hover,
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
+  }
+
+  /* The fill that marks a chosen filter is gone, so a border says it. */
+  .filter-chip.active {
+    border: 2px solid;
   }
 }
 

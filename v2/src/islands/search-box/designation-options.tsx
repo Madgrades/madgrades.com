@@ -1,7 +1,9 @@
 import {
   type DesignationList,
   type DesignationTexts,
-  designationLabel,
+  designationNameParts,
+  suggestedSlugs,
+  type TagSuggestion,
 } from "../../domain/course/course-tags.ts";
 import { designationListPath } from "../../domain/url/entity-path.ts";
 import { fillTemplate } from "../../i18n/fill-template.ts";
@@ -24,36 +26,44 @@ export interface DesignationLabels {
 interface Props {
   /** The listbox's id prefix: each option's id is `${id}-option-${index}`. */
   readonly id: string;
-  readonly designations: readonly DesignationList[];
+  readonly designations: readonly TagSuggestion[];
   /** The first option's index in the whole list, for ids and the arrows. */
   readonly start: number;
   readonly active: number;
   readonly labels: DesignationLabels;
+  /** The search page's filters, which picking a list keeps. */
+  readonly keep: readonly (readonly [string, string])[] | undefined;
   readonly hover: (index: number) => (event: PointerEvent) => void;
 }
 
 /**
- * A designation by the plain label its course page row uses, such as
- * "Gen Ed: Social & Behavioral Science" for Core GenEd. The value is quoted
+ * A designation named on its own, such as "Breadth: Humanities" or
+ * "Communication B" (`designationNameParts`). The value is quoted
  * from the catalog in English, so it alone is marked `lang="en"`.
  */
 function DesignationName(props: {
   readonly designation: DesignationList;
   readonly labels: DesignationLabels;
 }) {
-  const { label, value } = designationLabel(
+  const name = designationNameParts(
     props.designation,
     props.labels.designationTexts,
   );
+  if (name.kind === "value") {
+    return <span lang="en">{name.value}</span>;
+  }
+  if (name.kind === "label") {
+    return name.label;
+  }
   return (
     <>
       {props.labels.designationName
         .split(/(\{category\}|\{value\})/)
         .map((part) =>
           part === "{category}" ? (
-            label
+            name.label
           ) : part === "{value}" ? (
-            <span lang="en">{value}</span>
+            <span lang="en">{name.value}</span>
           ) : (
             part
           ),
@@ -64,12 +74,13 @@ function DesignationName(props: {
 
 /**
  * The search box's group of catalog designation lists (Labs,
- * `catalog-tags`): one option per list, named as its course page row names
- * it, with its course count, opening `/search?designation=<slug>`. Options follow
+ * `catalog-tags`): one option per list, with its course count, opening `/search?designation=<slug>`. Options follow
  * the subject and instructor groups' listbox pattern.
  */
 export function DesignationOptions(props: Props) {
-  const { id, designations, start, active, labels, hover } = props;
+  const { id, designations, start, active, labels, keep, hover } = props;
+  // Beside other filters, a list's own count isn't how many would show.
+  const counts = keep === undefined || keep.length === 0;
   return (
     <div role="group" aria-labelledby={`${id}-designations`}>
       <div
@@ -81,29 +92,36 @@ export function DesignationOptions(props: Props) {
       </div>
       {designations.map((designation, index) => {
         const at = start + index;
+        const slugs = suggestedSlugs(designation);
         return (
           <a
-            key={designation.slug}
+            key={slugs.join()}
             id={`${id}-option-${String(at)}`}
             role="option"
             aria-selected={at === active}
             tabIndex={-1}
             className="search-box-option search-box-option-designation"
-            href={designationListPath(designation.slug)}
+            href={designationListPath(slugs, keep)}
             onPointerMove={hover(at)}
           >
             <span className="search-box-title">
-              <DesignationName designation={designation} labels={labels} />
+              {"slugs" in designation ? (
+                designation.name
+              ) : (
+                <DesignationName designation={designation} labels={labels} />
+              )}
             </span>{" "}
-            <span className="search-box-level">
-              {designation.courseCount === 1
-                ? labels.designationOneCourse
-                : fillTemplate(labels.designationCourses, {
-                    count: designation.courseCount.toLocaleString(
-                      labels.designationLocale,
-                    ),
-                  })}
-            </span>
+            {counts && (
+              <span className="search-box-level">
+                {designation.courseCount === 1
+                  ? labels.designationOneCourse
+                  : fillTemplate(labels.designationCourses, {
+                      count: designation.courseCount.toLocaleString(
+                        labels.designationLocale,
+                      ),
+                    })}
+              </span>
+            )}
           </a>
         );
       })}

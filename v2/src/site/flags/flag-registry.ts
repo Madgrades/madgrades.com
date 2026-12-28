@@ -17,28 +17,22 @@ export type FlagStage =
       readonly title: MessageDescriptor;
       /** One line on /labs saying what it does for a student. */
       readonly summary: MessageDescriptor;
-      /** A screenshot of it, from public/, shown beside the line. */
-      readonly picture?: LabsPicture;
       /**
        * The page it adds, such as `/majors`, which /labs links to once it is
        * on; unset for an experiment that changes existing pages.
        */
       readonly page?: `/${string}`;
+      /**
+       * For an experiment that changes existing pages: one that shows it,
+       * which /labs links to once it is on.
+       */
+      readonly example?: `/${string}`;
     }
   | {
       readonly kind: "launched";
       /** When it went on for everyone, YYYY-MM-DD. */
       readonly launched: string;
     };
-
-/** A picture of an experiment; its size keeps the page from shifting. */
-export interface LabsPicture {
-  /** Path under public/, such as `/labs/catalog-tags.webp`. */
-  readonly src: string;
-  readonly width: number;
-  readonly height: number;
-  readonly alt: MessageDescriptor;
-}
 
 export interface FlagDefinition {
   /** Lowercase words joined by hyphens, as cookies and GA4 carry it. */
@@ -79,7 +73,7 @@ export const flagRegistry = [
   {
     name: "majors",
     description:
-      "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades and a typical order from the requisite links (#650).",
+      "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades (#650).",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -89,81 +83,52 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn checks in src/pages/majors/ and add /majors to the sitemap and llms.txt; if it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts and VisitorApi.majors and majorPage.",
+      "After launch, delete every check that names it (the type checker lists them) and keep what they guard. If it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts, VisitorApi.majors, majorPage and what those checks guard. Each new Guide edition needs its closing notices read into src/domain/program/catalog-notes.ts until the program data carries them.",
   },
   {
     name: "catalog-tags",
     description:
-      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831), which the search page's filter panel offers as checkboxes by category.",
+      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Core GenEd and so on) as small tags under the grade chart, with one disclaimer (#651), each linking to the list of courses with it at /search?designation=<slug> (#831), which the search page's filter panel offers as checkboxes by category.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
       title: labs.catalogTagsTitle,
       summary: labs.catalogTagsSummary,
-      picture: {
-        src: "/labs/catalog-tags.webp",
-        width: 640,
-        height: 220,
-        alt: labs.catalogTagsPictureAlt,
-      },
+      example: "/search?designation=ethnic-st%2Fethnic-studies",
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete its rows, disclaimer and links in src/features/course/course-tags/course-tags.astro, designation-rows.ts and its messages, the course page's designations prop and public/labs/catalog-tags.webp, the search page's designation parameter (src/pages/search.astro, search-query.ts), its filter panel's catalog tag groups (search-filters/designation-groups.ts, the designationGroups prop) and src/features/search/designation-list/.",
+      "After launch, delete every check that names it (the type checker lists them) and keep what they guard. If it is dropped instead, delete what they guard, the catalog rows of src/features/course/course-tags/ (its enrollment rank row stays), src/features/search/designation-list/, search-filters/designation-groups.ts and the search page's designation parameter.",
   },
   {
     name: "prerequisites",
     description:
-      "Adds a requisites page per course at /courses/<code>/prerequisites (requisites as checkable rows kept in this browser, the courses that list it as a requisite, their own requisites folded, a graph on desktop) and a Requisites section on course pages.",
+      "Adds a requisites page per course at /courses/<code>/prerequisites (the Guide's words, checkable rows kept in this browser, the courses that list it as a requisite, and the Guide's words for each requisite's own requisites) and a Requisites section on course pages.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
       title: m.prerequisitesTitle,
       summary: m.prerequisitesSummary,
-      picture: {
-        src: "/labs/prerequisites.webp",
-        width: 640,
-        height: 400,
-        alt: m.prerequisitesAlt,
-      },
+      example: "/courses/pmlx/prerequisites",
     },
     added: "2026-12-11",
     removal:
-      "Delete with src/features/prerequisites/, src/islands/prerequisite-checklist/, src/features/course/course-requisites/ and the route's and course page's flag checks once it launches.",
+      "After launch, delete every check that names it (the type checker lists them) and keep what they guard. If it is dropped instead, delete src/features/prerequisites/, src/islands/prerequisite-checklist/, src/features/course/course-requisites/, src/pages/courses/[code]/prerequisites.astro and [code]/[label]/prerequisites.astro.",
   },
   {
     name: "where-to-start",
     description:
-      "Adds a Where to start section to subject pages: the courses with no requisites that the most other courses list as a requisite, then courses to take next.",
+      "Adds a Where to start filter to subject pages: first courses that at least 3 others build on or that the most students take, with each one's requisites as the catalog prints them.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
       title: m.whereToStartTitle,
       summary: m.whereToStartSummary,
-      picture: {
-        src: "/labs/where-to-start.webp",
-        width: 640,
-        height: 400,
-        alt: m.whereToStartAlt,
-      },
+      example: "/subjects/266?start=1#courses",
     },
     added: "2026-12-11",
     removal:
-      "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
-  },
-  {
-    name: "warm-theme",
-    description:
-      "Switches the site to the warm paper light mode, warm charcoal dark mode, and rounded pill controls.",
-    owner: "thekeenant",
-    stage: {
-      kind: "labs",
-      title: m.warmThemeTitle,
-      summary: m.warmThemeSummary,
-    },
-    added: "2026-12-13",
-    removal:
-      "Delete src/theme/warm.css and the flag check in src/ui/page-layout/page-layout.astro once theme experiments wrap up.",
+      "After launch, delete the isFlagOn check in src/pages/subjects/[...path].astro and keep what it guards. If it is dropped instead, delete src/features/subject/where-to-start/, the subject page's start parameter and VisitorApi.subjectWhereToStart.",
   },
 ] as const satisfies readonly FlagDefinition[];
 

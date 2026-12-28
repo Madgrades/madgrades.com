@@ -7,6 +7,7 @@ import {
   formatCount,
   formatDay,
   formatGpa,
+  formatList,
   formatPercent,
   formatRoughGpa,
   formatShortGpa,
@@ -23,6 +24,14 @@ describe("format", () => {
     expect(formatCompactCount(420)).toBe("420");
     expect(formatAverage(316.63)).toBe("317");
     expect(formatAverage(230)).toBe("230");
+  });
+
+  it("puts a comma between listed items in every language", () => {
+    const items = ["A 45%", "AB 14%"];
+    expect(formatList(items)).toBe("A 45%, AB 14%");
+    expect(withLocale("zh-CN", () => formatList(items))).toBe(
+      "A 45%\u3001AB 14%",
+    );
   });
 
   it("formats GPAs and shares", () => {

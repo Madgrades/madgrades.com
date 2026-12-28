@@ -49,7 +49,7 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
       const banner = page.locator("[data-beta-banner]");
       await expect(banner).toHaveJSProperty(
         "innerText",
-        "BETA\nClassic\nFeedback",
+        "Beta\nClassic\nFeedback",
       );
       const centers = await banner
         .locator(".beta-pill, .beta-link")
@@ -162,7 +162,7 @@ test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/courses/gxsj?rollout=1");
       const bar = page.locator("[data-rollout-banner]");
-      await expect(bar).toHaveJSProperty("innerText", "NEW\nClassic\nFeedback");
+      await expect(bar).toHaveJSProperty("innerText", "New\nClassic\nFeedback");
       const centers = await bar
         .locator(".beta-pill, .beta-link")
         .evaluateAll((items) =>

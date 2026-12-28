@@ -10,6 +10,7 @@ import {
   sortUrlValue,
   type DirectorySort,
 } from "../directory-sort.ts";
+import "../../../ui/primitives/jump-link/jump-link.css";
 import { directorySortMessages as sortMessages } from "../directory-sort.messages.ts";
 
 export interface DirectoryLetterItem {
@@ -51,6 +52,8 @@ export interface DirectorySearch {
   readonly showClear: boolean;
   readonly filterKey: DirectoryFilterKind;
   readonly showSpinner?: boolean | undefined;
+  /** Words a "local" filter skips, such as "major" on /majors. */
+  readonly ignored?: readonly string[] | undefined;
   /** Parameters a submitted search keeps, such as the sort. */
   readonly keep?:
     readonly { readonly name: string; readonly value: string }[] | undefined;
@@ -106,6 +109,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
       {subtitle !== undefined && (
         <p
           class="subtitle"
+          role={subtitle.dataAttr === "local" ? "status" : undefined}
           data-local-count={subtitle.dataAttr === "local" ? "" : undefined}
           data-instructors-subtitle={
             subtitle.dataAttr === "instructors" ? "" : undefined
@@ -125,6 +129,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
       role="search"
       aria-label={search.label}
       data-local-filter={search.filterKey === "local" ? "" : undefined}
+      data-filter-ignored={search.ignored?.join(" ")}
       data-instructors-filter={
         search.filterKey === "instructors" ? "" : undefined
       }
@@ -174,7 +179,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
     >
       {letters.map((item) => (
         <a
-          class="letter-link"
+          class="jump-link letter-link"
           href={item.href}
           aria-current={item.current ? "page" : undefined}
           data-letter-link={item.letterKey}
@@ -337,37 +342,13 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
   }
 
   .letter-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-width: 38px;
     min-height: 44px;
     padding: 0 var(--space-2);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-sm);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .letter-link:hover {
-    color: var(--color-link-accent);
-    background: var(--color-surface-hover);
-  }
-
-  .letter-link:active {
-    color: var(--color-link-accent);
-    background: var(--color-surface-hover);
-    opacity: 0.8;
   }
 
   .letter-link[aria-current="page"] {
+    font-weight: 700;
     color: var(--color-heading);
     background: var(--color-accent-soft);
   }

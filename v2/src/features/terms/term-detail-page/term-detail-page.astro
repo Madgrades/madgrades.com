@@ -91,12 +91,7 @@ const hasSourcesDisclosure =
     </Breadcrumb>
     <div class="title-row">
       <h1>{label}</h1>
-      <StatusPill
-        tone={view.status === "upcoming" ? "info" : "neutral"}
-        class={view.status}
-      >
-        {statusLabel}
-      </StatusPill>
+      <StatusPill class={view.status}>{statusLabel}</StatusPill>
     </div>
     {view.grades.kind === "graded" && (
       <div class="facts">

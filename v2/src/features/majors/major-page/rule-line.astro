@@ -1,0 +1,126 @@
+---
+// The line under a requirement's name: the Guide's words, marked as English
+// in every language, then what the page says itself, as `rest` or as the slot
+// when it holds a link. Words with lists or paragraphs keep them.
+import type { HTMLAttributes } from "astro/types";
+import { guideText } from "../../../domain/program/guide-text.ts";
+
+interface Props extends HTMLAttributes<"p"> {
+  /** Whether it is one of several statements, where only names are bold. */
+  row?: boolean;
+  /** The Guide's name for a row, before its words. */
+  name?: string | undefined;
+  sentence?: string | undefined;
+  rest?: string | undefined;
+  /** Small print, when it only says to check the catalog. */
+  muted?: boolean | undefined;
+}
+const {
+  row = false,
+  name,
+  sentence,
+  rest = "",
+  muted = false,
+  ...attributes
+} = Astro.props;
+const blocks = sentence === undefined ? [] : guideText(sentence);
+const [only] = blocks;
+const line =
+  blocks.length === 1 && only?.kind === "paragraph" ? only.text : undefined;
+/** A text to read, not a line to scan, in the body's weight. */
+const long = (text: string) => text.length > 300;
+/** The name, unless it already stands over the words' paragraphs. */
+const lead = blocks.length > 0 && line === undefined ? undefined : name;
+const hasRest = rest !== "" || Astro.slots.has("default");
+---
+
+{blocks.length > 0 && line === undefined && (
+  <div class:list={["rule text", { row }]} lang="en" data-major-text>
+    {name !== undefined && (
+      <p>
+        <strong>{name}:</strong>
+      </p>
+    )}
+    {blocks.map((block) => {
+      if (block.kind === "paragraph") {
+        return <p>{block.text}</p>;
+      }
+      const items = block.items.map((item) => <li>{item}</li>);
+      return block.kind === "bullets" ? (
+        <ul>{items}</ul>
+      ) : (
+        <ol start={block.start}>{items}</ol>
+      );
+    })}
+  </div>
+)}
+{(line !== undefined || hasRest || lead !== undefined) && (
+  <p
+    class:list={[
+      "rule",
+      { row, unstated: muted, text: row || (line !== undefined && long(line)) },
+    ]}
+    {...attributes}
+  >
+    {lead !== undefined && (
+      <strong lang="en">{line === undefined ? lead : `${lead}:`}</strong>
+    )}
+    {lead !== undefined && line !== undefined && " "}
+    {line !== undefined && <span lang="en">{line}</span>}
+    {(line ?? lead) !== undefined && rest !== "" && " \u00b7 "}
+    {rest}
+    <slot />
+  </p>
+)}
+
+<style>
+  .rule {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .rule.unstated {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .rule.unstated :global(a) {
+    color: inherit;
+  }
+
+  .rule.text {
+    max-width: 70ch;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .rule.row {
+    margin: 0;
+  }
+
+  /* The same bullets in a row of a list as anywhere else. */
+  .text ul {
+    list-style: disc;
+  }
+
+  .text p,
+  .text ul,
+  .text ol {
+    margin: var(--space-2) 0 0;
+  }
+
+  .text > :first-child {
+    margin-top: 0;
+  }
+
+  .text ul,
+  .text ol {
+    padding-left: var(--space-5);
+  }
+
+  .text li + li {
+    margin-top: var(--space-1);
+  }
+</style>

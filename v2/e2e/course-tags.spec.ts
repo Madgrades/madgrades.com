@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
+import { isLab } from "./labs.ts";
 
 // PSYCH 202 is #4 on UW's 2025-26 list of UW's largest courses, and the
 // 2026-27 Guide prints four designations for it. In the e2e fixture
@@ -24,6 +25,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
   test("a course off UW's largest-courses list, with catalog tags off, has no details section and none of its CSS", async ({
     page,
   }) => {
+    test.skip(!isLab("catalog-tags"), "launched");
     // COMP SCI 566 isn't on the 2025-26 list in the fixture.
     const response = await page.goto(
       "/courses/pmlx/introduction-to-computer-vision",
@@ -39,6 +41,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
   test("the enrollment rank is plain text under the grade chart, its source on the source line", async ({
     page,
   }) => {
+    test.skip(!isLab("catalog-tags"), "launched");
     await page.goto(psychology);
     await expect(
       page.locator(".course-heading [data-enrollment-rank]"),
@@ -83,7 +86,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
     const block = page.locator(".course-tags");
     await expect(block.locator("dt")).toHaveText([
       "Size",
-      "Gen Ed",
+      "Core GenEd",
       "Breadth",
       "Level",
       "L&S credit",
@@ -145,20 +148,20 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
   }, info) => {
     await turnOn(context, baseURL, ["catalog-tags"]);
     await page.goto(psychology);
-    // One labelled row per designation, each with the catalog's meaning
-    // under its value, and no chips.
+    // One labelled row per designation, each with who it is for
+    // or the catalog's meaning under its value, and no chips.
     const block = page.locator(".course-tags");
     const tags = page.locator("[data-catalog-tags]");
     await expect(tags.locator("dt")).toHaveText([
-      "Gen Ed",
+      "Core GenEd",
       "Breadth",
       "Level",
       "L&S credit",
     ]);
     await expect(tags.locator("dd")).toHaveText([
-      /^Social & Behavioral Science\s*Individual and group behavior/,
-      /^Social Science\s*Using data to study people/,
-      /^Elementary\s*Introductory; usually open to all students/,
+      /^Social & Behavioral Science\s*For students who started college in Summer 2026 or later$/,
+      /^Social Science\s*For students who started college before Summer 2026, and for many degrees$/,
+      /^Elementary\s*Introductory; some need another course or a placement first/,
       /^Counts as liberal arts and science credit\s*Builds the College of Letters & Science's liberal arts/,
     ]);
     await expect(block.locator(".stat-badge")).toHaveCount(0);

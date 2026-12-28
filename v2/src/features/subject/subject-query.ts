@@ -28,7 +28,7 @@ export interface SubjectQuery {
   readonly season?: RegularSeason | undefined;
   readonly levels: readonly LevelBucket[];
   readonly baseline?: SubjectBaseline | undefined;
-  /** The list narrowed to "Where to start", in its ranked order (`start=1`). */
+  /** The list narrowed to "Where to start" (`start=1`). */
   readonly start: boolean;
 }
 

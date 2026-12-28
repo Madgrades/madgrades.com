@@ -81,11 +81,12 @@ function termCodeParam(params: URLSearchParams): number | undefined {
  */
 const maxDesignations = 40;
 
-// Every slug goes to the API as given, so a malformed one gets the same
-// "list doesn't exist" page as one the catalog dropped.
+// Slugs are lowercase with no slash at the end, so a link that isn't still
+// works. The API leaves out the ones it doesn't know, or if it knows none,
+// the page says the list doesn't exist.
 function designationsParam(params: URLSearchParams): readonly string[] {
   return listParam(params, "designation", Number.MAX_SAFE_INTEGER)
-    .map((slug) => slug.trim())
+    .map((slug) => slug.trim().toLowerCase().replace(/\/+$/, ""))
     .filter((slug) => slug !== "")
     .slice(0, maxDesignations);
 }

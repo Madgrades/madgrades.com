@@ -14,6 +14,10 @@ defineGolden({
     await page.evaluate(() => {
       localStorage.setItem("madgrades.prereq-ticks.v1", '["course:gmup"]');
     });
+    // The whole page on one screen, so the answer rests on its details
+    // rather than sticking to the bottom of the screen over the rows.
+    const width = page.viewportSize()?.width ?? 1366;
+    await page.setViewportSize({ width, height: 3000 });
     await page.goto("/courses/pmlx/prerequisites", {
       waitUntil: "networkidle",
     });

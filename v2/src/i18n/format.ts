@@ -136,9 +136,14 @@ export function formatUptime(percent: number): string {
   return formats().uptime.format(Math.min(100, percent));
 }
 
-/** Items listed without a conjunction, such as `E C E 252, MATH 252`. */
+/**
+ * Items listed without a conjunction, such as `E C E 252, MATH 252`. Intl
+ * puts nothing between them in Chinese, so its own list comma goes there.
+ */
 export function formatList(items: readonly string[]): string {
-  return formats().list.format(items);
+  return localeSource() === "zh-CN"
+    ? items.join("\u3001")
+    : formats().list.format(items);
 }
 
 /** Items joined with "and", such as `MATH 221, 222, and 234`. */

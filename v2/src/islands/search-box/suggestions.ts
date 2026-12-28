@@ -3,7 +3,7 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import type { DesignationList } from "../../domain/course/course-tags.ts";
+import type { TagSuggestion } from "../../domain/course/course-tags.ts";
 import type { MajorMatches } from "../../domain/program/major.ts";
 import type { SuggestionKind } from "../../api/browser/analytics-events.ts";
 import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
@@ -18,7 +18,9 @@ export type Suggestions =
       readonly courses: readonly CourseSuggestion[];
       readonly subjects: readonly Subject[];
       readonly instructors: readonly Instructor[];
-      readonly designations: readonly DesignationList[];
+      readonly designations: readonly TagSuggestion[];
+      /** Whether the lists come before the courses. */
+      readonly designationsLead: boolean;
       /** Majors, when the box shows them and some match. */
       readonly majors: MajorMatches | undefined;
     }
@@ -87,7 +89,8 @@ export interface CachedSuggestions {
   readonly courses: readonly CourseSuggestion[];
   readonly subjects: readonly Subject[];
   readonly instructors: readonly Instructor[];
-  readonly designations: readonly DesignationList[];
+  readonly designations: readonly TagSuggestion[];
+  readonly designationsLead: boolean;
   readonly majors: MajorMatches | undefined;
 }
 

@@ -1,0 +1,56 @@
+---
+// The Guide's statements that stand in a row, as one compact list, each with
+// its name in bold: "Ethnic Studies: Complete 3 credits...".
+import type { StatementSection } from "./major-sections.ts";
+import { creditsText } from "./requirement-copy.ts";
+import RuleLine from "./rule-line.astro";
+
+interface Props {
+  statements: readonly StatementSection[];
+}
+const { statements } = Astro.props;
+const rows = statements.map((statement, index) => ({
+  statement,
+  /** Whether it says more of the name above it. */
+  under:
+    statement.heading !== undefined &&
+    statement.heading === statements[index - 1]?.heading,
+}));
+---
+
+<ul class="statements" data-major-run>
+  {rows.map(({ statement, under }) => (
+    <li id={statement.id} class:list={{ under }} data-major-statement>
+      <RuleLine
+        row
+        name={under ? undefined : statement.heading}
+        sentence={statement.sentence}
+        rest={
+          statement.credits === undefined
+            ? undefined
+            : creditsText(statement.credits)
+        }
+      />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .statements {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-block: var(--space-2);
+  }
+
+  li + li:not(.under) {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .under {
+    padding-top: 0;
+  }
+</style>

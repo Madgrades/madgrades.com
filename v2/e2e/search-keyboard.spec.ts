@@ -77,7 +77,7 @@ test.describe(
       expect(open.violations).toEqual([]);
 
       await box.fill("zzzqqq");
-      await expect(page.locator("header [role=status]")).toHaveText(
+      await expect(page.locator(".site-header [role=status]")).toHaveText(
         "No courses found",
       );
       await expect(box).toHaveAttribute("aria-expanded", "false");
@@ -346,7 +346,7 @@ test.describe(
     }, info) => {
       await page.goto("/subjects");
       const box = await headerBox(page, info.project.name === "phone");
-      const status = page.locator("header [role=status]");
+      const status = page.locator(".site-header [role=status]");
       await expect(status).toHaveAttribute("aria-live", "polite");
       await typeInto(box, "introduction");
       const count = await page

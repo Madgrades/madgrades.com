@@ -19,7 +19,7 @@ export const searchBoxLabels: SearchBoxLabels = {
   majors: "Majors",
   designationName: "{category}: {value}",
   designationTexts: {
-    genEd: "Gen Ed",
+    genEd: "Core GenEd",
     breadth: "Breadth",
     level: "Level",
     lsCredit: "L&S credit",

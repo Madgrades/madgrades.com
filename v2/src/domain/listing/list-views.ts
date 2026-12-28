@@ -1,5 +1,5 @@
 import type { CourseCues } from "../course/course-cues.ts";
-import type { DesignationList } from "../course/course-tags.ts";
+import type { DesignationList, TagSuggestion } from "../course/course-tags.ts";
 import type { Grades } from "../grades/grades.ts";
 import type { MajorMatches } from "../program/major.ts";
 import type { Term } from "../terms/term.ts";
@@ -118,6 +118,13 @@ export interface SearchView {
    * asked for them (`listDesignations`); empty otherwise.
    */
   readonly allDesignations?: readonly DesignationList[] | undefined;
+  /**
+   * Catalog designations the words name, on the first page. Shown only with
+   * the Labs `catalog-tags` flag on.
+   */
+  readonly matchingDesignations?: readonly TagSuggestion[] | undefined;
+  /** Whether they come before the other matches. */
+  readonly matchingDesignationsLead?: boolean | undefined;
   /**
    * Majors the words name, on the first page; undefined when none match.
    * Shown only with the Labs `majors` flag on.

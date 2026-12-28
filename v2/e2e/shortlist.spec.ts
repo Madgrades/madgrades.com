@@ -432,7 +432,7 @@ test.describe("shortlist catalog details", { tag: "@journey:course" }, () => {
     expect(catalogLevel).toBe("Elementary");
     expect(genEd).toContainEqual(
       expect.objectContaining({
-        label: "Gen Ed",
+        label: "Core GenEd",
         value: "Social & Behavioral Science",
       }),
     );

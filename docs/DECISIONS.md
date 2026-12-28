@@ -1282,6 +1282,15 @@ a new entry, not an edit.
   It runs the site's `release.sh` with the differences in one file, so there
   is one mechanism, and a shared lock makes the two take turns: a bad API
   shows up as site errors, which would undo a good site release.
+- **A stand-in answers while the API is replaced** (2026-12-24, #1021). The
+  API's container is stopped before its replacement starts, and the site
+  bridges only about 3 seconds by trying again. So the last good image runs
+  beside it during each swap, on the same database, under the same network
+  names. It is the last good image, not the new one, because that is proven
+  to run on the database before and after a migration. Two API containers
+  that take over from each other for good would need a proxy or a name that
+  moves; this keeps one container that Compose defines, and the same undo.
+  SQLite's WAL mode lets both processes use the database.
 - **The rollout is over and the beta is gone** (2026-12-24, owner, #990).
   madgrades.com serves v2 to everyone and classic.madgrades.com keeps v1
   (#957, #963), so the entries above on the Caddy split (#633), the beta
@@ -1290,14 +1299,459 @@ a new entry, not an edit.
   there is no percentage to lower. Code that still names the beta or
   `v2_rollout` goes with v1 (#537).
 - **Course pages have one text ad, at the end of the instructors**
-  (2026-12-24, #977). Most visits open a course page and never see the
+  (2026-12-28, #977). Most visits open a course page and never see the
   search page's ad. A display ad there can be a large picture, and AdSense
   has no text-only display unit, so this is an in-feed unit with a text-only
-  style. AdSense allows in-feed
-  units only inside a list or at its start or end, which is why it ends the
-  instructors, and a course without that list has no ad. A unit's colours are
-  fixed in AdSense and this one's are light, so the dark theme shows no
-  course ad rather than a white box; that needs a second, dark unit. The
-  unit's IDs are in `v2/src/ui/ad-slot/text-ad-unit.ts`: they are public and
-  describe a look, and a server setting would have to reach the host before
-  the release.
+  style. AdSense allows in-feed units only inside a list or at its start or
+  end, which is why it ends the instructors, and a course without that list
+  has no ad. A unit's colours are fixed in AdSense and this one's are light,
+  so the dark theme shows no course ad rather than a white box; that needs a
+  second, dark unit. The unit's IDs are in
+  `v2/src/ui/ad-slot/text-ad-unit.ts`: they are public and describe a look,
+  and a server setting would have to reach the host before the release.
+- **No warm paper theme** (2026-12-24, owner, #1023). It was in Labs
+  (`warm-theme`) from 2026-12-13, to compare with the white and black
+  default (#931). A cookie that still names it changes nothing.
+- **Labs links to an example of each feature instead of a picture**
+  (2026-12-24). Two of the three pictures on `/labs` showed features as
+  they no longer were, they were drawn 128 px wide, where their text can't
+  be read, and they were in English only. A link to a real page can't go
+  out of date. Turning a feature on or off posts in place and reloads, so
+  one Back leaves the page; each press used to add a step.
+- **A link to a feature in Labs says so** (2026-12-24). The page is still
+  a 404 for a visitor who hasn't turned it on, never cached as anything
+  else, but names the feature and links to its row, because people share
+  the address they are on. It doesn't check that the page exists: that
+  would cost an API call for each bad address.
+- **What announces a feature follows its flag's stage** (2026-12-24). The
+  sitemap, llms.txt, the footer and the phone menu name majors, and llms.txt
+  the requisites pages and catalog tag lists, only once their flag is
+  launched. A visitor who opted in sees no extra menu link: the header looks
+  the same with Labs on or off. Launching is then one change to the
+  registry. Requisites pages and tag lists are not in the sitemap: which
+  courses have one isn't known without loading each, and course pages link
+  to them. None of the new pages has a markdown version, and llms.txt says
+  so.
+- **Crawlers may fetch a search list with one parameter, never a
+  combination** (2026-12-24). A tag's list also links to levels, terms and
+  sorts, about 15,000 addresses showing the same courses. robots.txt closes
+  any `/search` address with a second parameter, course comparisons
+  (`compareWith`) and where-to-start answers (`start`). Not chosen:
+  `noindex` on them, which a crawler only sees after fetching each. Every
+  course with grades is in the sitemap, so none is reached only through a
+  closed list. Source: RFC 9309, section 2.2.3 (`*` in paths).
+- **A major's folded courses stay in the page** (2026-12-24). Loading them
+  when a fold opens would make the largest major's page smaller, but find
+  in page and crawlers would miss them. Rows link the course's
+  short canonical address instead, which cut that page by 12%.
+- **A catalog tag says who it is for, and its list says "tagged"**
+  (2026-12-24, Labs `catalog-tags`). UW-Madison replaced its general
+  education requirements for students who start college in Summer 2026 or
+  later: they follow Core GenEd, and earlier students the older ones
+  (<https://gened.wisc.edu/summer-2026-and-later-core-gened/>,
+  <https://gened.wisc.edu/before-summer-2026/>). Until 2025-26 the catalog
+  printed the older ones as "Gen Ed", so "Gen Ed" as our label for Core
+  GenEd named the wrong set: COMP SCI 240 looked like it counted for
+  Quantitative Reasoning B. The label is now "Core GenEd" in every
+  language, and each general education tag has one small line on whose
+  requirement it is (`src/i18n/gen-ed-note.ts`). That line takes the place
+  of the area's definition, which the source link still opens: a row keeps
+  one line, and what an area covers is easier to guess than whose it is.
+  What counts for a degree varies by school and college, so a list is
+  headed "Courses tagged ...", not "Courses that count for ...". An "or"
+  tag's courses are in both areas' lists and + Lab courses in Natural
+  Science & Wellness, because the catalog defines those tags that way (the
+  2026-27 undergraduate PDF, page 440, and courses PDF, page 4; api-v2 does
+  the matching). Literature stays out of Humanities, and Biological and
+  Physical Science out of Natural Science: adding them is a rule of the
+  College of Letters & Science (page 439) and some other colleges, so the
+  list says so in words, for both halves of an "or" tag.
+- **Tags a search names are links above its results, and picking one never
+  widens a search** (2026-12-24, Labs `catalog-tags`). "comm b" as words
+  finds 2,099 courses and as a tag 104, so the results page offers the tag
+  first. Enter still searches the words, because "comm" or "gen ed" name
+  several lists. api-v2 decides which names lead, for the box and the page
+  (other languages and several names at once: the last tag entry below).
+  A tag picked from either keeps the
+  other filters and takes the place of its own category's, as two of one
+  category mean either one. Under leading lists the box draws no large
+  course, which read as one of the list's.
+- **Requisites are quoted, not summed up, and the graph is gone**
+  (2026-12-24, #779). This replaces the summary, the switch, the graph
+  and the folded chain in the two Requisites entries above (#690, #779).
+  - A sentence composed from the parsed tree dropped conditions on the
+    course page, and the Guide's own words are short (254 characters at
+    most), so both pages quote them and never rephrase. Every course the
+    Guide prints has the section, even when no part could be read. Only a
+    printed "None" says there are none. A course offered in the last two
+    years that the Guide leaves out says its requisites aren't known.
+  - A "Required for" row sums up what else a course needs only when its
+    requisites were read in full, name this course, and ask for no grade,
+    no time limit and keep nobody out. Any other row quotes the Guide.
+    Before, a course the site couldn't read said "No other requisites".
+    "Keeps nobody out" includes credit for another course ("Not open to
+    students with credit for CHEM 109"): 209 rows with such a line were
+    summed up without it, 91 of them as "No other requisites".
+    Each row says how it takes this course ("MATH 340 is one option"), and
+    names another way only when that way goes through courses.
+  - Counts say what was found ("We found 48 courses"), because a course
+    whose requisites couldn't be linked may be missing from them.
+  - "Consent of instructor" is stored with the course it was checked on:
+    one instructor's consent says nothing about another course.
+  - The desktop graph drew one link for "and" and "or" alike and hid from
+    screen readers. The chain below it made up to 24 more API calls, and
+    one failure took down the page. The page's own response now carries
+    each direct requisite's words, listed flat. Not chosen: a deeper
+    chain, since each requisite's page is one tap away.
+  - Both directions are on the page at once, with a link down on phones,
+    so find in page, printing and Back work without a script.
+- **A major's page keeps the Guide's words, and no computed order of
+  courses** (2026-12-24). The page said "Take all of these" over 145 lists,
+  on 53 of 210 majors, that the Guide doesn't ask students to take whole:
+  the data then gave an unlabelled list the rule "all", which was a guess.
+  The page says "all" only when the data does (see the 2026-12-25 entry on
+  what the data's rules mean), shows the Guide's
+  sentence when it says more than a count, and otherwise says to check the
+  catalog. `domain/program/requirement-outline.ts` puts this together for
+  data with and without the sentence above each table. The suggested order
+  by term is gone: it was ours, not the Guide's, and left out at least one
+  group of 171 of 185 majors. 204 of 220 majors have a "Four-Year Plan"
+  in the Guide, which their pages now point to.
+- **Closing notices are read by hand for each Guide edition**
+  (2026-12-24). The program data has no field for "no longer admits new
+  students", online degrees, who may apply, new names or sample plans.
+  `domain/program/catalog-notes.ts` lists them for the edition they were
+  read from (19 closing majors, 12 closing options). A newer edition says
+  that nobody has checked it, and `e2e/majors.spec.ts` fails when the
+  fixture moves to one, so nothing is claimed from an old list. The file
+  goes away once the data carries these facts. It also cuts two majors
+  short where the data adds the next program's requirements to them.
+- **"Where to start" lists first courses in two groups, with the catalog's
+  words** (2026-12-24). Replaces the order and next steps of #649, the count
+  of #731 and #779, and the chip's old name; it is still a filter chip. The
+  list was called "No requisites needed", but 62 of its 168 courses had a
+  requisite: consent, a declared program, standing, a placement or a Gen Ed.
+  It also passed over a subject's usual first course where that takes a
+  placement (CHEM 103, MATH 221), and half its "Courses to take next"
+  followed none of the courses above them. Now:
+  - **Who can get in** is read from the whole requisite, for a student with no
+    university credit. "No specific course needed first" is open without a
+    placement or a course; "Placement or other courses needed first" is
+    open by placement, also one into QR-A or Communication A (COMP SCI
+    200), or is numbered under 400 and needs only other subjects' courses
+    that need none themselves, such as PHYSICS 201 after calculus. Courses
+    open only by consent, a program, or a higher standing are left out, and
+    so is any course whose requisites weren't read.
+  - **Which of those are shown**: courses numbered under 700 and offered in
+    the last 3 academic years that at least 3 courses offered in the last 5
+    years, one of the subject's own among them, build on, directly or
+    through others, or that are among the
+    subject's 3 most taken: numbered 100 to 299, by students graded in the
+    last academic year. Links alone left the usual introduction out of 81
+    subjects (ASTRON 103, HISTORY 101), since no requisite names it. All of
+    them, in course number order, so nothing reads as a ranking. Later
+    semesters of a language and courses that need sophomore standing are
+    left out. 128 subjects have a list; the others show no chip. The line
+    above the list gives both reasons, and no card says which is its own,
+    since a course that many take may lead to nothing. It says "picked by"
+    the numbers, not "the most students took" (2026-12-25): topics courses,
+    seminars and workshops are passed over, so in 13 subjects a larger open
+    course is absent.
+  - **A student who knows the language** (2026-12-25) reads one more line, in
+    the 17 subjects whose list has a first semester that later ones follow:
+    ask the department about placement into a later course. It promises no
+    test, because the Guide prints a placement for only 5 of them. api-v2's
+    `has_later_language_semesters` decides; without the field, no line.
+  - **Each card prints the requisites as the catalog does**, in English in
+    every language, so no condition is lost in a summary. Only a bare "None"
+    is translated. The count of later
+    courses is gone: it credited every option of a "one of" in full, which
+    one short line can't say.
+  - **The chip stands alone**: a link that also names a level or a term
+    shows the short list, with only this chip on.
+  - api-v2 applies the rules and sends the lists in new fields
+    (`first_courses`, `gated_first_courses`). The site never falls
+    back to the older fields: against an api-v2 without the new ones, the
+    chip is hidden.
+- **What a check on a requisites page counts for, and where it's answered**
+  (2026-12-25, Labs `prerequisites`).
+  - A check on "Placement into MATH 221" also meets "Placement into MATH 211
+    or 221", and the same for standings and programs: A alone makes "A or B"
+    true. "A or B" never counts as A. Programs that end in shared words
+    ("Rehabilitation Psychology or Counseling Psychology graduate program")
+    are left out, because an undergraduate in the first is in neither.
+  - "Or instead" lists only ways that, with the checks, meet everything.
+    GENETICS 467 offered BIOLOGY 151 as if it also replaced the CHEM course.
+    A way that replaces one part gets a line pointing to the list above. Each
+    way is named by its courses, not "another set of courses".
+  - The answer's first line sticks to the bottom of the screen while the rows
+    are on it, on every width, and rests on top of the details. On a phone
+    the details start 800 to 1,900 pixels down. Not chosen: moving them above
+    the rows, which shifts the row just tapped, or a link to them, one more
+    thing to read. The line counts what is left ("You still need 2 more"),
+    so it makes sense without the list below it.
+  - The boxes have no numbers: they aren't steps, and any order will do.
+- **A major's page lists the catalog's courses, not its requirements**
+  (2026-12-25). The page was headed "Requirements in full" but never showed
+  admission, general education, residence or GPA rules. Its lists now stand
+  under "Courses the catalog lists", and one line says what it may leave
+  out: whole requirements the catalog prints as text, and admission,
+  general education, and school or college ones. GPA and residence are
+  named there only on pages that don't show the Guide's own rules on them.
+  The data doesn't say what else it lacks, so the rest covers every major.
+  - Every label the API sends shows: as a name, a rule or the Guide's
+    sentence. A label over other lists is its own line, so nothing is lost
+    when the data moves a group's rule there.
+  - "Option 1", "Option 2" with no rule read as options to choose from, with
+    a pointer to the catalog for how many. "Pick one" shows only where the
+    data's rule or a plain "Select one of the following" says so, and there
+    it stops at the row it is about when the rows after it stand alone
+    (Mechanical Engineering's Basic Science).
+  - Lists only honors students need are left out by hand
+    (`honorsSections` in `domain/program/catalog-notes.ts`), like the
+    closing notices, until the data drops them.
+  - A misspelled search finds majors through search's own correction, never
+    a looser match of ours: "Chen" is a name, not "Chem".
+  - A course not offered in the last 3 academic years says "Last taught"
+    and the term, from api-v2's `last_term`; without the field, no note.
+- **Catalog tags are also found by translated names and several at once, and
+  notes claim no more than the catalog does** (2026-12-24, Labs
+  `catalog-tags`).
+  - api-v2 matches one English name. When no tag leads its answer, the site
+    reads the words as tag names in the page's language or English
+    (`src/features/search/named-tags/`), and only when every word is part of
+    a name: none of the 7,416 course titles is. The names live in the
+    message catalogs, where a translator can correct them. "comm b
+    humanities" offers the 29 courses with both, then each tag; a
+    combination no course has is left out. "easy a" offers no tag, because
+    its "a" is a grade.
+  - Past three tags a heading no longer reads as if every course had them
+    all: "any of these" for one group, "one from each group" for several.
+  - A language course's note gives its level only. 85 of the 240 courses
+    from the second semester on also take a placement, so none is "needed
+    first". Elementary says that some need a course or placement: 137 of 778
+    name a course, and 33 a placement.
+  - Every list carries the course page's line that it isn't official.
+  - Honors Optional stays out of the filters: the catalog prints it for one
+    course. Its list still opens from that course.
+- **Requisites we couldn't fully read are the Guide's words alone**
+  (2026-12-25, Labs `prerequisites`). 33 pages listed the courses such words
+  name. SPANISH 226 ("SPANISH 204 or placement into SPANISH 226 or SPANISH
+  311") listed itself and SPANISH 311, not SPANISH 204, and said we had no
+  requisites for 204, which we do. The page now draws no rows there; the
+  words stand at the top and "Required for" stays. A course that the Guide
+  itself names in its own requisites, such as MUS PERF 401, still shows: it
+  is repeated each semester, and leaving it out would say there are none.
+  - "Not open to students with credit for PORTUG 101 and 102" is quoted, with
+    no warning: the data stores "and" and "or" alike.
+- **Folded lists print without JavaScript** (2026-12-25). `::details-content`
+  shows a closed `<details>` on paper, and "Show all" hides rows on screens
+  only. The `beforeprint` script stays for browsers without that selector.
+- **An answer missing a lookup is never cached for everyone** (2026-12-25).
+  `/suggest` and `/search` treat majors and catalog tags as extras through
+  `optionalSection`, so one failed call leaves them out, keeps the courses
+  and marks the answer `no-store`.
+- **Honors Optional is suggested only by its full name** (2026-12-25, Labs
+  `catalog-tags`): beside other honors tags, a list of one course would say
+  that no other course has optional honors.
+- **A major's page trusts the Guide's title over the course number, and
+  says once what it doesn't know** (2026-12-25, Labs `majors`).
+  - Departments give a freed number to a new course: PSYCH 507 was
+    Psychology of Personality and is Introduction to Clinical Psychology. A
+    row whose Guide title shares no word, stem or short form with any title
+    ours has had shows the Guide's title, no link and no grades, unless the
+    catalog is known to describe our course
+    (`domain/program/guide-title.ts`). It was chosen by reading all 549
+    pairs of differing titles, to keep renamed and abbreviated courses
+    linked. It separates one course that may be the same (SCAND ST 276),
+    and keeps LEGAL ST/ELPA 442 linked, whose two titles share "civil" and
+    "law". The API saying which courses the catalog describes would settle
+    both.
+  - Rows show the Guide's title, since a rule can depend on its brackets:
+    "The Historian's Craft (Cold War on Ice: 1972)".
+  - A label is never joined to the sentence before it. The rule that
+    mended cut sentences swallowed 8 headings, and none of the 25 pairs it
+    joined was a cut sentence.
+  - "Check the catalog for how many" isn't said where a sentence above
+    gives the number (`domain/program/counted-lists.ts`), and is said once
+    for a section none of whose lists has one. "Additional information"
+    asks for nothing, so it doesn't say it.
+  - The overview repeats a sentence up to 180 characters, or only the part
+    of a longer one that asks for a number.
+- **A standing is a minimum, and courses in progress count**
+  (2026-12-25, Labs `prerequisites`). Both come from the 2026-27 course
+  catalog (the spring update's PDF).
+  - Page 7: "If the requisite is Sophomore standing, this includes sophomore,
+    junior, senior, graduate/professional, or special career students. If the
+    requisite is Sophomore standing only, only undergraduate students with
+    24-53 credits may enroll in the course." So a row says "Sophomore standing
+    or higher", or "only" where the catalog does, and a check on junior
+    standing meets a sophomore minimum. Before, it left juniors with "You
+    still need 1 more".
+  - A standing's check is stored as everyone it takes
+    (`domain/prerequisites/standing.ts`), so the rule for "A or B" above
+    decides what it meets, on every page, and older checks still count.
+    "Graduate" and "professional" each meet "graduate/professional", never
+    the reverse. The catalog names special students for sophomore standing;
+    we don't assume it for junior or senior.
+  - Page 6: "It is assumed that courses in progress at the time of enrollment
+    will be completed successfully and thus fulfill a course requisite." The
+    limit: departments "may drop enrolled students who failed or dropped a
+    requisite course". AP, IB and CLEP scores "are converted into UW-Madison
+    credit via equivalent courses", though "there isn't always a direct
+    equivalent"; a transfer equivalent "can be used just like the courses
+    above", in most cases. So the line above the boxes names courses a
+    student is taking now and ones they have AP or transfer credit for, not
+    any such credit. A minimum grade is the exception: a transfer course
+    counts as a 2.0 there (page 7), and the row states the grade.
+  - A "Required for" row says "Some standings or programs don't need FINANCE
+    320" where only those replace the course (602 of 6,368 rows), and keeps
+    "is one option" for another course, a placement or the like: a business
+    student does need FINANCE 320 for FINANCE 410.
+- **A list that loads when opened prints nothing until it has**
+  (2026-12-25). Without JavaScript its empty box printed under "18 semester
+  reports"; the count still prints.
+- **A major's page takes the data's "all" at its word, and never makes an
+  optional list a rule** (2026-12-25, Labs `majors`).
+  - The course data now says "all" only where the Guide does, or where the
+    list's credits add up to the total the Guide prints. So "Take all of
+    these" also stands over lists with no label. Data older than
+    `db-2026-12-25-b5b5594` still guesses: this ships with that data or
+    after it.
+  - A list of one row of choices with no rule says "One of these" on the
+    row, not "Pick one" above it: Mathematics lists MATH 431 or 309 among
+    its electives, and needs neither.
+  - Kinds of course that may be taken ("Courses numbered 300+ in the CoE")
+    stand side by side. The first is never the heading of the next.
+  - Sections "may be one of several to choose from" only while no sentence
+    on the page says to choose, and also where the Guide's own summary
+    names focus areas and those sections aren't in it (Engineering
+    Physics). `domain/program/requirement-paths.ts` holds this.
+  - Credits beside a list answer "how many", so the page doesn't also send
+    the reader to the catalog for it. Nor does it where a sentence above
+    counts that list: one about areas or categories ("one course from
+    four of these areas"), over the lists under it; "one of the following",
+    over the next list alone, and only if it has no name of its own; one
+    that says "see list below"; or one with the list's name and credits.
+    One that ends a section counts every section after it up to a heading
+    in capitals or a part of another heading: "APPROACHES: 1 course from
+    each area" says nothing of "ISSUE AREAS: Global". A capstone or career
+    readiness is never one of the areas. A section with a sentence of its
+    own that asks for something is left to that. Where it isn't clear, the
+    page sends the reader to the catalog
+    (`domain/program/counted-lists.ts`).
+  - Long text from the Guide keeps its paragraphs, bullets and numbers as
+    real lists (`domain/program/guide-text.ts`). A lone "1." is text. The
+    overview says "see the full text below" for it, in one line.
+  - A note that names courses of the list before it moves above the last
+    rows it names, and the rows above those become a list of their own: the
+    limit on MATH 319, 320 and 376 isn't said of MATH 310
+    (`domain/program/requirement-rows.ts`).
+  - "Show all 12" counts the rows, as "2 of 12 courses" does: "COMP SCI 536
+    or 538" is one of them. So does "18 credits from 33 courses", where
+    each such row is boxed as "One of these". A credits list of one row
+    alone still shows its courses side by side, since all can count.
+- **What a check on a standing doesn't prove, and what we couldn't read**
+  (2026-12-25, Labs `prerequisites`).
+  - "Junior standing or (graduate/professional standing and concurrent
+    enrollment in HIST SCI 623)" sets graduates a condition of their own, so
+    graduate standing alone doesn't meet its "Junior standing", and the row
+    says "Junior or senior standing". The rule holds for any requisites
+    with a way that asks graduates for more. Of the 7,117 we can check, only
+    HISTORY 323 has one.
+  - A check on "First year, freshman or sophomore standing only" doesn't
+    count for "Freshman or sophomore standing only". The catalog (page 7)
+    counts standing in credits, so a first-year student can have junior
+    standing. The other way round it counts.
+  - The number of courses that list a course is followed by "Some requisites
+    couldn't be read and may name it too." 72 courses' requisites weren't
+    read at all, and the API sends no links for them, so we can't say which
+    pages they are missing from.
+- **Every section of a major has a line at the top, and a closed course is
+  never "met"** (2026-12-25, Labs `majors` and `prerequisites`).
+  - A section of words alone ("BFA students must participate at least once
+    in the department-sponsored exhibit") gets one line under "Courses at a
+    glance": its first sentence. Notes beside other lines still get none.
+  - Statements in a row show as one compact list, each with its name in
+    bold, and as one line at the top: their names with their credits, or
+    the first that asks for something and "more below". It gives no number,
+    since the rest can be limits, or alternatives of which one is needed.
+    "Any ART course" after a list of courses is one more way to meet that
+    list, so it isn't at the top. A statement whose name heads the lists
+    after it stays a heading
+    (`features/majors/major-page/statement-runs.ts`). They stay in
+    the Guide's order, so "from the list of courses below" is as near its
+    list as the Guide puts it.
+  - A footnote starts with the courses or rows that carry its mark:
+    "MATH 320, MATH 340: ...". It shows whole in the body and never at the
+    top, where its courses would read as required. It is known by shape:
+    only course codes and names of other rows before the colon, and no
+    credits or courses of its own. "Ethnic Studies: Complete 3 credits"
+    stays a row. It goes back under its own heading, first there if the
+    data has it first. One about the whole major, under "Requirements for
+    the major", can so stand before groups the data has ahead of it
+    (Gender and Women's Studies). Bullets right after a footnote go on
+    with it (`domain/program/requirement-footnotes.ts`).
+  - "Plus two from" goes on with the option above it, so it doesn't end the
+    list of options, and one line beside both joins them. A row that ends in "AND" is one with the next, and
+    the credits beside the second are for both.
+  - "Total Credits" closes its table. It is a line of its own, heads
+    nothing, and isn't in the overview.
+  - "Summary of Requirements" shows in the body as the Guide prints it,
+    every row with its credits, so a note under it names rows a reader can
+    see. The overview gives only what the page has nowhere else: the
+    degree's total, and free electives with no section. The numbers are the
+    Guide's, never our sums (`domain/program/requirement-summary.ts`).
+  - "Select one of the following: AP or IB Biology score of 4 or above" over
+    two courses is a choice of three: the data puts a first choice that is
+    no course at the end of the label. It is a row of the list and counts as
+    an option (`domain/program/requirement-rows.ts`).
+  - A line at the top always says what it is about. Where no name or
+    heading stands before "see the full text below", the first sentence
+    asking for a number does, or else the text's first sentence.
+  - Words that only remark on courses with credits of their own ("Up to two
+    courses may be applied to Certificate in Business Mgmt.") don't stand
+    for them, so the line at the top adds "the catalog lists" and the
+    courses. It doesn't say they are required: credits beside each course
+    aren't proof.
+  - A heading ends at a row in words with credits, after a list with
+    credits: "At least 15 credits of liberal studies electives" isn't
+    "Engr Comm 2". A second list stays under it, as in "Mathematics and
+    Statistics". "The Latin major requires 26 total credits from below" is a
+    sentence and heads nothing.
+  - Credits from a list with "or" rows are "from 40 options", not courses.
+  - Sections on residence, quality of work and graduation show the Guide's
+    words, and are one line at the top: "grade and residence rules". They
+    limit the major and are no list to take from.
+  - Rows with credits of their own that the Guide prints with no label
+    after a choice (Dance's 355, 365 and 374 after "Design") are needed
+    too, so they say "Take all of these" even where the data has no rule.
+    What they follow must be a choice: a list with a rule or a single row
+    of alternatives, and credits beside its label. Mechanical Engineering
+    prints the credits on the row itself (CHEM 103, 104 or 109), which
+    counts only under a plain "Select one of the following". Ten labs
+    under "Naval Laboratory", with no word of choosing, are no choice; the
+    rows after them are needed because their section is "Required courses".
+    After a choice with a name they stand under "Also needed", or they
+    would read as part of it. All 16 such lists, in 12 majors, were checked
+    in the Guide.
+  - Two lines of a section that read alike add their first three courses.
+    Requirements in one text keep the names the Guide gives them.
+  - A section under a heading in capitals ("RESEARCH AND DEVELOPMENT/SENIOR
+    THESIS: Senior Thesis") is never one of several paths. Only the focus
+    areas of Engineering Physics and Plant Pathology and the emphases of
+    Classics say they may be; the Guide words each as a choice.
+  - "0-3" credits shows as "0 to 3 credits": nothing need be taken.
+  - Headings in capitals turn to sentence case also before a colon, and
+    keep place names and roman numerals.
+  - "Not open to graduate/professional students" and a check on that
+    standing, on any page, give "You checked a standing this course may not
+    be open to" in place of "you've met the requisites". The same goes for
+    special students. "Not open to graduate students" counts a check on
+    professional standing too, since the usual box is for both. A check on
+    "Sophomore standing or higher" says nothing of who is kept out.
+- **A Labs feature goes on for everyone only on the owner's yes** (owner,
+  2026-12-25, #1031). Catalog tags and Where to start were on for everyone
+  for about an hour (#1032) because they met an accuracy bar of 90% found
+  and 99.9% right, and went back to Labs. Meeting the bar is needed before
+  asking, and isn't a yes. Fixes to a Labs feature still ship behind it.

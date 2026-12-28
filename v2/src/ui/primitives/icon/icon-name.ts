@@ -7,11 +7,9 @@ export type IconName =
   | "contrast"
   | "menu"
   | "external"
-  | "code"
   | "branch"
   | "thumbs-up"
   | "thumbs-down"
-  | "database"
   | "chart"
   | "users"
   | "caret-down"
@@ -41,8 +39,4 @@ export type IconName =
   | "flag"
   | "dots"
   | "table"
-  | "columns"
-  | "cards"
-  | "award"
-  | "hash"
-  | "layers";
+  | "award";

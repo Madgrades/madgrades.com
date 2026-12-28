@@ -11,9 +11,9 @@ export const designationLabelMessages = {
   },
   genEd: /*i18n*/ {
     id: "courseTags.row.genEd",
-    message: "Gen Ed",
+    message: "Core GenEd",
     comment:
-      "Label of a row in a course's 'Course details' section, for a general education area (Core GenEd). Its value is quoted from UW's course catalog.",
+      "Label of a row in a course's 'Course details' section, for an area of Core GenEd, UW-Madison's name for its general education requirements since Summer 2026. Keep the name 'Core GenEd' in every language. Its value is quoted from UW's course catalog.",
   },
   breadth: /*i18n*/ {
     id: "courseTags.row.breadth",

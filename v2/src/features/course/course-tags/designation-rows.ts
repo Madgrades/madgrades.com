@@ -7,6 +7,7 @@ import {
 } from "../../../domain/course/course-tags.ts";
 import { designationListPath } from "../../../domain/url/entity-path.ts";
 import { designationTexts } from "../../../i18n/designation-label.ts";
+import { genEdCategoryNote, genEdNote } from "../../../i18n/gen-ed-note.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
 import { designationGlossMessages } from "./designation-rows.messages.ts";
@@ -15,7 +16,10 @@ import { designationGlossMessages } from "./designation-rows.messages.ts";
 export interface DesignationRow {
   readonly label: string;
   readonly value: string;
-  /** What the catalog says the value means, when it defines it. */
+  /**
+   * Who a general education requirement is for, or what the catalog says
+   * another value means, when it defines it.
+   */
   readonly gloss: string | undefined;
   /** The list of every course with the designation, when the API names it. */
   readonly href: string | undefined;
@@ -36,7 +40,9 @@ export function designationRows(
   const withGlosses = hasGlosses(line);
   return line.designations.map((designation) => {
     const row = designationRow(designation);
-    return withGlosses ? row : { ...row, gloss: undefined };
+    return withGlosses
+      ? row
+      : { ...row, gloss: genEdCategoryNote(designation.category) };
   });
 }
 
@@ -53,7 +59,8 @@ export function designationRow(
   return {
     label,
     value: someSections ? t(m.someSections, { tag: shown }) : shown,
-    gloss: gloss === undefined ? undefined : t(gloss),
+    gloss:
+      genEdNote(designation) ?? (gloss === undefined ? undefined : t(gloss)),
     href: slug === undefined ? undefined : designationListPath(slug),
   };
 }

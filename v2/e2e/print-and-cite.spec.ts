@@ -153,6 +153,20 @@ test.describe(
       await expect(sources).not.toHaveAttribute("open", "");
     });
 
+    test("prints no empty box for a list that loads when opened, without JavaScript", async ({
+      browser,
+      baseURL,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(`${baseURL ?? ""}/courses/gxsj`);
+      await page.emulateMedia({ media: "print" });
+      const pending = page.locator(".citations-list[data-lazy-html]");
+      expect(await pending.count()).toBeGreaterThan(0);
+      await expect(pending.filter({ visible: true })).toHaveCount(0);
+      await context.close();
+    });
+
     test("Cite this page renders and copies APA and BibTeX across course, subject, instructor, and semester pages", async ({
       page,
     }) => {

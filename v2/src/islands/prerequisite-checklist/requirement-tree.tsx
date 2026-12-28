@@ -1,20 +1,21 @@
 import { Fragment } from "preact";
-import { useState } from "preact/hooks";
 import { noGrades } from "../../domain/grades/grades.ts";
 import { previewCount } from "../../domain/paging/preview-count.ts";
-import { isMet } from "../../domain/prerequisites/checklist.ts";
+import { hasTick, isMet } from "../../domain/prerequisites/checklist.ts";
 import {
   isLeaf,
   type Requirement,
   requirementKey,
   type RequirementLeaf,
 } from "../../domain/prerequisites/requirement.ts";
+import { isTicked } from "../../domain/prerequisites/ticks.ts";
 import type {
   CardData,
   ChecklistLabels,
   ConditionData,
 } from "./checklist-props.ts";
 import { ConditionCard, PrerequisiteCard } from "./prerequisite-card.tsx";
+import { MoreFold, Fold } from "./fold.tsx";
 import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /** Cards a "Pick one" group shows before "Show N more". */
@@ -29,16 +30,22 @@ export interface TreeContext {
   readonly onToggle: (key: string) => void;
 }
 
-function tickFor(context: TreeContext, key: string, name: string) {
+function tickFor(
+  context: TreeContext,
+  key: string,
+  name: string,
+  chip: string,
+) {
   const ticks = context.ticks;
   return ticks === undefined
     ? undefined
     : {
-        checked: ticks.has(key),
+        key,
+        checked: isTicked(key, ticks),
         onToggle: () => {
           context.onToggle(key);
         },
-        takenLabel: context.labels.taken,
+        takenLabel: chip,
         checkLabel: name,
       };
 }
@@ -64,6 +71,7 @@ function Leaf({
           fillTemplate(labels.checkCondition, {
             name: condition?.label ?? node.key,
           }),
+          labels.applies,
         )}
       />
     );
@@ -78,7 +86,8 @@ function Leaf({
   };
   const notes = [
     node.minGrade === undefined ? undefined : labels.minGrades[node.minGrade],
-    node.sameTimeOk ? labels.sameTimeOk : undefined,
+    node.timing === "before-or-with" ? labels.sameTimeOk : undefined,
+    node.timing === "with" ? labels.sameSemester : undefined,
   ].filter((note) => note !== undefined);
   return (
     <PrerequisiteCard
@@ -86,7 +95,11 @@ function Leaf({
       tick={tickFor(
         context,
         node.key,
-        fillTemplate(labels.checkCourse, { name: node.listing }),
+        fillTemplate(
+          node.timing === "with" ? labels.checkWith : labels.checkCourse,
+          { name: node.listing },
+        ),
+        node.timing === "with" ? labels.planned : labels.taken,
       )}
       note={notes.length === 0 ? undefined : notes.join(" · ")}
     />
@@ -94,27 +107,27 @@ function Leaf({
 }
 
 function GroupHead({
-  number,
   label,
   met,
   context,
 }: {
-  readonly number: number | undefined;
   readonly label: string;
   readonly met: boolean;
   readonly context: TreeContext;
 }) {
   return (
     <div className="pq-group-head">
-      {number === undefined ? null : (
-        <span className="pq-number">{number}</span>
-      )}
       <span className="pq-group-label">{label}</span>
       {met ? (
         <span className="card-badge is-ok">{context.labels.done}</span>
       ) : null}
     </div>
   );
+}
+
+function holdsCheck(parts: readonly Requirement[], context: TreeContext) {
+  const { ticks } = context;
+  return ticks !== undefined && parts.some((part) => hasTick(part, ticks));
 }
 
 /** A list of options as rows: the first few, then "Show N more". */
@@ -125,27 +138,27 @@ function Options({
   readonly parts: readonly Requirement[];
   readonly context: TreeContext;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const hidden = parts.length - previewCount(parts.length, groupPreview);
-  const shown = expanded || hidden === 0 ? parts : parts.slice(0, groupPreview);
+  const shown = previewCount(parts.length, groupPreview);
+  const rest = parts.slice(shown);
+  const rows = (from: readonly Requirement[]) => (
+    <div className="pq-rows">
+      {from.map((part, index) => (
+        <Inner key={index} node={part} context={context} />
+      ))}
+    </div>
+  );
   return (
     <>
-      <div className="pq-rows">
-        {shown.map((part, index) => (
-          <Inner key={index} node={part} context={context} />
-        ))}
-      </div>
-      {!expanded && hidden > 0 ? (
-        <button
-          type="button"
-          className="button pq-more"
-          onClick={() => {
-            setExpanded(true);
-          }}
+      {rows(parts.slice(0, shown))}
+      {rest.length === 0 ? null : (
+        <MoreFold
+          more={context.labels.showMore[rest.length] ?? ""}
+          fewer={context.labels.showFewer}
+          holdsCheck={holdsCheck(rest, context)}
         >
-          {context.labels.showMore[hidden] ?? ""}
-        </button>
-      ) : null}
+          {rows(rest)}
+        </MoreFold>
+      )}
     </>
   );
 }
@@ -167,20 +180,26 @@ function Inner({
     return <Leaf node={node} context={context} />;
   }
   const met = context.ticks !== undefined && isMet(node, context.ticks);
+  const label = context.labels.groups[requirementKey(node)] ?? "";
   return (
-    <details className={`pq-sub${met ? " is-met" : ""}`} data-prereq-sub>
-      <summary>
-        <span>{context.labels.groups[requirementKey(node)] ?? ""}</span>
-        {met ? (
-          <span className="card-badge is-ok">{context.labels.done}</span>
-        ) : null}
-      </summary>
-      <div className="pq-rows">
+    <Fold
+      className={`pq-sub${met ? " is-met" : ""}`}
+      holdsCheck={holdsCheck(node.parts, context)}
+      summary={
+        <summary data-prereq-sub>
+          <span>{label}</span>
+          {met ? (
+            <span className="card-badge is-ok">{context.labels.done}</span>
+          ) : null}
+        </summary>
+      }
+    >
+      <div className="pq-rows" role="group" aria-label={label}>
         {node.parts.map((part, index) => (
           <Inner key={index} node={part} context={context} />
         ))}
       </div>
-    </details>
+    </Fold>
   );
 }
 
@@ -191,11 +210,9 @@ function Inner({
  */
 function Box({
   node,
-  number,
   context,
 }: {
   readonly node: Requirement;
-  readonly number: number | undefined;
   readonly context: TreeContext;
 }) {
   const { labels } = context;
@@ -206,8 +223,13 @@ function Box({
       ? labels.oneOfThese
       : labels.allOfThese;
   return (
-    <div className={`pq-group${met ? " is-met" : ""}`} data-prereq-box>
-      <GroupHead number={number} label={label} met={met} context={context} />
+    <div
+      className={`pq-group${met ? " is-met" : ""}`}
+      role="group"
+      aria-label={label}
+      data-prereq-box
+    >
+      <GroupHead label={label} met={met} context={context} />
       {isLeaf(node) ? (
         <div className="pq-rows">
           <Leaf node={node} context={context} />
@@ -220,7 +242,7 @@ function Box({
 }
 
 /**
- * One way to meet a requirement as numbered boxes under "You need all of
+ * One way to meet a requirement as boxes under "You need all of
  * these:", or a single box when it is one thing.
  */
 function Boxes({
@@ -232,13 +254,13 @@ function Boxes({
 }) {
   const parts = node.kind === "all" ? node.parts : [node];
   if (parts.length < 2) {
-    return <Box node={node} number={undefined} context={context} />;
+    return <Box node={node} context={context} />;
   }
   return (
     <div className="pq-boxes">
       <p className="pq-intro">{context.labels.needAll}</p>
       {parts.map((part, index) => (
-        <Box key={index} node={part} number={index + 1} context={context} />
+        <Box key={index} node={part} context={context} />
       ))}
     </div>
   );
@@ -252,20 +274,15 @@ function OrInstead({
   readonly parts: readonly RequirementLeaf[];
   readonly context: TreeContext;
 }) {
-  const met =
-    context.ticks !== undefined &&
-    parts.some((part) => context.ticks?.has(part.key) === true);
+  const met = holdsCheck(parts, context);
   return (
     <div
       className={`pq-group is-instead${met ? " is-met" : ""}`}
+      role="group"
+      aria-label={context.labels.otherWays}
       data-prereq-instead
     >
-      <GroupHead
-        number={undefined}
-        label={context.labels.otherWays}
-        met={met}
-        context={context}
-      />
+      <GroupHead label={context.labels.otherWays} met={met} context={context} />
       <div className="pq-rows">
         {parts.map((part, index) => (
           <Leaf key={index} node={part} context={context} />

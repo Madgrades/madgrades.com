@@ -14,6 +14,8 @@ import {
   guidePdfHref,
   type CatalogDesignations,
   type EnrollmentRank,
+  genEdAudience,
+  genEdUrl,
   glossSource,
 } from "../../../domain/course/course-tags.ts";
 import { enrollmentReportHref } from "../../../domain/course/enrollment-report-archive.ts";
@@ -73,6 +75,10 @@ if (line !== undefined) {
         : `Guide ${line.academicYear} (p. ${String(line.page)})`,
     url: line.archiveUrl,
   });
+  if (line.designations.some((d) => genEdAudience(d.category) !== undefined)) {
+    links.push({ label: t(m.genEdSource), href: genEdUrl, external: true });
+    cited.push({ label: "UW-Madison General Education", url: genEdUrl });
+  }
 }
 if (rank !== undefined) {
   const year = formatAcademicYear(rank.academicYear);

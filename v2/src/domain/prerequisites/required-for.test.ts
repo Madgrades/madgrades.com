@@ -22,7 +22,7 @@ describe("requiredFor", () => {
       ]),
     ).toEqual([
       ["MATH", ["MATH 222", "MATH 234", "MATH 240"]],
-      ["COMP SCI", ["COMP SCI 400", "COMP SCI 354"]],
+      ["COMP SCI", ["COMP SCI 354", "COMP SCI 400"]],
       ["E C E", ["E C E 252"]],
     ]);
   });

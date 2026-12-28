@@ -145,11 +145,59 @@ export function isCurrentPath(
 }
 
 /**
- * A catalog designation's list of courses, the search page filtered to it:
- * `/search?designation=<slug>`, with the API's slug.
+ * `slugs` with `added` picked: in place of their own categories', as a course
+ * has one value of each, and beside the other categories', which all apply. So
+ * picking a list switches or narrows a search, and never widens it.
  */
-export function designationListPath(slug: string): string {
-  return `/search?${new URLSearchParams({ designation: slug }).toString()}`;
+export function withDesignation(
+  slugs: readonly string[],
+  added: readonly string[],
+): readonly string[] {
+  const category = (s: string) => s.split("/", 1)[0];
+  const replaced = new Set(added.map(category));
+  return [...slugs.filter((s) => !replaced.has(category(s))), ...added];
+}
+
+/**
+ * A catalog designation's list of courses, the search page filtered to it:
+ * `/search?designation=<slug>`, with the API's slug, or several designations'
+ * list at once. `keep` is the search
+ * page's own filters, which stay (`withDesignation`).
+ */
+export function designationListPath(
+  slug: string | readonly string[],
+  keep: readonly (readonly [string, string])[] = [],
+): string {
+  const params = new URLSearchParams();
+  const picked: string[] = [];
+  for (const [name, value] of keep) {
+    if (name === "designation") {
+      picked.push(value);
+    } else {
+      params.append(name, value);
+    }
+  }
+  for (const value of withDesignation(
+    picked,
+    typeof slug === "string" ? [slug] : slug,
+  )) {
+    params.append("designation", value);
+  }
+  return `/search?${params.toString()}`;
+}
+
+/**
+ * An address's major as slugs are written, so "Computer Sciences BS" finds
+ * `computer-sciences-bs`: lowercase letters and digits joined by dashes,
+ * without accents, or empty.
+ */
+export function majorSlug(segment: string): string {
+  return segment
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 /** A major's page: `/majors/<slug>`, with the program's slug. */

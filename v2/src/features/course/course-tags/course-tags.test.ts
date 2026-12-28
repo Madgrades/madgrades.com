@@ -105,9 +105,10 @@ describe("CourseTags", () => {
     // Each value on its own line, with the catalog's meaning under it.
     // A value the API names a list for links to it; the note stays text.
     expect(html).toContain(
-      '<a class="course-tag-list" href="/search?designation=breadth%2Fphysical-science">Physical Science</a> <span class="course-tag-gloss">The physical world',
+      '<a class="course-tag-list" href="/search?designation=breadth%2Fphysical-science">Physical Science</a> <span class="course-tag-gloss">For students who started college before Summer 2026, and for many degrees</span>',
     );
     expect(html).toContain("<span>Advanced</span>");
+    expect(html).toContain('href="https://gened.wisc.edu/"');
     expect(html).toContain("Honors Optional (%) (some sections)");
     expect(html).not.toContain("stat-badge");
     // The rank's row comes first; the disclaimer and source line come last.

@@ -97,19 +97,21 @@ feature it has, faster.
 ## 3. Foundations
 
 Tokens live in `v2/src/theme/tokens.css` (light on `:root`, dark on
-`:root[data-theme="dark"]`); the trial look overrides them in
-`v2/src/theme/clean.css` under `[data-look="clean"]`. Components use tokens
-only.
+`:root[data-theme="dark"]`). One look overrides them,
+`v2/src/theme/clean.css` under `[data-look="clean"]`, in development only.
+Components use tokens only.
 
 ### Visual language
 
 The site reads like an almanac of the registrar's record: printed
 reference, not a dashboard.
 
-- Paper and ink. The page is warm paper (`--color-bg`, `#f7f5f0` light,
-  `#14120f` dark) with near-black ink text. The header sits on the same
+- Paper and ink. The page is plain paper (`--color-bg`, `#ffffff` light,
+  `#000000` dark) with near-black ink text. The header sits on the same
   paper with the Madgrades wordmark; the browser bar (`theme-color`)
-  matches the page in each theme.
+  matches the page in each theme. What is cut out of the page, such as its
+  folded corner or the ring around a chart's dot, is `--color-bg`;
+  `--color-surface` is for what lies on it.
 - Serif for names and numbers. Course, instructor and subject names,
   page titles, GPAs and big counts use `--font-serif` (Source Serif 4).
   Everything else, labels, controls and body text, uses `--font-sans`
@@ -129,13 +131,36 @@ reference, not a dashboard.
   thing that matters: the selected series, the GPA line, the selection,
   the hovered link, focus rings. Plain bars are a muted warm grey, links
   at rest are ink, and red is never decoration.
-- Tonal fills, not outlines. Chips, fields, buttons and the hovered row
-  are one step off the page (`--color-tint`, `--color-surface-hover`),
-  never a bordered box.
+- Tonal fills, not outlines. Fields, buttons and the hovered row are one
+  step off the page (`--color-tint`, `--color-surface-hover`), never a
+  bordered box. A link to another page is underlined text, not a filled
+  chip.
+- Controls keep their cues (2026-12-24). A fill or an icon stays when it
+  shows what can be pressed, what is chosen or what a control does. Only
+  decoration goes:
+  - what you pick or filter by on a page is filled: a course's semesters
+    and instructor tiles, filter chips, directory letters, decades;
+  - the chosen one is tinted and bold, or filled;
+  - a switch between views (Dots, Bars, Table; Columns, Cards; System,
+    Light, Dark) shows each view's icon;
+  - turning on a Labs feature or saving a shared list is the filled red
+    button.
+- No decoration (2026-12-24). None of these, which make a page look
+  generated:
+  - spaced-out capitals for labels, or course codes in red: a code is
+    muted text beside or under its name;
+  - an accent bar down the side or across the top of a card, quote or
+    list;
+  - an icon beside a heading or a fact that says the same thing in words,
+    or an icon on a tinted tile;
+  - numbers in filled circles for steps: use a numbered list;
+  - rounded chart bars.
+
+  The home search box keeps its red focus ring.
 - Color roles: background, surface, tint, text, text muted, text faint,
   accent, success, warning, danger, each in light and dark.
 - Spacing and size: `--space-1` (0.25rem) to `--space-8` (4rem);
-  `--container-width` 1127px as today.
+  `--container-width` 1160px.
 - Radii `--radius-sm|md|lg`; shadows `--shadow-subtle|card|raised`;
   motion `--duration-fast`, turned off under reduced motion in
   `global.css`; no z-index scale beyond the header and dialogs.
@@ -147,7 +172,7 @@ reference, not a dashboard.
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
 | Bar above the header with "Use classic Madgrades" | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
-| Breadcrumb at the top of a page (owner, 2026-12-13: the subject page's look on every page): small capitals, muted steps, a faint "/", the page itself in the accent colour, actions beside it; labels are the header's section names | `Breadcrumb` | `v2/src/ui/breadcrumb/` |
+| Breadcrumb at the top of a page (owner, 2026-12-13: the subject page's look on every page): muted, underlined steps, a faint "/", the page itself in ink, actions beside it; labels are the header's section names | `Breadcrumb` | `v2/src/ui/breadcrumb/` |
 | Section heading with optional subtitle, help tip and trailing action link; every section's heading, chart cards included (owner, 2026-12-12): left-aligned serif, one size, muted subtitle below | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Folded corner in the header's top right that peels back to the latest What's new entries (and the one-time beta welcome) | `PageCorner` | `v2/src/ui/page-corner/` |
@@ -173,7 +198,8 @@ reference, not a dashboard.
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
 | Save a course to the shortlist: a tinted pill, accent once saved (course pages, search rows, a shared shortlist) | `ShortlistSave` on server pages; `.save-pill` for its look, which the shortlist island's bookmark shares | `v2/src/ui/shortlist-save/`, `v2/src/ui/primitives/save-pill/` |
-| A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `SubjectLinkChips` (its look, `.chip-list` of `.chip-link`s, is in `ui/primitives/chip/`) | `v2/src/ui/subject-link-chips/` |
+| One of a row of short jumps (a directory's letters, the semesters page's decades): a tinted box | `.jump-link` | `v2/src/ui/primitives/jump-link/` |
+| A row of links to filtered lists, such as a term's popular subjects: the subject's code in muted text and its name underlined, wrapping on wide screens and scrolling on phones | `SubjectLinkChips` (its look, `.chip-list` of `.chip-link`s, is in `ui/primitives/chip/`) | `v2/src/ui/subject-link-chips/` |
 
 ### Usage rules
 

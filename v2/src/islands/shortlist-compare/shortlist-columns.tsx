@@ -20,17 +20,7 @@ import {
   formatWholePercent,
 } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
-import {
-  awardShape,
-  calendarShape,
-  chartShape,
-  hashShape,
-  layersShape,
-  tagShape,
-  usersShape,
-} from "../../ui/primitives/icon/icon-shapes.ts";
 import { GenEdCell, LevelCell, NoData } from "./shortlist-details.tsx";
-import { Icon } from "../icon/icon.tsx";
 
 export interface ShortlistColumnsProps {
   readonly courses: readonly ShortlistCourse[];
@@ -96,35 +86,14 @@ function CompactGradeChart({
   );
 }
 
-type MetricIconName =
-  "award" | "chart" | "hash" | "users" | "calendar" | "layers" | "tag";
-
-const metricShapes: Readonly<Record<MetricIconName, string>> = {
-  award: awardShape,
-  chart: chartShape,
-  hash: hashShape,
-  users: usersShape,
-  calendar: calendarShape,
-  layers: layersShape,
-  tag: tagShape,
-};
-
-function MetricRowIcon({ name }: { readonly name: MetricIconName }) {
-  return (
-    <Icon shape={metricShapes[name]} size={13} className="shortlist-row-icon" />
-  );
-}
-
-/** One spec as a table row: its icon and name, then each course's value. */
+/** One spec as a table row: its name, then each course's value. */
 function SpecRow({
-  icon,
   label,
   courses,
   className,
   plain = false,
   cell,
 }: {
-  readonly icon: ComponentChildren;
   readonly label: string;
   readonly courses: readonly ShortlistCourse[];
   /** Added to the row's class, such as the GPA row's. */
@@ -142,10 +111,7 @@ function SpecRow({
       }
     >
       <th scope="row" className="shortlist-row-label">
-        <span className="shortlist-row-label-text">
-          {icon}
-          <span>{label}</span>
-        </span>
+        <span className="shortlist-row-label-text">{label}</span>
       </th>
       {courses.map((course) => (
         <td
@@ -238,7 +204,6 @@ export function ShortlistColumnsTable({
         </thead>
         <tbody>
           <SpecRow
-            icon={<MetricRowIcon name="award" />}
             label={labels.gpaLabel}
             courses={courses}
             className="shortlist-spec-row-gpa"
@@ -280,7 +245,6 @@ export function ShortlistColumnsTable({
           />
 
           <SpecRow
-            icon={<MetricRowIcon name="chart" />}
             label={labels.gradesRowLabel}
             courses={courses}
             className="shortlist-spec-row-chart"
@@ -297,7 +261,6 @@ export function ShortlistColumnsTable({
           />
 
           <SpecRow
-            icon={<MetricRowIcon name="hash" />}
             label={labels.totalGradesLabel}
             courses={courses}
             cell={(course) =>
@@ -310,7 +273,6 @@ export function ShortlistColumnsTable({
           />
 
           <SpecRow
-            icon={<MetricRowIcon name="users" />}
             label={labels.studentsPerYearLabel}
             courses={courses}
             cell={(course) =>
@@ -325,7 +287,6 @@ export function ShortlistColumnsTable({
           />
 
           <SpecRow
-            icon={<MetricRowIcon name="calendar" />}
             label={labels.whenOfferedLabel}
             courses={courses}
             cell={(course) =>
@@ -338,7 +299,6 @@ export function ShortlistColumnsTable({
           />
 
           <SpecRow
-            icon={<MetricRowIcon name="calendar" />}
             label={labels.lastTaughtLabel}
             courses={courses}
             cell={(course) =>
@@ -347,7 +307,6 @@ export function ShortlistColumnsTable({
           />
 
           <SpecRow
-            icon={<MetricRowIcon name="layers" />}
             label={labels.levelLabel}
             courses={courses}
             cell={(course) => <LevelCell course={course} labels={labels} />}
@@ -355,7 +314,6 @@ export function ShortlistColumnsTable({
 
           {courses.some((course) => course.genEd !== undefined) && (
             <SpecRow
-              icon={<MetricRowIcon name="tag" />}
               label={labels.genEdLabel}
               courses={courses}
               cell={(course) => <GenEdCell course={course} labels={labels} />}

@@ -30,7 +30,9 @@ export function isWarmable(path: string): boolean {
     path.startsWith("/explore/") ||
     path.startsWith("/courses/") ||
     path.startsWith("/subjects/") ||
-    path.startsWith("/instructors/")
+    path.startsWith("/instructors/") ||
+    path === "/majors" ||
+    path.startsWith("/majors/")
   );
 }
 

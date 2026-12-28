@@ -1,0 +1,109 @@
+---
+// Whether and for whom a major is still open, in the Guide's own facts: a
+// closing term, who may apply, or a new name. Nothing shows when the Guide
+// says nothing; an edition nobody has read says so.
+import type { MajorSummary, MajorView } from "../../../domain/program/major.ts";
+import { majorPath } from "../../../domain/url/entity-path.ts";
+import { formatAndList } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import { majorNoteMessages } from "../major-note.messages.ts";
+import { entryText } from "../major-note.ts";
+import { majorStandingMessages as m } from "./major-standing.messages.ts";
+
+interface Props {
+  major: Pick<MajorView, "school" | "notes">;
+  /** The majors a closing notice names instead, those the list has. */
+  instead: readonly MajorSummary[];
+  /** The Guide's page for the major. */
+  catalogHref: string;
+}
+const { major, instead, catalogHref } = Astro.props;
+const { admissions, entry, renamed } = major.notes;
+const catalog = [{ href: catalogHref, external: true }];
+
+interface Line {
+  /** The fact, in bold, or undefined when only `body` is said. */
+  readonly lead: string | undefined;
+  readonly body: string;
+}
+const lead = (note: string) => t(m.sentence, { note });
+const lines: Line[] = [];
+if (admissions.kind === "ending") {
+  lines.push({
+    lead: lead(
+      t(majorNoteMessages.lastAdmits, {
+        term: termName(admissions.lastAdmits),
+      }),
+    ),
+    body:
+      admissions.discontinued === undefined
+        ? t(m.seeCatalog)
+        : t(m.endingIn, { term: termName(admissions.discontinued) }),
+  });
+} else if (admissions.kind === "unchecked") {
+  lines.push({ lead: undefined, body: t(m.unchecked) });
+}
+if (entry !== undefined) {
+  lines.push({
+    lead: lead(entryText(entry)),
+    body:
+      entry === "transfer"
+        ? t(m.transferDetail)
+        : entry === "registered-nurse"
+          ? t(m.nurseDetail)
+          : t(m.seeCatalog),
+  });
+}
+if (renamed !== undefined) {
+  lines.push({
+    lead: lead(
+      t(majorNoteMessages.renamed, {
+        name: renamed.name,
+        term: termName(renamed.from),
+      }),
+    ),
+    body: t(m.seeCatalog),
+  });
+}
+// A major of another school with this one's name needs its school said.
+const insteadNames = instead.map((other, index) => {
+  const link = `<${String(index)}>${other.name}</${String(index)}>`;
+  return other.school === "" || other.school === major.school
+    ? link
+    : `${link} (${other.school})`;
+});
+---
+
+{lines.map((line) => (
+  <p class="standing" data-major-standing>
+    {line.lead !== undefined && (
+      <Fragment>
+        <strong>{line.lead}</strong>{" "}
+      </Fragment>
+    )}
+    <RichText message={line.body} links={catalog} />
+    {line === lines[0] && instead.length > 0 && (
+      <Fragment>
+        {" "}
+        <RichText
+          message={t(m.instead, { majors: formatAndList(insteadNames) })}
+          links={instead.map((other) => ({ href: majorPath(other.slug) }))}
+        />
+      </Fragment>
+    )}
+  </p>
+))}
+
+<style>
+  .standing {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
+  .standing :global(a) {
+    color: var(--color-link-accent);
+  }
+</style>

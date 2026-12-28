@@ -43,6 +43,19 @@ defineGolden({
   prepare: withCatalogTags,
 });
 
+// The filters' tag groups, one open with a tag chosen.
+defineGolden({
+  name: "search-page-tag-filters",
+  path: "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+  selector: ".catalog-tags",
+  prepare: async (page, project) => {
+    await withCatalogTags(page);
+    if (project === "phone") {
+      await page.getByRole("button", { name: /^Filters/ }).click();
+    }
+  },
+});
+
 // The list's chip beside others in the summary row: its long name wraps
 // within the row's width instead of scrolling off a phone.
 defineGolden({

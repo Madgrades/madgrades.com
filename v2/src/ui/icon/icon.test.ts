@@ -12,11 +12,7 @@ const addedIcons: readonly IconName[] = [
   "flag",
   "dots",
   "table",
-  "columns",
-  "cards",
   "award",
-  "hash",
-  "layers",
 ];
 
 function collectSourceFiles(dir: string): string[] {

@@ -1,11 +1,20 @@
 ---
-// The heading of a catalog designation's list of courses: what the courses
-// count for, as UW's course catalog prints it, how many match (with any other
-// filters), and the one line that cites the catalog.
-import type { DesignationList } from "../../../domain/course/course-tags.ts";
+// The heading of a catalog designation's list of courses: the tags the
+// courses have, as UW's course catalog prints them, which students a general
+// education requirement is for, how many match (with any other filters),
+// that the list isn't official, as on a course's own page, and the one line
+// that cites the catalog.
+import {
+  darsUrl,
+  type DesignationList,
+  guideCoursesUrl,
+} from "../../../domain/course/course-tags.ts";
 import { currentGuideCoursesHref } from "../../../domain/course/guide-archive.ts";
+import { genEdListNote } from "../../../i18n/gen-ed-note.ts";
 import { t } from "../../../i18n/i18n.ts";
+import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { courseTagsMessages } from "../../course/course-tags/course-tags.messages.ts";
 import { designationListTitle } from "./designation-list-name.ts";
 import { designationListMessages as m } from "./designation-list.messages.ts";
 
@@ -15,11 +24,22 @@ interface Props {
   count: string;
 }
 const { designations, count } = Astro.props;
+const note = genEdListNote(designations);
 ---
 
 <div class="designation-heading">
   <h1>{designationListTitle(designations)}</h1>
+  {note !== undefined && <p class="designation-note">{note}</p>}
   <p class="designation-count">{count}</p>
+  <p class="designation-disclaimer">
+    <RichText
+      message={t(courseTagsMessages.disclaimer)}
+      links={[
+        { href: guideCoursesUrl, external: true },
+        { href: darsUrl, external: true },
+      ]}
+    />
+  </p>
   <SourceAttribution
     links={[
       {
@@ -44,8 +64,22 @@ const { designations, count } = Astro.props;
     font-size: var(--font-size-xl);
   }
 
+  .designation-note {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
   .designation-count {
     margin: 0;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .designation-disclaimer {
+    margin: 0;
+    font-size: var(--font-size-xs);
     font-weight: 400;
     color: var(--color-text-muted);
   }

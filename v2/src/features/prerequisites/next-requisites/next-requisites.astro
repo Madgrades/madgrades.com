@@ -1,0 +1,130 @@
+---
+// What each of a course's requisites itself requires, in the Guide's words:
+// one row per course that opens its own requisites page. The words are
+// never rephrased (docs/DECISIONS.md). Rows use the checklist's row link,
+// which the island's CSS sets on the page.
+import { previewCount } from "../../../domain/paging/preview-count.ts";
+import type { NextRequisites } from "../../../domain/prerequisites/next-requisites.ts";
+import {
+  coursePath,
+  prerequisitesPath,
+} from "../../../domain/url/entity-path.ts";
+import { formatAndList } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import ShowAll from "../../../ui/show-all/show-all.astro";
+import { noneWord } from "../requisite-copy/requisite-copy.ts";
+import { prerequisitesPageMessages as pm } from "../prerequisites-page/prerequisites-page.messages.ts";
+import { nextRequisitesMessages as m } from "./next-requisites.messages.ts";
+
+type Props = NextRequisites;
+const { rows, missing } = Astro.props;
+/** Rows shown before "Show all N". */
+const shownRows = 5;
+const preview = previewCount(rows.length, shownRows);
+---
+
+{(rows.length > 0 || missing.length > 0) && (
+  <div class="nr" data-next-requisites>
+    <h3 class="nr-heading">{t(m.heading)}</h3>
+    {rows.length > 0 && (
+      <ShowAll
+        id="next-requisites-all"
+        enabled={rows.length > preview}
+        more={t(pm.showAllLater, { count: rows.length })}
+        less={t(pm.showFewer)}
+      >
+        <ul class="nr-rows">
+          {rows.map(({ listing, course, hasPage, text }, index) => (
+            <li
+              class:list={["nr-row", { "is-rest": index >= preview }]}
+              data-next-requisite={listing}
+            >
+              <a
+                class="pq-link is-row"
+                href={hasPage ? prerequisitesPath(course) : coursePath(course)}
+              >
+                {t(m.requisitesFor, { code: listing })}
+              </a>
+              {text !== undefined &&
+                (noneWord(text) ?? <span lang="en">{text}</span>)}
+            </li>
+          ))}
+        </ul>
+      </ShowAll>
+    )}
+    {missing.length > 0 && (
+      <p class="nr-missing">
+        {t(m.missing, { courses: formatAndList(missing) })}
+      </p>
+    )}
+  </div>
+)}
+
+<style>
+  .nr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .nr-heading {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .nr-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nr-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 48px;
+    padding: var(--space-2) 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .nr-row:active {
+    opacity: 0.8;
+  }
+
+  .nr-row a {
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  @media (hover: hover) {
+    .nr-row:hover a {
+      text-decoration: underline;
+    }
+  }
+
+  @media screen {
+    .show-all-input:not(:checked) ~ .nr-rows .is-rest {
+      display: none;
+    }
+  }
+
+  @media print {
+    .nr-row {
+      break-inside: avoid;
+    }
+  }
+
+  .nr-missing {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+</style>

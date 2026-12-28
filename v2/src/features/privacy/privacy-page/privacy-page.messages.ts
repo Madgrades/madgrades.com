@@ -13,7 +13,7 @@ export const privacyMessages = {
   },
   updated: /*i18n*/ {
     id: "privacy.updated",
-    message: "Last updated: December 24, 2026",
+    message: "Last updated: December 28, 2026",
   },
   scope: /*i18n*/ {
     id: "privacy.scope",

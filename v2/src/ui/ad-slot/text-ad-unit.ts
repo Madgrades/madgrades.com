@@ -5,5 +5,5 @@
  */
 export const textAdUnit = {
   slot: "4956998845",
-  layoutKey: "TODO-KEY",
+  layoutKey: "-gw-3+1f-3d+2z",
 } as const;

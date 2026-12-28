@@ -141,6 +141,38 @@ describe("robotsTxt", () => {
     }
   });
 
+  it("closes filter combinations and leaves one-parameter lists open", () => {
+    // `*` matches any run of characters (RFC 9309).
+    const blocked = (path: string) =>
+      disallowedPaths.some((rule) =>
+        new RegExp(
+          `^${rule.replace(/[.?+]/g, "\\$&").replaceAll("*", ".*")}`,
+        ).test(path),
+      );
+    for (const path of [
+      "/search?designation=breadth%2Fhumanities&level=100",
+      "/search?level=100&designation=breadth%2Fhumanities",
+      "/search?designation=breadth%2Fhumanities&page=2",
+      "/courses/gxsj?compareWith=gmup",
+      "/courses/gxsj?instructorId=1&compareWith=gmup",
+      "/subjects/266?start=1",
+    ]) {
+      expect(blocked(path), path).toBe(true);
+    }
+    for (const path of [
+      "/search",
+      "/search?designation=breadth%2Fhumanities",
+      "/search?page=2",
+      "/courses/gxsj",
+      "/courses/gxsj/prerequisites",
+      "/subjects/266?page=2",
+      "/majors",
+      "/majors/computer-sciences-bs",
+    ]) {
+      expect(blocked(path), path).toBe(false);
+    }
+  });
+
   it("asks for no more than a page a second, the site's per-visitor rate", () => {
     for (const group of groups(text).slice(0, 2)) {
       expect(group.rules).toContainEqual(["crawl-delay", "1"]);

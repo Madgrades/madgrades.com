@@ -1,8 +1,20 @@
 import type { APIContext } from "astro";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { recordPageView } from "./api/server/site-api.ts";
 import { t } from "./i18n/i18n.ts";
 import { onRequest } from "./middleware.ts";
 import { siteHeaderMessages } from "./ui/site-header/site-header.messages.ts";
+
+vi.mock("./api/server/site-api.ts", () => ({ recordPageView: vi.fn() }));
+// The `mg_labs` cookie turns on one flag for this visitor, whatever the
+// registry holds.
+vi.mock("./site/flags/flag-settings.ts", () => ({
+  flagsForRequest: (request: Request) => ({
+    on: new Set(),
+    optedIn: request.headers.get("cookie")?.includes("mg_labs=") ? ["x"] : [],
+    owner: undefined,
+  }),
+}));
 
 // A request through the middleware, with a page that renders one message
 // after an await, as pages do after calling the API.
@@ -98,6 +110,15 @@ describe("onRequest", () => {
     expect(response.headers.get("server-timing")).toMatch(
       /^render;dur=\d+\.\d, api;dur=0\.0;desc="0 calls", api-cache;desc=none$/,
     );
+  });
+
+  it("counts a page for the warm-up unless only this visitor can see it", async () => {
+    vi.mocked(recordPageView).mockClear();
+    const own = await request({ cookie: "mg_labs=x" });
+    expect(own.headers.get("x-robots-tag")).toBe("noindex");
+    expect(recordPageView).not.toHaveBeenCalled();
+    await request({});
+    expect(recordPageView).toHaveBeenCalledOnce();
   });
 
   it("never stores a missing page", async () => {

@@ -119,7 +119,11 @@ export function watchDirectoryFilter(root: ParentNode = document): () => void {
         note?.textContent ?? "",
         item.dataset.matchExtra ?? "",
       ]),
+    rows
+      .flat()
+      .map(({ item }) => item.dataset.matchNicknames?.split("\n") ?? []),
   );
+  const ignored = form.dataset.filterIgnored?.split(" ") ?? [];
   for (const { code, name, note } of rows.flat()) {
     for (const el of [code, name, note]) {
       if (el?.querySelector("mark")) {
@@ -130,7 +134,7 @@ export function watchDirectoryFilter(root: ParentNode = document): () => void {
 
   const apply = (value: string, syncUrl: boolean): void => {
     const trimmed = value.trim();
-    const matches = matchRows(prepared, value);
+    const matches = matchRows(prepared, value, { ignored });
     let totalVisible = 0;
     let rowIndex = 0;
 

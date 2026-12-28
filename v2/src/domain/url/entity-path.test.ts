@@ -5,6 +5,7 @@ import {
   designationListPath,
   instructorPath,
   isCode,
+  majorSlug,
   prerequisitesCanonicalPath,
   prerequisitesPath,
   subjectCodePath,
@@ -109,10 +110,40 @@ describe("isCode", () => {
   });
 });
 
+describe("majorSlug", () => {
+  it("writes an address's major as slugs are written", () => {
+    expect(majorSlug("Computer Sciences BS")).toBe("computer-sciences-bs");
+    expect(majorSlug("Computer-Sciences-BS.")).toBe("computer-sciences-bs");
+    expect(majorSlug("Español")).toBe("espanol");
+    expect(majorSlug("biology-bs-l-s")).toBe("biology-bs-l-s");
+    expect(majorSlug("--")).toBe("");
+  });
+});
+
 describe("designationListPath", () => {
   it("opens the search page filtered to the API's slug", () => {
     expect(
       designationListPath("core-gened/social-and-behavioral-science"),
     ).toBe("/search?designation=core-gened%2Fsocial-and-behavioral-science");
+  });
+
+  it("opens several tags at once, one parameter each", () => {
+    expect(
+      designationListPath(["comm-qr/communication-b", "breadth/humanities"]),
+    ).toBe(
+      "/search?designation=comm-qr%2Fcommunication-b&designation=breadth%2Fhumanities",
+    );
+  });
+
+  it("keeps the search page's filters, in place of its own category's", () => {
+    const keep = [
+      ["designation", "ethnic-st/ethnic-studies"],
+      ["designation", "comm-qr/communication-a"],
+      ["level", "100"],
+      ["term", "1272"],
+    ] as const;
+    expect(designationListPath("comm-qr/communication-b", keep)).toBe(
+      "/search?level=100&term=1272&designation=ethnic-st%2Fethnic-studies&designation=comm-qr%2Fcommunication-b",
+    );
   });
 });

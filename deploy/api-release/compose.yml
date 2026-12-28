@@ -33,6 +33,7 @@ services:
       - ../site-release/release.sh:/release.sh:ro
       - ./api.sh:/api.sh:ro
       - ./compose.trial.yml:/compose.trial.yml:ro
+      - ./compose.stand-in.yml:/compose.stand-in.yml:ro
       - ${APP_DIR:?}:${APP_DIR:?}:ro
       - state:/state
       - turn:/turn

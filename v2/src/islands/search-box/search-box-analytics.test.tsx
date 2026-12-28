@@ -2,6 +2,7 @@
 import { afterEach, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
+import { catalogNotes } from "../../domain/program/catalog-notes.ts";
 import type { MajorMatches } from "../../domain/program/major.ts";
 import type { DesignationList } from "../../domain/course/course-tags.ts";
 import {
@@ -34,6 +35,7 @@ afterEach(() => {
 function mixedApi(
   designations: readonly DesignationList[] = [],
   majors?: MajorMatches,
+  designationsLead = false,
 ): BrowserApi {
   return {
     ...fakeApi([algorithms]),
@@ -61,6 +63,7 @@ function mixedApi(
           },
         ],
         designations,
+        designationsLead,
         majors,
       }),
   };
@@ -144,22 +147,25 @@ describe("SearchBox analytics", () => {
       value: "Social & Behavioral Science",
       courseCount: 691,
     };
-    for (const query of ["gen ed social", "gen ed soc"]) {
+    for (const lead of [true, false]) {
       clearSuggestionCache();
       const { unmount } = render(
         <SearchBox
           variant="header"
           subjectNamesUrl={noSubjectNames}
           labels={searchBoxLabels}
-          client={mixedApi([socialScience])}
+          client={mixedApi([socialScience], undefined, lead)}
           designations
         />,
       );
       fireEvent.input(screen.getByRole("combobox"), {
-        target: { value: query },
+        target: { value: "gen ed social" },
       });
       const options = [
-        [await screen.findByRole("option", { name: /^Gen Ed/ }), "designation"],
+        [
+          await screen.findByRole("option", { name: /^Core GenEd/ }),
+          "designation",
+        ],
         [
           screen.getByRole("option", { name: /Introduction to Algorithms/ }),
           "course",
@@ -194,6 +200,7 @@ describe("SearchBox analytics", () => {
                 degree: "BS",
                 school: "",
                 page: undefined,
+                notes: catalogNotes("", ""),
               },
             ],
             lead,

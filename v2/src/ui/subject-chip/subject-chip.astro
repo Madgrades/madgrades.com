@@ -1,19 +1,18 @@
 ---
-// A course's subject and number, such as "COMP SCI 577", in a grey chip,
-// as today's result cards and course pages show it; with `href`, a link.
+// A course's subject and number, such as "COMP SCI 577", in muted text;
+// with `href`, a link.
 interface Props {
   label: string;
-  size?: "sm" | "md";
   /** Makes the chip a link, such as to the subject's page. */
   href?: string | undefined;
 }
-const { label, size = "sm", href } = Astro.props;
+const { label, href } = Astro.props;
 ---
 
 {href === undefined ? (
-  <span class:list={["subject-chip", size]}>{label}</span>
+  <span class="subject-chip">{label}</span>
 ) : (
-  <a class:list={["subject-chip", "link", size]} href={href}>
+  <a class="subject-chip link" href={href}>
     {label}
   </a>
 )}
@@ -21,12 +20,10 @@ const { label, size = "sm", href } = Astro.props;
 <style>
   .subject-chip {
     display: inline-block;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
     line-height: 1.3;
-    text-transform: uppercase;
-    color: var(--color-link-accent);
+    color: var(--color-text-muted);
     white-space: nowrap;
   }
 
@@ -42,9 +39,5 @@ const { label, size = "sm", href } = Astro.props;
 
   .link:active {
     opacity: 0.7;
-  }
-
-  .md {
-    font-size: var(--font-size-sm);
   }
 </style>

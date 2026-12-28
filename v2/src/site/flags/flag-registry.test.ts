@@ -28,6 +28,16 @@ describe("the flag registry", () => {
     }
   });
 
+  // The note is printed to whoever removes a launched flag, so it must not
+  // tell them to delete the feature students now have.
+  it("says first what a lab's removal keeps after launch", () => {
+    for (const flag of flags) {
+      if (flag.stage.kind !== "internal") {
+        expect(flag.removal, flag.name).toMatch(/^After launch, /);
+      }
+    }
+  });
+
   // The point of this test is that it starts failing by itself: a flag
   // launched for everyone has a dead off branch, so remove it (with its
   // registry entry) rather than raising the limit.

@@ -100,48 +100,37 @@ const baselineSubjectCode =
   selection.termCode === undefined
     ? listings.main.subject
     : undefined;
-// The page's other calls, made at once. Only browsers with the
-// prerequisites experiment on pay for its call. A comparison shows no
+// The page's other calls, made at once. A comparison shows no
 // enrollment history and no trend, and the trend describes the whole
 // course, so it's left off a page about one instructor's GPA too. Each is a
 // section the page renders without when its call fails.
-const [subjectBaseline, enrollmentOfferings, trend, requisites] =
-  await Promise.all([
-    baselineSubjectCode === undefined
-      ? undefined
-      : optionalSection(
-          Astro.response,
-          "Subject GPA baseline",
-          api.subjectPage(baselineSubjectCode, {
-            orderBy: "",
-            offset: 0,
-            pageSize: 1,
-          }),
-        ),
-    second?.kind !== "ready"
-      ? optionalSection(
-          Astro.response,
-          "Course enrollment",
-          api.courseEnrollment(data.course.id),
-        )
-      : undefined,
-    second?.kind !== "ready" && selection.instructorId === undefined
-      ? optionalSection(
-          Astro.response,
-          "GPA trend",
-          loadCourseTrend(api, data.view.gpaSeries),
-        )
-      : undefined,
-    second?.kind !== "ready" &&
-    data.view.hasPrerequisitesPage &&
-    isFlagOn(Astro.locals.flags, "prerequisites")
-      ? optionalSection(
-          Astro.response,
-          "Prerequisites",
-          api.coursePrerequisites(data.course.code),
-        )
-      : undefined,
-  ]);
+const [subjectBaseline, enrollmentOfferings, trend] = await Promise.all([
+  baselineSubjectCode === undefined
+    ? undefined
+    : optionalSection(
+        Astro.response,
+        "Subject GPA baseline",
+        api.subjectPage(baselineSubjectCode, {
+          orderBy: "",
+          offset: 0,
+          pageSize: 1,
+        }),
+      ),
+  second?.kind !== "ready"
+    ? optionalSection(
+        Astro.response,
+        "Course enrollment",
+        api.courseEnrollment(data.course.id),
+      )
+    : undefined,
+  second?.kind !== "ready" && selection.instructorId === undefined
+    ? optionalSection(
+        Astro.response,
+        "GPA trend",
+        loadCourseTrend(api, data.view.gpaSeries),
+      )
+    : undefined,
+]);
 const enrollment =
   enrollmentOfferings === undefined
     ? undefined
@@ -200,7 +189,11 @@ const classicCourse = {
       hasNonDefaultCookie={hasNonDefaultCookie}
       enrollment={enrollment}
       trend={trend}
-      requisites={requisites}
+      requisites={
+        isFlagOn(Astro.locals.flags, "prerequisites")
+          ? data.view.requisites
+          : undefined
+      }
       enrollmentRank={data.view.enrollmentRank}
       designations={
         isFlagOn(Astro.locals.flags, "catalog-tags")

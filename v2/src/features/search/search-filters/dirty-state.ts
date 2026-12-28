@@ -52,5 +52,12 @@ export function initSearchFilterDirtyStates(root: ParentNode = document): void {
     "form.search-filters",
   )) {
     wireSearchFilterDirtyState(form);
+    // Shown again from the back-forward cache, the form says what the page
+    // was rendered for, not what was picked before leaving it.
+    addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        form.reset();
+      }
+    });
   }
 }

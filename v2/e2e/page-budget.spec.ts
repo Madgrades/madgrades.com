@@ -1,6 +1,10 @@
 import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
-import { htmlBudgets } from "../scripts/html-budgets.ts";
+import {
+  cssBudget,
+  htmlBudgets,
+  servedCssBytes,
+} from "../scripts/html-budgets.ts";
 
 // The heaviest pages' HTML size and warm server render, so the long lists
 // they repeat can't creep back as one Astro chunk per row
@@ -97,9 +101,16 @@ test.describe("gzipped HTML budgets", { tag: "@journey:course" }, () => {
           page.labs === undefined ? {} : { cookie: `mg_labs=${page.labs}` },
       });
       expect(response.status()).toBe(200);
-      const kb = gzipSync(await response.text(), { level: 9 }).length / 1024;
-      console.log(`${page.name}: ${kb.toFixed(1)} KB gzipped`);
+      const html = await response.text();
+      const kb = gzipSync(html, { level: 9 }).length / 1024;
+      const css = await servedCssBytes(html, async (href) =>
+        (await request.get(href)).text(),
+      );
+      console.log(
+        `${page.name}: ${kb.toFixed(1)} KB gzipped, CSS ${(css / 1024).toFixed(1)} KB`,
+      );
       expect(kb).toBeLessThanOrEqual(page.budgetKb);
+      expect(css).toBeLessThanOrEqual(cssBudget);
     });
   }
 });

@@ -245,7 +245,7 @@ describe("loadShortlistCourses", () => {
       });
       expect(course?.genEd).toEqual([
         {
-          label: "Gen Ed",
+          label: "Core GenEd",
           value: "Quantitative Reasoning Part B",
           href: undefined,
         },

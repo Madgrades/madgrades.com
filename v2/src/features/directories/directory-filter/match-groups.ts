@@ -14,6 +14,8 @@ export interface FilterFields {
   readonly note: string;
   /** Text the filter matches but the row doesn't mark, such as a number. */
   readonly extra: string;
+  /** Other names that find the row, matched whole, such as `COMP SCI`. */
+  readonly nicknames?: readonly string[] | undefined;
 }
 
 /** What a filter matched in a row's code, name and note. */
@@ -38,22 +40,22 @@ export interface MatchedGroup<T> {
 /**
  * Applies a `?q=` filter on the server as the browser's filter would
  * (`directory-filter.ts`): which rows show, and what in each to mark.
+ * `ignored` are words the filter skips.
  */
 export function matchGroups<T>(
   groups: readonly LetterGroup<T>[],
   fieldsOf: (item: T) => FilterFields,
   query: string,
+  ignored: readonly string[] = [],
 ): MatchedGroup<T>[] {
+  const fields = groups.flatMap((group) => group.items.map(fieldsOf));
   const matches = matchRows(
     prepareRows(
-      groups.flatMap((group) =>
-        group.items.map((item) => {
-          const fields = fieldsOf(item);
-          return [fields.code, fields.name, fields.note, fields.extra];
-        }),
-      ),
+      fields.map(({ code, name, note, extra }) => [code, name, note, extra]),
+      fields.map(({ nicknames }) => nicknames ?? []),
     ),
     query,
+    { ignored },
   );
   let rowIndex = 0;
   return groups.map((group) => {

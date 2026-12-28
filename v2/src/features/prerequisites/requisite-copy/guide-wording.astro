@@ -1,0 +1,36 @@
+---
+// A course's requisites in the Guide's own words, on its course page and at
+// the top of its requisites page. The words are never rephrased, so they
+// can't say something the Guide doesn't (docs/DECISIONS.md). Its rules are
+// written beside it, so a course page without the Labs section is unchanged
+// (docs/FEATURE-FLAGS.md).
+import type { GuideRequisites } from "../../../domain/prerequisites/guide-requisites.ts";
+import { formatAcademicYear } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
+import { requisiteCopyMessages as m } from "./requisite-copy.messages.ts";
+
+interface Props {
+  requisites: Extract<GuideRequisites, { kind: "stated" }>;
+}
+const { text, citation } = Astro.props.requisites;
+const concurrent = /\bconcurrent/i.test(text);
+const css = minifyCss(`
+.gw{display:flex;flex-direction:column;gap:var(--space-1);margin:0}
+.gw-quote{margin:0;padding:var(--space-1) 0;font-family:var(--font-serif);line-height:1.5;color:var(--color-text);overflow-wrap:anywhere}
+.gw-note{margin:0;font-size:var(--font-size-sm);color:var(--color-text-muted)}
+`);
+---
+
+<figure class="gw" data-guide-wording>
+  <style is:inline set:html={css} />
+  <blockquote class="gw-quote" lang="en">
+    {text}
+  </blockquote>
+  {concurrent && <p class="gw-note">{t(m.concurrentGloss)}</p>}
+  {citation !== undefined && (
+    <figcaption class="gw-note">
+      {t(m.wordingSource, { year: formatAcademicYear(citation.academicYear) })}
+    </figcaption>
+  )}
+</figure>

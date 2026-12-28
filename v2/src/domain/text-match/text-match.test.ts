@@ -109,6 +109,45 @@ describe("matchRows", () => {
   });
 });
 
+describe("matchRows by nickname", () => {
+  const majors = prepareRows(
+    [
+      ["Computer Sciences, BS", "College of Letters & Science"],
+      ["Economics, BS", "College of Letters & Science"],
+      ["Dairy Science, BS", "College of Agricultural and Life Sciences"],
+      ["Life Sciences Communication, BS", ""],
+    ],
+    [["COMP SCI", "L&S"], ["ECON", "L&S"], ["CALS"], []],
+  );
+  const found = (query: string, ignored: readonly string[] = []) =>
+    matchRows(majors, query, { ignored }).flatMap((match, index) =>
+      match === undefined ? [] : [index],
+    );
+
+  it("finds a row by a whole nickname, its initials or its letters", () => {
+    expect(found("cs")).toEqual([0]);
+    expect(found("compsci")).toEqual([0]);
+    expect(found("cals")).toEqual([2]);
+    expect(found("cal")).toEqual([]);
+  });
+
+  it("marks nothing for a nickname", () => {
+    expect(matchRows(majors, "cals")[2]).toEqual({ ranges: [[], []] });
+  });
+
+  it("reads L&S as one word", () => {
+    expect(found("L&S")).toEqual([0, 1]);
+    expect(found("l & s econ")).toEqual([1]);
+  });
+
+  it("skips words that say nothing, half typed too, unless alone", () => {
+    expect(found("econ major", ["major", "majors"])).toEqual([1]);
+    expect(found("econ maj", ["major", "majors"])).toEqual([1]);
+    expect(found("econ ma", ["major", "majors"])).toEqual([]);
+    expect(found("major", ["major", "majors"])).toEqual([]);
+  });
+});
+
 describe("matchRows edge cases", () => {
   it("keeps decomposed accents in their word and in the mark", () => {
     const decomposed = "Nun\u0303ez".normalize("NFD");

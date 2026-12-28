@@ -3,8 +3,10 @@ import {
   type DesignationList,
   designationLabel,
   designationsByCategory,
+  isOffered,
 } from "../../../domain/course/course-tags.ts";
 import { designationTexts } from "../../../i18n/designation-label.ts";
+import { genEdCategoryNote } from "../../../i18n/gen-ed-note.ts";
 import { t } from "../../../i18n/i18n.ts";
 import {
   catalogTagGroupGlosses,
@@ -27,9 +29,9 @@ export interface DesignationOption {
 export interface DesignationGroup {
   /** The category as the catalog prints it, such as "Breadth". */
   readonly category: string;
-  /** Its plain name, such as "Gen Ed" for Core GenEd. */
+  /** Its plain name, such as "Language" for Frgn Lang. */
   readonly label: string;
-  /** One line on what it means, when its name isn't obvious. */
+  /** One line on who it is for or, when its name isn't obvious, what it is. */
   readonly gloss: string | undefined;
   readonly options: readonly DesignationOption[];
   /** How many of its boxes are checked. */
@@ -85,7 +87,8 @@ function ordered(
 
 /**
  * Every catalog designation as the filter's groups, one per category, with
- * the `selected` slugs checked. Categories the site doesn't know come last,
+ * the `selected` slugs checked, without those not worth picking by
+ * (`isOffered`). Categories the site doesn't know come last,
  * by their printed names.
  */
 export function designationGroups(
@@ -94,7 +97,7 @@ export function designationGroups(
 ): readonly DesignationGroup[] {
   const texts = designationTexts();
   const checked = new Set(selected);
-  const byCategory = designationsByCategory(all);
+  const byCategory = designationsByCategory(all.filter(isOffered));
   return [...byCategory]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([category, designations]) => {
@@ -110,7 +113,9 @@ export function designationGroups(
           category === "Comm QR"
             ? t(m.commQrGroup)
             : designationLabel({ category, value: "" }, texts).label,
-        gloss: gloss === undefined ? undefined : t(gloss),
+        gloss:
+          genEdCategoryNote(category) ??
+          (gloss === undefined ? undefined : t(gloss)),
         options,
         selected: options.filter((option) => option.selected).length,
       };

@@ -35,6 +35,10 @@ interface Props {
   classic?: ClassicLink | undefined;
   /** The visitor's own feature flags that are on, counted on the Labs link. */
   experiments?: ExperimentsOn | undefined;
+  /** Whether /labs has anything to try. */
+  labs?: boolean;
+  /** Links the list of majors, once the `majors` flag is launched. */
+  majors?: boolean;
 }
 const {
   updatedTerm,
@@ -45,6 +49,8 @@ const {
   seasonOn = true,
   classic,
   experiments,
+  labs = true,
+  majors = false,
 } = Astro.props;
 const seasonLabel =
   season === "winter"
@@ -89,6 +95,11 @@ const shortRevision = revision.slice(0, 7);
           <li>
             <a href="/terms">{t(m.semesters)}</a>
           </li>
+          {majors && (
+            <li>
+              <a href="/majors">{t(m.majors)}</a>
+            </li>
+          )}
         </ul>
       </nav>
       <nav class="column nav-column" aria-labelledby="footer-product">
@@ -100,15 +111,19 @@ const shortRevision = revision.slice(0, 7);
           <li>
             <a href="/whats-new">{t(m.whatsNew)}</a>
           </li>
-          <li>
-            {experiments === undefined ? (
-              <a href="/labs">{t(m.labs)}</a>
-            ) : (
+          {experiments !== undefined ? (
+            <li>
               <a href={experiments.href} rel="nofollow" data-experiments-on>
                 {t(m.labsOn, { count: experiments.count })}
               </a>
-            )}
-          </li>
+            </li>
+          ) : (
+            labs && (
+              <li>
+                <a href="/labs">{t(m.labs)}</a>
+              </li>
+            )
+          )}
           <li>
             <a
               class="external-link"

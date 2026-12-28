@@ -66,8 +66,46 @@ function wordsOf(text: string): Word[] {
   });
 }
 
+// Two lone letters joined by "&", as in "L&S".
+const joinedLetters =
+  /(?<![\p{L}\p{N}])([\p{L}\p{N}])\s?&\s?([\p{L}\p{N}])(?![\p{L}\p{N}])/gu;
+
+/**
+ * The query's words. "L&S" is one, "ls", which `acrossWords` finds as the
+ * initials of a field; as two it would match every l word beside an s word.
+ */
 function queryTokens(query: string): string[] {
-  return wordsOf(query).map((word) => word.folded);
+  return wordsOf(query.replace(joinedLetters, "$1$2")).map(
+    (word) => word.folded,
+  );
+}
+
+/**
+ * The query's words without those that start one of `ignored`, from 3
+ * letters on so half of "major" already goes; all of them when none is left.
+ */
+function withoutIgnored(
+  tokens: readonly string[],
+  ignored: readonly string[],
+): readonly string[] {
+  const kept = tokens.filter(
+    (token) =>
+      token.length < 3 || !ignored.some((word) => word.startsWith(token)),
+  );
+  return kept.length === 0 ? tokens : kept;
+}
+
+/**
+ * A token that is one of a nickname's words, its initials, or all its
+ * letters. Never a prefix: "ca" would find every major of CALS.
+ */
+function nicknameMatch(words: readonly Word[], token: string): boolean {
+  return (
+    words.some((word) => word.folded === token) ||
+    (words.length > 1 &&
+      (words.map((word) => word.folded[0] ?? "").join("") === token ||
+        words.map((word) => word.folded).join("") === token))
+  );
 }
 
 /**
@@ -210,6 +248,8 @@ function mergeRanges(ranges: readonly MatchRange[]): MatchRange[] {
 /** Rows split into words once, to match each change of the filter. */
 export interface PreparedRows {
   readonly rows: readonly (readonly Word[][])[];
+  /** Each row's nicknames, matched whole and never marked. */
+  readonly nicknames: readonly (readonly (readonly Word[])[])[];
 }
 
 /**
@@ -220,11 +260,18 @@ export function shownText(text: string): string {
   return text.normalize("NFC");
 }
 
-/** Splits each row's fields into words, for `matchRows`. */
+/**
+ * Splits each row's fields into words, for `matchRows`, and each row's
+ * `nicknames`, other names a row is found by but doesn't show.
+ */
 export function prepareRows(
   rows: readonly (readonly string[])[],
+  nicknames: readonly (readonly string[])[] = [],
 ): PreparedRows {
   return {
+    nicknames: rows.map((_, r) =>
+      (nicknames[r] ?? []).map((text) => wordsOf(shownText(text))),
+    ),
     rows: rows.map((fields) => fields.map((text) => wordsOf(shownText(text)))),
   };
 }
@@ -235,6 +282,8 @@ export interface MatchOptions {
    * already chose, rather than across every row.
    */
   readonly typosPerRow?: boolean;
+  /** Words that say nothing here, such as "major" on the list of majors. */
+  readonly ignored?: readonly string[];
 }
 
 /**
@@ -251,7 +300,10 @@ export function matchRows(
   query: string,
   options: MatchOptions = {},
 ): (RowMatch | undefined)[] {
-  const tokens = queryTokens(shownText(query));
+  const tokens = withoutIgnored(
+    queryTokens(shownText(query)),
+    options.ignored ?? [],
+  );
   if (tokens.length === 0) {
     const match = query.trim() === "" ? { ranges: [] } : undefined;
     return prepared.rows.map((fields) =>
@@ -261,8 +313,13 @@ export function matchRows(
   const exact = prepared.rows.map((fields) =>
     tokens.map((token) => exactMatches(fields, token)),
   );
-  const typoEverywhere = tokens.map((_, t) =>
-    exact.every((row) => row[t]?.length === 0),
+  const byNickname = prepared.nicknames.map((names) =>
+    tokens.map((token) => names.some((words) => nicknameMatch(words, token))),
+  );
+  const typoEverywhere = tokens.map(
+    (_, t) =>
+      exact.every((row) => row[t]?.length === 0) &&
+      byNickname.every((row) => row[t] !== true),
   );
   return prepared.rows.map((fields, r) => {
     const found: TokenMatch[] = [];
@@ -273,7 +330,7 @@ export function matchRows(
           ? exactHere.length === 0
           : typoEverywhere[t] === true;
       const matches = typo ? typoMatches(fields, token) : exactHere;
-      if (matches.length === 0) {
+      if (matches.length === 0 && byNickname[r]?.[t] !== true) {
         return undefined;
       }
       found.push(...matches);

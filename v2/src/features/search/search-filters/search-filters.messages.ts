@@ -27,7 +27,13 @@ export const searchFiltersMessages = {
     id: "searchFilters.catalogTags",
     message: "Course catalog tags",
     comment:
-      "Heading of a group of search filters for the labels UW-Madison's course catalog (the Guide) gives courses, such as Gen Ed, Breadth and Level, each a collapsible list of checkboxes.",
+      "Heading of a group of search filters for the labels UW-Madison's course catalog (the Guide) gives courses, such as Core GenEd, Breadth and Level, each a collapsible list of checkboxes.",
+  },
+  catalogTagsRule: /*i18n*/ {
+    id: "searchFilters.catalogTagsRule",
+    message: "Courses need one checked tag from each group you use",
+    comment:
+      "One line under the 'Course catalog tags' heading saying how checked boxes combine: any checked box of one group, such as Breadth, and every group with a checked box.",
   },
   catalogTagsSelected: /*i18n*/ {
     id: "searchFilters.catalogTagsSelected",
@@ -53,21 +59,9 @@ export const searchFiltersMessages = {
 // One plain line under a group of catalog tag filters whose name isn't
 // obvious, from the definitions in the catalog's Course Designations pages
 // (2026-27 courses.pdf, pages 4 to 6). Keyed by the category as the catalog
-// prints it; a group with no entry shows no line.
+// prints it; a group with no entry shows no line, and a general education
+// group says who it is for instead (i18n/gen-ed-note.ts).
 export const catalogTagGroupGlosses = {
-  "Comm QR": /*i18n*/ {
-    id: "searchFilters.groupGloss.commQr",
-    message:
-      "Requirements in writing and speaking, and in math, statistics or logic",
-    comment:
-      "One line under the 'Communication and Quantitative Reasoning' group of search filters saying what the requirements are.",
-  },
-  Breadth: /*i18n*/ {
-    id: "searchFilters.groupGloss.breadth",
-    message: "Areas of study some schools and colleges require you to cover",
-    comment:
-      "One line under the 'Breadth' group of search filters saying what breadth designations are for.",
-  },
   Level: /*i18n*/ {
     id: "searchFilters.groupGloss.level",
     message:

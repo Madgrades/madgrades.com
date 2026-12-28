@@ -32,14 +32,46 @@ export function serializeTicks(ticks: ReadonlySet<string>): string {
   return JSON.stringify([...ticks].sort().slice(0, maxTicks));
 }
 
-/** The ticks with `key` ticked or unticked. */
+/**
+ * What a tick on a condition that any one of several makes true is stored
+ * as: the keys of all of them, such as `placement:math-211|placement:math-221`.
+ */
+export function eitherKey(keys: readonly string[]): string {
+  return [...new Set(keys)].sort().join("|");
+}
+
+/**
+ * The ticks that say `key` is true: its own, and for "A or B" also one on A
+ * or B alone. Never the other way round: "A or B" doesn't say A is true.
+ */
+export function ticksFor(
+  key: string,
+  ticks: ReadonlySet<string>,
+): readonly string[] {
+  if (!key.includes("|")) {
+    return ticks.has(key) ? [key] : [];
+  }
+  const enough = new Set(key.split("|"));
+  return [...ticks].filter((tick) =>
+    tick.split("|").every((part) => enough.has(part)),
+  );
+}
+
+/** Whether the ticks say `key` is true ({@link ticksFor}). */
+export function isTicked(key: string, ticks: ReadonlySet<string>): boolean {
+  return ticksFor(key, ticks).length > 0;
+}
+
+/**
+ * The ticks with `key` ticked, or, when it already counts as ticked, without
+ * any tick that made it so.
+ */
 export function toggleTick(
   ticks: ReadonlySet<string>,
   key: string,
 ): ReadonlySet<string> {
-  const next = new Set(ticks);
-  if (!next.delete(key)) {
-    next.add(key);
-  }
-  return next;
+  const counted = ticksFor(key, ticks);
+  return counted.length === 0
+    ? new Set([...ticks, key])
+    : new Set([...ticks].filter((tick) => !counted.includes(tick)));
 }

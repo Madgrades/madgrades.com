@@ -209,7 +209,7 @@ describe("suggestFromWire", () => {
           code: "gxsj",
           title: "Introduction to Algorithms",
           codes: ["COMP SCI 577"],
-          recentGradedPerYear: 1100,
+          gradedPerYear: 1100,
         }),
       ],
       subjects: [

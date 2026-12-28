@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SuggestResult } from "../../domain/course/course.ts";
+import { catalogNotes } from "../../domain/program/catalog-notes.ts";
 import { suggestionsFor, wantedGroups } from "./labs-suggestions.ts";
 
 const result: SuggestResult = {
@@ -14,6 +15,7 @@ const result: SuggestResult = {
       courseCount: 691,
     },
   ],
+  designationsLead: true,
   majors: {
     majors: [
       {
@@ -22,6 +24,7 @@ const result: SuggestResult = {
         degree: "BS",
         school: "College of Letters & Science",
         page: undefined,
+        notes: catalogNotes("", "computer-sciences-bs"),
       },
     ],
     lead: true,
@@ -54,7 +57,7 @@ describe("suggestionsFor", () => {
   it("drops each one not wanted and keeps everything else", () => {
     expect(
       suggestionsFor(result, { designations: false, majors: true }),
-    ).toEqual({ ...result, designations: [] });
+    ).toEqual({ ...result, designations: [], designationsLead: false });
     expect(
       suggestionsFor(result, { designations: true, majors: false }),
     ).toEqual({ ...result, majors: undefined });

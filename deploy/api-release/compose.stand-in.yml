@@ -1,0 +1,12 @@
+# Added to the API's compose file for the stand-in that answers during a swap.
+# Its course data is read-only, so only the API itself downloads new data.
+services:
+  api:
+    mem_limit: 512m
+    volumes:
+      - type: volume
+        source: api-data
+        target: /data/course-db
+        read_only: true
+        volume:
+          subpath: course-db

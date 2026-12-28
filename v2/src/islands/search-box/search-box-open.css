@@ -35,8 +35,6 @@
   padding: 0.5rem 0.9rem 0.35rem;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
@@ -187,8 +185,6 @@
 .search-box-quick-label {
   font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
@@ -246,8 +242,8 @@
 
 .search-box-live-code {
   font-size: var(--font-size-xs);
-  font-weight: 800;
-  color: var(--color-link-accent);
+  font-weight: 700;
+  color: var(--color-text-muted);
 }
 
 .search-box-live-title {
@@ -323,7 +319,6 @@
 .search-box-live-bar {
   width: 100%;
   background: var(--color-chart-hist-bar);
-  border-radius: 2px 2px 0 0;
 }
 
 .search-box-live-grade {
@@ -542,7 +537,6 @@
 
 .search-box-skel-bar {
   width: 100%;
-  border-radius: 2px 2px 0 0;
 }
 
 .search-box-skel-grade {

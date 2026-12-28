@@ -46,7 +46,7 @@ const groups = (selected: readonly string[] = []) =>
 describe("designationGroups", () => {
   it("groups by category, requirements first, by the course page's names", () => {
     expect(groups().map((g) => g.label)).toEqual([
-      "Gen Ed",
+      "Core GenEd",
       "Communication and Quantitative Reasoning",
       "Breadth",
       "Level",
@@ -86,14 +86,30 @@ describe("designationGroups", () => {
     expect(picked.find((g) => g.category === "Core GenEd")?.selected).toBe(0);
   });
 
-  it("glosses only the groups whose names aren't obvious", () => {
+  it("says who each requirement is for, and glosses names that aren't obvious", () => {
     const gloss = (category: string) =>
       groups().find((g) => g.category === category)?.gloss;
-    expect(gloss("Core GenEd")).toBeUndefined();
+    expect(gloss("Core GenEd")).toBe(
+      "For students who started college in Summer 2026 or later",
+    );
+    for (const category of ["Breadth", "Comm QR"]) {
+      expect(gloss(category)).toBe(
+        "For students who started college before Summer 2026, and for many degrees",
+      );
+    }
     expect(gloss("Level")).toBe(
       "How advanced the course is, as the College of Letters & Science rates it",
     );
     expect(gloss("Basket Weaving")).toBeUndefined();
+  });
+
+  it("leaves out Honors Optional, which the catalog prints for one course", () => {
+    const honors = [
+      designation("Honors", "Honors Only Courses (H)", "honors/only"),
+      designation("Honors", "Honors Optional (%)", "honors/optional"),
+    ];
+    const group = withLocale("en", () => designationGroups(honors, []))[0];
+    expect(group?.options.map((o) => o.value)).toEqual(["honors/only"]);
   });
 
   it("is empty without the designations", () => {

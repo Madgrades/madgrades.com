@@ -6,6 +6,14 @@ describe("searchWords", () => {
     expect(searchWords("biology-bs-l-s")).toBe("biology");
     expect(searchWords("computer-sciences-bs")).toBe("computer sciences");
     expect(searchWords("art-history-ba")).toBe("art history");
+    expect(searchWords("journalism-jba")).toBe("journalism");
+  });
+
+  it("drops the kind of program the page isn't for", () => {
+    expect(searchWords("computer-sciences-certificate")).toBe(
+      "computer sciences",
+    );
+    expect(searchWords("french-minor")).toBe("french");
   });
 
   it("keeps a first word that looks like a degree", () => {

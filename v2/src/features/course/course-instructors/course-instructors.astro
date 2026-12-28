@@ -87,8 +87,10 @@ const { axes, tiles } = instructorTilesMarkup(
     gap: var(--space-3);
   }
 
-  .show-all-input:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
-    display: none;
+  @media screen {
+    .show-all-input:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
+      display: none;
+    }
   }
 
   .ci-tile {
@@ -158,7 +160,6 @@ const { axes, tiles } = instructorTilesMarkup(
     font-weight: 700;
     line-height: 1.25;
     color: var(--color-heading);
-    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition:
       color var(--duration-fast),
@@ -167,7 +168,6 @@ const { axes, tiles } = instructorTilesMarkup(
 
   .ci-profile:hover {
     color: var(--color-link-accent);
-    text-decoration: underline;
   }
 
   .ci-profile:active {

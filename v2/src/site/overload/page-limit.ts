@@ -13,8 +13,12 @@ import type { BusyPages } from "./busy-pages.ts";
 
 /** Pages building at once: enough to fill a CPU while some wait on the API. */
 const maxBuilding = 8;
-/** Pages waiting: about half a second of production's work per process. */
-const maxWaiting = 24;
+/**
+ * Pages waiting: about a second and a half of production's work per process,
+ * so a crawler asking for 100 pages at once waits instead of failing (#1048).
+ * More would reach `waitTimeoutMs` in a long spike and be turned away late.
+ */
+const maxWaiting = 72;
 /**
  * A page still waiting after this long is turned away, so a slow API can't
  * make people wait through several rounds of its own deadline.

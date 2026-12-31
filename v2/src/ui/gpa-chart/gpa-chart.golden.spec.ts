@@ -92,6 +92,11 @@ test.describe("gpa-chart bar hover visibility", () => {
       const chart = page.locator("#gpa-by-term .gpa-chart");
       const column = chart.locator(".column.clickable").first();
       await column.hover();
+      // The overlay fades in; as the fade starts its alpha can read as
+      // "3.2e-7", which the pattern below would take for opaque.
+      await column.evaluate((el) =>
+        Promise.all(el.getAnimations().map((fade) => fade.finished)),
+      );
 
       const { overlayAlpha, barFill, pageBg } = await chart.evaluate((el) => {
         const col = el.querySelector(".column.clickable");

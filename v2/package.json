@@ -71,7 +71,7 @@
     "globals": "17.15.0",
     "jscpd": "5.4.3",
     "jsdom": "27.4.0",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.9.1",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "1.1.2",
     "storybook": "10.6.10",

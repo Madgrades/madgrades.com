@@ -1755,3 +1755,11 @@ a new entry, not an edit.
   for about an hour (#1032) because they met an accuracy bar of 90% found
   and 99.9% right, and went back to Labs. Meeting the bar is needed before
   asking, and isn't a yes. Fixes to a Labs feature still ship behind it.
+- **72 pages wait in each worker, not 24** (2026-12-31, #1048). It changes
+  one number of the page limit above (2026-12-24, #992). Crawlers ask for
+  about 100 pages within a second, and a fifth of them got the busy page
+  though the site could catch up in a second or two. On a copy with two
+  workers, 107 pages at once all built, the slowest in 2 s; with 24
+  waiting, 36 of every 100 were turned away. The cost comes in a long
+  spike, where pages built wait 1.8 s at the median instead of 0.8 s. Not
+  chosen: 120, whose median there was 3 s, the most a page may wait.
